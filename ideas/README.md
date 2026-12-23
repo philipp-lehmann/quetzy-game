@@ -13,12 +13,15 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |
 | [Stamina, tiredness and warmth](body-needs.md) | Done 2026-12-23 | Birds yes, pterosaurs a guess | The first day must stay easy |
 | [More predators](more-predators.md) | Part done: crocodilians and raptors in, smaller tyrannosaur open | Well supported | No Deinosuchus: it lived millions of years earlier |
+| [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
+| [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Better animal models](better-models.md) | Open, one animal per night | Supported, wing shape debated | Close-up detail must not cost frame rate |
 | [A better T. rex](better-t-rex.md) | Open | Supported | It was slower than the one in the game |
 | [Small streams](small-streams.md) | Open | Supported | Water only works at height zero so far |
 | [Swamp pits](swamp-pits.md) | Open | Supported in China, not here | Must be visible before you land |
 | [Rockier landscape](rockier-landscape.md) | Open | Supported at the valley's edge | The valley floor was flat |
 | [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
+| [Drought and wildfire](drought-and-wildfire.md) | Open | Dry climate supported, fire here a guess | Water level is fixed at height zero |
 | [Small crevasses](crevasses.md) | Open | Plausible | Too fine for the current terrain grid |
 | [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
 | [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
@@ -26,6 +29,19 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Swimming in deeper water](deep-water-swimming.md) | Open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Journey to the sea](journey-to-the-sea.md) | On hold | River and sea are real, the migration is fiction | Needs a new map. Not for the nightly task |
+
+## Does it still fit?
+
+The game changes faster than these pages. Before building an idea, compare it with the game as it is today:
+
+1. **New?** The game does not already have it, or something that does the same job.
+2. **Up to date?** What the page says about today's game and code is still true.
+3. **At home here?** It suits this place and time, and nothing new speaks against the science.
+4. **Fair and fun?** It adds a choice, not just another nuisance. The start stays easy, and nights and nests stay manageable.
+5. **In harmony?** It does not break or crowd out something that works well, such as the dance.
+6. **Affordable?** It keeps the frame rate, and fits keyboard, touch and controller.
+
+If it fits, build it. If it almost fits, adjust the page first and note what changed. If it does not fit, set it to "On hold" with the reason and take the next one. Nothing is deleted.
 
 ## Labels
 

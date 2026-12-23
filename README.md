@@ -65,12 +65,15 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Calls](ideas/calls.md)
 - [x] [Stamina, tiredness and warmth](ideas/body-needs.md)
 - [ ] [More predators](ideas/more-predators.md): part done: crocodilians and raptors in, smaller tyrannosaur open
+- [ ] [Venomous lizard](ideas/venomous-lizard.md)
+- [ ] [Ankylosaur](ideas/ankylosaur.md)
 - [ ] [Better animal models](ideas/better-models.md): one animal per night
 - [ ] [A better T. rex](ideas/better-t-rex.md)
 - [ ] [Small streams](ideas/small-streams.md)
 - [ ] [Swamp pits](ideas/swamp-pits.md)
 - [ ] [Rockier landscape](ideas/rockier-landscape.md)
 - [ ] [Geysers](ideas/geysers.md)
+- [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
 - [ ] [Small crevasses](ideas/crevasses.md)
 - [ ] [First escape from the nest](ideas/first-escape.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
