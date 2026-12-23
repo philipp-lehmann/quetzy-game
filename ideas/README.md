@@ -4,7 +4,7 @@ One file per idea. Each says what the fossils support, what is guesswork, and ho
 
 ## Queue
 
-The nightly task takes the first row that is not done. Move rows to change the order.
+The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |

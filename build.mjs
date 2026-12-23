@@ -1,5 +1,5 @@
 // Packs src/ and vendor/ into one self-contained index.html.
-//   node build.mjs                 writes index.html
+//   node build.mjs                 writes index.html, and the ideas checklist in README.md
 //   node build.mjs --test out.html writes a paused copy for tools/playtest.py, with the game's insides on window
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const here = new URL('./', import.meta.url), text = p => readFileSync(new URL(p, here), 'utf8');
@@ -20,3 +20,14 @@ const page = text('src/index.html')
 const out = test > 0 ? process.argv[test + 1] : new URL('index.html', here);
 writeFileSync(out, page);
 console.log(`${test > 0 ? out : 'index.html'}, ${(page.length / 1e6).toFixed(2)} MB`);
+
+// The checklist in README.md follows the queue in ideas/README.md
+if (test < 0) {
+  const rows = [...text('ideas/README.md').matchAll(/^\| \[(.+?)\]\((.+?)\) \| (.+?) \|/gm)].map(([, name, file, status]) => {
+    const [state, ...rest] = status.split(/[:,] /), note = rest.join(', '), done = /^Done/.test(state);
+    return `- [${done ? 'x' : ' '}] [${name}](ideas/${file})${done || state === 'Open' && !note ? '' : `: ${(state === 'Open' ? note : status.replace(/^./, c => c.toLowerCase()))}`}`;
+  });
+  const old = text('README.md'), now = old.replace(/(<!-- ideas:start.*?-->)[\s\S]*?(<!-- ideas:end -->)/, (_, a, b) => `${a}\n${rows.join('\n')}\n${b}`);
+  if (!rows.length || !now.includes(rows[0])) throw new Error('ideas list for README.md not found');
+  if (now !== old) writeFileSync(new URL('README.md', here), now);
+}

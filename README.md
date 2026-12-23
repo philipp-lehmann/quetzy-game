@@ -1,34 +1,116 @@
-# Quetzy game
+# Quetzy
 
-Open world survival as Quetzalcoatlus. Open `index.html` in a browser. It needs no server and no internet.
+Hatch small, learn to fly, and grow into the largest animal that ever flew. An open world survival game about Quetzalcoatlus, set in a river valley in Texas 69 million years ago. Made with three.js, runs in the browser.
 
-Play with keyboard and mouse, touch, or an Xbox controller. The title screen lists the controls for whichever you last used.
+![Title screen: a Quetzalcoatlus glides over the valley at dawn](docs/screenshots/title.jpg)
 
-The game code is in `src/`. Files are joined in name order, so they share one scope. After a change, rebuild `index.html` with Node 18 or newer:
+## Play
 
-    node build.mjs
+Download the folder and open `index.html` in a browser. No server, no install, no internet.
+
+You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small prey, learn to launch, and find thermals that carry you. Stay clear of the big ones. Once grown, dance with a partner, nest on Egg Island and keep the raiders off until the eggs hatch. Your young carries on.
+
+| | |
+| --- | --- |
+| ![Soaring above the river](docs/screenshots/soaring.jpg) | ![A young animal stalks a lizard on the sand](docs/screenshots/hunting.jpg) |
+| **Soar.** Flapping drains you. Rising air is free. | **Hunt on foot.** Stalk, wait, strike. |
+| ![Two adults face each other at the Dancing Bar](docs/screenshots/dance.jpg) | ![A pair at their nest on Egg Island](docs/screenshots/nest.jpg) |
+| **Dance.** Mirror your partner's moves. | **Nest.** One guards, one feeds, and you can swap. |
+| ![Tyrannosaurus on open sand](docs/screenshots/tyrannosaurus.jpg) | ![Torosaurus among ferns](docs/screenshots/torosaurus.jpg) |
+| **Tyrannosaurus.** Launching takes a second. Start early. | **Torosaurus.** Calm, as long as you keep your distance. |
+
+### Controls
+
+| | Keyboard and mouse | Xbox controller |
+| --- | --- | --- |
+| Walk, or pitch and bank | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Left stick |
+| Vault, then flap | Hold and release <kbd>Space</kbd>, then hold | <kbd>A</kbd> |
+| Run, or tuck and dive | <kbd>Shift</kbd> | <kbd>RT</kbd> |
+| Stalk | <kbd>C</kbd> | Left stick, gently |
+| Strike | Click or <kbd>F</kbd> | <kbd>X</kbd> |
+| Drink, feed, rest, court, nest | <kbd>E</kbd> | <kbd>B</kbd> |
+| Call: attract, scare, celebrate | Hold <kbd>Q</kbd> | Hold <kbd>LT</kbd> |
+| Map, field notes | <kbd>M</kbd>, <kbd>J</kbd> | <kbd>View</kbd>, <kbd>Y</kbd> |
+| Accomplishments | <kbd>K</kbd> | In the pause menu |
+| Photo mode | <kbd>P</kbd> | Click the right stick |
+
+Controller buttons can be changed under Pause, Controller buttons. Touch works too, with buttons on the screen.
+
+## The valley
+
+- **Five moods.** The menus take their colours from the time of day: dawn, garden, lagoon, desert, night.
+- **A body with needs.** Food, water, stamina, sleep and warmth.
+- **Accomplishments.** Colour for what you saw in this life, grey for earlier lives, an outline for what is still out there.
+- **Field notes.** What the fossils say about what you just did, with sources.
+- **Four lives** side by side, saved in your browser.
+
+| | |
+| --- | --- |
+| ![Accomplishments page](docs/screenshots/accomplishments.jpg) | ![Map with the parts flown over filled in](docs/screenshots/map.jpg) |
+| ![Field notes with links to studies](docs/screenshots/field-notes.jpg) | ![Pause menu at night](docs/screenshots/night.jpg) |
+
+## How true is it?
+
+The valley is modelled on the Javelina Formation in Big Bend, where Quetzalcoatlus was found. Where fossils give an answer, the game follows it: hunting on foot, no rodents, no Deinosuchus. Where researchers disagree, it picks a side and says so, as with launching from all fours. Where nobody knows, it guesses. Calls, courtship, colours and the shared nest watch are guesses.
+
+Most sources were read as abstracts and excerpts, not as full papers. Check the originals before you quote anything from here.
+
+## Ideas
+
+Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
+
+<!-- ideas:start, written by build.mjs from ideas/README.md -->
+- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): build next
+- [ ] [Individuals](ideas/individuals.md)
+- [x] [Calls](ideas/calls.md)
+- [x] [Stamina, tiredness and warmth](ideas/body-needs.md)
+- [ ] [More predators](ideas/more-predators.md): part done: crocodilians and raptors in, smaller tyrannosaur open
+- [ ] [Better animal models](ideas/better-models.md): one animal per night
+- [ ] [A better T. rex](ideas/better-t-rex.md)
+- [ ] [Small streams](ideas/small-streams.md)
+- [ ] [Swamp pits](ideas/swamp-pits.md)
+- [ ] [Rockier landscape](ideas/rockier-landscape.md)
+- [ ] [Geysers](ideas/geysers.md)
+- [ ] [Small crevasses](ideas/crevasses.md)
+- [ ] [First escape from the nest](ideas/first-escape.md)
+- [ ] [Scavenge nests](ideas/scavenge-nests.md)
+- [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
+- [ ] [Swimming in deeper water](ideas/deep-water-swimming.md)
+- [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
+- [ ] [Journey to the sea](ideas/journey-to-the-sea.md): on hold
+<!-- ideas:end -->
+
+What changed when is in [`CHANGELOG.md`](CHANGELOG.md).
+
+## Develop
+
+You need Node 18 or newer. Nothing to install.
+
+    node build.mjs                 # packs src/ and vendor/ into index.html, updates the ideas list above
+    python3 tools/playtest.py      # plays by itself for a while, must end with "no errors"
+    python3 tools/screenshots.py   # retakes the pictures on this page, or only those you name
+
+The two Python tools need Playwright and Chrome or Chromium. The screenshots also need Pillow.
+
+`index.html` is generated, so edit the files in `src/`. They are joined in name order and share one scope.
 
 | File | Contents |
 | --- | --- |
-| `src/index.html` | Page, styles, title screen, HUD, panels |
-| `src/10-core.js` | Maths, noise, valley terrain |
-| `src/20-render.js` | Renderer, light, ground, water, clouds |
-| `src/30-life.js` | Plants, thermals, weather, particles |
-| `src/40-creatures.js` | Animal bodies and poses |
-| `src/50-game.js` | Flight, walking, prey, predators, goals, field notes |
-| `src/52-raptors.js` | Raptors that shadow you by day |
-| `src/54-needs.js` | Rest and warmth: sleepiness, cold, basking |
-| `src/55-gamepad.js` | Controller input, menu navigation, rumble |
-| `src/53-family.js` | Male and female, sharing the nest watch |
-| `src/56-finds.js` | Accomplishments: list, detection, pictures |
-| `src/57-droppings.js` | Droppings: who leaves them, reading them |
-| `src/58-lives.js` | Save slots |
-| `src/60-main.js` | Sound, input, HUD, camera, saving, main loop |
+| `index.html` | Page, styles, title screen, HUD, panels |
+| `10-core.js` | Maths, noise, valley terrain |
+| `20-render.js` | Renderer, light, ground, water, clouds |
+| `30-life.js` | Plants, thermals, weather, particles |
+| `40-creatures.js` | Animal bodies and poses |
+| `50-game.js` | Flight, walking, prey, predators, goals, field notes |
+| `52-raptors.js` | Raptors that shadow you by day |
+| `53-family.js` | Male and female, sharing the nest watch |
+| `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
+| `55-gamepad.js` | Controller input, menu navigation, rumble |
+| `56-finds.js` | Accomplishments: list, detection, pictures |
+| `57-droppings.js` | Droppings: who leaves them, reading them |
+| `58-lives.js` | Save slots |
+| `60-main.js` | Sound, input, HUD, camera, saving, main loop |
 
-`python3 tools/playtest.py` runs a quick automatic play-test. It needs Python with Playwright, and Chrome or Chromium.
+New animals, plants, places or events also belong in the `FINDS` list in `56-finds.js`, so they show up under Accomplishments.
 
-New animals, plants, places or events belong in the `FINDS` list in `src/56-finds.js`, so they show up under Accomplishments.
-
-Progress is saved in the browser, in four slots. `vendor/` holds three.js 0.170.0 (MIT) and the font Jost (OFL) with their licences.
-
-Ideas for what comes next, each with a science check, are in [`ideas/`](ideas/README.md). What changed when is in [`CHANGELOG.md`](CHANGELOG.md).
+`vendor/` holds three.js 0.170.0 (MIT) and the font Jost (OFL) with their licences. All animals, plants, terrain and sounds are made in code.
