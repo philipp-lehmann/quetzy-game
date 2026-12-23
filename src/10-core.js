@@ -1,0 +1,148 @@
+/* ───────── 1. Basics ───────── */
+const $ = id => document.getElementById(id);
+const progress = async (p, msg) => { $('bar').firstElementChild.style.width = p * 100 + '%'; if (msg) $('loadmsg').textContent = msg; await new Promise(r => setTimeout(r)); };
+
+const { PI, sin, cos, abs, min, max, sqrt, exp, floor, hypot, atan2, asin } = Math, TAU = PI * 2;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const damp = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt));
+const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const pick = a => a[floor(Math.random() * a.length)];
+
+/* Gradient noise, roughly -1..1. `per` makes it tile. */
+const PERM = new Uint8Array(512), GX = new Float32Array(256), GY = new Float32Array(256);
+{ const r = rng(6909), p = [...Array(256).keys()];
+  for (let i = 255; i > 0; i--) { const j = floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+  for (let i = 0; i < 256; i++) { const a = r() * TAU; GX[i] = cos(a); GY[i] = sin(a); } }
+function gn(x, y, per = 256) {
+  const fx = floor(x), fy = floor(y), u = x - fx, v = y - fy;
+  const x0 = ((fx % per) + per) % per & 255, y0 = ((fy % per) + per) % per & 255, x1 = (x0 + 1) % per & 255, y1 = (y0 + 1) % per & 255;
+  const a = PERM[PERM[x0] + y0], b = PERM[PERM[x1] + y0], c = PERM[PERM[x0] + y1], d = PERM[PERM[x1] + y1];
+  const su = u * u * u * (u * (u * 6 - 15) + 10), sv = v * v * v * (v * (v * 6 - 15) + 10);
+  const n0 = GX[a] * u + GY[a] * v, n1 = GX[b] * (u - 1) + GY[b] * v, n2 = GX[c] * u + GY[c] * (v - 1), n3 = GX[d] * (u - 1) + GY[d] * (v - 1);
+  const p = n0 + (n1 - n0) * su; return (p + (n2 + (n3 - n2) * su - p) * sv) * 1.5;
+}
+const fbm = (x, y, o, per = 256) => { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++) { s += a * gn(x * f + i * 17, y * f - i * 9, per * f > 256 ? 256 : per * f); a *= .5; f *= 2; } return s; };
+
+/* ───────── 2. The valley ─────────
+   A broad south-east trending inland valley with streams and shallow lakes, after Lehman's (2021)
+   reconstruction of the Javelina Formation. x is east, z is south, water is y = 0. */
+const HALF = 5120, N = 2048, CELL = HALF * 2 / N, NV = N + 1, PLAY = 4050;
+const CA = cos(.6), SA = sin(.6), toXZ = (u, v) => [u * CA - v * SA, u * SA + v * CA];
+const place = (name, u, v, extra) => { const [x, z] = toXZ(u, v); return { name, u, v, x, z, ...extra }; };
+const riverV = u => 420 * sin(u / 820 + .6) + 170 * sin(u / 310 + 1.3) + 60 * gn(u / 200, 7.3);
+const riverW = u => 25 + 11 * gn(u / 500, 3.1);
+const PLACES = {
+  start: place('Heron Bend', -760, riverV(-760) + 62, { flat: [36, 1.0] }),
+  dance: place('The Dancing Bar', 420, riverV(420) + 105, { flat: [85, 1.2] }),
+  lake: place('The Long Shallows', 1050, -760, { r: 470 }),
+  isle: place('Egg Island', 1090, -790, { flat: [46, 2.2] }),
+  palm: place('Palm Lakes', -1650, 620, { r: 260 }),
+  volcano: place('Smoking Hill', -1500, -2350),
+  bad: place('The Mauve Badlands', -150, 1650),
+  needle: place('Needle Roost', -420, 1010, { flat: [27, 104], roost: 1 }),
+  shelf: place('High Shelf', 900, 2360, { flat: [52, 158], roost: 1 }),
+  timber: place('The Dark Timber', 300, -1350),
+  crag: place('Condor Crag', 2150, -1650, { flat: [40, 178], roost: 1 }),
+};
+const LAKES = [PLACES.lake, PLACES.palm, place('', -1290, 860, { r: 170 }), place('', -1980, 900, { r: 190 }), place('', 2150, 760, { r: 300 }), place('', -2700, -700, { r: 240 }), place('', 2700, -900, { r: 210 })];
+const FLATS = Object.values(PLACES).filter(p => p.flat);
+
+const F = {}; // scratch: fields of the last sample
+function world(x, z) {
+  const u = x * CA + z * SA, v = -x * SA + z * CA;
+  const rv = riverV(u), sl = .5122 * cos(u / 820 + .6) + .548 * cos(u / 310 + 1.3), k = 1 / sqrt(1 + sl * sl), w = riverW(u);
+  const d1 = abs(v - rv) * k, d2 = abs(v - rv - 130 * sin(u / 430 + 2)) * k;
+  const dr = min(d1, d2 + 14), n1 = fbm(x / 420, z / 420, 3), n2 = gn(x / 70, z / 70);
+  let h = 1.5 + 9 * smooth(60, 1500, dr) + smooth(20, 260, dr) * (n1 * 7 + n2 * .7) + 1.4; if (h < .7) h = .7 + (h - .7) * .15;
+  let bad = 0, volc = 0;
+  // north-east: forested foothills, then mountains
+  const mt = smooth(1450, 3700, -v + n1 * 500);
+  if (mt > 0) {
+    const wx = u / 2100 + n1 * .22, wz = v / 1150 - n1 * .2; let r = 0, a = .62, f = 1, pr = 1;
+    for (let i = 0; i < 6; i++) { let s = 1 - abs(gn(wx * f + i * 5, wz * f + i * 3)); s *= s; r += a * s * pr; pr = clamp(s * 1.3); a *= .43; f *= 2.13; }
+    h += mt * (60 + 700 * mt * r * r);
+  }
+  // south-west: badlands, then the escarpment
+  const bm = smooth(720, 1050, v + n1 * 420) * (1 - smooth(1500, 2100, abs(u + 150) + n1 * 700)) * (1 - smooth(1950, 2300, v));
+  if (bm > 0) {
+    bad = bm; const q = 1 - abs(gn(x / 520 + n1 * .5, z / 520)), q2 = 1 - abs(gn(x / 130, z / 130 + n1));
+    const t = clamp((q - .42) * 1.25 + q2 * .2 - .12 + .5 * gn(x / 700, z / 700)) * 5, ft = t - floor(t);
+    h += bm * (19 * (floor(t) + smooth(.45, .95, ft)) + 5 * smooth(0, .8, t) * (q2 * q2 - .4));
+  }
+  const ev = v + 190 * gn(u / 520, 11) + 55 * gn(u / 130, 5) + 14 * gn(x / 40, z / 40);
+  const es = smooth(2290, 2390, ev) * .72 + smooth(2440, 2500, ev) * .28;
+  if (es > 0) { h += es * (190 + 40 * n1); bad = max(bad, es * .55); }
+  h += smooth(2600, 4300, v) * 240 * (.6 + n1);
+  // the volcano
+  const vd = hypot(x - PLACES.volcano.x, z - PLACES.volcano.z);
+  if (vd < 1250) {
+    const ang = atan2(z - PLACES.volcano.z, x - PLACES.volcano.x), g = gn(cos(ang) * 2.6 + vd / 900, sin(ang) * 2.6) + .5 * gn(cos(ang) * 7, sin(ang) * 7 + vd / 400);
+    volc = 1 - smooth(700, 1250, vd + g * 120);
+    let c = 690 * Math.pow(max(0, 1 - vd / 1230), 1.65) * (1 + g * .13 * smooth(80, 400, vd));
+    c -= 95 * (1 - smooth(45, 115, vd)); h = max(h * (1 - volc), 0) + c + volc * 60;
+  }
+  // water: river, side channel, lakes
+  const bed = -1.25 + 1.75 * gn(x / 48, z / 48);
+  let c = 1 - smooth(w * .6, w + 24, d1); if (c > 0) h = lerp(h, bed - .7 * c, c);
+  c = (1 - smooth(8, 34, d2)) * smooth(2600, 1900, abs(u)); if (c > 0) h = lerp(h, bed * .7 - .3, c);
+  let dl = 9;
+  for (const L of LAKES) {
+    const dx = x - L.x, dz = z - L.z; if (abs(dx) > L.r * 2.4 || abs(dz) > L.r * 2.4) continue;
+    const q = hypot(dx, dz) / L.r * (1 + .34 * gn(x / 230, z / 230) + .06 * n2); if (q < dl) dl = q;
+    if (q < 1.7) { const s = smooth(.96, 1.7, q); h = lerp(q < .96 ? -.02 - 2.5 * Math.pow(1 - q / .96, .8) * 1.1 : (q - .96) * 5, h, s); }
+  }
+  for (const p of FLATS) {
+    const dx = x - p.x, dz = z - p.z, R = p.flat[0]; if (abs(dx) > R * 2 || abs(dz) > R * 2) continue;
+    const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
+    if (p === PLACES.needle) bad = max(bad, 1 - smooth(R, R + 40, q));
+  }
+  F.u = u; F.v = v; F.dr = dr; F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
+}
+/* What grows: called after world() */
+function grows(x, z, h, slope) {
+  const { u, v, dr, dl, bad, volc, n1 } = F, f0 = fbm(x / 300 + 90, z / 300, 2), dt = hypot((u - 500) / 1700, (v + 1300) / 560);
+  let f = -.12 + f0 * 1.9 + .95 * (1 - smooth(.5, 1.15, dt)) + .5 * smooth(30, 60, dr) * (1 - smooth(110, 300, dr)) + .42 * smooth(1000, 1700, -v) + .55 * (1 - smooth(1.15, 1.6, dl)) * smooth(1, 1.12, dl);
+  f *= (1 - bad * .97) * (1 - smooth(.55, .85, slope)) * (1 - smooth(330, 470, h)) * smooth(1.3, 2.6, h) * (1 - volc * smooth(150, 330, h));
+  for (const p of FLATS) f *= smooth(p.flat[0] * .9, p.flat[0] * 1.5, hypot(x - p.x, z - p.z));
+  let g = (.72 + n1 * .9 + f0 * .4) * (1 - bad * .93) * (1 - smooth(.6, .9, slope)) * smooth(.5, 1.7, h) * (1 - smooth(380, 520, h)) * (1 - volc * smooth(120, 260, h));
+  for (const p of FLATS) if (!p.roost && p !== PLACES.isle) g *= smooth(p.flat[0] * .6, p.flat[0] * 1.1, hypot(x - p.x, z - p.z));
+  return [clamp(f), clamp(g)];
+}
+
+const H = new Float32Array(NV * NV), NB = 1024, bio = new Uint8Array(NB * NB * 4), nrm = new Uint8Array(N * N * 4);
+for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); if (j % 64 === 0) await progress(.05 + .5 * j / NV, 'Laying down the valley'); }
+const heightAt = (x, z) => {
+  const fx = clamp((x + HALF) / CELL, 0, N - .001), fz = clamp((z + HALF) / CELL, 0, N - .001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * NV + i;
+  return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NV] * (1 - u) + H[k + NV + 1] * u) * v;
+};
+const groundAt = (x, z) => heightAt(x, z), gradAt = (x, z, e = 6) => [(heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)];
+{ // coarse mean height, for a cheap ambient occlusion
+  const M = 128, st = N / M, A = new Float32Array((M + 1) ** 2);
+  for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) { let s = 0, n = 0; for (let b = -8; b <= 8; b += 4) for (let a = -8; a <= 8; a += 4) { const x = clamp(i * st + a, 0, N), y = clamp(j * st + b, 0, N); s += H[y * NV + x]; n++; } A[j * (M + 1) + i] = s / n; }
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const k = j * NV + i, h = (H[k] + H[k + 1] + H[k + NV] + H[k + NV + 1]) / 4;
+      const dx = (H[k + 1] - H[k] + H[k + NV + 1] - H[k + NV]) / (2 * CELL), dz = (H[k + NV] - H[k] + H[k + NV + 1] - H[k + 1]) / (2 * CELL), l = 1 / sqrt(dx * dx + dz * dz + 1);
+      const gx = i / st, gz = j / st, a = gx | 0, b = gz | 0, m = b * (M + 1) + a, s = gx - a, t = gz - b, av = (A[m] * (1 - s) + A[m + 1] * s) * (1 - t) + (A[m + M + 1] * (1 - s) + A[m + M + 2] * s) * t;
+      const o = (j * N + i) * 4; nrm[o] = (-dx * l * .5 + .5) * 255; nrm[o + 1] = (-dz * l * .5 + .5) * 255; nrm[o + 2] = clamp(.86 - (av - h) * .018 + .02, .35, 1) * 255; nrm[o + 3] = clamp(h / 12 + .5) * 255;
+    }
+    if (j % 256 === 0) await progress(.55 + .12 * j / N);
+  }
+}
+for (let j = 0; j < NB; j++) {
+  for (let i = 0; i < NB; i++) {
+    const x = (i + .5) / NB * HALF * 2 - HALF, z = (j + .5) / NB * HALF * 2 - HALF; world(x, z);
+    const h = heightAt(x, z), [gx, gz] = gradAt(x, z, 8), [f, g] = grows(x, z, h, hypot(gx, gz)), o = (j * NB + i) * 4;
+    bio[o] = f * 255; bio[o + 1] = g * 255; bio[o + 2] = F.volc * 255; bio[o + 3] = F.bad * 255;
+  }
+  if (j % 128 === 0) await progress(.67 + .13 * j / NB, 'Growing the forest');
+}
+const bioAt = (x, z, c) => bio[(clamp(floor((z + HALF) / HALF / 2 * NB), 0, NB - 1) * NB + clamp(floor((x + HALF) / HALF / 2 * NB), 0, NB - 1)) * 4 + c] / 255;
+/* Air: wind, ridge lift and thermals. Thermals start over warm open ground, lean with the wind and end under a cloud. */
+const BASE = 760, wind = V3(3, 0, 1), thermals = [];

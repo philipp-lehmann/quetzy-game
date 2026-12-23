@@ -1,0 +1,27 @@
+# Rockier, more varied landscape
+
+More kinds of ground, with rocky areas and sharper changes in height.
+
+## Science check
+
+- **Supported:** mountains nearby. In this period West Texas lay between young mountains to the north and the Mexican Cordillera [1], and local uplift was already causing erosion [2].
+- **Supported:** the valley itself was low. It was a broad plain of rivers, floodplain and shallow lakes [3]. Rock belongs on its edges.
+- **Liberty already taken:** the mauve badlands. Those colours are the mud and soil of this valley as it looks today, turned to rock and cut open. At the time they were flat, wet ground.
+- **Guess:** cliffs, arches and boulder fields as drawn.
+
+## In the game
+
+- **Foothills:** sandstone ledges, boulder fields and scree between forest and mountains. Lizards sun themselves there, and small mammals hide between rocks.
+- **Dry fan:** gravel spreading out where a stream leaves the mountains, with few plants and strong thermals.
+- **Low terraces:** old river banks one to five metres high. They break the flat plain and give small animals a launch edge.
+- **Why it matters:** rock heats up quickly and makes lift, ledges make safe roosts, and rough ground makes landing harder.
+
+## Technical note
+
+Terrain comes from one function, `world()` in `src/10-core.js`. Add zones there and give rock its own mask, because the ground shader only knows forest, plants, volcano and badlands.
+
+## Sources
+
+1. GSA 2017 abstract on the Tornillo Basin: https://gsa.confex.com/gsa/2017AM/webprogram/Paper308225.html
+2. Lehman et al. 2021, Geosphere: https://www.geo.vu.nl/~smit/georeis_USA_2025/files/Lehman2021.pdf
+3. Lehman 2021, J. Vertebrate Paleontology: https://www.tandfonline.com/doi/full/10.1080/02724634.2019.1593184

@@ -1,0 +1,218 @@
+/* ───────── 8. Flesh: animals are smooth tubes run along joint chains and re-posed every frame ───────── */
+const skinMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'skin', { '#include <common>': '#include <common>\nattribute vec2 aS;varying vec2 vS;', '#include <begin_vertex>': 'vec3 transformed=position;vS=aS;' },
+  { '#include <common>': '#include <common>\nvarying vec2 vS;', '#include <color_fragment>': '#include <color_fragment>\nfloat q1=texture2D(uN,vS*vec2(.9,1.)).g,q2=texture2D(uN,vS*vec2(4.3,5.)).g;diffuseColor.rgb*=.72+.34*smoothstep(.3,.7,q1)+.22*q2;',
+    '#include <aomap_fragment>': 'float rim=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.);reflectedLight.indirectDiffuse*=.72+.28*smoothstep(-.9,.6,(vec4(normal,0.)*viewMatrix).y);reflectedLight.indirectDiffuse+=rim*(uAmb*.3+uSunC*.2*qSun(vQ))*(.3+diffuseColor.rgb);\n#include <aomap_fragment>' });
+const T0 = V3(), T1 = V3(), T2 = V3(), T3 = V3(), SD = V3(), UP = V3(), PV = V3();
+const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+class Flesh {
+  constructor(defs, col) { // defs: [rings, segments]
+    this.d = []; let nv = 0; const ix = [];
+    defs.forEach(([n, m], t) => { this.d.push({ n, m, o: nv }); for (let j = 0; j < n - 1; j++) for (let i = 0; i < m; i++) { const a = nv + j * (m + 1) + i, c = a + m + 1; ix.push(a, a + 1, c, a + 1, c + 1, c); } nv += n * (m + 1); });
+    this.P = new Float32Array(nv * 3); this.Q = new Float32Array(nv * 3); const C = new Float32Array(nv * 3), S = new Float32Array(nv * 2), k = C3(0);
+    defs.forEach(([n, m], t) => { const o = this.d[t].o; for (let j = 0; j < n; j++) for (let i = 0; i <= m; i++) { const q = o + j * (m + 1) + i, th = i / m * TAU; col(t, j / (n - 1), sin(th), cos(th), k); C.set([k.r, k.g, k.b], q * 3); S[q * 2] = j / n * 4 + t * .37; S[q * 2 + 1] = i / m * 1.0; } });
+    const g = this.geo = new THREE.BufferGeometry(); this.pa = new THREE.BufferAttribute(this.P, 3).setUsage(THREE.DynamicDrawUsage); this.na = new THREE.BufferAttribute(this.Q, 3).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('position', this.pa); g.setAttribute('normal', this.na); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aS', new THREE.BufferAttribute(S, 2)); g.setIndex(ix);
+  }
+  // p: array of Vector3; rx, ry: half width and half height at each
+  tube(t, p, rx, ry, sx = 1, sy = 0, sz = 0) {
+    const { n, m, o } = this.d[t], K = p.length, P = this.P, Q = this.Q; SD.set(sx, sy, sz); let v = o * 3;
+    for (let j = 0; j < n; j++) {
+      const f = j / (n - 1) * (K - 1), i = min(f | 0, K - 2), u = f - i, a = p[max(i - 1, 0)], b = p[i], c = p[i + 1], d = p[min(i + 2, K - 1)], i0 = max(i - 1, 0), i3 = min(i + 2, K - 1);
+      const x = cr(a.x, b.x, c.x, d.x, u), y = cr(a.y, b.y, c.y, d.y, u), z = cr(a.z, b.z, c.z, d.z, u), e = .02, w = u + e > 1 ? u - e : u + e, sg = u + e > 1 ? -1 : 1;
+      T0.set((cr(a.x, b.x, c.x, d.x, w) - x) * sg, (cr(a.y, b.y, c.y, d.y, w) - y) * sg, (cr(a.z, b.z, c.z, d.z, w) - z) * sg).normalize();
+      SD.addScaledVector(T0, -SD.dot(T0)); if (SD.lengthSq() < 1e-6) SD.set(T0.z, 0, -T0.x); SD.normalize(); UP.crossVectors(T0, SD);
+      const A = max(.002, cr(rx[i0], rx[i], rx[i + 1], rx[i3], u)), B = max(.002, cr(ry[i0], ry[i], ry[i + 1], ry[i3], u));
+      for (let k = 0; k <= m; k++) { const th = k / m * TAU, cs = cos(th), sn = sin(th), nx = SD.x * cs / A + UP.x * sn / B, ny = SD.y * cs / A + UP.y * sn / B, nz = SD.z * cs / A + UP.z * sn / B, l = 1 / sqrt(nx * nx + ny * ny + nz * nz); P[v] = x + SD.x * cs * A + UP.x * sn * B; P[v + 1] = y + SD.y * cs * A + UP.y * sn * B; P[v + 2] = z + SD.z * cs * A + UP.z * sn * B; Q[v] = nx * l; Q[v + 1] = ny * l; Q[v + 2] = nz * l; v += 3; }
+    }
+  }
+  done() { this.pa.needsUpdate = this.na.needsUpdate = true; }
+}
+/* Fixed parts (heads, horns, small animals) from the same tubes plus blobs, baked into one geometry */
+function bake(parts) {
+  const P = [], Q = [], C = [], S = [], X = [], c = C3(0);
+  for (const q of parts) {
+    const b = P.length / 3;
+    if (q.pts) { const f = new Flesh([[q.n || q.pts.length * 3, q.m || 8]], (t, u, a, s, k) => q.col.isColor ? k.copy(q.col) : q.col(u, a, s, k)); f.tube(0, q.pts.map(p => V3(p[0], p[1], p[2])), q.pts.map(p => p[3]), q.pts.map(p => p[4] ?? p[3])); P.push(...f.P); Q.push(...f.Q); C.push(...f.geo.attributes.color.array); S.push(...f.geo.attributes.aS.array); for (const i of f.geo.index.array) X.push(i + b); }
+    else { const g = new THREE.SphereGeometry(1, q.m || 10, q.n || 7), a = g.attributes.position, m = new THREE.Matrix4().compose(V3(...q.at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(q.rot || [0, 0, 0]))), V3(...q.r)), nm = new THREE.Matrix3().getNormalMatrix(m), v = V3(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); if (q.col.isColor) c.copy(q.col); else q.col(v.x, v.y, v.z, c); C.push(c.r, c.g, c.b); S.push(v.x, v.y); T1.copy(v).applyMatrix3(nm).normalize(); Q.push(T1.x, T1.y, T1.z); v.applyMatrix4(m); P.push(v.x, v.y, v.z); } for (const i of g.index.array) X.push(i + b); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Q, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(S, 2)); g.setIndex(X); return g;
+}
+/* two-bone reach: writes the middle joint into out */
+function knee(a, c, l1, l2, px, py, pz, out) {
+  T1.subVectors(c, a); let d = T1.length(); const M = (l1 + l2) * .999; if (d > M) { c.copy(a).addScaledVector(T1, M / d); d = M; } T1.divideScalar(d || 1);
+  const x = clamp((l1 * l1 - l2 * l2 + d * d) / (2 * d), -l1, l1), h = sqrt(max(0, l1 * l1 - x * x)); T2.set(px, py, pz); T2.addScaledVector(T1, -T2.dot(T1)).normalize(); return out.copy(a).addScaledVector(T1, x).addScaledVector(T2, h);
+}
+const nl = (o, a, b, t) => { o.set(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t)); const l = o.length(); return l < 1e-4 ? o.copy(b) : o.divideScalar(l); };
+const blk = C3('#15100f'), glint = C3('#ffffff');
+const eye = (x, y, z, r, iris) => [-1, 1].flatMap(s => [{ at: [x * s, y, z], r: [r * .7, r, r], col: C3(iris), m: 10, n: 8 }, { at: [x * s + r * .32 * s, y, z + r * .06], r: [r * .5, r * .62, r * .62], col: blk, m: 8, n: 6 }, { at: [x * s + r * .72 * s, y + r * .3, z + r * .3], r: [r * .14, r * .16, r * .16], col: glint, m: 5, n: 4 }]);
+
+/* ───────── 9. Quetzalcoatlus ───────── */
+const LEN = [.62, .9, 1.42, 1.32, .74, .32], SPAN = 10.5, STAND = 2.15, NECK = .37, HEADL = 1.9;
+const wingMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'wing', { '#include <common>': '#include <common>\nattribute vec2 aS;varying vec2 vS;', '#include <begin_vertex>': 'vec3 transformed=position;vS=aS;' }, { '#include <common>': '#include <common>\nvarying vec2 vS;',
+  '#include <color_fragment>': '#include <color_fragment>\nfloat fb=sin(vS.x*150.+vS.y*9.+texture2D(uN,vS*1.7).r*9.);diffuseColor.rgb*=.86+.08*fb+.3*(texture2D(uN,vS*vec2(1.3,.7)).r-.4);',
+  '#include <aomap_fragment>': 'vec3 qd=normalize(vQ-cameraPosition);vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);float bl=max(-dot(wn,uSun),0.);reflectedLight.directDiffuse+=uSunC*qSun(vQ)*vec3(1.,.42,.24)*(.16+.5*pow(max(dot(qd,uSun),0.),2.))*bl*(.8+.2*fb)*(.35+diffuseColor.rgb);\n#include <aomap_fragment>' });
+const WS = 18, WC = 6; // wing membrane grid
+const wingIndex = (() => { const X = []; for (let w = 0; w < 2; w++) for (let i = 0; i < WS - 1; i++) for (let j = 0; j < WC - 1; j++) { const a = w * WS * WC + i * WC + j, s = a + WC, r = a + 1, d = s + 1; w ? X.push(a, r, s, s, r, d) : X.push(a, s, r, s, d, r); } return X; })();
+function quetzHead(crest, body) {
+  const horn = C3('#d8b25e'), hornD = C3('#6b4a34'), iv = C3('#efe6d4'), cr2 = crest.clone().multiplyScalar(.55), sl = body.clone();
+  const upper = bake([
+    { pts: [[0, -.02, -.16, .06, .08], [0, .02, 0, .12, .16], [0, .05, .2, .125, .19], [0, .04, .5, .085, .13], [0, .015, .95, .052, .078], [0, -.015, 1.45, .03, .046], [0, -.035, 1.9, .006, .01]], n: 22, m: 12, col: (u, a, s, k) => { k.copy(iv).lerp(sl, smooth(.0, .5, a) * (1 - smooth(.22, .4, u))); k.lerp(horn, smooth(.27, .42, u)).lerp(hornD, smooth(.82, 1, u) * .8); if (a > .5) k.lerp(crest, smooth(.2, .32, u) * (1 - smooth(.5, .68, u))); } },
+    { pts: [[0, .1, -.3, .012, .05], [0, .26, -.12, .022, .12], [0, .33, .12, .026, .17], [0, .26, .38, .022, .13], [0, .15, .68, .014, .05], [0, .11, .86, .006, .01]], n: 16, m: 8, col: (u, a, s, k) => k.copy(crest).lerp(cr2, smooth(.2, -.8, a) * .7 + .25 * smooth(.6, .9, abs(sin(u * 16)))) },
+    ...eye(.112, .1, .2, .034, '#f2b632')]);
+  const lower = bake([{ pts: [[0, 0, 0, .1, .06], [0, -.03, .22, .085, .06], [0, -.035, .6, .05, .042], [0, -.03, 1.2, .028, .026], [0, -.03, 1.78, .005, .007]], n: 14, m: 9, col: (u, a, s, k) => k.copy(iv).lerp(horn, smooth(.2, .4, u)).lerp(hornD, smooth(.85, 1, u) * .7) }]);
+  return [upper, lower];
+}
+const DEG = PI / 180, NG = [40, 64, 80, 84, 74, 50], NA = [16, 14, 9, 4, 0, -4], NS = [26, 24, 18, 8, -4, -14], NZ = [30, 60, 100, 140, 165, 178];
+class Quetz {
+  constructor(o = {}) {
+    const body = this.body = C3(o.body || '#59606e'), belly = C3('#efe6d6'), dark = C3('#2c2a33'), limb = C3('#4b4048'), crest = this.crest = C3(o.crest || '#e8412c');
+    this.g = new THREE.Group(); this.g.rotation.order = 'YXZ'; this.k = 1;
+    // tubes: spine, arms, wing fingers, legs, hands
+    this.f = new Flesh([[34, 14], [16, 8], [16, 8], [14, 6], [14, 6], [17, 8], [17, 8], [5, 5], [5, 5]], (t, u, a, s, k) => {
+      if (t === 0) { k.copy(belly).lerp(body, smooth(-.35, .35, a)); const n = smooth(.42, .56, u); k.lerp(belly, n * .85).lerp(dark, n * smooth(.72, .95, a)); if (u > .5) k.lerp(dark, .55 * smooth(.55, .95, sin(u * 58)) * smooth(-.1, .6, a)); k.lerp(crest, smooth(.86, .95, u) * smooth(.1, -.6, a) * .85); }
+      else if (t < 3) k.copy(body).lerp(limb, smooth(.15, .6, u)).lerp(belly, smooth(-.2, -.9, a) * (1 - u) * .5); else if (t < 5) k.copy(limb).lerp(dark, u); else if (t < 7) k.copy(body).lerp(limb, smooth(.3, .7, u)); else k.copy(dark); });
+    this.mesh = new THREE.Mesh(this.f.geo, skinMat);
+    const wg = this.wg = new THREE.BufferGeometry(), n = WS * WC * 2; this.wp = new Float32Array(n * 3); this.wn = new Float32Array(n * 3); const wc = new Float32Array(n * 3), ws = new Float32Array(n * 2), a = C3('#a66a58'), b = C3('#5b3c3e'), k = C3(0);
+    for (let w = 0; w < 2; w++) for (let i = 0; i < WS; i++) for (let j = 0; j < WC; j++) { const q = w * WS * WC + i * WC + j, u = i / (WS - 1), v = j / (WC - 1); k.copy(a).lerp(b, clamp(smooth(.7, 1, v) * .8 + smooth(.55, 1, u) * .5)).lerp(body, (1 - smooth(0, .14, u)) * .7); wc.set([k.r, k.g, k.b], q * 3); ws[q * 2] = u; ws[q * 2 + 1] = v; }
+    wg.setAttribute('position', new THREE.BufferAttribute(this.wp, 3).setUsage(THREE.DynamicDrawUsage)); wg.setAttribute('normal', new THREE.BufferAttribute(this.wn, 3).setUsage(THREE.DynamicDrawUsage)); wg.setAttribute('color', new THREE.BufferAttribute(wc, 3)); wg.setAttribute('aS', new THREE.BufferAttribute(ws, 2)); wg.setIndex(wingIndex);
+    this.wing = new THREE.Mesh(wg, wingMat); this.head = new THREE.Group(); const [up, lo] = quetzHead(crest, body); this.headM = new THREE.Mesh(up, skinMat); this.jaw = new THREE.Mesh(lo, skinMat); this.jaw.position.set(0, -.07, .05); this.head.add(this.headM, this.jaw);
+    this.g.add(this.mesh, this.wing, this.head); for (const m of [this.mesh, this.wing, this.headM, this.jaw]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; }
+    this.J = Array.from({ length: 40 }, () => V3()); this.D = Array.from({ length: 24 }, () => V3()); this.tip = V3(); this.mouth = V3();
+    // pose state
+    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0 });
+    scene.add(this.g);
+  }
+  gait(ph, duty, amp, lift) { ph -= floor(ph); if (ph < duty) return [(.5 - ph / duty) * amp, 0]; const t = (ph - duty) / (1 - duty), e = t * t * (3 - 2 * t); return [(e - .5) * amp, sin(t * PI) * lift]; }
+  pose(dt) {
+    const J = this.J, D = this.D, A = this.air, Aw = max(A, this.spread), Gd = 1 - A, th = this.throat * .1; this.tm += dt; const br = sin(this.tm * 1.5) * .012, sl = this.sleep;
+    const hs = this.hs = lerp(STAND - .85 * this.crouch, .75, sl) - .12 * this.stoop + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp, tilt = lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
+    const S = J[0].set(0, cy + by * .62, bz * .62), Hp = J[1].set(0, cy - by * .62, -bz * .62);
+    const duty = lerp(.68, .5, smooth(2, 6, this.spd)), T = 1.15 / (.55 + .2 * this.spd), amp = max(this.spd * T * duty, this.wamp * .5) * this.wamp;
+    for (let s = -1, w = 0; w < 2; w++, s = 1) {
+      const o = w * 6, E = w * 9 + 2, sh = J[E].set(s * .22, S.y + .05, S.z), q = w ? 0 : .5; // joints E..E+6: shoulder, elbow, wrist, knuckle, finger joints, tip
+      // ground: hand planted, wing finger folded up behind
+      let [gz, gy] = this.gait(this.wph + q + .16, duty, amp, .34); const fy = this.feet ? this.feet[w * 2] : 0;
+      const hand = T3.set(s * (.6 + .18 * this.crouch), gy + fy, S.z + .16 + gz - .25 * this.crouch); T0.set(s * .06, 1, -.14 - gz * .16 - .95 * this.crouch - sl * 1.3 + gy * .7).normalize();
+      const wr = J[38].copy(hand).addScaledVector(T0, LEN[2]); const el = knee(sh, wr, LEN[0], LEN[1], s * .75, .15, -1, J[39]);
+      D[o].subVectors(el, sh).normalize(); D[o + 1].subVectors(wr, el).normalize(); D[o + 2].copy(T0).negate(); D[o + 3].set(s * .16, .8 - .3 * this.crouch, -.58).normalize(); D[o + 4].set(s * .1, .7, -.7).normalize(); D[o + 5].set(s * .05, .55, -.84).normalize();
+      // air: spread, with the outer wing lagging through the stroke
+      const f = this.famp, ph = this.fph, up = max(0, cos(ph)) * f, tk = this.tuck, bk = this.brake, asy = s * this.bank;
+      let x = sh.x, y = sh.y, z = sh.z;
+      for (let i = 0; i < 6; i++) {
+        const el2 = [.2, .12, .05, .0, -.02, -.04][i] + this.load * [.0, .015, .03, .07, .13, .2][i] * .8 + bk * .16 + f * [.5, .66, .74, .78, .78, .78][i] * sin(ph - [0, .22, .45, .75, .95, 1.15][i]) + asy * .05 * i - tk * .06;
+        const sw = lerp([-.15, .42, .2, -.28, -.5, -.72][i], [-.75, .98, .12, -1.22, -1.38, -1.5][i], tk) + up * [-.12, .34, -.1, -.5, -.6, -.65][i] - asy * .05 + bk * [.0, .12, .12, .1, .1, .1][i];
+        T0.set(s * cos(el2) * cos(sw), sin(el2), cos(el2) * sin(sw)); nl(T1, D[o + i], T0, Aw); x += T1.x * LEN[i]; y += T1.y * LEN[i]; z += T1.z * LEN[i]; J[E + 1 + i].set(x, y, z);
+      }
+      // leg
+      const L = J[E + 7].set(s * .17, Hp.y - .04, Hp.z); [gz, gy] = this.gait(this.wph + q, duty, amp, .3); const hy = this.feet ? this.feet[w * 2 + 1] : 0;
+      const an = J[38].set(s * .26, gy + hy + .15 + gy * .3, Hp.z + .06 + gz), kn = knee(L, an, .76, 1.12, s * .3, .2, 1, J[39]);
+      nl(T1, D[20].subVectors(kn, L).normalize(), T0.set(s * .45, -.12 - bk * .5, -.88).normalize(), A); const K = J[20 + w * 3].copy(L).addScaledVector(T1, .76); nl(T1, D[21].subVectors(an, kn).normalize(), T0.set(s * .16, -.02 - bk * .5, -1).normalize(), A); const Ak = J[21 + w * 3].copy(K).addScaledVector(T1, 1.12); nl(T1, D[22].set(s * .08, -.32 - gy * 2, 1).normalize(), T0.set(s * .05, -.12, -1).normalize(), A); J[22 + w * 3].copy(Ak).addScaledVector(T1, .4);
+    }
+    // neck and head
+    const nb = J[26].set(0, S.y + .1 * Gd + by * .16, S.z + bz * .16); let np = nb; const hy = this.hy, bob = sin(this.wph * TAU * 2 + .6) * 3 * this.wamp;
+    const R = this.reach; let jx; if (R > .01) { const g = J[37].copy(this.goal); jx = knee(nb, g, NECK * 6 * .98, HEADL, 0, 1, .15, J[36]); D[12].subVectors(jx, nb).normalize(); D[13].subVectors(g, jx).normalize(); }
+    for (let i = 0; i <= 6; i++) {
+      const hd = i === 6, air = hd ? -3 : NA[i], gr = hd ? -13 : NG[i], st = hd ? -24 : NS[i], zz = hd ? 172 : NZ[i];
+      let e = lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7), st, this.stoop), zz, sl), air, A) * DEG + this.hp * (hd ? .5 : .12), yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
+      if (R > .01) { const src = hd ? D[13] : D[12]; if (!hd) { T2.copy(src); T2.y += (i - 2.5) * -.16; T2.normalize(); } else T2.copy(src); nl(T0, T0, T2, R); }
+      if (hd) { D[14].copy(T0); break; } np = J[27 + i].copy(np).addScaledVector(T0, NECK);
+    }
+    const ns = 1; // spine tube, tail to skull
+    this.sp ||= [V3(), V3(), Hp, V3(), S, nb, J[27], J[28], J[29], J[30], J[31], J[32]]; const b = T1.subVectors(S, Hp).normalize(); this.sp[0].copy(Hp).addScaledVector(b, -.5); this.sp[1].copy(Hp).addScaledVector(b, -.24); this.sp[3].addVectors(Hp, S).multiplyScalar(.5).addScaledVector(T2.set(0, -bz, by), .05);
+    this.f.tube(0, this.sp, [.01, .1, .2, .29, .3, .19, .13 + th, .105 + th * 1.3, .1 + th * 1.2, .1 + th * .6, .1, .1], [.01, .12, .24, .33, .34, .22, .15 + th, .12 + th * 1.3, .11 + th * 1.2, .11 + th * .6, .115, .13]);
+    for (let w = 0; w < 2; w++) { const E = w * 9 + 2; this.f.tube(1 + w, [J[E], J[E + 1], J[E + 2], J[E + 3]], [.17, .1, .07, .055], [.2, .1, .075, .055]); this.f.tube(3 + w, [J[E + 3], J[E + 4], J[E + 5], J[E + 6]], [.055, .042, .03, .008], [.06, .045, .03, .008]); J[36].copy(J[E + 7]).add(T0.set(w ? -.07 : .07, .2, .02)); this.f.tube(5 + w, [J[36], J[E + 7], J[20 + w * 3], J[21 + w * 3], J[22 + w * 3]], [.02, .15, .1, .05, .07], [.03, .2, .11, .055, .025]);
+      const h = J[E + 3]; T0.set(0, lerp(-.05, .02, A), .3); J[33].copy(h); J[34].copy(h).addScaledVector(T0, .6); J[35].copy(h).add(T0); this.f.tube(7 + w, [J[33], J[34], J[35]], [.06, .06, .01], [.045, .035, .01]); }
+    this.f.done(); this.membrane(Aw);
+    const h = this.head, fw = D[14]; h.position.copy(np); T1.set(cos(hy), 0, -sin(hy)); T1.addScaledVector(fw, -T1.dot(fw)).normalize(); T2.crossVectors(fw, T1); h.matrixAutoUpdate = false; h.matrix.set(T1.x, T2.x, fw.x, np.x, T1.y, T2.y, fw.y, np.y, T1.z, T2.z, fw.z, np.z, 0, 0, 0, 1); this.jaw.rotation.x = -.032 + this.jawA * .5; this.tip.copy(np).addScaledVector(fw, HEADL);
+  }
+  membrane(A) {
+    const J = this.J, P = this.wp, Q = this.wn, ss = [0, .12, .29, .57, .82, .95, 1], sp = 1 - this.tuck; T3.set(0, 0, 0);
+    for (let w = 0; w < 2; w++) {
+      const E = w * 9 + 2, s = w ? 1 : -1, ank = J[21 + w * 3], tip = J[E + 6], hip = J[E + 7], o0 = w * WS * WC;
+      for (let i = 0; i < WS; i++) {
+        const u = i / (WS - 1); let k = 0; while (k < 5 && ss[k + 1] < u) k++; const t = (u - ss[k]) / (ss[k + 1] - ss[k]), a = J[E + k], b = J[E + k + 1]; const lx = lerp(a.x, b.x, t), ly = lerp(a.y, b.y, t), lz = lerp(a.z, b.z, t);
+        const cc = sin(PI * Math.pow(u, .8)) * .78 * (.4 + .6 * sp), ax = lerp(ank.x, tip.x, u), ay = lerp(ank.y, tip.y, u), az = lerp(ank.z, tip.z, u) + cc; const gx = lx - s * (.04 + .08 * u), gy = ly - lerp(.2, .1, u), gz = lz - lerp(.34, -.1, smooth(.2, .7, u)); const g0 = 1 - smooth(0, .13, u);
+        const tx = lerp(lerp(gx, hip.x, g0 * .9), ax, A), ty = lerp(lerp(gy, hip.y, g0 * .8), ay, A), tz = lerp(lerp(gz, hip.z, g0 * .8), az, A), ch = abs(tz - lz) + .2;
+        for (let j = 0; j < WC; j++) { const r = j / (WC - 1), q = (o0 + i * WC + j) * 3, bl = A * (this.load * .06 * ch * sin(PI * Math.pow(r, .7)) + sin(this.tm * 17 + u * 14 + r * 3) * .018 * r * r * (1 + this.brake * 3)); P[q] = lerp(lx, tx, r); P[q + 1] = lerp(ly, ty, r) + bl; P[q + 2] = lerp(lz, tz, r); }
+      }
+      for (let i = 0; i < WS; i++) for (let j = 0; j < WC; j++) { const q = (o0 + i * WC + j) * 3, a = (o0 + min(i + 1, WS - 1) * WC + j) * 3, b = (o0 + max(i - 1, 0) * WC + j) * 3, c = (o0 + i * WC + min(j + 1, WC - 1)) * 3, d = (o0 + i * WC + max(j - 1, 0)) * 3; const x1 = P[a] - P[b], y1 = P[a + 1] - P[b + 1], z1 = P[a + 2] - P[b + 2], x2 = P[c] - P[d], y2 = P[c + 1] - P[d + 1], z2 = P[c + 2] - P[d + 2]; let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; const l = (w ? 1 : -1) / (hypot(nx, ny, nz) || 1); Q[q] = nx * l; Q[q + 1] = ny * l; Q[q + 2] = nz * l; }
+    }
+    this.wg.attributes.position.needsUpdate = this.wg.attributes.normal.needsUpdate = true;
+  }
+  // body centre position, heading, pitch up, bank right
+  put(p, yaw, pitch, bank, k) { this.k = k; this.g.scale.setScalar(k); const A = this.air; this.g.rotation.set(-pitch * A, yaw, bank * A); this.g.position.set(p.x, p.y - this.hs * k * (1 - A), p.z); }
+  tipWorld(o) { return o.copy(this.tip).applyMatrix4(this.g.matrixWorld); }
+  dispose() { scene.remove(this.g); this.f.geo.dispose(); this.wg.dispose(); this.headM.geometry.dispose(); this.jaw.geometry.dispose(); }
+}
+
+/* ───────── 10. The neighbours ───────── */
+const tubeRow = (z, y, rx, ry) => ({ z, y, rx, ry });
+const cshade = (top, bot, fn) => (t, u, a, s, k) => { k.copy(bot).lerp(top, smooth(-.45, .35, a)); fn && fn(t, u, a, s, k); };
+const spikes = (list, col, m = 6) => list.map(p => ({ pts: p, col, m, n: 7 }));
+const SPEC = {
+  rex: { len: 12, sp: [tubeRow(-6.3, 3.0, .02, .02), tubeRow(-4.8, 3.1, .2, .26), tubeRow(-3.2, 3.2, .38, .5), tubeRow(-1.5, 3.3, .58, .8), tubeRow(-.2, 3.3, .62, .92), tubeRow(1.2, 3.25, .7, .98), tubeRow(2.2, 3.5, .52, .74), tubeRow(2.95, 3.95, .38, .56), tubeRow(3.55, 4.25, .32, .46)], tail: 4, neck: 6, piv: [2, 3.5],
+    legs: [{ x: .52, y: 3.05, z: -.35, l: [1.2, 1.25, .75], r: [.5, .74, .24, .16, .19], fz: .25, ph: 0 }], arms: [.42, 2.65, 1.75, .55], stride: 1, head: [3.55, 4.25], bite: 4.6,
+    col: cshade(C3('#54453d'), C3('#b39a80'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#2b211f'), smooth(.35, .85, sin(u * 44 + a * 1.2)) * smooth(.0, .6, a) * .8); }),
+    skull: () => { const t = C3('#5a4238'), b = C3('#a88f76'), c = (u, a, s, k) => k.copy(b).lerp(t, smooth(-.5, .1, a)).lerp(C3('#7e3526'), smooth(.6, .95, a) * smooth(.15, .4, u) * (1 - smooth(.6, .8, u)) * .6); const teeth = []; for (let i = 0; i < 9; i++) for (const s of [-1, 1]) teeth.push([[s * (.235 - i * .012), -.12, .42 + i * .095, .022], [s * (.235 - i * .012), -.195 - (i % 3) * .02, .43 + i * .095, .004]]); return [bake([{ pts: [[0, .02, -.35, .24, .3], [0, .08, 0, .36, .38], [0, .1, .3, .36, .37], [0, .06, .75, .25, .3], [0, .02, 1.2, .2, .25], [0, -.04, 1.42, .06, .08]], n: 18, m: 12, col: c }, { at: [.24, .38, .3], r: [.07, .1, .2], col: C3('#6b2f22') }, { at: [-.24, .38, .3], r: [.07, .1, .2], col: C3('#6b2f22') }, ...eye(.29, .27, .34, .055, '#e0a020'), ...spikes(teeth, C3('#efe6cf'), 5)]), bake([{ pts: [[0, 0, 0, .28, .14], [0, -.05, .4, .24, .13], [0, -.03, .9, .16, .1], [0, 0, 1.28, .04, .05]], n: 12, m: 10, col: b }])]; }, jaw: [0, -.17, .1] },
+  toro: { len: 7.5, sp: [tubeRow(-3.3, 1.35, .02, .02), tubeRow(-2.3, 1.65, .18, .22), tubeRow(-1.4, 1.95, .5, .6), tubeRow(-.3, 2.05, .82, .9), tubeRow(.9, 1.95, .8, .86), tubeRow(1.7, 1.85, .5, .56), tubeRow(2.15, 1.85, .34, .4)], tail: 3, neck: 5, piv: [1.5, 1.85],
+    legs: [{ x: .52, y: 1.75, z: -1.2, l: [.82, .72, .3], r: [.36, .46, .2, .15, .19], fz: .05, ph: 0 }, { x: .52, y: 1.35, z: 1.05, l: [.62, .58, .18], r: [.28, .32, .16, .13, .16], fz: .05, ph: .55, fore: 1 }], stride: .8, head: [2.15, 1.85], bite: 3.6,
+    col: cshade(C3('#7a6547'), C3('#c4b08a'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#4c3f35'), smooth(.4, .9, sin(u * 30 + s * 2)) * smooth(.2, .8, a) * .6); }),
+    skull: () => { const t = C3('#84694a'), h = C3('#e8dcc0'), hd = C3('#6b5a48'); const horn = p => ({ pts: p, m: 7, n: 9, col: (u, a, s, k) => k.copy(h).lerp(hd, smooth(.55, 1, u)) }); return [bake([{ pts: [[0, 0, -.2, .3, .3], [0, 0, .2, .34, .36], [0, -.08, .7, .24, .3], [0, -.16, 1.1, .12, .2], [0, -.26, 1.3, .03, .06]], n: 14, m: 10, col: (u, a, s, k) => k.copy(t).lerp(hd, smooth(.75, .9, u)) }, { at: [0, .75, -.62], rot: [-.62, 0, 0], r: [1.0, 1.12, .1], m: 18, n: 12, col: (x, y, z, k) => { const e = min(hypot(abs(x) - .45, y - .25), 1); k.copy(t).lerp(C3('#e0cb9e'), .65).lerp(C3('#d0502f'), 1 - smooth(.3, .42, e)).lerp(C3('#241c28'), 1 - smooth(.14, .22, e)).lerp(C3('#5d3f45'), smooth(.78, .95, hypot(x, y))); } }, horn([[.24, .28, .3, .11], [.36, .62, .62, .075], [.4, .78, 1.12, .01]]), horn([[-.24, .28, .3, .11], [-.36, .62, .62, .075], [-.4, .78, 1.12, .01]]), horn([[0, .14, .86, .08], [0, .36, .98, .015]]), ...eye(.31, .14, .36, .045, '#8a5a20')]), null]; } },
+  alamo: { len: 26, sp: [tubeRow(-13, 2.2, .03, .03), tubeRow(-9.5, 3.0, .2, .22), tubeRow(-6, 4.0, .45, .52), tubeRow(-3.2, 4.8, 1.0, 1.15), tubeRow(-.6, 5.0, 1.55, 1.75), tubeRow(2, 5.3, 1.5, 1.7), tubeRow(3.8, 6.2, .85, 1.05), tubeRow(5.4, 7.7, .52, .64), tubeRow(7.0, 9.3, .4, .48), tubeRow(8.6, 10.6, .33, .38), tubeRow(9.9, 11.3, .28, .3)], tail: 4, neck: 6, piv: [3, 5.8],
+    legs: [{ x: .95, y: 4.3, z: -2.7, l: [2.1, 1.75, .5], r: [.72, .85, .44, .36, .46], fz: 0, ph: 0 }, { x: 1.0, y: 4.4, z: 2.1, l: [2.1, 1.85, .5], r: [.6, .7, .4, .33, .4], fz: 0, ph: .5, fore: 1 }], stride: 1.5, head: [9.9, 11.3], bite: 6,
+    col: cshade(C3('#6f6a68'), C3('#bdb09c'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#474350'), smooth(.45, .95, sin(u * 40 + a * 2)) * smooth(.1, .7, a) * .6).lerp(C3('#a5563f'), smooth(.93, 1, u) * smooth(0, .8, a) * .7); }),
+    skull: () => { const t = C3('#7a6e68'), b = C3('#c4b8a4'); return [bake([{ pts: [[0, 0, -.3, .22, .24], [0, .05, .1, .25, .28], [0, -.03, .55, .2, .2], [0, -.1, .95, .17, .13], [0, -.13, 1.1, .05, .05]], n: 14, m: 10, col: (u, a, s, k) => k.copy(b).lerp(t, smooth(-.3, .3, a)) }, ...eye(.22, .1, .2, .04, '#6b4a20')]), null]; } },
+  croc: { len: 4.4, float: .4, pitch: 0, sp: [tubeRow(-2.3, .2, .01, .03), tubeRow(-1.7, .26, .035, .13), tubeRow(-1.1, .3, .1, .17), tubeRow(-.5, .33, .24, .2), tubeRow(.1, .34, .32, .2), tubeRow(.65, .33, .27, .19), tubeRow(1.05, .34, .19, .16), tubeRow(1.3, .36, .17, .14)], tail: 3, neck: 6, piv: [.8, .33],
+    legs: [{ x: .24, y: .3, z: -.5, l: [.26, .26, .08], r: [.09, .1, .055, .04, .055], fz: .06, ph: 0, sp: 1.75 }, { x: .23, y: .29, z: .62, l: [.2, .2, .06], r: [.07, .08, .045, .035, .05], fz: .04, ph: .5, fore: 1, sp: 1.75 }], stride: .5, head: [1.3, .36], bite: 1.6,
+    col: cshade(C3('#4a4a33'), C3('#a99f78'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#26281c'), smooth(.3, .8, sin(u * 46)) * smooth(-.1, .5, a) * .75).lerp(C3('#6b6a48'), smooth(.8, 1, a) * smooth(.2, .9, sin(u * 120)) * .6); }),
+    skull: () => { const t = C3('#4d4d36'), b = C3('#b0a680'), teeth = []; for (let i = 0; i < 8; i++) for (const s of [-1, 1]) teeth.push([[s * (.125 - i * .008), -.03, .2 + i * .075, .011], [s * (.128 - i * .008), -.085, .2 + i * .075, .003]]); return [bake([{ pts: [[0, 0, -.18, .16, .12], [0, .02, 0, .18, .11], [0, .01, .2, .14, .075], [0, -.005, .5, .1, .05], [0, 0, .78, .09, .055], [0, -.01, .88, .03, .03]], n: 20, m: 10, col: (u, a, s, k) => k.copy(b).lerp(t, smooth(-.5, 0, a)).lerp(C3('#2b2c1f'), smooth(.4, .9, sin(u * 40)) * smooth(0, .6, a) * .4) }, { at: [0, .055, .8], r: [.05, .03, .05], col: C3('#3c3c2a') }, ...eye(.085, .115, .08, .032, '#c9a52a'), ...spikes(teeth, C3('#efe6cf'), 4)]), bake([{ pts: [[0, 0, -.05, .16, .05], [0, -.01, .25, .12, .04], [0, 0, .6, .085, .032], [0, 0, .84, .03, .02]], n: 12, m: 8, col: b }])]; }, jaw: [0, -.06, -.02] },
+  troo: { len: 2.2, sp: [tubeRow(-1.25, .82, .1, .012), tubeRow(-.8, .8, .07, .04), tubeRow(-.35, .8, .07, .08), tubeRow(0, .8, .12, .16), tubeRow(.32, .84, .12, .16), tubeRow(.5, .98, .06, .08), tubeRow(.6, 1.16, .05, .06), tubeRow(.68, 1.28, .05, .055)], tail: 3, neck: 4, piv: [.36, .88],
+    legs: [{ x: .1, y: .74, z: -.02, l: [.3, .36, .24], r: [.08, .11, .035, .022, .03], fz: .06, ph: 0 }], arms: [.1, .78, .34, .24, 1], stride: .42, head: [.68, 1.28], bite: 1.5,
+    col: cshade(C3('#3f4a5a'), C3('#d8cbb0'), (t, u, a, s, k) => { if (t === 0 && u < .45) k.lerp(C3('#c4703a'), smooth(.3, .8, sin(u * 40)) * .8); }),
+    skull: () => [bake([{ pts: [[0, 0, -.06, .04, .05], [0, .01, .02, .055, .06], [0, 0, .12, .035, .04], [0, -.015, .25, .008, .012]], n: 10, m: 8, col: (u, a, s, k) => k.copy(C3('#46505e')).lerp(C3('#e0d3b8'), smooth(.1, -.4, a)) }, ...eye(.045, .02, .06, .022, '#f0c040')]), null] },
+};
+class Dino {
+  constructor(kind, k = 1) {
+    const c = this.c = SPEC[kind]; this.kind = kind; this.k = k; const L = this.L = c.legs.length; this.g = new THREE.Group(); this.g.rotation.order = 'YXZ'; this.g.scale.setScalar(k);
+    const defs = [[c.sp.length * 4, kind === 'troo' ? 8 : 14]]; for (let i = 0; i < L * 2; i++) defs.push([13, 8]); if (c.arms) defs.push([7, 6], [7, 6]); this.f = new Flesh(defs, c.col); this.mesh = new THREE.Mesh(this.f.geo, skinMat); c.geo ||= c.skull(); this.head = new THREE.Group(); this.head.matrixAutoUpdate = false; this.head.add(new THREE.Mesh(c.geo[0], skinMat)); if (c.geo[1]) { this.jaw = new THREE.Mesh(c.geo[1], skinMat); this.jaw.position.set(...c.jaw); this.head.add(this.jaw); }
+    this.g.add(this.mesh, this.head); this.g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; } }); scene.add(this.g);
+    this.P = c.sp.map(() => V3()); this.J = Array.from({ length: 6 }, () => V3()); this.pos = V3(); this.yaw = rand(TAU); this.v = 0; this.wph = rand(); this.tm = rand(20); this.np = 0; this.ny = 0; this.jawA = 0; this.dead = 0; this.vis = true; this.far = 0; this.rx = c.sp.map(q => q.rx); this.ry = c.sp.map(q => q.ry);
+  }
+  pose(dt) {
+    const c = this.c, P = this.P, k = this.k, sp = this.v / k; this.tm += dt; const T = 1.5 * sqrt(c.stride) / (.6 + .3 * sp / c.stride), duty = lerp(.68, .5, smooth(1, 5 * c.stride, sp)), am = smooth(.02, .4, sp), amp = sp * T * duty * am; this.wph += dt / T * am;
+    const wv = this.wph * TAU, bob = am * sin(wv * 2) * .03 * c.stride, wv2 = this.tm * .6, D = this.dead;
+    c.sp.forEach((q, i) => { let x = 0, y = q.y + bob, z = q.z; if (i < c.tail) { const f = (c.tail - i) / c.tail; x = sin(wv - (c.tail - i) * .7) * f * f * .09 * c.len * (.15 * am + .1) + sin(wv2 - i) * f * .012 * c.len; y += sin(wv * 2 - i) * f * .015 * c.len * am - D * f * q.y * .6; }
+      if (i >= c.neck) { const n = c.sp.length - c.neck, f = (i - c.neck + 1) / n, a = this.np * (.45 + .55 * f), b = this.ny * f, dz = z - c.piv[0], dy = q.y - c.piv[1]; y = c.piv[1] + dy * cos(a) + dz * sin(a) + bob * 1.4; const zz = dz * cos(a) - dy * sin(a); z = c.piv[0] + zz * cos(b); x = zz * sin(b); }
+      P[i].set(x, y, z); });
+    this.f.tube(0, P, this.rx, this.ry);
+    let t = 1; const [j0, j1, j2, j3, j4, j5] = this.J;
+    for (const l of c.legs) for (let s = -1, w = 0; w < 2; w++, s = 1) {
+      j0.set(s * l.x, l.y + bob, l.z); let ph = this.wph + l.ph + w * .5; ph -= floor(ph); let gz, gy = 0; if (ph < duty) gz = (.5 - ph / duty) * amp; else { const q = (ph - duty) / (1 - duty), e = q * q * (3 - 2 * q); gz = (e - .5) * amp; gy = sin(q * PI) * .24 * c.stride * am; }
+      if (D) { gz = l.fore ? .5 : -.4; gy = l.y * .1 * D; }
+      const f = l.r[4]; j3.set(s * l.x * (l.sp || .82), gy + f * .5, l.z + l.fz + gz); j2.set(j3.x, j3.y + l.l[2] * (.96 - gy * .2), j3.z - l.l[2] * (l.fore ? .1 : .45) - gy * .5); knee(j0, j2, l.l[0], l.l[1], 0, .1, l.fore ? -1 : 1, j1); j4.set(j3.x, max(j3.y - f * .3, .02), j3.z + f * 1.5);
+      this.f.tube(t++, [j0, j1, j2, j3, j4], [l.r[0], l.r[2] * 1.15, l.r[3], l.r[4] * .9, l.r[4] * .5], [l.r[1], l.r[2] * 1.3, l.r[3], l.r[4], l.r[4] * .25]);
+    }
+    if (c.arms) { const [x, y, z, L2, fe] = c.arms; for (const s of [-1, 1]) { j0.set(s * x, y, z); j1.set(s * (x + L2 * .35), y - L2 * .55, z + L2 * (.1 + sin(this.tm + s) * .05)); j2.set(s * (x + L2 * .2), y - L2 * .7, z + L2 * .75); this.f.tube(t++, [j0, j1, j2], fe ? [.03, .025, .012] : [L2 * .22, L2 * .15, L2 * .05], fe > 1 ? [.045, .08, .006] : fe ? [.05, .09, .04] : [L2 * .24, L2 * .15, L2 * .05]); } }
+    this.f.done();
+    const n = P.length, a = P[n - 2], b = P[n - 1]; T0.subVectors(b, a).normalize(); const pitch = (c.pitch !== undefined ? c.pitch : c === SPEC.alamo ? -.5 : c === SPEC.toro ? -.32 : -.28) + this.np * .6, yw = atan2(T0.x, T0.z) + this.ny * .2; T0.set(sin(yw) * cos(pitch), sin(pitch), cos(yw) * cos(pitch)); T1.set(cos(yw), 0, -sin(yw)); T2.crossVectors(T0, T1); this.head.matrix.set(T1.x, T2.x, T0.x, b.x, T1.y, T2.y, T0.y, b.y, T1.z, T2.z, T0.z, b.z, 0, 0, 0, 1); if (this.jaw) this.jaw.rotation.x = .04 + this.jawA * .55;
+    this.f.geo.boundingSphere ||= new THREE.Sphere(V3(0, c.sp[c.tail].y, 0), c.len * .7);
+  }
+  // stand on the ground at pos, tilted to the slope for four-legged animals
+  step(dt) {
+    const p = this.pos, d = hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z); this.d = d; p.y = max(heightAt(p.x, p.z), -(this.c.float ? this.c.float + (this.sink || 0) : this.c.legs[0].y * .4) * this.k); const f = 1.6 * this.k * this.c.stride, sx = sin(this.yaw), cz = cos(this.yaw), h1 = heightAt(p.x + sx * f, p.z + cz * f), h0 = heightAt(p.x - sx * f, p.z - cz * f);
+    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25), 3, dt); this.g.rotation.set(-this.tilt, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
+    const vis = d < 2400 && !this.gone; this.g.visible = vis; if (!vis) return; this.acc = (this.acc || 0) + dt; box.min.set(p.x - this.c.len * this.k, p.y - 2, p.z - this.c.len * this.k); box.max.set(p.x + this.c.len * this.k, p.y + this.c.len * this.k, p.z + this.c.len * this.k);
+    if ((frustum.intersectsBox(box) || !this.posed) && (this.dead < 1 || !this.posed || d < 40) && this.acc >= (d < 160 ? 0 : d < 500 ? .05 : .15)) { this.pose(this.acc); this.acc = 0; this.posed = 1; } else if (this.acc > .3) { this.wph += this.acc * .5; this.acc = 0; }
+  }
+  walk(dt, tx, tz, speed, turn = 1) { const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
+  headWorld(o) { return o.setFromMatrixPosition(this.head.matrixWorld); }
+}
+/* small animals, fixed shape */
+const small = (() => { const ex = (c, y, z, r) => eye(c, y, z, r, '#1a1210'); const fur = C3('#7a5d45'), fb = C3('#c9b195'), lz = C3('#6d7d3a'), lb = C3('#d9c98a'), sh = C3('#5c5136'), ss = C3('#8a7c48'), fs = C3('#58717a'), fw = C3('#cfd6cc');
+  const S = {
+    mammal: bake([{ pts: [[0, .07, -.3, .006], [0, .07, -.16, .012], [0, .1, -.1, .05, .06], [0, .11, .02, .058, .066], [0, .12, .11, .04, .046], [0, .1, .19, .006]], n: 16, m: 8, col: (u, a, s, k) => k.copy(fb).lerp(fur, smooth(-.4, .2, a)) }, { at: [.03, .165, .1], r: [.018, .025, .012], col: fb }, { at: [-.03, .165, .1], r: [.018, .025, .012], col: fb }, ...ex(.032, .13, .14, .009), ...spikes([[[.04, .08, .06, .014], [.045, 0, .08, .008]], [[-.04, .08, .06, .014], [-.045, 0, .08, .008]], [[.045, .08, -.08, .02], [.05, 0, -.06, .009]], [[-.045, .08, -.08, .02], [-.05, 0, -.06, .009]]], fur, 5)]),
+    lizard: bake([{ pts: [[0, .03, -.48, .004], [0, .035, -.28, .018], [0, .06, -.12, .045, .035], [0, .065, .04, .05, .038], [0, .07, .14, .03, .026], [0, .075, .21, .034, .024], [0, .065, .29, .008]], n: 20, m: 8, col: (u, a, s, k) => k.copy(lb).lerp(lz, smooth(-.3, .2, a)).lerp(C3('#3a3420'), smooth(.4, .8, sin(u * 60)) * smooth(0, .5, a) * .7) }, ...ex(.03, .09, .22, .008), ...spikes([[[.04, .06, .08, .013], [.1, .05, .1, .01], [.12, 0, .13, .006]], [[-.04, .06, .08, .013], [-.1, .05, .1, .01], [-.12, 0, .13, .006]], [[.04, .06, -.1, .015], [.1, .05, -.1, .011], [.13, 0, -.07, .006]], [[-.04, .06, -.1, .015], [-.1, .05, -.1, .011], [-.13, 0, -.07, .006]]], lz, 5)]),
+    turtle: bake([{ at: [0, .1, 0], r: [.2, .11, .25], m: 14, n: 8, col: (x, y, z, k) => k.copy(ss).lerp(sh, smooth(-.1, .3, y)).lerp(ss, smooth(.8, 1, abs(sin(x * 7) * cos(z * 7)))) }, { pts: [[0, .08, .2, .035], [0, .1, .3, .04], [0, .09, .37, .01]], col: ss, m: 7 }, ...ex(.034, .115, .32, .008), ...spikes([[[.14, .06, .14, .035], [.24, 0, .18, .015]], [[-.14, .06, .14, .035], [-.24, 0, .18, .015]], [[.14, .06, -.14, .035], [.22, 0, -.18, .015]], [[-.14, .06, -.14, .035], [-.22, 0, -.18, .015]]], ss, 5)]),
+    fish: bake([{ pts: [[0, 0, -.42, .006, .1], [0, 0, -.34, .01, .035], [0, 0, -.1, .045, .075], [0, 0, .12, .052, .08], [0, 0, .28, .03, .04], [0, 0, .42, .008]], n: 18, m: 9, col: (u, a, s, k) => k.copy(fw).lerp(fs, smooth(-.3, .3, a)) }, { at: [0, .08, -.16], r: [.005, .05, .06], col: fs }, ...ex(.034, .02, .27, .01)]),
+    crab: bake([{ at: [0, .05, 0], r: [.1, .04, .075], col: C3('#a8543a'), m: 10, n: 6 }, ...ex(.03, .1, .06, .012), ...spikes([-1, 1].flatMap(s => [0, 1, 2].map(i => [[s * .08, .05, -.04 + i * .035, .012], [s * .15, .07, -.06 + i * .05, .01], [s * .19, 0, -.08 + i * .07, .004]]).concat([[[s * .07, .05, .06, .014], [s * .11, .05, .12, .016], [s * .06, .05, .17, .02]]])), C3('#b8623f'), 5)]) }; return S; })();
+await progress(.97, 'Waking the animals');

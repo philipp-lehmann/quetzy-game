@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quetzalcoatlus survival</title>
+<meta name="description" content="An open world survival game: live as Quetzalcoatlus in a Late Cretaceous river valley.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Anybody";src:url(__ANYBODY__) format("woff2");font-weight:100 900;font-stretch:50% 150%}
+@font-face{font-family:"Instrument Sans";src:url(__INSTRUMENT__) format("woff2");font-weight:400 700}
+/* One family with a width axis: letters fold and spread like the wing. Colours come from the valley: plum mudstone, bone sand, crest red, lake teal, ochre. */
+:root{color-scheme:dark;--plum:#2b1d2f;--plum2:#3d2a41;--bone:#f8f1e3;--dim:#d9cbc6;--crest:#ff5b3a;--lake:#7fd0c4;--ochre:#f0b03f;--ui:"Anybody","Arial Narrow",sans-serif;--text:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--plum);color:var(--bone);font:500 15px/1.45 var(--text);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:600 16px/1 var(--ui);color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 18px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+h2{font:800 34px/1.05 var(--ui);font-stretch:130%;margin:0 0 14px}
+kbd{font:700 13px/1 var(--ui);background:var(--bone);color:var(--plum);border-radius:4px;padding:4px 7px;display:inline-block;min-width:24px;text-align:center}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Game view"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,44px);background:linear-gradient(#2b1d2f66,#2b1d2f00 34%,#2b1d2f00 52%,#2b1d2fcc);transition:background 1s}
+#title.load{background:var(--plum)}
+#title h1{margin:0;font:800 min(6.75vw,118px)/.95 var(--ui);font-stretch:150%;letter-spacing:-.01em;white-space:nowrap;width:max-content;animation:spread 1.8s cubic-bezier(.2,.8,.2,1)}
+@keyframes spread{from{font-stretch:50%}}
+#title .span{display:flex;align-items:center;gap:10px;width:100%;font:500 14px/1 var(--ui);margin-top:10px}
+#title .span::before,#title .span::after{content:"";flex:1;height:7px;border:solid var(--bone);border-width:0 0 1.5px 1.5px}
+#title .span::after{border-width:0 1.5px 1.5px 0}
+#title header{width:max-content;max-width:100%}
+#best{margin-top:12px;text-align:center;font:700 16px/1.25 var(--ui)}#best i{display:block;height:9px;margin:0 auto 7px;border:solid var(--crest);border-width:0 3px 4px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}#best small{display:block;font:500 14px/1.35 var(--text)}
+#title footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+#title p{margin:0 0 18px;max-width:46ch;font-size:17px;text-shadow:0 1px 10px #2b1d2f}
+#title .go{display:flex;flex-wrap:wrap;gap:12px}
+.main{background:var(--crest);color:#240b08;border-radius:3px;font-weight:800;font-stretch:115%;min-height:52px;padding:0 26px}
+.main:hover{background:#ff7657}
+.quiet{background:#2b1d2fcc;border-radius:3px;min-height:52px}
+.quiet:hover{background:var(--plum2)}
+#keys,#padkeys{display:grid;grid-template-columns:auto auto;gap:7px 12px;margin:0;font:500 14px/1.2 var(--text);background:#2b1d2fb8;padding:16px 18px;border-radius:3px}
+#title dt{text-align:right;white-space:nowrap}#title dd{margin:0}
+#padkeys,.pad #keys{display:none}.pad #padkeys{display:grid}
+#bar{width:min(420px,70vw);height:8px;background:var(--plum2);margin:14px 0 8px}
+#bar i{display:block;height:100%;width:3%;background:var(--crest);transition:width .25s}
+@media(max-width:760px){#title footer{grid-template-columns:1fr}#title dl{display:none!important}#title h1{font-size:6.9vw}}
+@media(pointer:coarse){#title dl{display:none!important}}
+</style>
+<section id="title" class="load">
+  <header><h1>Quetzalcoatlus</h1><div class="span">Science: about 10.5 m</div><div id="best"><i></i><span></span></div></header>
+  <footer>
+    <div>
+      <p id="pitch">You hatch small in a Late Cretaceous river valley, 69 million years ago. Stalk, drink, ride the warm air, outlive the tyrannosaurs, and grow into the largest animal that ever flew.</p>
+      <div id="loading"><div id="bar"><i></i></div><span id="loadmsg">Laying down the valley</span></div>
+      <div class="go" id="go" hidden><button class="main" id="b-cont" hidden>Continue this life</button><button class="main" id="b-new">Begin a life</button><button class="quiet" id="b-how">How to survive</button></div>
+    </div>
+    <dl id="keys">
+      <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk, or pitch and bank in the air</dd>
+      <dt><kbd>Space</kbd></dt><dd>Crouch and vault, then hold to flap</dd>
+      <dt><kbd>Shift</kbd></dt><dd>Run, or tuck the wings and dive</dd>
+      <dt><kbd>C</kbd></dt><dd>Stalk with the head low</dd>
+      <dt>Click or <kbd>F</kbd></dt><dd>Strike with the beak</dd>
+      <dt><kbd>E</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
+      <dt>Hold <kbd>Q</kbd></dt><dd>Call: attract, scare, celebrate</dd>
+      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>P</kbd></dt><dd>Map, field notes, photo mode</dd>
+    </dl>
+    <dl id="padkeys">
+      <dt><kbd>Left stick</kbd></dt><dd>Walk, gently to stalk. Bank and pitch in the air</dd>
+      <dt><kbd>Right stick</kbd></dt><dd>Look around. Click for photo mode</dd>
+      <dt><kbd data-a="flap">A</kbd></dt><dd>Crouch and vault, then hold to flap</dd>
+      <dt><kbd data-a="run">RT</kbd></dt><dd>Run, or tuck the wings and dive</dd>
+      <dt><kbd data-a="strike">X</kbd></dt><dd>Strike with the beak</dd>
+      <dt><kbd data-a="act">B</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
+      <dt>Hold <kbd data-a="call">LT</kbd></dt><dd>Call: attract, scare, celebrate</dd>
+      <dt><kbd data-a="map">View</kbd> <kbd data-a="notes">Y</kbd> <kbd data-a="pause">Menu</kbd></dt><dd>Map, field notes, pause</dd>
+    </dl>
+  </footer>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;font-family:var(--ui);text-shadow:0 1px 6px #1a0f1ccc,0 0 2px #1a0f1c99;transition:opacity .4s}
+#hud.off{opacity:0}
+#goal{position:absolute;left:22px;top:20px;width:min(330px,42vw)}
+#goal b{display:block;font:700 19px/1.15 var(--ui);font-stretch:112%}
+#goal span{display:block;margin-top:5px;font:500 14px/1.4 var(--text)}
+#sky{position:absolute;right:22px;top:20px;text-align:right;font:600 15px/1.35 var(--ui)}
+#sky .menu{pointer-events:auto;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+#sky .menu button{min-height:36px;padding:0 11px;font-size:14px;background:#2b1d2f99;border-radius:3px}
+#sky .menu button:hover{background:var(--plum2)}
+#wind{display:inline-block;font:700 21px/1 system-ui,sans-serif;vertical-align:-2px}
+#compass{position:absolute;top:18px;left:50%;width:min(420px,34vw);height:44px;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000);mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000)}
+#vit{position:absolute;left:22px;bottom:22px;display:grid;grid-template-columns:auto 170px;gap:7px 10px;align-items:center;font:600 14px/1 var(--ui)}
+#vit i{height:9px;background:#1a0f1c88;display:block}#vit i u{display:block;height:100%;width:100%;transform-origin:0 50%}
+#v-h{background:var(--crest)}#v-f{background:var(--ochre)}#v-w{background:var(--lake)}
+#vit .low{animation:low .8s infinite alternate}@keyframes low{to{opacity:.35}}
+#vit small{grid-column:1/3;font:500 14px/1.3 var(--text)}
+#mid{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(440px,56vw);text-align:center}
+#stam{height:5px;background:#1a0f1c77;position:relative}#stam i{position:absolute;inset:0;background:var(--bone);transform-origin:50% 50%}
+#stam.tired i{background:var(--crest)}
+#ask{min-height:30px;margin-bottom:12px;font:600 16px/1.35 var(--ui)}
+#say{position:absolute;left:50%;top:24%;transform:translateX(-50%);width:min(620px,86vw);text-align:center;font:700 clamp(20px,3vw,30px)/1.2 var(--ui);font-stretch:115%;opacity:0;transition:opacity .5s}
+#say small{display:block;font:500 16px/1.45 var(--text);margin-top:6px}
+#say.on{opacity:1}
+#air{position:absolute;right:22px;bottom:22px;display:grid;grid-template-columns:auto 12px;gap:0 14px;text-align:right;transition:opacity .4s}
+#air div{font:700 26px/1.1 var(--ui);font-stretch:110%;font-variant-numeric:tabular-nums}#air div small{font:500 14px/1 var(--text);margin-left:4px}
+#vario{grid-column:2;grid-row:1/4;background:#1a0f1c77;position:relative;height:104px}
+#vario i{position:absolute;left:0;right:0;top:50%;height:0;background:var(--lake)}
+#vario::after{content:"";position:absolute;left:-5px;right:-5px;top:50%;height:2px;margin-top:-1px;background:var(--bone)}
+#tag{position:absolute;left:0;top:0;font:600 14px/1.2 var(--ui);white-space:nowrap;transform:translate(-50%,-100%);will-change:transform}
+#tag::after{content:"";display:block;width:1.5px;height:16px;background:currentColor;margin:3px auto 0}
+#tag.warn{color:var(--ochre)}#tag.bad{color:var(--crest)}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 160px 30px var(--crest);opacity:0}
+#threat{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;transition:opacity .3s}
+#threat i{position:absolute;left:-15px;top:calc(-1*min(36vh,300px));border:15px solid transparent;border-bottom:24px solid var(--crest);border-top:0}
+#dance{position:absolute;left:50%;top:58%;transform:translateX(-50%);display:flex;gap:10px}
+#dance b{width:52px;height:52px;display:grid;place-items:center;background:#2b1d2fcc;border-radius:3px;font:800 20px/1 var(--ui)}
+#calls{position:absolute;left:50%;top:60%;transform:translateX(-50%);display:flex;gap:10px}#calls b{background:#2b1d2fdd;border-radius:3px;padding:14px 18px;font:700 17px/1 var(--ui);white-space:nowrap}#calls b:nth-child(2){transform:translateY(-34px)}
+#dance b.y{background:var(--crest);color:#240b08}#dance b.n{opacity:.4}
+@media(max-width:760px){#compass{display:none}#vit{grid-template-columns:auto 92px;left:14px;bottom:14px;font-size:13px}#goal{left:14px;top:12px;width:52vw}#goal b{font-size:16px}#sky{right:14px;top:12px;font-size:14px}#air{right:14px;bottom:14px}#air div{font-size:19px}#mid{width:36vw}}
+@media(max-width:560px){#goal{top:104px;width:74vw}#say{top:30%}#calls{top:36%;gap:6px}#calls b{padding:12px 10px;font-size:15px}}
+#touch{position:absolute;inset:0;display:none}
+#touch button{position:absolute;pointer-events:auto;width:68px;height:68px;padding:0;border-radius:50%;background:#2b1d2faa;font-size:14px;touch-action:none}
+#touch button.on{background:var(--crest)}
+#stick{position:absolute;pointer-events:auto;left:18px;bottom:112px;width:128px;height:128px;border-radius:50%;background:#2b1d2f66;touch-action:none}
+#stick i{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:var(--bone);opacity:.8}
+.touch #touch{display:block}.touch #air{bottom:376px}.touch #mid{bottom:14px}
+.pad #touch{display:none}.pad #air{bottom:22px}.pad #view{cursor:none}.pad :is(button,input,select):focus{outline:3px solid var(--ochre);outline-offset:3px}
+.for-pad,.pad .for-keys{display:none}.pad .for-pad{display:inline}
+</style>
+<section id="hud" class="off" aria-hidden="true">
+  <div id="hurt"></div>
+  <div id="goal"><b></b><span></span></div>
+  <canvas id="compass"></canvas>
+  <div id="sky"><div id="clock"></div><div>Wind <span id="wind">↑</span> <span id="windv"></span></div>
+    <div class="menu"><button id="b-map">Map</button><button id="b-notes">Notes</button><button id="b-pause">Pause</button></div></div>
+  <div id="say"></div>
+  <div id="tag" hidden></div>
+  <div id="threat"><i></i></div>
+  <div id="dance" hidden></div>
+  <div id="calls" hidden><b>← <span>Scare</span></b><b>↑ <span>Attract</span></b><b>→ <span>Celebrate</span></b></div>
+  <div id="vit"><span>Health</span><i><u id="v-h"></u></i><span>Food</span><i><u id="v-f"></u></i><span>Water</span><i><u id="v-w"></u></i><small id="size"></small></div>
+  <div id="mid"><div id="ask"></div><div id="stam"><i></i></div></div>
+  <div id="air"><div id="a-c"></div><div id="vario"><i></i></div><div id="a-s"></div><div id="a-h"></div></div>
+  <div id="touch"><div id="stick"><i></i></div>
+    <button data-k="Space" style="right:18px;bottom:112px;width:84px;height:84px">Flap</button><button data-k="KeyF" style="right:112px;bottom:112px">Strike</button><button data-k="KeyE" style="right:18px;bottom:208px">Act</button><button data-k="ShiftLeft" style="right:96px;bottom:196px">Tuck</button><button data-k="KeyQ" style="right:18px;bottom:288px">Call</button></div>
+</section>
+
+<style>
+.panel{position:fixed;inset:0;background:#2b1d2ff2;overflow:auto;padding:clamp(16px,4vw,48px);display:grid;align-content:safe center;justify-content:center}
+.panel>div{width:min(980px,calc(100vw - 32px))}
+.panel .x{float:right;background:var(--plum2);border-radius:3px}
+.panel p{max-width:64ch;font-size:16px;margin:0 0 14px}
+.panel a{color:var(--lake)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#map canvas{display:block;width:min(100%,calc(100vh - 170px));aspect-ratio:1;margin:0 auto;background:var(--plum)}
+#map p{text-align:center;margin:12px auto 0}
+#notes ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:26px 30px}
+#notes li b{font:700 19px/1.15 var(--ui);font-stretch:112%;display:block;margin-bottom:6px}
+#notes li p{font-size:15px;margin:0 0 6px}
+#notes li.no{color:#a893a8}
+#notes li a{font-size:14px}
+#set{display:grid;grid-template-columns:minmax(0,150px) minmax(0,260px);gap:14px 18px;align-items:center;margin:6px 0 10px}
+#set select,#set input[type=range]{width:100%;font:500 16px var(--text);accent-color:var(--crest)}
+#set select{background:var(--plum2);color:var(--bone);border:0;border-radius:3px;height:44px;padding:0 10px}
+#set input[type=checkbox]{width:24px;height:24px;accent-color:var(--crest)}
+#traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+#traits button{display:grid;align-content:start;text-align:left;background:var(--plum2);border-radius:3px;padding:18px;line-height:1.3}
+#traits button:hover{background:var(--crest);color:#240b08}
+#traits b{display:block;font:800 20px/1.1 var(--ui);font-stretch:115%;margin-bottom:6px}
+#traits span{font:500 15px/1.4 var(--text)}
+#bindlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 14px;margin-bottom:16px}#bindlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--plum2);border-radius:3px;text-align:left;font:500 16px/1.25 var(--text)}#bindlist button.on{background:var(--crest);color:#240b08}
+#howto{columns:2 300px;column-gap:40px}#howto p{break-inside:avoid}#howto b{font:700 18px/1.2 var(--ui);display:block}
+#shot{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b1d2fcc;border-radius:3px;padding:10px 16px;font:500 14px/1.3 var(--text);text-align:center}
+</style>
+<section class="panel" id="map" hidden><div><button class="x" data-close>Close</button><h2>The valley</h2><canvas width="900" height="900"></canvas><p>Ground you have flown over fills in. The higher you fly, the more you see.</p></div></section>
+<section class="panel" id="notes" hidden><div><button class="x" data-close>Close</button><h2>Field notes</h2><ul></ul></div></section>
+<section class="panel" id="how" hidden><div><button class="x" data-close>Close</button><h2>How to survive</h2><div id="howto">
+  <p><b>Eat on foot</b>You hunt like a stork, not a hawk. Hold C to stalk with your head low, close in, then strike. Wade into shallow water for fish, or probe the mud with E.</p>
+  <p><b>Launch early</b>Hold Space to crouch, let go to vault, then hold Space again to flap. It takes more than a second. A charging tyrannosaur covers ten metres in that time.</p>
+  <p><b>Flapping is for getting up, not for getting around</b>It empties your stamina in under half a minute. Circle in thermals instead: look for puffy clouds, circling birds and rising dust. Wind blowing against a slope lifts you too.</p>
+  <p><b>Use your voice</b>Hold Q and pick a direction. Attract brings answers from others, and sometimes a tyrannosaur. Scare drives small raiders off but costs stamina. Celebrate after a catch to recover a little.</p>
+  <p><b>Watch the water</b>Crocodilians wait in the shallows of the river and lakes. Look for a low back and small ripples before you drink, and leave when they appear. They matter less as you grow.</p>
+  <p><b>Look behind you in the ferns</b>By day a small raptor may follow you through ferns and forest. It rushes in while you eat or drink, or when you are hurt or worn out. Turn and strike, scare it off, wade into the water or walk out onto open sand. Once you are half grown it keeps away.</p>
+  <p><b>Land with the nose up</b>Glide in low, hold S to flare and bleed off speed. Touch down under about 50 km/h or it hurts.</p>
+  <p><b>Sleep somewhere high</b>Nights are cold, thermals die and troodontids come out. Roosts are marked on the map once seen. Resting there heals you and saves your life so far.</p>
+  <p><b>Growing changes how you fly</b>A flapling is light and floats on weak lift. A full adult is heavy: faster, stronger, harder to keep up. Food makes you grow.</p>
+  <p><b>Leave something behind</b>Once grown, find others at the Dancing Bar, mirror their display, then nest on Egg Island and keep the raiders off until the clutch hatches.</p>
+</div></div></section>
+<section class="panel" id="pause" hidden><div><h2>Paused</h2><div id="set">
+  <label for="s-q">Graphics</label><select id="s-q"><option value="auto">Automatic</option><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select>
+  <label for="s-v">Sound</label><input id="s-v" type="range" min="0" max="1" step=".05" value=".7">
+  <label for="s-m">Look speed</label><input id="s-m" type="range" min=".3" max="2.5" step=".1" value="1">
+  <label for="s-i">Invert pitch</label><input id="s-i" type="checkbox">
+  <span>Controller</span><span id="s-p"></span>
+  <label for="s-r">Rumble</label><input id="s-r" type="checkbox" checked>
+</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
+<section class="panel" id="binds" hidden><div><button class="x" data-close>Done</button><h2>Controller buttons</h2><p>Choose an action, then press the button or pull the trigger you want for it. A row lights up when its button is pressed. In menus, A always confirms and B always goes back.</p><div id="bindlist"></div><p id="padsees" aria-live="off"></p><div class="row"><button class="quiet" id="b-rebind">Reset to defaults</button></div></div></section>
+<section class="panel" id="end" hidden><div><h2></h2><p></p><div id="traits"></div><div class="row"></div></div></section>
+<div id="shot" hidden><span class="for-keys">Drag to orbit, scroll to zoom. <kbd>P</kbd> returns to the valley.</span><span class="for-pad">Sticks orbit, triggers zoom. <kbd>B</kbd> returns to the valley.</span></div>
+__SCRIPTS__
+</body>
+</html>
