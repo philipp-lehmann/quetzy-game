@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-23, wing
+
+- **Fix:** no more hole between wing and body. The inner edge of the wing follows flank, thigh and shin.
+- **Fix:** the feet end in a point instead of an open tube.
+
 ## 2026-12-23, the valley behind the menus
 
 - **Menus:** a sheet on the left, tinted by the hour, with the valley beside it. The view slides over so your animal stays visible. Your life is paused, but wind and water go on. On narrow screens the sheet fills the width.
