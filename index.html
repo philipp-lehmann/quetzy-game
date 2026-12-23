@@ -43,8 +43,12 @@ kbd{font:600 13px/1 var(--ui);background:var(--pale);color:var(--deep);padding:5
 #title footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;color:var(--pale)}
 #title p{margin:0 0 20px;max-width:46ch;font-size:18px}
 #title .go{display:flex;flex-wrap:wrap;gap:12px}
-/* lit from one side, like a cut stone. */
-button:where(.main,.quiet,.panel .x,#traits button,#bornlist button,#bindlist button){--edge:30%;--g:var(--card2);--f:var(--card);background:linear-gradient(112deg,var(--g) var(--edge),var(--f) calc(var(--edge) + .3%))}
+/* lit from one side, like a cut stone. On hover the light glides across the face */
+@property --edge{syntax:"<percentage>";inherits:false;initial-value:30%}
+button:where(.main,.quiet,.panel .x,#traits button,#bornlist button,#bindlist button){--g:var(--card2);--f:var(--card);background:linear-gradient(112deg,var(--g) var(--edge),var(--f) calc(var(--edge) + .3%));transition:--edge .5s cubic-bezier(.3,.7,.2,1),scale .12s}
+button:where(.main,.quiet,.panel .x,#traits button,#bornlist button,#bindlist button):focus-visible{--edge:112%}
+@media(hover:hover){button:where(.main,.quiet,.panel .x,#traits button,#bornlist button,#bindlist button):hover{--edge:112%}#sky .menu button:hover{--edge:112%}}
+button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 .main.main{--f:var(--acc);--g:var(--acc2);color:var(--on);font-weight:600;min-height:52px;padding:0 28px}
 .quiet{min-height:52px}
 #title footer .main{--f:#e2705f;--g:#f0958a;color:#2c1220}
@@ -97,7 +101,7 @@ button:where(.main,.quiet,.panel .x,#traits button,#bornlist button,#bindlist bu
 #goal span{display:block;margin-top:5px;font:450 16px/1.4 var(--text)}
 #sky{position:absolute;right:24px;top:22px;text-align:right;font:500 16px/1.35 var(--ui)}
 #sky .menu{pointer-events:auto;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
-#sky .menu button{min-height:36px;padding:0 13px;font-size:15px;background:linear-gradient(112deg,var(--deep) var(--edge),var(--glass) calc(var(--edge) + .3%))}#sky .menu button{--edge:0%}
+#sky .menu button{min-height:36px;padding:0 13px;font-size:15px;background:linear-gradient(112deg,var(--deep) var(--edge),var(--glass) calc(var(--edge) + .3%));transition:--edge .5s cubic-bezier(.3,.7,.2,1),scale .12s}#sky .menu button{--edge:0%}
 #hud :focus-visible{outline-color:#fffaf0}
 #wind{display:inline-block;font:700 21px/1 system-ui,sans-serif;vertical-align:-2px}
 #compass{position:absolute;top:18px;left:50%;width:min(420px,34vw);height:44px;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000);mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000)}
