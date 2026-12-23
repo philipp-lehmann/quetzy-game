@@ -2,11 +2,12 @@
 
 Several kinds of fish instead of one, from tiny swarms to big ones that fight back.
 
-**Status:** open.
+**Status:** part done. Small fish in shoals (3 to 5 food) and gar in sizes (8 to 20) are in the game since 23 December 2026. Still open: the bowfin, the big fish and the fight.
 
 ## How it works today
 
-- There is one fish, the gar. It gives 14 food, swims alone in shallow water and flees when it notices you.
+- Small fish swim in shoals close to the bank and scatter together. The gar swims alone and comes in sizes. A very large one is too big for a young animal.
+- Water animals have the flag `wet` in `KIND`. Sizes are a pair of values for food and scale.
 - Every catch works the same: one strike, then you swallow it.
 
 ## Science check
@@ -48,7 +49,7 @@ Several kinds of fish instead of one, from tiny swarms to big ones that fight ba
 
 ## Technical note
 
-- Prey lives in `KIND`, `spawnCritter`, `stepCritters` and `stepCatch` in `src/50-game.js`. The gar model is `small.fish` in `src/40-creatures.js`. Several checks compare `kind === 'fish'`, so give new kinds a shared "water" flag instead.
+- Prey lives in `KIND`, `spawnCritter`, `stepCritters` and `stepCatch` in `src/50-game.js`. The gar model is `small.fish` in `src/40-creatures.js`. New water animals need the `wet` flag, sizes come from the pairs in `f` and `s`.
 - First slice: swarm and long bowfin. Second: big fish and the fight.
 - Fits well with [Swimming in deeper water](deep-water-swimming.md) and [Small streams](small-streams.md). Neither has to come first.
 

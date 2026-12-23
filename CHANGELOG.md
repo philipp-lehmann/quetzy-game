@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, small prey
+
+- **New prey:** snails on the wet sand (2 food), mussels in the shallows (4), small fish in shoals near the bank (3 to 5), and multituberculates, mouse-like mammals, on land (3 to 10).
+- **Sizes:** crabs give 3 to 8 food, gar 8 to 20. The label names small and large ones. A young animal meets more small ones, and very large gar are too big for it at first.
+- **Easier start:** snails and mussels do not flee, and there is more prey around you at once.
+- **Science:** real rodents did not exist yet, hence the multituberculates. New field note "Not a mouse". Crabs in this valley are a guess, the field note says so.
+
 ## 2026-12-23, wing
 
 - **Fix:** no more hole between wing and body. The inner edge of the wing follows flank, thigh and shin.
