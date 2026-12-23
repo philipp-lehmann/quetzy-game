@@ -8,8 +8,10 @@ The nightly task takes the first row that is not done. Move rows to change the o
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
+| [Rivals and nest sites](rivals-and-nest-sites.md) | Open, build next | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
+| [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
 | [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |
-| [Stamina, tiredness and warmth](body-needs.md) | Open, build next | Birds yes, pterosaurs a guess | The first day must stay easy |
+| [Stamina, tiredness and warmth](body-needs.md) | Done 2026-12-23 | Birds yes, pterosaurs a guess | The first day must stay easy |
 | [More predators](more-predators.md) | Part done: crocodilians and raptors in, smaller tyrannosaur open | Well supported | No Deinosuchus: it lived millions of years earlier |
 | [Better animal models](better-models.md) | Open, one animal per night | Supported, wing shape debated | Close-up detail must not cost frame rate |
 | [A better T. rex](better-t-rex.md) | Open | Supported | It was slower than the one in the game |

@@ -8,9 +8,18 @@ Split today's single stamina value into three needs, each with its own cure. Req
 | Tiredness | staying awake, hard flying | Sleep |
 | Temperature | night, rain, wind up high, wading and swimming | Warmth: sun, shelter, moving |
 
-**Status:** open. Build all three together, since they only make sense as a set.
+**Status:** done on 23 December 2026. All three are in, in `src/54-needs.js`.
 
-## How it works today
+Decided while building:
+- Hard flying costs extra rest only once you are already sleepy, so the first two days are always free of any penalty.
+- Basking needs no button: stand still in the sun while cool and the wings open.
+- Cold takes health only after 20 seconds of being very cold, and never below 40.
+
+Open:
+- Tuning by feel. The numbers were tested in simulation, not by a person playing.
+- Eggs and the mate do not feel the cold.
+
+## How it worked before
 
 - One value, `P.stam`. It refills in about 8 seconds of standing still, so nothing builds up over a day.
 - Sleeping heals, saves and skips time, but you never have to do it.
@@ -21,7 +30,7 @@ Split today's single stamina value into three needs, each with its own cure. Req
 - **Supported in living birds:** long flights cost sleep. Frigatebirds slept 0.7 hours a day in the air and 12.8 hours a day back on land [1]. They slept in the air only while soaring or gliding [1].
 - **Guess:** that a Quetzalcoatlus slept in a similar way. No fossil shows it.
 - **Debated:** how warm-blooded pterosaurs were. A 2022 study found high metabolic rates [2]. A reanalysis says the method is too uncertain to show that [3]. A 2026 study of another pterosaur puts its body heat above most living reptiles and below small warm-blooded animals [4].
-- **Supported:** the valley was warm, about 21 to 23 °C on average over the year [5]. Cold should be a problem of night, rain and altitude, never of a normal day.
+- **Supported:** the valley was warm, about 18 °C on average over the year, 21 to 22 °C in warm spells [5] (corrected on 23 December 2026, it said 21 to 23 °C on average). Cold should be a problem of night, rain and altitude, never of a normal day.
 - **Guess:** that small young animals cool faster than adults. It follows from size in general, but nobody has measured it here.
 - **Avoid:** snow, frost or freezing to death on the valley floor.
 

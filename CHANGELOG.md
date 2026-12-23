@@ -2,6 +2,65 @@
 
 Newest first.
 
+## 2026-12-23, new look
+
+- **Five moods:** the menus take their colours from the valley's clock. Dawn until 8:30, garden until noon, lagoon until 16:30, desert until 20:00, then night.
+- **Backdrop:** layered ridges and a soft glow behind every menu, buttons with a lit facet, bars with slanted ends, diamonds in the dance.
+- **Type:** Jost, light and geometric, replaces Anybody and Instrument Sans. The old font files are still in `vendor/` but no longer used.
+- **Map:** colours from the same palette, dark labels that read better.
+- **Colours to tweak:** all of them sit at the top of `src/index.html`, one line per mood.
+- **Fix, sleeping:** the animal no longer floats when it lies down. It now rests like a stork, with the neck folded back and the bill forward, instead of turning its head upside down.
+
+## 2026-12-23, male and female, shared nest
+
+- **Male or female:** you choose when a life begins, and again after a clutch has hatched. Males have a tall bright crest, a coloured throat and a blue-grey body. Females have a low dull crest, a brown body and broader hips. Partners need one of each.
+- **Your mate helps at the nest:** it takes the first watch and drives raiders off, so you can hunt. After about a minute it gets hungry and slow. Swap at the nest with E: it hunts, you guard, and it comes back with food for you.
+- **Fewer raids:** a troodontid every 14 to 21 seconds instead of down to 7.5, two at a time instead of four, and one strike sends each away. They also need longer to take an egg.
+- **Smaller start:** hatchlings begin at 2.4 m instead of 4.2 m and grow fastest while young. Existing lives keep their wingspan.
+- **Six others** of your kind in the valley instead of four, three of each sex.
+- **New:** a field note on male and female, and the accomplishment "Shared watch".
+
+## 2026-12-23, droppings
+
+- **Droppings:** tyrannosaurs, Saurornitholestes, Torosaurus, Alamosaurus and others of your kind leave them behind. They pale as they dry and vanish after about 40 game hours.
+- **Reading them:** stand next to one and press E. You learn who it was, how old it is, what it ate and where it was heading. A fresh one can tell you that the animal is still close.
+- **Your own:** after about 20 food you leave a pale splash, when you stand still or launch.
+- **New:** a field note and the accomplishment "On the trail".
+- **Try it:** follow the Torosaurus herd or cross the open country where tyrannosaurs roam, and look down.
+
+## 2026-12-23, accomplishments
+
+- **Accomplishments:** a page with 13 animals, 6 plants, 11 places and 11 events. In colour if this life has seen it, grey if only another life has, and an outline with a hint if none has.
+- **Open it** with K, from the title screen, the pause menu or the field notes.
+- **Seeing counts, being near does not:** an animal has to be in view, close enough and not behind a hill.
+- **First time:** a small message appears when something is new to all your lives.
+- **Old lives** are filled in from their notes and progress where possible. Deleting a life keeps its finds in grey.
+- **Adding more:** one line in `FINDS` in `src/56-finds.js`. Pictures are made from the game's own models.
+
+## 2026-12-23, rest and warmth
+
+- **Rest:** a slow need next to stamina. Nothing happens for two whole days awake. After that you get sleepy: less stamina, yawns, drooping eyelids. After about three days you cannot sprint and flap a little weaker. It never kills you or knocks you out in the air.
+- **Sleep:** the only cure, counted by the hours slept. A roost restores more than open ground. Once you are sleepy you can nap at any time of day.
+- **Warmth:** night, rain, deep water and height cool you down. Cold slows recovery and launching. Small animals cool faster, adults hardly notice.
+- **Getting warm:** stand still in the sun and your wings open to bask. Moving, trees, roosts and Smoking Hill help too.
+- **Midday heat:** the extra thirst now follows how hot you are, so shade and wading save water.
+- **On screen:** Rest and Cold or Hot show above the health bar, only while they matter. "Exhausted" is now "Out of breath", so it is not confused with being sleepy.
+- **Old lives** load with full rest and normal warmth.
+- **Field notes:** "Did it sleep on the wing?" and "Warm-blooded?", with guesses marked.
+- **Try it:** swim across the river at night or stay out in rain, then stand still in the morning sun. For sleepiness, stay awake for two days, about 27 minutes.
+
+## 2026-12-23, save slots
+
+- **Saved lives:** four slots, one life each. Continue, copy or delete them from the title screen or the pause menu. The life you had before is in slot 1.
+- **New lives:** go into a free slot instead of replacing the old life. After a death you can still restart in the same slot.
+- **Fix:** leaving the game while flying no longer puts you back at Heron Bend, but where you last stood.
+- **Fix:** a mate or a known carcass no longer follows you into another life.
+
+## 2026-12-23, top of the volcano
+
+- **Field note:** "Top of Smoking Hill", an achievement for landing on the crater. Like the other notes, it is kept with your saved life and starts over with a new one.
+- **Try it:** circle in warm air near the hill until you are above 700 m, then land on the rim or inside the crater.
+
 ## 2026-12-23, raptors
 
 - **Saurornitholestes:** a small feathered raptor shadows you through ferns and forest by day. It freezes when you look at it and rushes in while you eat or drink, or when you are hurt or worn out.

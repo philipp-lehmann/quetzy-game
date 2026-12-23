@@ -1,0 +1,30 @@
+# Individuals
+
+Every Quetzalcoatlus should be someone: recognisable by looks, voice and strengths, and those should pass to its young.
+
+**Status:** open.
+
+## How it works today
+
+- **You:** male or female, one of six crest colours, one of four body colours. No strengths at birth. After each hatched clutch you pick one of five inherited traits (longer wings, deeper chest, sharper eyes, stronger legs, slower burn), up to three levels each.
+- **The others:** six fixed animals, three of each sex. They differ in crest colour, body colour and size (92 to 101%). They have no traits, no names, and the choice of mate changes nothing.
+
+## Science check
+
+- **Supported in general:** individuals of one species vary in size and shape, and a Darwinopterus with her egg shows that sexes could differ too.
+- **Guess:** all traits, colours and personalities here.
+
+## In the game
+
+- **Born with something:** each animal has one small strength and one small weakness from the five existing traits, about a third of a trait level each. Shown on the "Who hatches?" screen in plain words.
+- **Recognisable:** throat stripes, crest shape, a notch in the wing, a slightly higher or lower call. You should know your mate from a distance.
+- **Choosing a mate matters:** when you walk up to another, one line shows its strength. After hatching, its strength is one of the traits you can pass on.
+- **Family line:** a small page with each generation: picture, sex, traits, wingspan, how it ended. The accomplishments page already has the picture studio (`shoot` in `src/56-finds.js`).
+- **They remember:** a mate from last season greets you, a rival you beat keeps its distance.
+
+## Rules for building it
+
+- No numbers on screen. Words and looks only.
+- Never a bad draw: weaknesses stay mild.
+- Save strength and look with the life, and let old saves load with none.
+- First slice: strength and weakness at birth, visible markings, mate's strength passed on. Second: family line.

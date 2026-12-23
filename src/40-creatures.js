@@ -53,29 +53,31 @@ const wingMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: 
   '#include <aomap_fragment>': 'vec3 qd=normalize(vQ-cameraPosition);vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);float bl=max(-dot(wn,uSun),0.);reflectedLight.directDiffuse+=uSunC*qSun(vQ)*vec3(1.,.42,.24)*(.16+.5*pow(max(dot(qd,uSun),0.),2.))*bl*(.8+.2*fb)*(.35+diffuseColor.rgb);\n#include <aomap_fragment>' });
 const WS = 18, WC = 6; // wing membrane grid
 const wingIndex = (() => { const X = []; for (let w = 0; w < 2; w++) for (let i = 0; i < WS - 1; i++) for (let j = 0; j < WC - 1; j++) { const a = w * WS * WC + i * WC + j, s = a + WC, r = a + 1, d = s + 1; w ? X.push(a, r, s, s, r, d) : X.push(a, s, r, s, d, r); } return X; })();
-function quetzHead(crest, body) {
+function quetzHead(crest, body, fem) {
+  if (fem) crest = crest.clone().lerp(C3('#7a5a44'), .55);
   const horn = C3('#d8b25e'), hornD = C3('#6b4a34'), iv = C3('#efe6d4'), cr2 = crest.clone().multiplyScalar(.55), sl = body.clone();
   const upper = bake([
     { pts: [[0, -.02, -.16, .06, .08], [0, .02, 0, .12, .16], [0, .05, .2, .125, .19], [0, .04, .5, .085, .13], [0, .015, .95, .052, .078], [0, -.015, 1.45, .03, .046], [0, -.035, 1.9, .006, .01]], n: 22, m: 12, col: (u, a, s, k) => { k.copy(iv).lerp(sl, smooth(.0, .5, a) * (1 - smooth(.22, .4, u))); k.lerp(horn, smooth(.27, .42, u)).lerp(hornD, smooth(.82, 1, u) * .8); if (a > .5) k.lerp(crest, smooth(.2, .32, u) * (1 - smooth(.5, .68, u))); } },
-    { pts: [[0, .1, -.3, .012, .05], [0, .26, -.12, .022, .12], [0, .33, .12, .026, .17], [0, .26, .38, .022, .13], [0, .15, .68, .014, .05], [0, .11, .86, .006, .01]], n: 16, m: 8, col: (u, a, s, k) => k.copy(crest).lerp(cr2, smooth(.2, -.8, a) * .7 + .25 * smooth(.6, .9, abs(sin(u * 16)))) },
+    fem ? { pts: [[0, .12, -.16, .012, .03], [0, .19, 0, .02, .05], [0, .2, .2, .022, .055], [0, .16, .42, .018, .045], [0, .11, .62, .008, .02]], n: 12, m: 7, col: (u, a, s, k) => k.copy(crest).lerp(cr2, smooth(.2, -.8, a) * .7) } :
+    { pts: [[0, .1, -.3, .012, .05], [0, .33, -.16, .022, .17], [0, .44, .1, .026, .27], [0, .34, .4, .022, .2], [0, .18, .72, .014, .075], [0, .11, .86, .006, .01]], n: 16, m: 8, col: (u, a, s, k) => k.copy(crest).lerp(cr2, smooth(.2, -.8, a) * .7 + .25 * smooth(.6, .9, abs(sin(u * 16)))) },
     ...eye(.112, .1, .2, .034, '#f2b632')]);
   const lower = bake([{ pts: [[0, 0, 0, .1, .06], [0, -.03, .22, .085, .06], [0, -.035, .6, .05, .042], [0, -.03, 1.2, .028, .026], [0, -.03, 1.78, .005, .007]], n: 14, m: 9, col: (u, a, s, k) => k.copy(iv).lerp(horn, smooth(.2, .4, u)).lerp(hornD, smooth(.85, 1, u) * .7) }]);
   return [upper, lower];
 }
-const DEG = PI / 180, NG = [40, 64, 80, 84, 74, 50], NA = [16, 14, 9, 4, 0, -4], NS = [26, 24, 18, 8, -4, -14], NZ = [30, 60, 100, 140, 165, 178];
+const DEG = PI / 180, NG = [40, 64, 80, 84, 74, 50], NA = [16, 14, 9, 4, 0, -4], NS = [26, 24, 18, 8, -4, -14], NZ = [112, 158, 172, 104, 24, -8];
 class Quetz {
   constructor(o = {}) {
-    const body = this.body = C3(o.body || '#59606e'), belly = C3('#efe6d6'), dark = C3('#2c2a33'), limb = C3('#4b4048'), crest = this.crest = C3(o.crest || '#e8412c');
+    const fem = this.fem = o.sex === 'f', body = this.body = C3(o.body || '#59606e'), belly = C3('#efe6d6'), dark = C3('#2c2a33'), limb = C3('#4b4048'), crest = this.crest = C3(o.crest || '#e8412c');
     this.g = new THREE.Group(); this.g.rotation.order = 'YXZ'; this.k = 1;
     // tubes: spine, arms, wing fingers, legs, hands
     this.f = new Flesh([[34, 14], [16, 8], [16, 8], [14, 6], [14, 6], [17, 8], [17, 8], [5, 5], [5, 5]], (t, u, a, s, k) => {
-      if (t === 0) { k.copy(belly).lerp(body, smooth(-.35, .35, a)); const n = smooth(.42, .56, u); k.lerp(belly, n * .85).lerp(dark, n * smooth(.72, .95, a)); if (u > .5) k.lerp(dark, .55 * smooth(.55, .95, sin(u * 58)) * smooth(-.1, .6, a)); k.lerp(crest, smooth(.86, .95, u) * smooth(.1, -.6, a) * .85); }
+      if (t === 0) { k.copy(belly).lerp(body, smooth(-.35, .35, a)); const n = smooth(.42, .56, u); k.lerp(belly, n * .85).lerp(dark, n * smooth(.72, .95, a)); if (u > .5) k.lerp(dark, .55 * smooth(.55, .95, sin(u * 58)) * smooth(-.1, .6, a)); if (!fem) k.lerp(crest, smooth(.72, .92, u) * smooth(.25, -.5, a) * .9); else if (u < .5) k.lerp(dark, .3 * smooth(.3, .9, sin(u * 70)) * smooth(0, .6, a)); }
       else if (t < 3) k.copy(body).lerp(limb, smooth(.15, .6, u)).lerp(belly, smooth(-.2, -.9, a) * (1 - u) * .5); else if (t < 5) k.copy(limb).lerp(dark, u); else if (t < 7) k.copy(body).lerp(limb, smooth(.3, .7, u)); else k.copy(dark); });
     this.mesh = new THREE.Mesh(this.f.geo, skinMat);
     const wg = this.wg = new THREE.BufferGeometry(), n = WS * WC * 2; this.wp = new Float32Array(n * 3); this.wn = new Float32Array(n * 3); const wc = new Float32Array(n * 3), ws = new Float32Array(n * 2), a = C3('#a66a58'), b = C3('#5b3c3e'), k = C3(0);
     for (let w = 0; w < 2; w++) for (let i = 0; i < WS; i++) for (let j = 0; j < WC; j++) { const q = w * WS * WC + i * WC + j, u = i / (WS - 1), v = j / (WC - 1); k.copy(a).lerp(b, clamp(smooth(.7, 1, v) * .8 + smooth(.55, 1, u) * .5)).lerp(body, (1 - smooth(0, .14, u)) * .7); wc.set([k.r, k.g, k.b], q * 3); ws[q * 2] = u; ws[q * 2 + 1] = v; }
     wg.setAttribute('position', new THREE.BufferAttribute(this.wp, 3).setUsage(THREE.DynamicDrawUsage)); wg.setAttribute('normal', new THREE.BufferAttribute(this.wn, 3).setUsage(THREE.DynamicDrawUsage)); wg.setAttribute('color', new THREE.BufferAttribute(wc, 3)); wg.setAttribute('aS', new THREE.BufferAttribute(ws, 2)); wg.setIndex(wingIndex);
-    this.wing = new THREE.Mesh(wg, wingMat); this.head = new THREE.Group(); const [up, lo] = quetzHead(crest, body); this.headM = new THREE.Mesh(up, skinMat); this.jaw = new THREE.Mesh(lo, skinMat); this.jaw.position.set(0, -.07, .05); this.head.add(this.headM, this.jaw);
+    this.wing = new THREE.Mesh(wg, wingMat); this.head = new THREE.Group(); const [up, lo] = quetzHead(crest, body, fem); this.headM = new THREE.Mesh(up, skinMat); this.jaw = new THREE.Mesh(lo, skinMat); this.jaw.position.set(0, -.07, .05); this.head.add(this.headM, this.jaw);
     this.g.add(this.mesh, this.wing, this.head); for (const m of [this.mesh, this.wing, this.headM, this.jaw]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; }
     this.J = Array.from({ length: 40 }, () => V3()); this.D = Array.from({ length: 24 }, () => V3()); this.tip = V3(); this.mouth = V3();
     // pose state
@@ -85,7 +87,7 @@ class Quetz {
   gait(ph, duty, amp, lift) { ph -= floor(ph); if (ph < duty) return [(.5 - ph / duty) * amp, 0]; const t = (ph - duty) / (1 - duty), e = t * t * (3 - 2 * t); return [(e - .5) * amp, sin(t * PI) * lift]; }
   pose(dt) {
     const J = this.J, D = this.D, A = this.air, Aw = max(A, this.spread), Gd = 1 - A, th = this.throat * .1; this.tm += dt; const br = sin(this.tm * 1.5) * .012, sl = this.sleep;
-    const hs = this.hs = lerp(STAND - .85 * this.crouch, .75, sl) - .12 * this.stoop + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp, tilt = lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
+    const hs = this.hs = lerp(STAND - .85 * this.crouch, .64, sl) - .12 * this.stoop + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp, tilt = lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
     const S = J[0].set(0, cy + by * .62, bz * .62), Hp = J[1].set(0, cy - by * .62, -bz * .62);
     const duty = lerp(.68, .5, smooth(2, 6, this.spd)), T = 1.15 / (.55 + .2 * this.spd), amp = max(this.spd * T * duty, this.wamp * .5) * this.wamp;
     for (let s = -1, w = 0; w < 2; w++, s = 1) {
@@ -112,14 +114,14 @@ class Quetz {
     const nb = J[26].set(0, S.y + .1 * Gd + by * .16, S.z + bz * .16); let np = nb; const hy = this.hy, bob = sin(this.wph * TAU * 2 + .6) * 3 * this.wamp;
     const R = this.reach; let jx; if (R > .01) { const g = J[37].copy(this.goal); jx = knee(nb, g, NECK * 6 * .98, HEADL, 0, 1, .15, J[36]); D[12].subVectors(jx, nb).normalize(); D[13].subVectors(g, jx).normalize(); }
     for (let i = 0; i <= 6; i++) {
-      const hd = i === 6, air = hd ? -3 : NA[i], gr = hd ? -13 : NG[i], st = hd ? -24 : NS[i], zz = hd ? 172 : NZ[i];
+      const hd = i === 6, air = hd ? -3 : NA[i], gr = hd ? -13 : NG[i], st = hd ? -24 : NS[i], zz = hd ? -34 : NZ[i];
       let e = lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7), st, this.stoop), zz, sl), air, A) * DEG + this.hp * (hd ? .5 : .12), yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
       if (R > .01) { const src = hd ? D[13] : D[12]; if (!hd) { T2.copy(src); T2.y += (i - 2.5) * -.16; T2.normalize(); } else T2.copy(src); nl(T0, T0, T2, R); }
       if (hd) { D[14].copy(T0); break; } np = J[27 + i].copy(np).addScaledVector(T0, NECK);
     }
     const ns = 1; // spine tube, tail to skull
     this.sp ||= [V3(), V3(), Hp, V3(), S, nb, J[27], J[28], J[29], J[30], J[31], J[32]]; const b = T1.subVectors(S, Hp).normalize(); this.sp[0].copy(Hp).addScaledVector(b, -.5); this.sp[1].copy(Hp).addScaledVector(b, -.24); this.sp[3].addVectors(Hp, S).multiplyScalar(.5).addScaledVector(T2.set(0, -bz, by), .05);
-    this.f.tube(0, this.sp, [.01, .1, .2, .29, .3, .19, .13 + th, .105 + th * 1.3, .1 + th * 1.2, .1 + th * .6, .1, .1], [.01, .12, .24, .33, .34, .22, .15 + th, .12 + th * 1.3, .11 + th * 1.2, .11 + th * .6, .115, .13]);
+    const hip = this.fem ? 1.28 : 1; this.f.tube(0, this.sp, [.01, .1 * hip, .2 * hip, .29, .3, .19, .13 + th, .105 + th * 1.3, .1 + th * 1.2, .1 + th * .6, .1, .1], [.01, .12, .24, .33, .34, .22, .15 + th, .12 + th * 1.3, .11 + th * 1.2, .11 + th * .6, .115, .13]);
     for (let w = 0; w < 2; w++) { const E = w * 9 + 2; this.f.tube(1 + w, [J[E], J[E + 1], J[E + 2], J[E + 3]], [.17, .1, .07, .055], [.2, .1, .075, .055]); this.f.tube(3 + w, [J[E + 3], J[E + 4], J[E + 5], J[E + 6]], [.055, .042, .03, .008], [.06, .045, .03, .008]); J[36].copy(J[E + 7]).add(T0.set(w ? -.07 : .07, .2, .02)); this.f.tube(5 + w, [J[36], J[E + 7], J[20 + w * 3], J[21 + w * 3], J[22 + w * 3]], [.02, .15, .1, .05, .07], [.03, .2, .11, .055, .025]);
       const h = J[E + 3]; T0.set(0, lerp(-.05, .02, A), .3); J[33].copy(h); J[34].copy(h).addScaledVector(T0, .6); J[35].copy(h).add(T0); this.f.tube(7 + w, [J[33], J[34], J[35]], [.06, .06, .01], [.045, .035, .01]); }
     this.f.done(); this.membrane(Aw);

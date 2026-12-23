@@ -10,13 +10,12 @@ let game = readdirSync(new URL('src/', here)).filter(f => f.endsWith('.js')).sor
 if (test > 0) {
   const loop = 'requestAnimationFrame(t => { last = t; frame(t); });';
   if (!game.includes(loop)) throw new Error('main loop start not found');
-  game = game.replace(loop, () => `Object.assign(window, { G, P, THREE, scene, camera, renderer, tick, draw, keys, hits, thermals, weather, rexes, toros, alamos, crocs, raptors, addRaptor, coverAt, clearRaptors, peers, critters, raiders, carcass, PLACES, heightAt, airAt, kOf, span, setHour, settings, quality, pollPad, pad, binds, echoes, api: { get mode() { return mode; }, set mode(m) { mode = m; }, get me() { return me; }, cam: (y, p) => { camYaw = y; camPitch = p; }, get nest() { return nest; }, get dance() { return dance; }, get calling() { return calling; }, get action() { return action; }, newLife, embody, begin, save, load, openPanel, closePanel, startPhoto, endPhoto, photo, startDance, layEggs, beginStrike, doCall, notes, GOALS, die } });`);
+  game = game.replace(loop, () => `Object.assign(window, { G, P, THREE, scene, camera, renderer, tick, draw, keys, hits, thermals, weather, rexes, toros, alamos, crocs, raptors, addRaptor, coverAt, clearRaptors, peers, critters, raiders, carcass, PLACES, heightAt, airAt, nestAct, sendMate, stepNest, suitor, dung, addDung, dungMesh, relieve, finds: finds, everFound, FINDS, find, shoot, kOf, span, setHour, settings, quality, pollPad, pad, binds, echoes, api: { get mode() { return mode; }, set mode(m) { mode = m; }, get me() { return me; }, cam: (y, p) => { camYaw = y; camPitch = p; }, get nest() { return nest; }, get dance() { return dance; }, get calling() { return calling; }, get action() { return action; }, newLife, embody, begin, save, load, openPanel, closePanel, startPhoto, endPhoto, photo, startDance, layEggs, beginStrike, doCall, notes, GOALS, die } });`);
 }
 // Plain scripts instead of modules: browsers refuse to load modules from file://
 const scripts = `<script>${text('vendor/three.min.js')}</script>\n<script>\n(async () => {\n'use strict';\n${game}\n})();\n</script>`;
 const page = text('src/index.html')
-  .replace('__ANYBODY__', () => font('vendor/anybody.woff2'))
-  .replace('__INSTRUMENT__', () => font('vendor/instrument-sans.woff2'))
+  .replace('__JOST__', () => font('vendor/jost.woff2'))
   .replace('__SCRIPTS__', () => scripts);
 const out = test > 0 ? process.argv[test + 1] : new URL('index.html', here);
 writeFileSync(out, page);

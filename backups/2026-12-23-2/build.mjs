@@ -1,0 +1,23 @@
+// Packs src/ and vendor/ into one self-contained index.html.
+//   node build.mjs                 writes index.html
+//   node build.mjs --test out.html writes a paused copy for tools/playtest.py, with the game's insides on window
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+const here = new URL('./', import.meta.url), text = p => readFileSync(new URL(p, here), 'utf8');
+const font = p => 'data:font/woff2;base64,' + readFileSync(new URL(p, here)).toString('base64');
+const test = process.argv.indexOf('--test');
+let game = readdirSync(new URL('src/', here)).filter(f => f.endsWith('.js')).sort().map(f => text('src/' + f)).join('\n');
+
+if (test > 0) {
+  const loop = 'requestAnimationFrame(t => { last = t; frame(t); });';
+  if (!game.includes(loop)) throw new Error('main loop start not found');
+  game = game.replace(loop, () => `Object.assign(window, { G, P, THREE, scene, camera, renderer, tick, draw, keys, hits, thermals, weather, rexes, toros, alamos, crocs, raptors, addRaptor, coverAt, clearRaptors, peers, critters, raiders, carcass, PLACES, heightAt, airAt, kOf, span, setHour, settings, quality, pollPad, pad, binds, echoes, api: { get mode() { return mode; }, set mode(m) { mode = m; }, get me() { return me; }, cam: (y, p) => { camYaw = y; camPitch = p; }, get nest() { return nest; }, get dance() { return dance; }, get calling() { return calling; }, get action() { return action; }, newLife, embody, begin, save, load, openPanel, closePanel, startPhoto, endPhoto, photo, startDance, layEggs, beginStrike, doCall, notes, GOALS, die } });`);
+}
+// Plain scripts instead of modules: browsers refuse to load modules from file://
+const scripts = `<script>${text('vendor/three.min.js')}</script>\n<script>\n(async () => {\n'use strict';\n${game}\n})();\n</script>`;
+const page = text('src/index.html')
+  .replace('__ANYBODY__', () => font('vendor/anybody.woff2'))
+  .replace('__INSTRUMENT__', () => font('vendor/instrument-sans.woff2'))
+  .replace('__SCRIPTS__', () => scripts);
+const out = test > 0 ? process.argv[test + 1] : new URL('index.html', here);
+writeFileSync(out, page);
+console.log(`${test > 0 ? out : 'index.html'}, ${(page.length / 1e6).toFixed(2)} MB`);

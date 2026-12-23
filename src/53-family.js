@@ -1,0 +1,48 @@
+/* ───────── 16a. Male and female, and two parents at one nest ───────── */
+const SEX = {
+  m: { name: 'Male', what: 'Tall, bright crest and a coloured throat. Blue-grey body.', bodies: ['#4f5b6c', '#59606e', '#565a70', '#4c6168'] },
+  f: { name: 'Female', what: 'Low, dull crest and a pale throat. Brown body, broader hips.', bodies: ['#7b6551', '#6e5d50', '#857058', '#746a58'] },
+};
+const other = s => s === 'm' ? 'f' : 'm', suitor = q => q.sex !== P.sex && !q.mated;
+const myLook = () => ({ crest: P.crest, sex: P.sex, body: P.body || SEX[P.sex].bodies[0] });
+/* choose who hatches; go(sex) starts the life */
+let bornGo = null, bornKind = [];
+function chooseSex(go) {
+  bornGo = go; const box = $('bornlist'); box.textContent = ''; bornKind = ['f', 'm'].map(sex => {
+    const crest = pick(CRESTS), body = pick(SEX[sex].bodies), b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), c = shoot(flier({ hy: .35 }, { sex, crest, body })); n.textContent = SEX[sex].name; s.textContent = SEX[sex].what; c.setAttribute('aria-hidden', 'true'); b.append(c, n, s); b.onclick = () => { snd.init(); $('born').hidden = true; openId = null; bornGo({ sex, crest, body }); }; box.append(b); return b;
+  }); openPanel('born'); bornKind[0].focus();
+}
+
+/* ── the nest: one guards, one hunts, and you can swap ──
+   role: 'coming' (mate still on its way), 'guard' (mate at the nest, you are free), 'hunt' (mate away, you guard). fed runs down while it guards */
+const NEST_T = 150, GUARD_T = 80;
+function mateToNest() { const q = P.mateQ; if (!q) return; q.site = 'isle'; q.dest = [nest.x + 3.2, nest.z + 2.2]; q.t = -1; q.spot = null; }
+function matesNear() { const q = P.mateQ; return q && q.mode === 'ground' && hypot(q.pos.x - nest.x, q.pos.z - nest.z) < 34; }
+function sendMate() { const q = P.mateQ; nest.role = 'hunt'; nest.away = 26; nest.back = 0; nest.called = 0; nest.swaps = (nest.swaps || 0) + 1; q.mode = 'air'; q.up = 4.5; q.vy = 7; q.v = 9; q.t = 999; q.dest = q.anchor = null; q.th = [...thermals].sort((a, b) => hypot(a.x - nest.x, a.z - nest.z) - hypot(b.x - nest.x, b.z - nest.z))[0]; snd.boom(.6, 1.15); say('Your mate goes hunting', 'You guard now. It comes back with food.', 4); find('e-swap'); }
+function driveOff(r) { r.hp = 0; r.flee = 30; if (r.egg) { r.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } snd.squeal(); }
+function stepNest(dt) {
+  if (!nest) return; const q = P.mateQ; nest.t += dt; nest.next -= dt;
+  // raids: far apart, two at a time, a third only towards the end
+  if (nest.next < 0 && nest.t < nest.T - 10 && raiders.filter(r => !(r.flee > 0)).length < (nest.t > nest.T * .65 && nest.role === 'guard' ? 3 : 2)) { nest.next = lerp(21, 14, nest.t / nest.T) * rand(.85, 1.2); const a = rand(TAU), r = new Dino('troo', rand(.95, 1.15)); put(r, PLACES.isle.x + cos(a) * 58, PLACES.isle.z + sin(a) * 58); Object.assign(r, { hp: 1, flee: 0, t: 0 }); raiders.push(r); if (!P.flags.raid) { P.flags.raid = 1; snd.squeal(); } }
+  if (q) {
+    if (nest.role === 'coming' && matesNear()) { nest.role = 'guard'; nest.fed = 1; popup('Your mate takes the first watch'); }
+    else if (nest.role === 'guard') { nest.fed = max(0, nest.fed - dt / GUARD_T); if (nest.fed < .3 && !nest.called) { nest.called = 1; snd.boom(.8, 1.15); q.show = 2; say('Your mate is hungry', 'Go to the nest and swap, so it can hunt.', 5); } }
+    else if (nest.role === 'hunt') { nest.away -= dt; if (nest.away < 0 && !nest.back) { nest.back = 1; mateToNest(); } if (nest.back && matesNear()) { nest.role = 'guard'; nest.fed = 1; nest.back = 0; if (hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 60) { eat(28); say('Your mate is back', 'It brought food for you and takes over the watch.', 5); } else popup('Your mate is back at the nest'); snd.clatter(.5); } }
+  }
+  nestG.children.forEach((c, i) => { if (i) c.visible = i <= nest.eggs; }); if (nest.eggs <= 0 && !raiders.some(r => r.egg)) { nest = null; nestG.visible = false; say('The nest is empty', 'Lay again when you are ready.', 6); clearRaiders(); return; }
+  if (nest.t > nest.T) { const n = nest.eggs; nest = null; nestG.visible = false; clearRaiders(); hatch(n); }
+}
+/* the mate on watch: meets each raider between it and the eggs. A hungry one is slow and misses more */
+function guardNest(q, dt) {
+  if (!nest || q !== P.mateQ || nest.role !== 'guard' || !matesNear()) return false; const m = q.m, p = q.pos; q.hit = max(0, (q.hit || 0) - dt); q.cd = max(0, (q.cd || 0) - dt);
+  let foe = null, fd = 30; for (const r of raiders) if (!(r.flee > 0) || r.egg) { const d = hypot(r.pos.x - nest.x, r.pos.z - nest.z); if (d < fd) { fd = d; foe = r; } }
+  let tx, tz, look; if (foe) { const a = atan2(foe.pos.x - nest.x, foe.pos.z - nest.z), R = clamp(fd - 2.4, 2.4, 13); tx = nest.x + sin(a) * R; tz = nest.z + cos(a) * R; look = foe.pos; } else { const a = m.tm * .12; tx = nest.x + sin(a) * 3; tz = nest.z + cos(a) * 3; look = null; }
+  const l = hypot(tx - p.x, tz - p.z), go = l > (foe ? .7 : 1.6), a = go ? atan2(tx - p.x, tz - p.z) : look ? atan2(look.x - p.x, look.z - p.z) : q.yaw; q.yaw += clamp(angDiff(q.yaw, a), -1, 1) * (foe ? 5 : 1.4) * dt; q.gv = go ? min(l * 1.6, foe ? lerp(3.4, 6.4, nest.fed) : 1.3) * (abs(angDiff(q.yaw, a)) < 1 ? 1 : .25) : 0;
+  if (foe) { const d = hypot(foe.pos.x - p.x, foe.pos.z - p.z); if (d < 4.2 && q.cd <= 0) { q.cd = lerp(3.4, 1.5, nest.fed); q.hit = .4; q.yaw = atan2(foe.pos.x - p.x, foe.pos.z - p.z); snd.clatter(.5 * clamp(1 - p.distanceTo(P.pos) / 130)); if (Math.random() < lerp(.5, .95, nest.fed)) driveOff(foe); } }
+  m.stoop = damp(m.stoop, q.hit > 0 ? 1 : foe && fd < 14 ? .35 : 0, 14, dt); m.jawA = q.hit > 0 ? .7 : foe && fd < 12 ? .35 : 0; m.spread = damp(m.spread || 0, foe && fd < 11 ? .3 : 0, 5, dt); m.hp = damp(m.hp, 0, 4, dt); m.hy = damp(m.hy, foe ? 0 : sin(m.tm * .6) * .7, 4, dt); return true;
+}
+function nestAct() { return nest && nest.role === 'guard' && nest.fed < .8 && matesNear() && hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 7 + 3 * kOf() ? ['Swap: let your mate hunt', 'tap', sendMate] : null; }
+function nestWords() { const s = Math.ceil(nest.T - nest.t), w = nest.role === 'guard' ? nest.fed > .3 ? 'Your mate is on watch. You are free to hunt.' : 'Your mate is hungry. Swap at the nest.' : nest.role === 'hunt' ? 'Your mate is hunting. Guard the nest.' : 'Your mate is on its way. Guard the nest.'; return `${nest.eggs} eggs, hatching in ${s} s. ${w}`; }
+/* a word to say why nobody bows: two of the same sex */
+let sexT = 0;
+function stepFamily(dt) { sexT -= dt; if (sexT > 0 || !adult() || P.mate || P.mode !== 'ground' || dance) return; sexT = .5; const by = peers.filter(q => q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13); if (by.length && !by.some(suitor)) { popup(P.sex === 'm' ? 'Another male. Look for a low crest' : 'Another female. Look for a tall crest'); sexT = 25; } }
