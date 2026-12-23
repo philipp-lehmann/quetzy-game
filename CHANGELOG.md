@@ -2,10 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, the valley behind the menus
+
+- **Menus:** a sheet on the left, tinted by the hour, with the valley beside it. The view slides over so your animal stays visible. Your life is paused, but wind and water go on. On narrow screens the sheet fills the width.
+
 ## 2026-12-23, new look
 
 - **Five moods:** the menus take their colours from the valley's clock. Dawn until 8:30, garden until noon, lagoon until 16:30, desert until 20:00, then night.
-- **Backdrop:** layered ridges and a soft glow behind every menu, buttons with a lit facet, bars with slanted ends, diamonds in the dance.
+- **Shapes:** buttons with a lit facet, bars with slanted ends, diamonds in the dance.
 - **Type:** Jost, light and geometric, replaces Anybody and Instrument Sans. The old font files are still in `vendor/` but no longer used.
 - **Map:** colours from the same palette, dark labels that read better.
 - **Colours to tweak:** all of them sit at the top of `src/index.html`, one line per mood.

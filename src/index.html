@@ -7,14 +7,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Jost";src:url(__JOST__) format("woff2");font-weight:100 900}
-/* Five moods that follow the valley's clock (see moodOf in 60-main.js). Each has a sky (a, b), three ridges, text on them (ink, dim), one accent, and the deep and pale tones used over the 3D view.
-   Light moods build ridges from their light tones and night from its dark ones, so text stays readable wherever it scrolls. */
+/* Five moods that follow the valley's clock (see moodOf in 60-main.js). Each has a sheet (a, b), a line tone (r1), text (ink, dim), one accent, and the deep and pale tones used over the 3D view.
+   Light moods get dark text and night gets light text, so it stays readable on the tinted sheet. */
 :root{--ui:"Jost","Futura","Century Gothic",sans-serif;--text:var(--ui);--coral:#ec8a7e;--ochre:#ebbe69;--foam:#a3d9c5;--lilac:#b3a2d2;
---a:#fbe6d4;--b:#f8cfb4;--r1:#f6bfa0;--r2:#f1a591;--r3:#ec8a7e;--ink:#46284a;--dim:#4f2e50;--card:#fff8f099;--card2:#fffaf4e6;--acc:#a8486a;--acc2:#b04e70;--on:#fff1e4;--deep:#5e3a5c;--pale:#fff1e4;--glow:#fff9e8;color-scheme:light}
-[data-mood=garden]{--a:#f3efc4;--b:#dde2a8;--r1:#c3d28b;--r2:#a3be7a;--r3:#86ab6e;--ink:#17312f;--dim:#1d3a3b;--card:#fffff099;--card2:#fffff4e6;--acc:#33604f;--acc2:#3f7260;--on:#f8f5d6;--deep:#254548;--pale:#f8f5d6;--glow:#fffde0}
-[data-mood=lagoon]{--a:#ddf0e6;--b:#c1e5d6;--r1:#a3d9c5;--r2:#7cc3b5;--r3:#5cb0a7;--ink:#102c3a;--dim:#173546;--card:#f8fffb99;--card2:#fbfffde6;--acc:#235f6b;--acc2:#2b6f7c;--on:#e8f7ef;--deep:#1d3f52;--pale:#e8f7ef;--glow:#fdfff0}
-[data-mood=desert]{--a:#f7e7be;--b:#f1d391;--r1:#ebbe69;--r2:#e3a35e;--r3:#dc8b57;--ink:#421f27;--dim:#4d252c;--card:#fffbea99;--card2:#fffdf2e6;--acc:#96402f;--acc2:#a84b3f;--on:#fdf1d2;--deep:#5a2e35;--pale:#fdf1d2;--glow:#fffbd8}
-[data-mood=night]{--a:#1f2047;--b:#2a2957;--r1:#302e60;--r2:#3a376c;--r3:#443f78;--ink:#e9e3f4;--dim:#c5b8df;--card:#524c8a73;--card2:#5f5899b3;--acc:#b3a2d2;--acc2:#c6b8e0;--on:#1f2047;--deep:#1f2047;--pale:#e9e3f4;--glow:#5a4f92;color-scheme:dark}
+--a:#fbe6d4;--b:#f8cfb4;--r1:#f6bfa0;--ink:#46284a;--dim:#4f2e50;--card:#fff8f099;--card2:#fffaf4e6;--acc:#a8486a;--acc2:#b04e70;--on:#fff1e4;--deep:#5e3a5c;--pale:#fff1e4;color-scheme:light}
+[data-mood=garden]{--a:#f3efc4;--b:#dde2a8;--r1:#c3d28b;--ink:#17312f;--dim:#1d3a3b;--card:#fffff099;--card2:#fffff4e6;--acc:#33604f;--acc2:#3f7260;--on:#f8f5d6;--deep:#254548;--pale:#f8f5d6}
+[data-mood=lagoon]{--a:#ddf0e6;--b:#c1e5d6;--r1:#a3d9c5;--ink:#102c3a;--dim:#173546;--card:#f8fffb99;--card2:#fbfffde6;--acc:#235f6b;--acc2:#2b6f7c;--on:#e8f7ef;--deep:#1d3f52;--pale:#e8f7ef}
+[data-mood=desert]{--a:#f7e7be;--b:#f1d391;--r1:#ebbe69;--ink:#421f27;--dim:#4d252c;--card:#fffbea99;--card2:#fffdf2e6;--acc:#96402f;--acc2:#a84b3f;--on:#fdf1d2;--deep:#5a2e35;--pale:#fdf1d2}
+[data-mood=night]{--a:#1f2047;--b:#2a2957;--r1:#302e60;--ink:#e9e3f4;--dim:#c5b8df;--card:#524c8a73;--card2:#5f5899b3;--acc:#b3a2d2;--acc2:#c6b8e0;--on:#1f2047;--deep:#1f2047;--pale:#e9e3f4;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--a);color:var(--ink);font:450 16px/1.45 var(--text);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:500 17px/1 var(--ui);color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 18px}
@@ -43,13 +43,12 @@ kbd{font:600 13px/1 var(--ui);background:var(--pale);color:var(--deep);padding:5
 #title footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;color:var(--pale)}
 #title p{margin:0 0 20px;max-width:46ch;font-size:18px}
 #title .go{display:flex;flex-wrap:wrap;gap:12px}
-/* lit from one side, like a cut stone */
-.main{--f:var(--acc);--g:var(--acc2);background:linear-gradient(112deg,var(--g) 0 34%,var(--f) 34.2%);color:var(--on);font-weight:600;min-height:52px;padding:0 28px}
-.main:hover{--f:var(--acc2)}
-.quiet{background:linear-gradient(112deg,var(--card2) 0 34%,var(--card) 34.2%);min-height:52px}
-.quiet:hover{background:var(--card2)}
-#title footer .main{--f:#e2705f;--g:var(--coral);color:#2c1220}#title footer .main:hover{--f:var(--coral)}
-#title footer .quiet{color:var(--pale);background:linear-gradient(112deg,#ffffff33 0 34%,#ffffff1f 34.2%)}#title footer .quiet:hover{background:#ffffff40}
+/* lit from one side, like a cut stone. */
+button:where(.main,.quiet,.panel .x,#traits button,#bornlist button,#bindlist button){--edge:30%;--g:var(--card2);--f:var(--card);background:linear-gradient(112deg,var(--g) var(--edge),var(--f) calc(var(--edge) + .3%))}
+.main.main{--f:var(--acc);--g:var(--acc2);color:var(--on);font-weight:600;min-height:52px;padding:0 28px}
+.quiet{min-height:52px}
+#title footer .main{--f:#e2705f;--g:#f0958a;color:#2c1220}
+#title footer .quiet{color:var(--pale);--f:#ffffff1f;--g:#ffffff3d}
 #title footer :focus-visible{outline-color:var(--pale)}
 #keys,#padkeys{display:grid;grid-template-columns:auto auto;gap:8px 14px;margin:0;font:450 15px/1.2 var(--text)}
 #title dt{text-align:right;white-space:nowrap}#title dd{margin:0}
@@ -98,11 +97,11 @@ kbd{font:600 13px/1 var(--ui);background:var(--pale);color:var(--deep);padding:5
 #goal span{display:block;margin-top:5px;font:450 16px/1.4 var(--text)}
 #sky{position:absolute;right:24px;top:22px;text-align:right;font:500 16px/1.35 var(--ui)}
 #sky .menu{pointer-events:auto;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
-#sky .menu button{min-height:36px;padding:0 13px;font-size:15px;background:var(--glass)}
-#sky .menu button:hover{background:var(--deep)}#hud :focus-visible{outline-color:#fffaf0}
+#sky .menu button{min-height:36px;padding:0 13px;font-size:15px;background:linear-gradient(112deg,var(--deep) var(--edge),var(--glass) calc(var(--edge) + .3%))}#sky .menu button{--edge:0%}
+#hud :focus-visible{outline-color:#fffaf0}
 #wind{display:inline-block;font:700 21px/1 system-ui,sans-serif;vertical-align:-2px}
 #compass{position:absolute;top:18px;left:50%;width:min(420px,34vw);height:44px;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000);mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000)}
-/* bars end in a slant, like the ridges */
+/* bars end in a slant */
 #vit{position:absolute;left:24px;bottom:24px;display:grid;grid-template-columns:auto 176px;gap:7px 12px;align-items:center;font:500 15px/1 var(--ui)}
 #vit i{height:8px;background:var(--track);display:block;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}#vit i u{display:block;height:100%;width:100%;transform-origin:0 50%}
 #v-h{background:var(--coral)}#v-f{background:var(--ochre)}#v-w{background:#6fc7ba}
@@ -167,17 +166,13 @@ kbd{font:600 13px/1 var(--ui);background:var(--pale);color:var(--deep);padding:5
 </section>
 
 <style>
-/* one backdrop for every panel: a glow and three ridges, the far one palest */
-#ridges{position:fixed;inset:0;overflow:hidden;visibility:hidden;background:radial-gradient(60vmax 44vmax at 50% 46%,color-mix(in srgb,var(--glow) 85%,#0000),#0000 100%),linear-gradient(var(--a),var(--b))}
-body:has(.panel:not([hidden])) #ridges{visibility:visible}
-#ridges i{position:absolute;left:50%;width:max(100vw,1100px);translate:-50% 0;bottom:0;transform:translateY(60px);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s}
-body:has(.panel:not([hidden])) #ridges i{transform:none;opacity:1}
-#ridges i:nth-child(1){height:56%;background:linear-gradient(var(--r1),var(--b));clip-path:polygon(0 52%,9% 34%,17% 47%,31% 14%,34% 18%,38% 18%,52% 56%,64% 30%,73% 46%,86% 8%,100% 38%,100% 100%,0 100%)}
-#ridges i:nth-child(2){height:40%;background:linear-gradient(var(--r2),var(--r1));transition-delay:.06s;clip-path:polygon(0 22%,14% 58%,27% 34%,43% 76%,58% 48%,71% 78%,83% 40%,92% 58%,100% 44%,100% 100%,0 100%)}
-#ridges i:nth-child(3){height:24%;background:linear-gradient(var(--r3),var(--r2));transition-delay:.12s;clip-path:polygon(0 12%,11% 46%,20% 32%,38% 84%,52% 66%,63% 86%,79% 38%,87% 56%,100% 8%,100% 100%,0 100%)}
-.panel{position:fixed;inset:0;overflow:auto;padding:clamp(16px,4vw,52px);display:grid;align-content:safe center;justify-content:center;scrollbar-color:var(--dim) #0000}
-.panel>div{width:min(980px,calc(100vw - 32px))}
-.panel .x{float:right;background:linear-gradient(112deg,var(--card2) 0 34%,var(--card) 34.2%)}.panel .x:hover{background:var(--card2)}
+/* a sheet on the left, tinted by the hour. The valley stays in view beside it (see slide in 60-main.js) */
+.panel{position:fixed;inset:0;overflow:auto;padding:clamp(10px,2.2vw,32px);display:grid;align-content:safe center;justify-content:start;scrollbar-color:var(--dim) #0000}
+.panel>div{width:min(880px,calc(100vw - 2*clamp(10px,2.2vw,32px)));padding:clamp(18px,3vw,42px);background:linear-gradient(color-mix(in srgb,var(--a) 86%,#0000),color-mix(in srgb,var(--b) 88%,#0000));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);animation:sheet .45s cubic-bezier(.2,.8,.2,1)}
+:is(#pause,#end)>div{width:min(640px,calc(100vw - 2*clamp(10px,2.2vw,32px)))}
+@keyframes sheet{from{opacity:0;transform:translateX(-24px)}}
+body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
+.panel .x{float:right}
 .panel p{max-width:62ch;font-size:17px;margin:0 0 14px}
 .panel a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
@@ -194,12 +189,11 @@ body:has(.panel:not([hidden])) #ridges i{transform:none;opacity:1}
 #set input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
 #bornlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}#bornlist canvas{width:100%;height:auto;display:block;margin-bottom:12px}
 #traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:20px}
-:is(#traits,#bornlist) button{display:grid;align-content:start;text-align:left;background:linear-gradient(112deg,var(--card2) 0 34%,var(--card) 34.2%);padding:20px;line-height:1.3}
-:is(#traits,#bornlist) button:hover{background:var(--card2)}
+:is(#traits,#bornlist) button{display:grid;align-content:start;text-align:left;padding:20px;line-height:1.3}
 :is(#traits,#bornlist) b{display:block;font:500 24px/1.1 var(--ui);margin-bottom:6px}
 :is(#traits,#bornlist) span{font:450 16px/1.4 var(--text)}
-#bindlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 14px;margin-bottom:16px}#bindlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);text-align:left;font:450 17px/1.25 var(--text)}#bindlist button:hover{background:var(--card2)}#bindlist button.on{background:var(--acc);color:var(--on)}#bindlist kbd{background:var(--deep);color:var(--pale)}[data-mood=night] #bindlist kbd{background:var(--pale);color:var(--deep)}
-#lives ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+#bindlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 14px;margin-bottom:16px}#bindlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font:450 17px/1.25 var(--text)}#bindlist button.on{background:var(--acc);color:var(--on)}#bindlist kbd{background:var(--deep);color:var(--pale)}[data-mood=night] #bindlist kbd{background:var(--pale);color:var(--deep)}
+#lives ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
 #lives li{background:var(--card);padding:20px;display:flex;flex-direction:column;min-height:216px}#lives li.on{background:var(--card2);box-shadow:inset 5px 0 var(--acc)}#lives li.no{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
 #lives li b{font:500 24px/1.1 var(--ui);margin-bottom:8px}#lives li p{white-space:pre-line;font-size:16px;margin:0}#lives .row{margin-top:auto;padding-top:16px;gap:8px}#lives .row button{min-height:44px;padding:0 18px}
 @media(max-width:760px){#lives li{min-height:0}#finds h2{font-size:31px;padding-top:8px}#findsum{display:block;margin:8px 0 0!important}}
@@ -209,7 +203,6 @@ body:has(.panel:not([hidden])) #ridges i{transform:none;opacity:1}
 #howto{columns:2 300px;column-gap:44px}#howto p{break-inside:avoid}#howto b{font:500 20px/1.2 var(--ui);display:block;margin-bottom:3px}
 #shot{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:color-mix(in srgb,var(--deep) 80%,#0000);color:var(--pale);padding:11px 18px;font:450 15px/1.3 var(--text);text-align:center}
 </style>
-<div id="ridges" aria-hidden="true"><i></i><i></i><i></i></div>
 <section class="panel" id="map" hidden><div><button class="x" data-close>Close</button><h2>The valley</h2><canvas width="900" height="900"></canvas><p>Ground you have flown over fills in. The higher you fly, the more you see.</p></div></section>
 <section class="panel" id="notes" hidden><div><button class="x" data-close>Close</button><h2>Field notes</h2><ul></ul><div class="row"><button class="quiet" data-finds>Accomplishments</button></div></div></section>
 <section class="panel" id="how" hidden><div><button class="x" data-close>Close</button><h2>How to survive</h2><div id="howto">

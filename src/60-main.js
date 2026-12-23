@@ -173,9 +173,17 @@ function tick(dt) {
     if (mode === 'play') stepGoals(); animateMe(dt); if (mode === 'dying') { me.g.rotation.z = damp(me.g.rotation.z, 1.3, 2, dt); } if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
     revT -= dt; if (revT < 0) { revT = .5; reveal(); } setMood(); checkFinds(dt); stepDung(dt); stepFamily(dt); saveT += dt; if (saveT > 25 && P.mode === 'ground' && P.hp > 25 && !hunted()) { saveT = 0; save(); }
   } else if (mode === 'photo') { const t = P.pos, e = photo.e; camera.position.set(t.x + sin(photo.a) * cos(e) * photo.d, t.y + sin(e) * photo.d + .5, t.z + cos(photo.a) * cos(e) * photo.d); camera.position.y = max(camera.position.y, max(0, heightAt(camera.position.x, camera.position.z)) + .4); camera.lookAt(t.x, t.y + .5, t.z); }
+  else if (mode === 'panel') { if (modeWas === 'title') { stepTitle(dt); world1(dt); } else G.uTime.value += dt; } // menus pause your life, but wind and water go on
   hits.clear();
 }
+/* while a menu is open, the view slides over so that you stay visible next to the sheet */
+let slideX = 0, slideTo = 0, slideKey = '';
+function slide(dt) {
+  const id = mode === 'panel' ? openId : null, key = id + innerWidth; if (key !== slideKey) { slideKey = key; const r = id ? $(id).firstElementChild.offsetLeft + $(id).firstElementChild.offsetWidth : 0; slideTo = id && innerWidth - r > 240 ? r / 2 : 0; }
+  slideX = damp(slideX, slideTo, 6, dt); if (slideX > .5) camera.setViewOffset(innerWidth, innerHeight, -slideX, 0, innerWidth, innerHeight); else if (camera.view?.enabled) camera.clearViewOffset();
+}
 function draw(dt) {
+  slide(dt);
   camera.updateMatrixWorld(); pvm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pvm); sky.position.copy(camera.position); sky.updateMatrixWorld(); sky.material.uniforms.uMoon.value.copy(moonDir); water.position.set(round(camera.position.x / 50) * 50, 0, round(camera.position.z / 50) * 50);
   selectNodes(); placeTrees(); drawClouds(dt); dust.step(dt); flock.step(G.uTime.value); const low = P.mode !== 'air' || P.agl < 90; for (const c of carpets) c.visible = camera.position.y - heightAt(camera.position.x, camera.position.z) < 48;
   const S = lerp(38, 170, smooth(5, 160, camera.position.y - heightAt(camera.position.x, camera.position.z))), c = sun.shadow.camera; if (abs(c.right - S) > S * .06) { c.left = c.bottom = -S; c.right = c.top = S; c.updateProjectionMatrix(); sun.shadow.normalBias = S * .0011; } const L = G.uSun.value, tx = S * 2 / sun.shadow.mapSize.x; T0.copy(P.pos).addScaledVector(fwd(mode === 'title' ? P.yaw : camYaw, T1), S * .45); T0.set(round(T0.x / tx / 8) * tx * 8, round(T0.y / tx / 8) * tx * 8, round(T0.z / tx / 8) * tx * 8); sun.target.position.copy(T0); sun.position.copy(T0).addScaledVector(L, 1200); sun.target.updateMatrixWorld();
