@@ -72,6 +72,7 @@ const FINDS = {
     ['e-storm', 'Storm', 'Be outside when lightning comes.', sketch(g => { g.fillStyle = '#8a7f97'; cloudPath(g); g.fillStyle = '#f0b03f'; g.beginPath(); for (const [x, y] of [[246, 162], [196, 238], [232, 238], [206, 300], [284, 214], [246, 214], [274, 162]]) g.lineTo(x, y); g.fill(); })],
     ['e-track', 'On the trail', 'Look closely at a dropping.', () => [new THREE.Mesh(dungMesh.meat.geometry, skinMat)]],
     ['e-escape', 'Got away', 'Survive the charge of a tyrannosaur.', animal('rex', { jaw: .75, np: -.1 })],
+    ['e-chased', 'Chased off', 'Get away from an angry Alamosaurus.', animal('alamo', { np: .7 })],
     ['e-summit', 'Top of Smoking Hill', 'Land on the crater.', group([slice('volcano', 1150), 0, 0, 0], [flier({ spread: 1 }, {}, .1), 0, .72, .05, .5])],
     ['e-mate', 'A pair', 'Win a mate.', group([flier({ stoop: .1 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.6, 2.59], [flier({}, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.6, -.55])],
     ['e-rival', 'Held the spot', 'As a male, outlast a rival before the dance.', group([flier({ spread: .85, hp: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 2, PI], [flier({ spread: .8, hp: .5, jawA: .7 }, { body: '#59606e', crest: '#2f9fb0' }), 0, 0, -2.6, 0])],

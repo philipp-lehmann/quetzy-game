@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, sauropods fight back
+
+- **Warning:** stay within about ten metres of an adult Alamosaurus and it loses patience: the head comes up, it turns to you and stamps. Step back and it calms down. Running or calling beside it makes it angry sooner.
+- **Attack:** it walks after you and rears. A ring on the ground shows where the foot will land. In the middle it kills, even a fully grown animal. At the edge it costs half your health.
+- **Hatchlings:** taking one brings the nearest adult at once, without a warning, and the others close in.
+- **Getting away:** walk out of the ring, leave, or fly. It gives up after about 15 seconds. Only one attacks at a time.
+- **Difficulty:** half the damage and a shorter chase on Easy, no damage on Invincible.
+- **Numbers to tune:** at the top of `src/52-sauropods.js`.
+
 ## 2026-12-24, the drylands
 
 - **From the fourth generation on** your line lives in the drylands. Later climates will follow, so for now it stays dry.

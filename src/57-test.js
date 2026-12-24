@@ -16,7 +16,7 @@ const HERDS = {
   croc: { n: 'Crocodilians', list: crocs, home: r => r.home, make: h => { const w = waterSpot(h[0], h[1], 90) || h; return Object.assign(put(new Dino('croc', rand(.85, 1.2)), ...w), { home: w, tgt: w, mode: 'lurk', t: rand(20), cool: 0, sink: .06 }); } },
 };
 function herdInfo() { for (const h of Object.values(HERDS)) if (!h.homes) { h.homes = [...new Set(h.list.map(h.home))]; h.was = h.list.length; } }
-function setHerd(id, n) { herdInfo(); const h = HERDS[id]; while (h.list.length > n) drop(h.list.pop()); while (h.list.length < n) h.list.push(h.make(h.homes[h.list.length % h.homes.length])); }
+function setHerd(id, n) { herdInfo(); const h = HERDS[id]; while (h.list.length > n) drop(h.list.pop()); if (bull?.gone) calmHerd(); while (h.list.length < n) h.list.push(h.make(h.homes[h.list.length % h.homes.length])); }
 function setPrey(k, v) { test.prey[k] = v; if (!v) for (const c of critters) if (c.kind === k && !c.caught) c.gone = 1; }
 
 /* rows: label, lowest, highest, step, read, write, how to show it */
