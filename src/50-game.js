@@ -8,7 +8,7 @@ const NAME = [['M', 'P', 'Y', 'L', 'T', 'Tw', 'Ch', 'Fl', 'W', 'Pl', 'Kr', 'Skr'
 const WORDS = 'Lips Tips Chips Flips Trips Yips Likes Mikes Tikes Trikes Meek Leek Week Cheek Chirp'.split(' '); // already mean something
 function newName(r = Math.random, used = []) { let n; do n = NAME.map(l => l[floor(r() * l.length)]).join(''); while (used.includes(n) || WORDS.includes(n)); return n; }
 const P = {}; let me = null; // P is the saved life, me is its body
-const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, shell: null, din: 0, sleepT: 0, tired: 0, brake: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, name: newName(), crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
+const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, shell: null, din: 0, sleepT: 0, tired: 0, brake: 0, tumble: null, rollV: 0, deep: 0, steep: 0, over: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, name: newName(), crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
 const trait = k => P.traits[k] || 0, span = () => spanOf(P), kOf = () => span() / SPAN, adult = () => P.grow >= 1;
 const settings = { q: 'auto', vol: .7, mouse: 1, inv: false, rumble: true, pad: null };
 let mode = 'title', camYaw = 0, camPitch = -.12, mouseFly = false, shake = 0, noLock = false;
@@ -23,32 +23,47 @@ const fwd = (yaw, o = V3()) => o.set(sin(yaw), 0, cos(yaw));
    Flapping within `after` seconds of braking pushes harder, by up to `push` m/s² and for `effort` stamina per second, until you are
    back at flying speed. */
 const BRAKE = { high: 3, least: 20, drag: 7, hold: .8, cost: 2, after: 4, push: 8, effort: 4 };
+/* Leaning. Angles in radians. Up to `easy` you can hold a turn for ever. Held at full, the lean goes on growing by `creep` per second until
+   the wing no longer carries: slow means early (`least`), fast means late (`most`). `grace` seconds later you tumble, one roll at `spin` per
+   second, and on for as long as you keep leaning in. roll, level: how fast you lean and how fast you come back by yourself. */
+const LEAN = { easy: .85, creep: .22, least: .98, most: 1.4, warn: .16, grace: .35, spin: 4.4, roll: 1.35, level: .75 };
+const leanLimit = (V, m, S) => clamp(Math.acos(clamp(.63 * m * 9.81 / (1.01 * S * V * V))), LEAN.least, LEAN.most); // lift needed in a turn grows with 1 / cos
+function startTumble() { P.tumble = { side: Math.sign(P.bank) || 1, t: 0 }; P.deep = P.steep = 0; P.brake = P.boost = 0; snd.whoosh(1); snd.cry(.5); rumble(.6, .5, 350); shake = max(shake, .35); }
+function stepTumble(dt, kx, gam) { // slack wings, nose into the fall, until the roll is done or you steer against it
+  const u = P.tumble, into = -kx * u.side; u.t += dt; P.rollV = u.side * LEAN.spin; P.bank += P.rollV * dt; P.pitch = damp(P.pitch, clamp(gam, -1.2, .1), 3, dt);
+  const turn = abs(P.bank) % TAU, up = cos(P.bank) > .5; if (u.t > .5 && up && (into < -.3 || (turn > 5.6 || turn < .3) && into < .3)) { P.bank = angDiff(0, P.bank); P.rollV *= .25; P.tumble = null; }
+}
 const vA = V3(), dA = V3(), Lu = V3(), Lr = V3(), acc = V3();
 function fly(dt) {
   const k = kOf(), m = 230 * Math.pow(k, 2.6), S = 11 * k * k * (1 - .5 * P.tuck), air = airAt(P.pos.x, P.pos.y, P.pos.z), gh = max(heightAt(P.pos.x, P.pos.z), 0), agl = P.pos.y - gh; P.lift = air.y;
   vA.copy(P.vel).sub(air); const V = max(vA.length(), .5); dA.copy(vA).divideScalar(V); const gam = asin(clamp(dA.y, -1, 1)); P.V = V;
   // controls
   const kx = calling ? 0 : (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) + stick.x * -1, ky = calling ? 0 : (down('KeyS', 'ArrowDown') ? 1 : 0) - (down('KeyW', 'ArrowUp') ? 1 : 0) + stick.y * -1;
-  if (abs(kx) > .1 || abs(ky) > .1) mouseFly = false; const psi = atan2(dA.x, dA.z); let bankC = -kx * .95, pitC = ky > 0 ? .5 * ky : ky * .75;
-  if (mouseFly) { bankC = clamp(-angDiff(psi, camYaw) * 1.7, -1.05, 1.05); pitC = clamp(camPitch * 1.15 + .17, -1.1, .6); }
-  const wantFlap = down('Space') || P.boost > 0, canFlap = !P.tired && P.stam > 0 && !(wantFlap && strained()); P.flap = damp(P.flap, wantFlap && (canFlap || P.boost > 0) ? 1 : 0, 6, dt);
+  if (abs(kx) > .1 || abs(ky) > .1) mouseFly = false; const psi = atan2(dA.x, dA.z); let bankC = -kx * LEAN.easy, pitC = ky > 0 ? .5 * ky : ky * .75;
+  if (mouseFly) { bankC = clamp(-angDiff(psi, camYaw) * 1.7, -.95, .95); pitC = clamp(camPitch * 1.15 + .17, -1.1, .6); }
+  const wantFlap = down('Space') || P.boost > 0, canFlap = !P.tired && P.stam > 0 && !P.tumble && !(wantFlap && strained()); P.flap = damp(P.flap, wantFlap && (canFlap || P.boost > 0) ? 1 : 0, 6, dt);
   if (!mouseFly && abs(ky) < .1) pitC = .015 + .2 * P.flap; else if (P.flap > .5 && pitC > -.1 && pitC < .3) pitC += .08;
   P.tuck = damp(P.tuck, down('ShiftLeft', 'ShiftRight') ? 1 : pad.rt, 5, dt); if (P.tuck > .5 && !mouseFly && abs(ky) < .1) pitC = -.55;
-  const top = max(BRAKE.high * span(), BRAKE.least), pull = P.flap < .4 && P.boost <= 0 ? mouseFly ? clamp(camPitch * 3) : clamp((ky - .15) / .7) : 0;
+  const top = max(BRAKE.high * span(), BRAKE.least), pull = P.flap < .4 && P.boost <= 0 && !P.tumble ? mouseFly ? clamp(camPitch * 3) : clamp((ky - .15) / .7) : 0;
   P.brake = damp(P.brake, pull * (1 - smooth(.8 * top, top, agl)), 7, dt); if (P.brake < .01) P.brake = 0; P.braked = P.brake > .3 ? BRAKE.after : max(0, (P.braked || 0) - dt);
   const clear = 1.18 * sqrt(m * 9.81 / (.735 * S)); P.regain = P.braked > 0 && P.flap > .1 && !P.tired ? P.flap * clamp((1 - V / clear) * 4) : 0; // clear: airspeed that carries you
   if (P.brake > .6) { P.flags.flared = 1; if (!P.flags.broke) { P.flags.broke = 1; hint('broke', 'Hold Space to fly on', 25); } } else if (!P.flags.flared && agl < top && P.vel.y < -1 && P.flap < .1 && P.stats.far > 60) hint('flare', 'Hold S to brake', 25);
   const stall = .3 + .12 * P.brake + .1 * P.flap; let al = P.pitch - gam; if (al > stall) pitC = min(pitC, gam + stall * .8); if (P.brake) pitC = lerp(pitC, .5, P.brake); if (P.regain) pitC = min(pitC, .25);
-  const q = 1.55 - .45 * k; P.pitch += clamp((pitC - P.pitch) * 3.2, -1.5 * q, 1.5 * q) * dt; P.bank += clamp((bankC - P.bank) * 3.4, -2.2 * q, 2.2 * q) * dt;
-  al = P.pitch - gam + (1 / max(cos(P.bank), .5) - 1) * .13; P.stalled = al > stall + .04 && V < 14 && P.brake < .3 && !P.regain;
-  let CL = .33 + 5 * al; const CM = 1.65 + .55 * P.brake + .45 * P.flap; CL = al > stall + .1 ? .95 : clamp(CL, -.5, CM);
+  const q = 1.55 - .45 * k; if (P.tumble) stepTumble(dt, kx, gam); else {
+    P.pitch += clamp((pitC - P.pitch) * 3.2, -1.5 * q, 1.5 * q) * dt;
+    const free = !mouseFly && P.boost <= 0 && P.brake < .1 && !P.regain, lim = leanLimit(V, m, S), hard = free && abs(kx) > .93 && P.bank * -kx > LEAN.easy * .9; P.deep = hard ? P.deep + LEAN.creep * dt : max(0, P.deep - dt); bankC -= Math.sign(kx) * P.deep;
+    const r = (abs(kx) > .1 || mouseFly ? LEAN.roll : LEAN.level) * q; P.rollV = damp(P.rollV, clamp((bankC - P.bank) * 2.6, -r, r), 7, dt); P.bank += P.rollV * dt;
+    P.steep = hard ? smooth(lim - LEAN.warn, lim, abs(P.bank)) : 0; if (P.steep > 0) shake = max(shake, .12 * P.steep); P.over = hard && abs(P.bank) > lim ? P.over + dt : 0; if (P.over > LEAN.grace) startTumble();
+  }
+  al = P.pitch - gam + (1 / max(cos(P.bank), .5) - 1) * .13; P.stalled = !P.tumble && al > stall + .04 && V < 14 && P.brake < .3 && !P.regain;
+  let CL = .33 + 5 * al; const CM = 1.65 + .55 * P.brake + .45 * P.flap; CL = P.tumble ? .2 : al > stall + .1 ? .95 : clamp(CL, -.5, CM);
   const ge = lerp(.6, 1, smooth(0, span() * .8, agl)), eff = 1 - .12 * trait('wings'), CD = (.034 * (1 - .25 * P.tuck) + CL * CL * .036 * ge) * eff + .2 * P.brake + .1 * smooth(stall, stall + .2, al), qd = .6125 * V * V * S;
   Lu.set(0, 1, 0).addScaledVector(dA, -dA.y).normalize(); Lr.crossVectors(dA, Lu).normalize(); acc.set(0, -9.81, 0).addScaledVector(dA, -qd * CD / m).addScaledVector(Lu, qd * CL / m * cos(P.bank)).addScaledVector(Lr, qd * CL / m * sin(P.bank));
   if (P.flap > .01) { const th = 9.81 * (P.boost > 0 ? .5 : .3 - .05 * k) * P.flap * clamp(1.5 - V / 48, .2, 1.1) * (P.boost > 0 || P.rest > 0 ? 1 : .85); acc.x += (dA.x * cos(P.pitch) * .96) * th; acc.z += (dA.z * cos(P.pitch) * .96) * th; acc.y += (sin(P.pitch) + (P.boost > 0 ? .62 : .22)) * th; }
   const lifted = qd * CL / m * cos(P.bank) * Lu.y, weak = P.tired || P.stam <= 0 ? .5 : 1; // out of breath, the open wings still brake a little
   if (P.brake) { const b = BRAKE.drag * min(V / 10, 1.3) * P.brake * weak, h = smooth(3, 7, hypot(vA.x, vA.z)); acc.x -= dA.x * b * h; acc.z -= dA.z * b * h; acc.y += -dA.y * b + max(0, BRAKE.hold * 9.81 - max(lifted, 0)) * P.brake * weak; }
   if (P.regain) { const vh = hypot(vA.x, vA.z) || 1; acc.x += vA.x / vh * BRAKE.push * P.regain; acc.z += vA.z / vh * BRAKE.push * P.regain; acc.y += max(0, 1.3 * 9.81 - max(lifted, 0)) * P.regain; }
-  P.vel.addScaledVector(acc, dt); P.pos.addScaledVector(P.vel, dt); P.yaw = psi; P.nz = damp(P.nz || 1, qd * CL / m / 9.81, 6, dt); P.climb = damp(P.climb || 0, P.vel.y, 2.5, dt); P.agl = agl;
+  P.vel.addScaledVector(acc, dt); P.pos.addScaledVector(P.vel, dt); P.yaw += clamp(angDiff(P.yaw, psi), -5 * dt, 5 * dt) * smooth(.12, .4, hypot(dA.x, dA.z)); /* falling straight down, the heading stays */ P.nz = damp(P.nz || 1, qd * CL / m / 9.81, 6, dt); P.climb = damp(P.climb || 0, P.vel.y, 2.5, dt); P.agl = agl;
   // the valley's edge
   const r = max(abs(P.pos.x), abs(P.pos.z)); if (r > PLAY) { const p = (r - PLAY) / 300; P.vel.x -= P.pos.x / r * p * 14 * dt; P.vel.z -= P.pos.z / r * p * 14 * dt; hint('edge', 'Headwinds pour in from outside the valley. Turn back.', 12); } if (P.pos.y > 1900) P.vel.y -= (P.pos.y - 1900) * .02 * dt;
   // contact
@@ -58,7 +73,7 @@ function touchDown(k) {
   if (P.launchT > 0) { const g = max(heightAt(P.pos.x, P.pos.z), 0) + me.hs * k * .8; P.pos.y = max(P.pos.y, g); P.vel.y = max(P.vel.y, 1.5); return; }
   const h = heightAt(P.pos.x, P.pos.z), wet = h < -1.35 * k, [gx, gz] = wet ? [0, 0] : gradAt(P.pos.x, P.pos.z, 3), l = 1 / hypot(gx, 1, gz), vn = -(P.vel.x * -gx + P.vel.y - P.vel.z * gz) * l, hv = hypot(P.vel.x, P.vel.z), slope = hypot(gx, gz);
   if (slope > 1.1 && !wet) { P.vel.x += -gx * l * (vn + 4) * 1.2; P.vel.z += -gz * l * (vn + 4) * 1.2; P.vel.y = max(P.vel.y, 1) + (vn + 1) * l; P.pos.y = h + me.hs * k * .85; if (vn > 5) hurt((vn - 5) * 5, 'You flew into a cliff', 'crash'); return; }
-  P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.braked = P.regain = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.bank = 0; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const lim = wet ? 7 : 4.4, hl = 15.5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
+  P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.braked = P.regain = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const lim = wet ? 7 : 4.4, hl = 15.5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
   const dmg = max(0, vn - lim) * 9 + max(0, hv - hl) * (wet ? 1 : 3); if (dmg > 3) { hurt(dmg, 'You hit the ground too hard', 'crash'); say(hv > hl ? 'Too fast' : 'Too hard', hv > hl ? 'Hold S near the ground to flare and lose speed.' : 'Pull up before you touch.', 3); P.busy = .8; } else if (!P.flags.landed) { P.flags.landed = 1; note('walk'); }
 }
 /* ── on foot ── */
@@ -74,16 +89,16 @@ function walk(dt) {
   { const [gx, gz] = gradAt(P.pos.x, P.pos.z, 2.5), s = hypot(gx, gz); if (s > 1.1) { P.pos.x -= gx / s * (s - .9) * 5 * dt; P.pos.z -= gz / s * (s - .9) * 5 * dt; } }
   trunksNear(P.pos.x, P.pos.z, 3, (x, y, z, s, r, t) => { const dx = P.pos.x - x, dz = P.pos.z - z, d = hypot(dx, dz), R = r + .45 * k + .2; if (d < R && d > .01) { P.pos.x += dx / d * (R - d); P.pos.z += dz / d * (R - d); } });
   const g = max(heightAt(P.pos.x, P.pos.z), -1.35 * k), ty = g + me.hs * k; if (ty < P.pos.y - 1.6 - k) P.fallH = (P.fallH || 0) + dt; P.pos.y = P.pos.y > ty ? max(ty, P.pos.y - max(6, P.gs * 2.5) * dt) : damp(P.pos.y, ty, 18, dt); P.agl = 0; P.climb = 0; P.V = P.gs;
-  if (run && P.gs > 2) P.stam -= 7 * dt * ease().tire / (1 + .33 * trait('chest')); if (swim) P.stam -= 1.2 * dt * ease().tire; P.noise = swim ? .6 : P.gs < .25 ? .012 : stalk ? .05 : run ? 2.6 : .5;
+  if (run && P.gs > 2) P.stam -= 7 * dt * ease().tire * test.use.stam / (1 + .33 * trait('chest')); if (swim) P.stam -= 1.2 * dt * ease().tire * test.use.stam; P.noise = swim ? .6 : P.gs < .25 ? .012 : stalk ? .05 : run ? 2.6 : .5;
   // crouch and vault
-  const cost = (swim ? 34 : 9) * ease().tire; if (down('Space') && !lock && !P.spaceUsed && strained()) P.crouch = max(0, P.crouch - dt * 3); else if (down('Space') && !lock && !P.spaceUsed) { if (P.stam < cost || P.tired) { hint('tired', 'Out of breath. Stand still for a moment.', 5); } else { P.crouch = min(1, P.crouch + dt * (swim ? 1.1 : 1.9) * (1 - .25 * chilled())); P.gs *= 1 - .4 * dt; if (P.crouch >= 1) vault(k, cost); } } else if (P.crouch > .3 && !lock && !down('Space')) vault(k, cost); else P.crouch = max(0, P.crouch - dt * 3); if (!down('Space')) P.spaceUsed = 0;
+  const cost = (swim ? 34 : 9) * ease().tire * test.use.stam; if (down('Space') && !lock && !P.spaceUsed && strained()) P.crouch = max(0, P.crouch - dt * 3); else if (down('Space') && !lock && !P.spaceUsed) { if (P.stam < cost || P.tired) { hint('tired', 'Out of breath. Stand still for a moment.', 5); } else { P.crouch = min(1, P.crouch + dt * (swim ? 1.1 : 1.9) * (1 - .25 * chilled())); P.gs *= 1 - .4 * dt; if (P.crouch >= 1) vault(k, cost); } } else if (P.crouch > .3 && !lock && !down('Space')) vault(k, cost); else P.crouch = max(0, P.crouch - dt * 3); if (!down('Space')) P.spaceUsed = 0;
 }
 function vault(k, cost) {
   relieve(); P.braked = P.regain = 0;
-  const c = P.crouch, f = fwd(P.yaw, T3), up = lerp(4.2, 7.6, c) * lerp(.86, 1, k) * (1 + .1 * trait('legs')) * (P.swim ? .8 : 1), v = P.gs + lerp(3, 6.5, c) * lerp(.8, 1, k), n = 0; P.vel.set(f.x * v, up, f.z * v); P.mode = 'air'; P.pitch = .35; P.bank = 0; P.boost = 1.35; P.launchT = .35; P.crouch = 0; P.stam -= cost; P.spaceUsed = 1; mouseFly = false;
+  const c = P.crouch, f = fwd(P.yaw, T3), up = lerp(4.2, 7.6, c) * lerp(.86, 1, k) * (1 + .1 * trait('legs')) * (P.swim ? .8 : 1), v = P.gs + lerp(3, 6.5, c) * lerp(.8, 1, k), n = 0; P.vel.set(f.x * v, up, f.z * v); P.mode = 'air'; P.pitch = .35; P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.boost = 1.35; P.launchT = .35; P.crouch = 0; P.stam -= cost; P.spaceUsed = 1; mouseFly = false;
   dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 14, { spread: 1.2 * k + .4, v: 2.6, up: 1.4, size: 1.1 * k + .3 }); snd.flap(1); rumble(.25, .4, 120); if (!P.flags.launched) { P.flags.launched = 1; note('launch'); }
 }
-function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
+function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt * test.use.hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
 const eat = f => { const over = max(0, P.food + f - 100); P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; const g0 = span(), was = P.grow; P.grow = min(1, P.grow + (f - over * .5) * .00185 * (3 - 2 * P.grow)); /* the young grow fastest */ const g1 = span(); if (g0 < 6 && g1 >= 6) { say('Six metres across', 'You are big enough to swallow a sauropod hatchling whole.', 6); } if (was < 1 && P.grow >= 1) { say('Full grown', `${g1.toFixed(1)} metres, wingtip to wingtip${g1 > 11.9 ? '. Few ever get this large' : ''}. You are heavy now: weak lift will no longer carry you.`, 8); note('grown'); } };
 
 /* ── striking ── */
@@ -117,13 +132,13 @@ function findAction() {
   const night = P.hour > 19.5 || P.hour < 4.8; if ((night || P.rest < SLEEPY) && !hunted() && P.gs < .2) return [night ? 'Sleep here, in the open' : 'Nap here, in the open', 'tap', () => sleep(false)]; return null;
 }
 const roostAt = p => Object.values(PLACES).find(q => (q.roost || q === PLACES.isle) && hypot(p.x - q.x, p.z - q.z) < q.flat[0] + 4);
-const hunted = () => rexes.some(r => r.mode === 'charge' || (r.mode === 'stalk' && r.d < 90)) || raptors.some(r => r.mode === 'rush') || pachys.some(r => r.mode !== 'graze') || (nest && raiders.length);
+const hunted = () => rexes.some(r => r.mode === 'charge' || r.mode === 'warn' || (r.mode === 'stalk' && r.d < 90)) || raptors.some(r => r.mode === 'rush') || pachys.some(r => r.mode !== 'graze') || (nest && raiders.length);
 function act(dt) {
   action = findAction(); if (!action) { P.hold = null; return; } const [, kind, fn] = action; if (kind === 'tap') { P.hold = null; if (tap('KeyE')) fn(); return; }
   if (!down('KeyE')) { P.hold = null; return; } if (P.busy > 0) return; P.hold = fn; const k = kOf(); P.holdT = (P.holdT || 0) + dt;
   if (fn === 'drink') { P.water = min(100, P.water + 13 * dt); if (P.water > 60) P.flags.drank = 1; if (P.holdT > .7) { P.holdT = 0; snd.gulp(); } }
   if (fn === 'probe') { if (P.holdT > 1.5) { P.holdT = 0; probeMud(); dust.puff(P.probe?.x || P.pos.x, .02, P.probe?.z || P.pos.z, 3, { spread: .3, size: .3, water: 1 }); } }
-  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); carcass.next = 60; } }
+  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
 /* ───────── 12. Prey ───────── */
@@ -137,7 +152,7 @@ function spawnCritter() {
   const h = heightAt(x, z), brook = inBrook(x, z); let kind; if (d < 45 && camera.position.distanceTo(P.pos) < 40 && abs(angDiff(camYaw, a)) < .7 && h > 0) return;
   const u = Math.random(), few = (k, n) => critters.filter(c => c.kind === k).length < n;
   if (h < -.5 && h > -1) kind = 'fish'; else if (h < -.12 && h >= -.5) kind = u < .35 ? 'mussel' : u < .8 || brook ? 'minnow' : 'fish'; else if (h > -.05 && h < .45) kind = u < .3 ? 'snail' : u < .85 ? 'crab' : 'turtle'; else if (h > .45 && h < 300) kind = bioAt(x, z, 1) > .35 ? (u < .5 ? 'multi' : u < .78 ? 'mammal' : 'lizard') : u < .6 ? 'lizard' : u < .9 ? 'multi' : 'mammal'; else return;
-  if (!few(kind, { mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4)) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
+  if (!few(kind, ({ mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4) * test.prey[kind]) || Math.random() > test.prey[kind] / mostPrey()) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
   const shoal = {}; for (let i = 0, n = 4 + (Math.random() * 4 | 0); i < n; i++) { const X = x + rand(-1.2, 1.2), Z = z + rand(-1.2, 1.2); if (heightAt(X, Z) < -.1) addCritter(kind, X, Z, shoal); }
 }
 /* q: 0 for the smallest of its kind, 1 for the largest. A young hunter meets more small ones */
@@ -147,7 +162,7 @@ function addCritter(kind, x, z, shoal, q = Math.pow(Math.random(), lerp(2, .8, P
 }
 const nameOf = c => { const n = KIND[c.kind].n; return c.size ? c.size + n.toLowerCase() : n; }, tooBig = c => c.kind === 'hatchling' ? span() < 6 : (!!c.size || c.kind === 'pachy') && c.food > 4 + 2.4 * span();
 function stepCritters(dt) {
-  if (P.agl < 140 && Math.random() < dt * 9 && critters.length - stoneCount() < 32) spawnCritter(); let near = null, nd = 1e9; const k = kOf(), see = (15 + 16 * k) * (1 + .5 * trait('eyes'));
+  if (P.agl < 140 && Math.random() < dt * 9 * mostPrey() && critters.length - stoneCount() < 32 * mostPrey()) spawnCritter(); let near = null, nd = 1e9; const k = kOf(), see = (15 + 16 * k) * (1 + .5 * trait('eyes'));
   for (let i = critters.length - 1; i >= 0; i--) {
     const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150) { scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) continue; if (K.still) { stepStill(c, d, dt); if (d < see * .6 && d < nd && P.mode === 'ground' && shellLabel(c, d)) { nd = d; near = c; } continue; }
     const fly = P.mode === 'air' ? (P.agl < 25 ? 1.4 : 0) : P.noise || 0, face = .55 + .45 * cos(angDiff(c.yaw, atan2(-dx, -dz))); if (d < 40) c.aware += fly * (K.w * (.8 + .4 * k) / max(d, 1)) ** 2 * face * dt * (c.t < 1.2 ? 1.6 : 1); c.aware = max(0, c.aware - .09 * dt);
@@ -171,8 +186,25 @@ function stepCatch(dt) { // prey in the beak, head up, down it goes
 const rexes = [], toros = [], alamos = [], raiders = [], peers = []; let nest = null, dance = null;
 const openSpot = (x, z, R, lo = 1.2, hi = 60) => { for (let i = 0; i < 60; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z), [gx, gz] = gradAt(X, Z, 8); if (h > lo && h < hi && hypot(gx, gz) < .4 && abs(X) < PLAY && abs(Z) < PLAY) return [X, Z]; } return [x, z]; };
 const put = (d, x, z) => { d.pos.set(x, heightAt(x, z), z); return d; };
-const carcass = { d: put(new Dino('toro', .92), 0, 0), meat: 0, next: 1 }; carcass.d.dead = 1; carcass.d.np = -.5;
-function newCarcass() { const [x, z] = openSpot(...pick([[-300, 300], [900, 900], [-1300, -900], [1900, 300], [-2300, -100]]), 700, 2, 40); put(carcass.d, x, z); carcass.d.yaw = rand(TAU); carcass.d.posed = 0; carcass.meat = 150; carcass.d.gone = 0; }
+const carcass = { d: put(new Dino('toro', .92), 0, 0), meat: 0, end: 0 }; carcass.d.dead = 1; carcass.d.np = -.5;
+/* A fresh carcass is a tyrannosaur's kill, and it stays with it. Metres and seconds. It feeds for `meal`, then walks off as far as `away` and
+   comes back: that is your chance. `bite`: how much it eats per second. If it sees you it warns first. It charges once you are `close` to it, `near` the meat, or still within
+   `linger` when `warn` runs out. It breaks off `leash` from the kill. No carcass appears within `clear` of you or of where you hatch. */
+const KILL = { at: 4.2, bite: .4, meal: [40, 70], away: [120, 170], warn: 4, close: 30, near: 20, linger: 45, lose: 95, leash: 90, clear: 400 };
+const fromKill = (x, z) => hypot(carcass.d.pos.x - x, carcass.d.pos.z - z);
+const rexGoal = r => r.kill ? [carcass.d.pos.x, carcass.d.pos.z] : openSpot(...r.home);
+function newCarcass() {
+  let x, z; for (let i = 0; i < 40; i++) { [x, z] = openSpot(...pick([[-300, 300], [900, 900], [-1300, -900], [1900, 300], [-2300, -100]]), 700, 2, 40); if (hypot(x - PLACES.start.x, z - PLACES.start.z) > KILL.clear && (!P.pos || hypot(x - P.pos.x, z - P.pos.z) > KILL.clear)) break; }
+  put(carcass.d, x, z); carcass.d.yaw = rand(TAU); carcass.d.posed = 0; carcass.meat = REMAINS.full; carcass.d.gone = 0;
+  for (const r of rexes) r.kill = r.meal = 0; const far = r => hypot(r.pos.x - x, r.pos.z - z), r = rexes.filter(r => r.mode === 'roam' && (!P.pos || hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) > 300)).sort((a, b) => far(a) - far(b))[0]; if (!r) return; // the nearest one you cannot see
+  const a = carcass.d.yaw + PI / 2; put(r, x + sin(a) * KILL.at, z + cos(a) * KILL.at); r.yaw = a + PI; r.v = 0; r.posed = 0; r.kill = r.meal = 1; r.t = rand(...KILL.meal); r.pause = 0; r.tgt = rexGoal(r);
+}
+function guardKill(r, dt) { // feeding, or on a walk around it
+  const p = r.pos, c = carcass.d.pos; r.ny = 0;
+  if (r.meal) { carcass.meat = max(0, carcass.meat - KILL.bite * dt); r.v = damp(r.v, 0, 4, dt); r.yaw += clamp(angDiff(r.yaw, atan2(c.x - p.x, c.z - p.z)), -.6 * dt, .6 * dt); const tear = sin(r.tm * 1.1); r.np = damp(r.np, tear > .8 ? -.35 : -1.2 + .07 * sin(r.tm * 5), 3, dt); r.gape = tear > .6 ? .35 : .1; if (r.t < 0) { r.meal = 0; r.t = 0; for (let i = 0; i < 20; i++) { r.tgt = openSpot(c.x, c.z, KILL.away[1]); if (fromKill(...r.tgt) > KILL.away[0]) break; } } return; }
+  r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4; if (r.pause > 0) { r.pause -= dt; r.v = damp(r.v, 0, 2, dt); return; }
+  const home = fromKill(...r.tgt) < 1; if (r.walk(dt, ...r.tgt, 2.1, .5) < (home ? KILL.at : 8) || r.t < -150) { if (home) { r.meal = 1; r.t = rand(...KILL.meal); } else { r.pause = rand(8, 20); r.t = 0; r.tgt = rexGoal(r); } }
+}
 function populate() {
   for (const [x, z, R] of [[700, -700, 750], [-1500, 300, 800], [1700, 900, 800]]) { const r = put(new Dino('rex', rand(.93, 1.05)), ...openSpot(x, z, R)); Object.assign(r, { home: [x, z, R], mode: 'roam', t: 0, cool: 0, tgt: openSpot(x, z, R) }); rexes.push(r); }
   for (const [x, z] of [[-1050, -300], [350, 1050]]) for (let i = 0; i < 4; i++) { const r = put(new Dino('toro', i === 3 ? .6 : rand(.9, 1.08)), ...openSpot(x, z, 60)); Object.assign(r, { home: [x, z], t: rand(8), tgt: [r.pos.x, r.pos.z], mode: 'graze', cool: 0 }); toros.push(r); }
@@ -185,12 +217,14 @@ const SITES = { dance: () => [PLACES.dance.x + rand(-38, 38), PLACES.dance.z + r
 function stepRex(r, dt) {
   const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), ground = P.mode === 'ground', reachable = P.pos.y - p.y < 9 && !P.swim && !(P.hp <= 0); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 9, dt); r.gape = 0; const night = light < .3, cover = 1 - .35 * bioAt(P.pos.x, P.pos.z, 0);
   const sight = (P.stalk > .5 ? 48 : P.noise > 1 ? 120 : P.gs > .5 ? 88 : 62) * cover * (night ? .8 : 1) * (mode === 'sleep' ? .5 : 1) * (P.wing > 0 ? .6 : 1) * ease().sight; /* fair play: you cannot fly off */
-  if (r.mode === 'roam') { if (r.walk(dt, r.tgt[0], r.tgt[1], 2.1, .5) < 8 || r.t < -60) { r.t = rand(4, 14); r.tgt = carcass.meat > 0 && Math.random() < .3 && hypot(carcass.d.pos.x - p.x, carcass.d.pos.z - p.z) < 1500 ? [carcass.d.pos.x + 6, carcass.d.pos.z] : openSpot(...r.home); } if (r.t > 0) r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4;
-    if (ground && reachable && r.cool <= 0 && d < sight && P.invul <= 0) { r.mode = 'stalk'; r.t = 14; note('rex'); snd.growl(clamp(1 - d / 140), dx, dz); } }
-  else if (r.mode === 'stalk') { r.walk(dt, P.pos.x, P.pos.z, d > 60 ? 3.4 : 2.4, .9); r.np = damp(r.np, -.14, 2, dt); r.ny = 0; if (!ground || !reachable || d > 170 || r.t < 0) { r.mode = 'roam'; r.cool = 16; r.t = 5; } else if (d < 44 || (d < 70 && P.noise > 1)) { r.mode = 'charge'; r.t = 9.5 * ease().sight; r.roar = 1.1; snd.roar(1); rumble(.7, .7, 900); shake = max(shake, .35); hint('rexc', 'A tyrannosaur is charging. Launch now.', 1); } }
+  if (r.kill && carcass.meat <= 0) { r.kill = r.meal = 0; r.tgt = openSpot(...r.home); }
+  if (r.mode === 'roam') { if (r.kill) guardKill(r, dt); else { if (r.walk(dt, r.tgt[0], r.tgt[1], 2.1, .5) < 8 || r.t < -60) { r.t = rand(4, 14); r.tgt = carcass.meat > 0 && !rexes.some(o => o.kill) && Math.random() < .3 && hypot(carcass.d.pos.x - p.x, carcass.d.pos.z - p.z) < 1500 ? [carcass.d.pos.x + 6, carcass.d.pos.z] : openSpot(...r.home); } if (r.t > 0) r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4; }
+    if (ground && reachable && r.cool <= 0 && d < sight && P.invul <= 0 && !(r.kill && fromKill(p.x, p.z) > KILL.leash - 20)) { r.meal = 0; if (r.kill) r.tgt = rexGoal(r); if (r.kill && fromKill(p.x, p.z) < 60) { r.mode = 'warn'; r.t = KILL.warn; r.gape = 1; note('rex'); snd.roar(.45); rumble(.3, .4, 400); hint('kill', 'It guards its kill. Back away.', 12); } else { r.mode = 'stalk'; r.t = 14; note('rex'); snd.growl(clamp(1 - d / 140), dx, dz); } } }
+  else if (r.mode === 'warn') { r.v = damp(r.v, 0, 4, dt); r.yaw += clamp(angDiff(r.yaw, atan2(dx, dz)), -1.4 * dt, 1.4 * dt); r.ny = 0; r.np = damp(r.np, .16 + .08 * sin(r.tm * 3), 4, dt); r.gape = r.t > KILL.warn - 1.2 ? 1 : .35; if (!ground || !reachable || d > KILL.lose || r.t < -10) { r.mode = 'roam'; r.cool = 5; r.t = 0; } else if (d < KILL.close || fromKill(P.pos.x, P.pos.z) < KILL.near || (r.t < 0 && d < KILL.linger)) { r.mode = 'charge'; r.t = 9.5 * ease().sight; r.roar = 1.1; snd.roar(1); rumble(.7, .7, 900); shake = max(shake, .35); hint('rexc', 'A tyrannosaur is charging. Launch now.', 1); } }
+  else if (r.mode === 'stalk') { r.walk(dt, P.pos.x, P.pos.z, d > 60 ? 3.4 : 2.4, .9); r.np = damp(r.np, -.14, 2, dt); r.ny = 0; if (!ground || !reachable || d > 170 || r.t < 0 || r.kill && fromKill(p.x, p.z) > KILL.leash) { r.mode = 'roam'; r.cool = 16; r.t = r.kill ? 0 : 5; } else if (d < 44 || (d < 70 && P.noise > 1)) { r.mode = 'charge'; r.t = 9.5 * ease().sight; r.roar = 1.1; snd.roar(1); rumble(.7, .7, 900); shake = max(shake, .35); hint('rexc', 'A tyrannosaur is charging. Launch now.', 1); } }
   else { if (r.roar > 0) { r.roar -= dt; r.gape = 1; r.np = damp(r.np, .3, 8, dt); r.walk(dt, P.pos.x, P.pos.z, 1.5, 1.4); } else { r.np = damp(r.np, -.06, 5, dt); r.walk(dt, P.pos.x, P.pos.z, 8.8, 1.25); r.gape = d < 9 ? .9 : .15; if (r.d < 90 && Math.random() < dt * 5) { snd.step(clamp(1 - d / 90)); rumble(.65 * (1 - d / 90), .1, 110); shake = max(shake, .22 * (1 - d / 90)); } } const reach = 5 * r.k + 1.2 * kOf(); if (d < reach && P.pos.y - p.y < 6.5 && abs(angDiff(r.yaw, atan2(dx, dz))) < .8 && r.roar <= 0) { hurt(lerp(72, 46, P.grow), 'A tyrannosaur caught you', 'caught'); P.invul = max(P.invul, 1.4); if (P.mode === 'ground') P.gs = 3; r.roar = 1.3; snd.chomp(); dust.puff(P.pos.x, P.pos.y, P.pos.z, 8, { col: C3('#8a4a3c'), size: .5 }); }
-    if (P.pos.y - p.y > 11 || r.t < 0 || d > 170 || !reachable) { r.mode = 'roam'; r.cool = 28; r.t = 4; r.tgt = openSpot(...r.home); if (P.hp > 0 && d < 120) { P.flags.escaped = 1; } } }
-  if (heightAt(p.x + sin(r.yaw) * 5, p.z + cos(r.yaw) * 5) < -1.4) { r.yaw += 1.5 * dt; if (r.mode === 'roam') r.tgt = openSpot(...r.home); else { r.v *= .9; } } r.step(dt); r.pd = d;
+    if (P.pos.y - p.y > 11 || r.t < 0 || d > 170 || !reachable || r.kill && fromKill(p.x, p.z) > KILL.leash) { r.mode = 'roam'; r.cool = r.kill ? 6 : 28; r.t = r.kill ? 0 : 4; r.tgt = rexGoal(r); if (P.hp > 0 && d < 120) { P.flags.escaped = 1; } } }
+  if (heightAt(p.x + sin(r.yaw) * 5, p.z + cos(r.yaw) * 5) < -1.4 && !r.meal && r.mode !== 'warn') { r.yaw += 1.5 * dt; if (r.mode === 'roam') r.tgt = r.kill ? openSpot(p.x, p.z, 60) : openSpot(...r.home); else { r.v *= .9; } } r.step(dt); r.pd = d;
 }
 function stepToro(r, dt) {
   const d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z), g = P.mode === 'ground'; r.t -= dt; r.cool = max(0, r.cool - dt);
@@ -202,7 +236,7 @@ function stepAlamo(r, dt, i) {
   const H1 = r.herd; if (i === 0) { const w = H1.way[H1.i], d = hypot(w[0] - H1.x, w[1] - H1.z); if (d < 12) H1.i = (H1.i + 1) % H1.way.length; else { H1.x += (w[0] - H1.x) / d * .8 * dt; H1.z += (w[1] - H1.z) / d * .8 * dt; } }
   const tx = H1.x + r.off[0], tz = H1.z + r.off[1], d = hypot(tx - r.pos.x, tz - r.pos.z), pd = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.angry > 0) { r.angry -= dt; r.walk(dt, P.pos.x, P.pos.z, 4.2, .5); r.np = -.2; } else if (d > 9 && r.t < 14) { r.walk(dt, tx, tz, d > 60 ? 2.4 : 1.35, .22); r.np = damp(r.np, .05, .5, dt); } else { r.v = damp(r.v, 0, 1, dt); if (r.t < 0) { r.t = rand(16, 40); r.eat = pick([-.75, .25, 0]); } r.np = damp(r.np, r.eat || 0, .5, dt); } r.ny = sin(r.tm * .17) * .35;
   if (P.mode === 'ground') { const R = 2.6 * r.k + .5 * kOf(); if (pd < R + 1 && r.v > .6) hurt(26, 'You were trampled by an Alamosaurus'), P.invul = max(P.invul, 1.5); if (pd < R) { P.pos.x += (P.pos.x - r.pos.x) / pd * (R - pd); P.pos.z += (P.pos.z - r.pos.z) / pd * (R - pd); } } if (pd < 60) note('alamo'); if (r.v > .4 && r.d < 60 && Math.random() < dt * 1.6) { snd.step(.5 * (1 - r.d / 60)); rumble(.35 * (1 - r.d / 60), 0, 130); shake = max(shake, .1 * (1 - r.d / 60)); } r.step(dt);
-  if (i === 0 && r.d < 300 && critters.filter(c => c.kind === 'hatchling').length < 4 && Math.random() < dt) { const D = new Dino('alamo', .062), a = rand(TAU), x = H1.x + cos(a) * 24, z = H1.z + sin(a) * 24; if (heightAt(x, z) > .5) { put(D, x, z); critters.push({ kind: 'hatchling', dino: D, pos: D.pos.clone(), yaw: rand(TAU), aware: 0, t: 1, v: 0, s: 1, ph: 0 }); } else D.g.visible = false; }
+  if (i === 0 && r.d < 300 && critters.filter(c => c.kind === 'hatchling').length < 4 * test.prey.hatchling && Math.random() < dt * test.prey.hatchling) { const D = new Dino('alamo', .062), a = rand(TAU), x = H1.x + cos(a) * 24, z = H1.z + sin(a) * 24; if (heightAt(x, z) > .5) { put(D, x, z); critters.push({ kind: 'hatchling', dino: D, pos: D.pos.clone(), yaw: rand(TAU), aware: 0, t: 1, v: 0, s: 1, ph: 0 }); } else D.g.visible = false; }
 }
 /* others of your kind */
 function stepPeer(q, dt) {
@@ -239,7 +273,7 @@ const nestG = new THREE.Group(); { const r = rng(3), e = C3('#e9dcc2'), parts = 
 function layEggs() { const f = fwd(P.yaw, V3()), x = P.pos.x + f.x * 2.5, z = P.pos.z + f.z * 2.5; const k = siteAt(P.pos) || 'isle', s = NESTS[k]; bornAt = k; scraped = ''; nest = { x, z, site: k, eggs: 6, t: 0, T: NEST_T * s.T, next: 16, role: 'coming', fed: 1 }; if (P.mateQ && !matesNear()) mateToNest(); nestG.position.set(x, heightAt(x, z), z); nestG.visible = true; nestG.children.forEach(c => c.visible = true); note('nest'); say('Six eggs', s.lay + ' You and your mate take turns: one guards, one hunts.', 7); }
 const clearRaiders = () => { while (raiders.length) { const r = raiders.pop(); scene.remove(r.g); r.f.geo.dispose(); } };
 function stepRaiders(dt) {
-  const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length < 3 && Math.random() < dt * .03 / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = put(new Dino('troo', rand(.95, 1.15)), x, z); Object.assign(r, { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
+  const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length < 3 * test.hunt.troo && Math.random() < dt * .03 * test.hunt.troo / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = put(new Dino('troo', rand(.95, 1.15)), x, z); Object.assign(r, { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
   for (let i = raiders.length - 1; i >= 0; i--) { const r = raiders[i], d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.flee > 0) { r.flee -= dt; const o = nest || P.pos, a = atan2(r.pos.x - o.x, r.pos.z - o.z); r.walk(dt, r.pos.x + sin(a) * 20, r.pos.z + cos(a) * 20, 8, 5); if ((nest ? hypot(r.pos.x - nest.x, r.pos.z - nest.z) > 64 : d > 90) || (r.flee <= 0 && r.hp <= 0)) { scene.remove(r.g); raiders.splice(i, 1); continue; } }
     else if (nest && !r.egg) { note('troo'); const l = r.walk(dt, nest.x, nest.z, 4.6, 4); if (l < 1.7) { r.v = 0; r.np = -.7; r.grab = (r.grab || 0) + dt; if (r.grab > 2.4) { r.egg = 1; nest.eggs--; r.flee = 20; popup('An egg is gone'); snd.squeal(); } } else r.np = 0; }
     else if (!nest) { if (r.t > 0) { r.a += dt * .5; r.walk(dt, P.pos.x + cos(r.a) * 15, P.pos.z + sin(r.a) * 15, 4, 4); } else { const l = r.walk(dt, P.pos.x, P.pos.z, 7, 5); if (l < 1.6 + kOf()) { hurt(7, 'Troodontids pulled you down'); r.flee = 1.6; r.t = rand(3, 7); } } if (P.mode === 'air' && d > 60 || light > .5) r.flee = 20; }
@@ -262,7 +296,7 @@ function doCall(kind) {
   if (kind === 'attract') {
     snd.boom(1, v); const near = peers.filter(q => q.pos.distanceTo(P.pos) < 1100).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)); near.slice(0, 2).forEach((q, i) => echoes.push({ q, t: 10.1 + i * 1.3 + q.pos.distanceTo(P.pos) / 340 })); if (!near.length) setTimeout(() => popup('Nobody answers'), 2600);
     if (adult() && !P.mate && P.mode === 'ground') { const q = near.find(q => q.mode === 'air' && !q.came && suitor(q)); if (q) { q.came = 1; q.coy = 0; q.site = 'call'; q.t = -1; q.dest = openSpot(P.pos.x, P.pos.z, 24, .3, 400); } }
-    for (const r of rexes) if (r.mode === 'roam' && at(r, 170) && P.mode === 'ground') { r.tgt = [P.pos.x, P.pos.z]; r.t = 0; r.cool = min(r.cool, 2); hint('heard', 'Something large heard you too', 30); }
+    for (const r of rexes) if (r.mode === 'roam' && at(r, 170) && P.mode === 'ground') { r.tgt = [P.pos.x, P.pos.z]; r.t = r.meal = r.pause = 0; r.cool = min(r.cool, 2); hint('heard', 'Something large heard you too', 30); }
   } else if (kind === 'scare') {
     P.stam -= 12; snd.hiss(1); if (dance?.duel) scareRival(); let n = 0; const R = 9 + 11 * kOf(); for (const r of raiders) if (at(r, R) && !(r.flee > 0)) { r.flee = nest ? 9 : 4.5; r.t = rand(5, 9); if (r.egg !== 1) r.grab = 0; n++; } for (const r of raptors) if (at(r, R) && r.mode !== 'leave' && !(r.flee > 0)) { r.flee = 4.5; r.hp -= .5; n++; } for (const r of toros) if (r.mode === 'charge' && at(r, R) && Math.random() < .35 + .5 * P.grow) { r.mode = 'graze'; r.cool = 7; n++; } for (const r of pachys) if (r.mode !== 'graze' && at(r, R) && Math.random() < .35 + .5 * P.grow) { r.angry = 0; endCharge(r, 7); n++; }
     if (rexes.some(r => r.mode !== 'roam' && at(r, 60))) hint('unmoved', 'The tyrannosaur does not care', 6); else if (n) popup(n > 1 ? 'They back off' : 'It backs off'); rumble(.2, .5, 200);

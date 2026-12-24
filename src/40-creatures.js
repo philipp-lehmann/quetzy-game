@@ -195,10 +195,10 @@ class Dino {
     this.f.tube(0, P, this.rx, this.ry);
     let t = 1; const [j0, j1, j2, j3, j4, j5] = this.J;
     for (const l of c.legs) for (let s = -1, w = 0; w < 2; w++, s = 1) {
-      j0.set(s * l.x, l.y + bob, l.z); let ph = this.wph + l.ph + w * .5; ph -= floor(ph); let gz, gy = 0; if (ph < duty) gz = (.5 - ph / duty) * amp; else { const q = (ph - duty) / (1 - duty), e = q * q * (3 - 2 * q); gz = (e - .5) * amp; gy = sin(q * PI) * .24 * c.stride * am; }
+      const R = this.slim < 1 ? l.r.map(v => v * this.slim) : l.r; j0.set(s * l.x, l.y + bob, l.z); let ph = this.wph + l.ph + w * .5; ph -= floor(ph); let gz, gy = 0; if (ph < duty) gz = (.5 - ph / duty) * amp; else { const q = (ph - duty) / (1 - duty), e = q * q * (3 - 2 * q); gz = (e - .5) * amp; gy = sin(q * PI) * .24 * c.stride * am; }
       if (D) { gz = l.fore ? .5 : -.4; gy = l.y * .1 * D; }
       const f = l.r[4]; j3.set(s * l.x * (l.sp || .82), gy + f * .5, l.z + l.fz + gz); j2.set(j3.x, j3.y + l.l[2] * (.96 - gy * .2), j3.z - l.l[2] * (l.fore ? .1 : .45) - gy * .5); knee(j0, j2, l.l[0], l.l[1], 0, .1, l.fore ? -1 : 1, j1); j4.set(j3.x, max(j3.y - f * .3, .02), j3.z + f * 1.5);
-      this.f.tube(t++, [j0, j1, j2, j3, j4], [l.r[0], l.r[2] * 1.15, l.r[3], l.r[4] * .9, l.r[4] * .5], [l.r[1], l.r[2] * 1.3, l.r[3], l.r[4], l.r[4] * .25]);
+      this.f.tube(t++, [j0, j1, j2, j3, j4], [R[0], R[2] * 1.15, R[3], R[4] * .9, R[4] * .5], [R[1], R[2] * 1.3, R[3], R[4], R[4] * .25]);
     }
     if (c.arms) { const [x, y, z, L2, fe] = c.arms; for (const s of [-1, 1]) { j0.set(s * x, y, z); j1.set(s * (x + L2 * .35), y - L2 * .55, z + L2 * (.1 + sin(this.tm + s) * .05)); j2.set(s * (x + L2 * .2), y - L2 * .7, z + L2 * .75); this.f.tube(t++, [j0, j1, j2], fe ? [.03, .025, .012] : [L2 * .22, L2 * .15, L2 * .05], fe > 1 ? [.045, .08, .006] : fe ? [.05, .09, .04] : [L2 * .24, L2 * .15, L2 * .05]); } }
     this.f.done();

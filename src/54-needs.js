@@ -11,11 +11,11 @@ function warmTarget(asleep) {
   const k = 1.5 * kOf(), ground = P.mode === 'ground', shade = shadeAt(), roost = sheltered(), high = smooth(150, 900, P.pos.y);
   const cool = (12 * (1 - light) + weather.rain * 12 * (1 - .6 * shade) + 26 * high) * lerp(1, .45, P.grow) * (roost ? .5 : 1) * (asleep ? .6 : 1) * (1 - .25 * shade) + P.wet * lerp(16, 9, P.grow) * (roost ? .5 : 1);
   const sunny = 8 * light + 34 * smooth(20, 60, sunElev) * (1 - weather.storm) * (1 - .85 * shade), move = asleep ? 0 : ground ? 12 * smooth(.3, 6, P.gs) : 16 * P.flap;
-  return clamp(50 + sunny - cool * ease().tire + move + (P.bask ? 25 * sunUp() : 0) + (P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < 5 + k ? 22 * bioAt(P.pos.x, P.pos.z, 2) * (1 - high * .5) : 0), 0, 100);
+  return clamp(50 + sunny - cool * ease().tire * test.use.cold + move + (P.bask ? 25 * sunUp() : 0) + (P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < 5 + k ? 22 * bioAt(P.pos.x, P.pos.z, 2) * (1 - high * .5) : 0), 0, 100);
 }
 function stepNeeds(dt) {
   const asleep = mode === 'sleep', k = kOf(), ground = P.mode === 'ground', busy = P.strike || P.hold || P.catch || P.crouch > 0 || dance || calling || P.stalk > .3;
-  if (!asleep) P.rest = max(0, P.rest - dt * hourRate() * 100 / 72 * ease().tire * (P.rest < SLEEPY ? 1 + .25 * P.flap : 1)); // hard flying costs extra only once you are sleepy
+  if (!asleep) P.rest = max(0, P.rest - dt * hourRate() * 100 / 72 * ease().tire * test.use.rest * (P.rest < SLEEPY ? 1 + .25 * P.flap : 1)); // hard flying costs extra only once you are sleepy
   const t = asleep ? (P.slept || 0) * 21.7 : dt, rain = weather.rain * (sheltered() ? .3 : 1 - .65 * shadeAt()), wade = ground ? smooth(.3 * k, 1.3 * k, P.depth || 0) : 0, soak = max(rain, wade);
   P.wet = damp(P.wet, soak, soak > P.wet ? .06 : .02 + .03 * sunUp(), t);
   // still, dry and cool in the sun: open the wings

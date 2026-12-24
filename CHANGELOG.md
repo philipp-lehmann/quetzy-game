@@ -11,6 +11,34 @@ Newest first.
 - **Three new accomplishments,** one for each plant.
 - **Speed:** plants that have nothing to show nearby, such as reeds far from water, are no longer drawn.
 
+## 2026-12-24, a tyrannosaur guards its kill
+
+- **A new carcass has an owner:** a tyrannosaur feeds on it and stays close by.
+- **Warning first:** if it sees you on the ground, it turns to you and roars. Come closer or linger and it charges. It breaks off about 90 m from the kill and goes back.
+- **Your chance:** after each meal it walks off for a few minutes. Your attract call can also draw it away, towards you.
+- **It gets eaten:** the body is whole at first and its frill has lost the red. As you and the tyrannosaur feed, it grows thin and the ribs come out. When nothing is left, the bones sink away, and a new kill appears elsewhere after a minute.
+- **Not on your doorstep:** a new carcass keeps at least 400 m from you and from where you hatch.
+- **A guess:** nobody knows how a tyrannosaur behaved at a kill.
+- **Numbers to tune:** `KILL` in `src/50-game.js`, `REMAINS` in `src/52-carcass.js`.
+
+## 2026-12-24, leaning and tumbling
+
+- **Leaning builds up** instead of flipping you onto your side. Let go and you slowly come level again, so short taps hold a turn.
+- **Too far:** keep holding and the lean gets deeper. The view trembles, then the wing stalls and you tumble. Slow flight stalls sooner than fast flight.
+- **Getting out:** let go, or steer the other way. Keep leaning in and you go on tumbling. It costs height, and close to the ground it ends in a crash.
+- **Controller:** a stick that is not pushed all the way never tumbles. Steering with the mouse doesn't either.
+- **Falling steeply,** the heading no longer jumps round.
+- **Numbers to tune:** `LEAN` in `src/50-game.js`.
+
+## 2026-12-24, a test menu
+
+- **Shift+T** opens it while you play. Shift+T or Esc closes it.
+- **Day and time:** set both, and make time run faster or stop.
+- **Your condition:** health, food, water, stamina, rest, warmth and wingspan. A wingspan set here does not count as your record.
+- **How fast it changes:** hunger, thirst, stamina, tiredness, cooling, damage and healing.
+- **Animals:** how often each small animal and hunter appears, and how many large ones there are.
+- **Reloading** the page sets animals and speeds back to normal. Your condition, the day and the time are saved with the life.
+
 ## 2026-12-24, less to watch on Invincible
 
 - **Invincible hides the bars** for health, food, water, rest, cold and a strained wing. Only the wingspan stays, and the stamina bar at the bottom, because you can still run out of breath.

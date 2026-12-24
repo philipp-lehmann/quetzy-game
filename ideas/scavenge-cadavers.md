@@ -7,6 +7,8 @@ Dead animals as food, landmark and danger. A simple version is already in the ga
 ## How it works today
 
 - One carcass at a time, a Torosaurus, at one of five places. It holds 150 food, while the largest gar gives 20 and a hatchling 34.
+- It wears down to bones as it is eaten, then disappears.
+- A tyrannosaur guards it. It feeds, walks off for a while and comes back. It warns, then charges.
 - A goal says "Carcasses feed you fastest". Change that text together with the numbers.
 
 ## Science check
