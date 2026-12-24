@@ -42,7 +42,8 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **A body with needs.** Food, water, stamina, sleep and warmth.
 - **Accomplishments.** Colour for what you saw in this life, grey for earlier lives, an outline for what is still out there.
 - **Field notes.** What the fossils say about what you just did, with sources.
-- **Four lives** side by side, saved in your browser.
+- **Three difficulty levels.** Normal, Easy and Invincible, for each life and changeable at any time.
+- **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
 
 | | |
 | --- | --- |
@@ -80,11 +81,12 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md)
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
-- [ ] [Death animation](ideas/death-animation.md)
-- [ ] [Difficulty: Normal, Easy, Invincible](ideas/difficulty.md)
-- [ ] [Your animal in the saved lives](ideas/portraits-in-saved-lives.md)
-- [ ] [Your largest on the title screen](ideas/largest-on-title.md)
+- [x] [Death animation](ideas/death-animation.md)
+- [x] [Difficulty: Normal, Easy, Invincible](ideas/difficulty.md)
+- [x] [Your animal in the saved lives](ideas/portraits-in-saved-lives.md)
+- [x] [Your largest on the title screen](ideas/largest-on-title.md)
 - [ ] [Journey to the sea](ideas/journey-to-the-sea.md): on hold
+- [ ] [Multiplayer](ideas/multiplayer.md): on hold: plan ready, waiting for three decisions
 <!-- ideas:end -->
 
 What changed when is in [`CHANGELOG.md`](CHANGELOG.md).

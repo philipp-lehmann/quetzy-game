@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, difficulty, portraits and a proper death
+
+- **Difficulty:** Normal, Easy or Invincible, chosen when a life begins and changeable in the pause menu. Easy halves the damage, slows hunger, thirst and tiredness, and hunters notice you later and give up sooner. On Invincible nothing can kill you, but eggs can still be lost. Normal and all existing lives play as before.
+- **Saved lives:** the slot you point at or select shows its own animal in the valley beside the sheet, always from the same distance, so you see how large it is. On narrow screens each slot has a small picture instead.
+- **Title:** your largest flies beside a fully grown one at the same scale, each with a label. Its colours are kept with the record, even if the life is deleted.
+- **Dying:** the legs give way, the wings fold out and the head comes down last. In the air the wings go slack and it falls. In water it floats. Starving is slower, and caught by a predator it struggles first. Any key skips it after a moment.
+- **Ideas:** a plan for multiplayer, not built.
+- **Numbers to tune:** the difficulty table is at the top of `src/49-difficulty.js`.
+
 ## 2026-12-24, a rival at the dance
 
 - **Rivals, for males:** when you bow to a female, another male may land and claim the spot. At most one per courtship, and never at the first dance of a first life. The dance itself is unchanged.

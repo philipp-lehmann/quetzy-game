@@ -28,11 +28,12 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
 | [Swimming in deeper water](deep-water-swimming.md) | Open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
-| [Death animation](death-animation.md) | Open | A guess, nothing shows it | Short and skippable, no hovering body |
-| [Difficulty: Normal, Easy, Invincible](difficulty.md) | Open | Nothing to check | Normal must stay as it is today |
-| [Your animal in the saved lives](portraits-in-saved-lives.md) | Open | Nothing to check | Sheet covers the view on phones |
-| [Your largest on the title screen](largest-on-title.md) | Open | Full size supported | Only the wingspan is kept today, not the look |
+| [Death animation](death-animation.md) | Done 2026-12-24 | A guess, nothing shows it | Short and skippable, no hovering body |
+| [Difficulty: Normal, Easy, Invincible](difficulty.md) | Done 2026-12-24 | Nothing to check | Normal must stay as it is today |
+| [Your animal in the saved lives](portraits-in-saved-lives.md) | Done 2026-12-24 | Nothing to check | Sheet covers the view on phones |
+| [Your largest on the title screen](largest-on-title.md) | Done 2026-12-24 | Full size supported | Only the wingspan is kept today, not the look |
 | [Journey to the sea](journey-to-the-sea.md) | On hold | River and sea are real, the migration is fiction | Needs a new map. Not for the nightly task |
+| [Multiplayer](multiplayer.md) | On hold: plan ready, waiting for three decisions | Flocking supported for the smaller species | The game knows only one player so far. Not for the nightly task |
 
 ## Does it still fit?
 
