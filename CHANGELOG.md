@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, ferns and bushes
+
+- **Tall fern:** upright and dark, in the shade of the woods.
+- **Leafy bush:** in loose groups where the woods end, and here and there in the meadows.
+- **Dry scrub:** low and sparse, towards the badlands.
+- You walk through all of them, and they do not hide you. The nest sites and the Dancing Bar stay open.
+- **Three new accomplishments,** one for each plant.
+- **Speed:** plants that have nothing to show nearby, such as reeds far from water, are no longer drawn.
+
 ## 2026-12-24, less to watch on Invincible
 
 - **Invincible hides the bars** for health, food, water, rest, cold and a strained wing. Only the wingspan stays, and the stamina bar at the bottom, because you can still run out of breath.

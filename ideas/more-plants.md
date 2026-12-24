@@ -2,11 +2,17 @@
 
 A second kind of fern and some low bushes, so the ground looks less uniform.
 
-**Status:** open. Asked for by Philipp on 24 December 2026.
+**Status:** done 2026-12-24. Asked for by Philipp on 24 December 2026.
 
-## How it is today
+**How it was built, 2026-12-24:**
+- All three are new entries in `carpets` in `src/30-life.js`. They grow in loose groups and keep off the nest sites.
+- **Frame rate:** a carpet with nothing to show nearby is no longer drawn, such as reeds far from a shore. At the test spot at the edge of the woods that saves about as many triangles as the new plants add. Drawing time stayed within two per cent at all three graphics levels, measured without a graphics card. Near water at the edge of the woods both are drawn, which is up to about 13 per cent more triangles.
+- **Small prey:** of 293 small animals counted on land, 4 stood under a tall fern or a bush.
+- They do not hide you from hunters. That is still a separate decision.
 
-- The undergrowth has two plants: one fern and the reeds. Between them and the trees there is only the tree fern.
+## How it was before
+
+- The undergrowth had two plants: one fern and the reeds. Between them and the trees there was only the tree fern.
 
 ## Science check
 

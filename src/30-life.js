@@ -98,13 +98,34 @@ function carpet(name, geo, L, n, seed, dens, scl, mat) {
       vec3 transformed=rm*position*s;transformed.xz+=uWind*.028*aSw*s*(sin(uTime*2.1+w.x*.35+w.y*.2)+.7);transformed+=vec3(w.x,gy-.04,w.y);if(s<.05)transformed=vec3(0.,-99.,0.);` },
     { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW })); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; scene.add(m); return m;
 }
+/* Where the taller plants stand. The same two sums in GLSL (for drawing) and in JS (for the list of finds): change both.
+   They keep off the sites where a clutch is laid, and grow in loose groups, so there is always a way between them. */
+const SHORE = { x: 828, z: 212 }, NO_BUSH = [[PLACES.isle.x, PLACES.isle.z, 44], [SHORE.x, SHORE.z, 28], [PLACES.shelf.x, PLACES.shelf.z, 48]]; // SHORE: the nest site in 53-sites.js
+const GROUPS = '(.5+.5*sin(w.x*.083+2.*sin(w.y*.051))*sin(w.y*.071+2.*sin(w.x*.047)))', CLEAR = NO_BUSH.map(([x, z, R]) => `smoothstep(${R.toFixed(1)},${(R + 8).toFixed(1)},distance(w,vec2(${x.toFixed(1)},${z.toFixed(1)})))`).join('*');
+const groupAt = (x, z) => .5 + .5 * sin(x * .083 + 2 * sin(z * .051)) * sin(z * .071 + 2 * sin(x * .047));
 const carpets = (() => {
   const r = rng(9), g = new Geo(), c = C3('#6c7b45'); for (let i = 0; i < 6; i++) g.frond(0, 0, 0, i * 2.4 + r(), 1.05 + r() * .3, .25, 1.05 - (i % 3) * .22, 1.7, 3, c.clone().offsetHSL((r() - .5) * .04, 0, (r() - .5) * .1), 3, 1);
   const h = new Geo(), b = C3('#6f8a45'), t = C3('#c2b26a'); for (let i = 0; i < 7; i++) { const a = r() * TAU, d = r() * .28, x = cos(a) * d, z = sin(a) * d, H1 = 1 + r() * .7, lx = (r() - .5) * .35, lz = (r() - .5) * .35, w = .022, q = r() * TAU, k = [h.v(x - cos(q) * w, 0, z - sin(q) * w, 0, 1, 0, .01, .01, b, 0), h.v(x + cos(q) * w, 0, z + sin(q) * w, 0, 1, 0, .01, .01, b, 0), h.v(x + lx * .4 + cos(q) * w, H1 * .55, z + lz * .4 + sin(q) * w, 0, 1, 0, .01, .01, b, .5), h.v(x + lx * .4 - cos(q) * w, H1 * .55, z + lz * .4 - sin(q) * w, 0, 1, 0, .01, .01, b, .5), h.v(x + lx, H1, z + lz, 0, 1, 0, .01, .01, t, 1.4)]; h.i.push(k[0], k[1], k[2], k[0], k[2], k[3], k[3], k[2], k[4]); }
+  const tint = (c, a) => c.clone().offsetHSL((r() - .5) * .03, 0, (r() - .5) * a), wood = C3('#6b5a48');
+  const tall = new Geo(), tc = C3('#51703a'); for (let i = 0; i < 9; i++) tall.frond(0, 0, 0, i * 2.4 + r() * .5, 1.35 + r() * .4, .27, 1.42 - (i % 3) * .16, 1.5, 3, tint(tc, .08), 3, 1);
+  const bush = new Geo(), bc = C3('#6a7d45'); for (let i = 0; i < 3; i++) { const a = i * 2.1 + r(); bush.trunk([[0, -.1, 0, .035], [cos(a) * .45, .75, sin(a) * .45, .015, .3]], 3, wood, wood); }
+  for (let i = 0; i < 14; i++) { const a = i * 2.4, u = (i + .5) / 14, d = .8 * sqrt(1 - u * u * .9), y = .3 + u * .72, s = .4 + r() * .14, t = r() * TAU, q = (r() - .5) * 1.5; bush.card([cos(a) * d, y, sin(a) * d], [cos(t) * s, 0, sin(t) * s], [-sin(t) * sin(q) * s, cos(q) * s, cos(t) * sin(q) * s], 0, tint(bc, .07).multiplyScalar(.5 + .55 * u), [0, .2, 0], .6 * u); }
+  const scrub = new Geo(), sc = C3('#a39a68'); for (let i = 0; i < 8; i++) { const a = i * 2.4 + r() * .4, e = .45 + (i % 3) * .38, L = .3 + r() * .12, x = cos(a) * cos(e) * L, y = sin(e) * L, z = sin(a) * cos(e) * L, q = L * .62; scrub.card([x, y + .02, z], [x, y, z], i % 2 ? [-sin(a) * q, 0, cos(a) * q] : [-cos(a) * sin(e) * q, cos(e) * q, -sin(a) * sin(e) * q], 1, tint(sc, .1), [0, -.2, 0], .3); }
   const mk = () => new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide });
   return [carpet('fern', g.build(), 140, 11000, 1, 'step(aO.w*.92+.06,bb.g*.95-.25*step(gy,1.6))', '.95+bb.r*.5', mk()),
-    carpet('reed', h.build(), 140, 9000, 2, 'step(-.75,gy)*step(gy,.75)*step(.5,bb.g*.0+h21(floor(w/7.))*.62+.38*aO.w)', '1.25', mk())];
+    carpet('reed', h.build(), 140, 9000, 2, 'step(-.75,gy)*step(gy,.75)*step(.5,bb.g*.0+h21(floor(w/7.))*.62+.38*aO.w)', '1.25', mk()),
+    // tall fern in the shade of the woods, leafy bush at their edge and in the meadows, dry scrub towards the badlands. Sparse, so prey stays visible
+    carpet('tallfern', tall.build(), 140, 2600, 3, `step(aO.w,.8*smoothstep(.38,.75,bb.r)*smoothstep(.25,.6,${GROUPS})*step(1.6,gy)*${CLEAR})`, '1.1', mk()),
+    carpet('bush', bush.build(), 140, 900, 4, `step(aO.w,(.8*smoothstep(.1,.3,bb.r)*(1.-smoothstep(.45,.7,bb.r))+.34*smoothstep(.5,.8,bb.g))*smoothstep(.55,.78,${GROUPS})*step(1.7,gy)*${CLEAR})`, '1.15', mk()),
+    carpet('scrub', scrub.build(), 140, 1300, 5, `step(aO.w,.6*smoothstep(.2,.7,bb.a)*smoothstep(.3,.7,${GROUPS})*step(2.,gy)*step(gy,190.)*${CLEAR})`, '1.35', mk())];
 })();
+/* Which of the carpets have anything to show here. The rest are not drawn at all: reeds need a shore, scrub needs dry ground. Looser than the sums above, so nothing pops up late. */
+const growing = carpets.map(() => true), growAt = { x: 1e9, z: 1e9 };
+function growNear() {
+  const { x, z } = camera.position; if (hypot(x - growAt.x, z - growAt.z) < 8) return; growAt.x = x; growAt.z = z; let lo = 1e9, hi = -1e9, wood = 0, green = 0, dry = 0;
+  for (let j = -80; j <= 80; j += 5) for (let i = -80; i <= 80; i += 5) { const h = heightAt(x + i, z + j); lo = min(lo, h); hi = max(hi, h); wood = max(wood, bioAt(x + i, z + j, 0)); green = max(green, bioAt(x + i, z + j, 1)); dry = max(dry, bioAt(x + i, z + j, 3)); }
+  growing[1] = lo < 1 && hi > -1; growing[2] = wood > .3; growing[3] = wood > .06 || green > .4; growing[4] = dry > .12;
+}
 await progress(.95, 'Warming the air');
 
 /* ───────── 6. Thermals, clouds, weather ───────── */

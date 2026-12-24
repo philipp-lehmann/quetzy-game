@@ -3,7 +3,7 @@
    away: seconds your mate needs to find food. A male still follows his mate to Egg Island. */
 const NESTS = {
   isle: { name: 'Egg Island', x: PLACES.isle.x, z: PLACES.isle.z, R: 48, T: 1, raid: 1, most: [2, 3], away: 26, test: 'Water all around, so raiders have to swim. Food is a flight away.', lay: 'Troodontids swim over to raid the nest.' },
-  shore: { name: 'West Shore', x: 828, z: 212, R: 26, T: .8, raid: .72, most: [2, 3], away: 16, test: 'Warm sand and food close by, so the eggs hatch early. Raiders come often, and crocodilians hunt along the shore.', lay: 'Raiders come often here, but the warm sand helps the eggs.' },
+  shore: { name: 'West Shore', x: SHORE.x, z: SHORE.z, R: 26, T: .8, raid: .72, most: [2, 3], away: 16, test: 'Warm sand and food close by, so the eggs hatch early. Raiders come often, and crocodilians hunt along the shore.', lay: 'Raiders come often here, but the warm sand helps the eggs.' },
   shelf: { name: 'High Shelf', x: PLACES.shelf.x + 11, z: PLACES.shelf.z - 17, R: 24, T: 1.3, raid: 2.5, most: [1, 2], away: 36, test: 'Few raiders climb this high. It is cold, so the eggs take longer, and your mate has to fly far for food.', lay: 'Few raiders climb up here, but the cold slows the eggs.' },
 };
 const nestChoice = () => P.sex === 'f' ? Object.keys(NESTS) : ['isle'];

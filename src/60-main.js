@@ -190,7 +190,7 @@ function slide(dt) {
 function draw(dt) {
   slide(dt);
   camera.updateMatrixWorld(); pairTags(); pvm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pvm); sky.position.copy(camera.position); sky.updateMatrixWorld(); sky.material.uniforms.uMoon.value.copy(moonDir); water.position.set(round(camera.position.x / 50) * 50, 0, round(camera.position.z / 50) * 50);
-  selectNodes(); placeTrees(); drawClouds(dt); dust.step(dt); flock.step(G.uTime.value); const low = P.mode !== 'air' || P.agl < 90; for (const c of carpets) c.visible = camera.position.y - heightAt(camera.position.x, camera.position.z) < 48;
+  selectNodes(); placeTrees(); drawClouds(dt); dust.step(dt); flock.step(G.uTime.value); const low = P.mode !== 'air' || P.agl < 90; growNear(); carpets.forEach((c, i) => { c.visible = growing[i] && camera.position.y - heightAt(camera.position.x, camera.position.z) < 48; });
   const S = lerp(38, 170, smooth(5, 160, camera.position.y - heightAt(camera.position.x, camera.position.z))), c = sun.shadow.camera; if (abs(c.right - S) > S * .06) { c.left = c.bottom = -S; c.right = c.top = S; c.updateProjectionMatrix(); sun.shadow.normalBias = S * .0011; } const L = G.uSun.value, tx = S * 2 / sun.shadow.mapSize.x; if (port.on) T0.copy(port.at); else T0.copy(P.pos).addScaledVector(fwd(mode === 'title' ? P.yaw : camYaw, T1), S * .45); T0.set(round(T0.x / tx / 8) * tx * 8, round(T0.y / tx / 8) * tx * 8, round(T0.z / tx / 8) * tx * 8); sun.target.position.copy(T0); sun.position.copy(T0).addScaledVector(L, 1200); sun.target.updateMatrixWorld();
   if (lastShade.distanceTo(L) > .25) { shadeTerrain(true); lastShade.copy(L); } else { shadeTerrain(false); lastShade.lerp(L, .06); } renderer.render(scene, camera);
 }
