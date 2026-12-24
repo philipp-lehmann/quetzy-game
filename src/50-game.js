@@ -8,7 +8,7 @@ const NAME = [['M', 'P', 'Y', 'L', 'T', 'Tw', 'Ch', 'Fl', 'W', 'Pl', 'Kr', 'Skr'
 const WORDS = 'Lips Tips Chips Flips Trips Yips Likes Mikes Tikes Trikes Meek Leek Week Cheek Chirp'.split(' '); // already mean something
 function newName(r = Math.random, used = []) { let n; do n = NAME.map(l => l[floor(r() * l.length)]).join(''); while (used.includes(n) || WORDS.includes(n)); return n; }
 const P = {}; let me = null; // P is the saved life, me is its body
-const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, shell: null, din: 0, sleepT: 0, tired: 0, brake: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, name: newName(), crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
+const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, shell: null, din: 0, sleepT: 0, tired: 0, brake: 0, tumble: null, rollV: 0, deep: 0, steep: 0, over: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, name: newName(), crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
 const trait = k => P.traits[k] || 0, span = () => spanOf(P), kOf = () => span() / SPAN, adult = () => P.grow >= 1;
 const settings = { q: 'auto', vol: .7, mouse: 1, inv: false, rumble: true, pad: null };
 let mode = 'title', camYaw = 0, camPitch = -.12, mouseFly = false, shake = 0, noLock = false;
@@ -23,32 +23,47 @@ const fwd = (yaw, o = V3()) => o.set(sin(yaw), 0, cos(yaw));
    Flapping within `after` seconds of braking pushes harder, by up to `push` m/s² and for `effort` stamina per second, until you are
    back at flying speed. */
 const BRAKE = { high: 3, least: 20, drag: 7, hold: .8, cost: 2, after: 4, push: 8, effort: 4 };
+/* Leaning. Angles in radians. Up to `easy` you can hold a turn for ever. Held at full, the lean goes on growing by `creep` per second until
+   the wing no longer carries: slow means early (`least`), fast means late (`most`). `grace` seconds later you tumble, one roll at `spin` per
+   second, and on for as long as you keep leaning in. roll, level: how fast you lean and how fast you come back by yourself. */
+const LEAN = { easy: .85, creep: .22, least: .98, most: 1.4, warn: .16, grace: .35, spin: 4.4, roll: 1.35, level: .75 };
+const leanLimit = (V, m, S) => clamp(Math.acos(clamp(.63 * m * 9.81 / (1.01 * S * V * V))), LEAN.least, LEAN.most); // lift needed in a turn grows with 1 / cos
+function startTumble() { P.tumble = { side: Math.sign(P.bank) || 1, t: 0 }; P.deep = P.steep = 0; P.brake = P.boost = 0; snd.whoosh(1); snd.cry(.5); rumble(.6, .5, 350); shake = max(shake, .35); }
+function stepTumble(dt, kx, gam) { // slack wings, nose into the fall, until the roll is done or you steer against it
+  const u = P.tumble, into = -kx * u.side; u.t += dt; P.rollV = u.side * LEAN.spin; P.bank += P.rollV * dt; P.pitch = damp(P.pitch, clamp(gam, -1.2, .1), 3, dt);
+  const turn = abs(P.bank) % TAU, up = cos(P.bank) > .5; if (u.t > .5 && up && (into < -.3 || (turn > 5.6 || turn < .3) && into < .3)) { P.bank = angDiff(0, P.bank); P.rollV *= .25; P.tumble = null; }
+}
 const vA = V3(), dA = V3(), Lu = V3(), Lr = V3(), acc = V3();
 function fly(dt) {
   const k = kOf(), m = 230 * Math.pow(k, 2.6), S = 11 * k * k * (1 - .5 * P.tuck), air = airAt(P.pos.x, P.pos.y, P.pos.z), gh = max(heightAt(P.pos.x, P.pos.z), 0), agl = P.pos.y - gh; P.lift = air.y;
   vA.copy(P.vel).sub(air); const V = max(vA.length(), .5); dA.copy(vA).divideScalar(V); const gam = asin(clamp(dA.y, -1, 1)); P.V = V;
   // controls
   const kx = calling ? 0 : (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) + stick.x * -1, ky = calling ? 0 : (down('KeyS', 'ArrowDown') ? 1 : 0) - (down('KeyW', 'ArrowUp') ? 1 : 0) + stick.y * -1;
-  if (abs(kx) > .1 || abs(ky) > .1) mouseFly = false; const psi = atan2(dA.x, dA.z); let bankC = -kx * .95, pitC = ky > 0 ? .5 * ky : ky * .75;
-  if (mouseFly) { bankC = clamp(-angDiff(psi, camYaw) * 1.7, -1.05, 1.05); pitC = clamp(camPitch * 1.15 + .17, -1.1, .6); }
-  const wantFlap = down('Space') || P.boost > 0, canFlap = !P.tired && P.stam > 0 && !(wantFlap && strained()); P.flap = damp(P.flap, wantFlap && (canFlap || P.boost > 0) ? 1 : 0, 6, dt);
+  if (abs(kx) > .1 || abs(ky) > .1) mouseFly = false; const psi = atan2(dA.x, dA.z); let bankC = -kx * LEAN.easy, pitC = ky > 0 ? .5 * ky : ky * .75;
+  if (mouseFly) { bankC = clamp(-angDiff(psi, camYaw) * 1.7, -.95, .95); pitC = clamp(camPitch * 1.15 + .17, -1.1, .6); }
+  const wantFlap = down('Space') || P.boost > 0, canFlap = !P.tired && P.stam > 0 && !P.tumble && !(wantFlap && strained()); P.flap = damp(P.flap, wantFlap && (canFlap || P.boost > 0) ? 1 : 0, 6, dt);
   if (!mouseFly && abs(ky) < .1) pitC = .015 + .2 * P.flap; else if (P.flap > .5 && pitC > -.1 && pitC < .3) pitC += .08;
   P.tuck = damp(P.tuck, down('ShiftLeft', 'ShiftRight') ? 1 : pad.rt, 5, dt); if (P.tuck > .5 && !mouseFly && abs(ky) < .1) pitC = -.55;
-  const top = max(BRAKE.high * span(), BRAKE.least), pull = P.flap < .4 && P.boost <= 0 ? mouseFly ? clamp(camPitch * 3) : clamp((ky - .15) / .7) : 0;
+  const top = max(BRAKE.high * span(), BRAKE.least), pull = P.flap < .4 && P.boost <= 0 && !P.tumble ? mouseFly ? clamp(camPitch * 3) : clamp((ky - .15) / .7) : 0;
   P.brake = damp(P.brake, pull * (1 - smooth(.8 * top, top, agl)), 7, dt); if (P.brake < .01) P.brake = 0; P.braked = P.brake > .3 ? BRAKE.after : max(0, (P.braked || 0) - dt);
   const clear = 1.18 * sqrt(m * 9.81 / (.735 * S)); P.regain = P.braked > 0 && P.flap > .1 && !P.tired ? P.flap * clamp((1 - V / clear) * 4) : 0; // clear: airspeed that carries you
   if (P.brake > .6) { P.flags.flared = 1; if (!P.flags.broke) { P.flags.broke = 1; hint('broke', 'Hold Space to fly on', 25); } } else if (!P.flags.flared && agl < top && P.vel.y < -1 && P.flap < .1 && P.stats.far > 60) hint('flare', 'Hold S to brake', 25);
   const stall = .3 + .12 * P.brake + .1 * P.flap; let al = P.pitch - gam; if (al > stall) pitC = min(pitC, gam + stall * .8); if (P.brake) pitC = lerp(pitC, .5, P.brake); if (P.regain) pitC = min(pitC, .25);
-  const q = 1.55 - .45 * k; P.pitch += clamp((pitC - P.pitch) * 3.2, -1.5 * q, 1.5 * q) * dt; P.bank += clamp((bankC - P.bank) * 3.4, -2.2 * q, 2.2 * q) * dt;
-  al = P.pitch - gam + (1 / max(cos(P.bank), .5) - 1) * .13; P.stalled = al > stall + .04 && V < 14 && P.brake < .3 && !P.regain;
-  let CL = .33 + 5 * al; const CM = 1.65 + .55 * P.brake + .45 * P.flap; CL = al > stall + .1 ? .95 : clamp(CL, -.5, CM);
+  const q = 1.55 - .45 * k; if (P.tumble) stepTumble(dt, kx, gam); else {
+    P.pitch += clamp((pitC - P.pitch) * 3.2, -1.5 * q, 1.5 * q) * dt;
+    const free = !mouseFly && P.boost <= 0 && P.brake < .1 && !P.regain, lim = leanLimit(V, m, S), hard = free && abs(kx) > .93 && P.bank * -kx > LEAN.easy * .9; P.deep = hard ? P.deep + LEAN.creep * dt : max(0, P.deep - dt); bankC -= Math.sign(kx) * P.deep;
+    const r = (abs(kx) > .1 || mouseFly ? LEAN.roll : LEAN.level) * q; P.rollV = damp(P.rollV, clamp((bankC - P.bank) * 2.6, -r, r), 7, dt); P.bank += P.rollV * dt;
+    P.steep = hard ? smooth(lim - LEAN.warn, lim, abs(P.bank)) : 0; if (P.steep > 0) shake = max(shake, .12 * P.steep); P.over = hard && abs(P.bank) > lim ? P.over + dt : 0; if (P.over > LEAN.grace) startTumble();
+  }
+  al = P.pitch - gam + (1 / max(cos(P.bank), .5) - 1) * .13; P.stalled = !P.tumble && al > stall + .04 && V < 14 && P.brake < .3 && !P.regain;
+  let CL = .33 + 5 * al; const CM = 1.65 + .55 * P.brake + .45 * P.flap; CL = P.tumble ? .2 : al > stall + .1 ? .95 : clamp(CL, -.5, CM);
   const ge = lerp(.6, 1, smooth(0, span() * .8, agl)), eff = 1 - .12 * trait('wings'), CD = (.034 * (1 - .25 * P.tuck) + CL * CL * .036 * ge) * eff + .2 * P.brake + .1 * smooth(stall, stall + .2, al), qd = .6125 * V * V * S;
   Lu.set(0, 1, 0).addScaledVector(dA, -dA.y).normalize(); Lr.crossVectors(dA, Lu).normalize(); acc.set(0, -9.81, 0).addScaledVector(dA, -qd * CD / m).addScaledVector(Lu, qd * CL / m * cos(P.bank)).addScaledVector(Lr, qd * CL / m * sin(P.bank));
   if (P.flap > .01) { const th = 9.81 * (P.boost > 0 ? .5 : .3 - .05 * k) * P.flap * clamp(1.5 - V / 48, .2, 1.1) * (P.boost > 0 || P.rest > 0 ? 1 : .85); acc.x += (dA.x * cos(P.pitch) * .96) * th; acc.z += (dA.z * cos(P.pitch) * .96) * th; acc.y += (sin(P.pitch) + (P.boost > 0 ? .62 : .22)) * th; }
   const lifted = qd * CL / m * cos(P.bank) * Lu.y, weak = P.tired || P.stam <= 0 ? .5 : 1; // out of breath, the open wings still brake a little
   if (P.brake) { const b = BRAKE.drag * min(V / 10, 1.3) * P.brake * weak, h = smooth(3, 7, hypot(vA.x, vA.z)); acc.x -= dA.x * b * h; acc.z -= dA.z * b * h; acc.y += -dA.y * b + max(0, BRAKE.hold * 9.81 - max(lifted, 0)) * P.brake * weak; }
   if (P.regain) { const vh = hypot(vA.x, vA.z) || 1; acc.x += vA.x / vh * BRAKE.push * P.regain; acc.z += vA.z / vh * BRAKE.push * P.regain; acc.y += max(0, 1.3 * 9.81 - max(lifted, 0)) * P.regain; }
-  P.vel.addScaledVector(acc, dt); P.pos.addScaledVector(P.vel, dt); P.yaw = psi; P.nz = damp(P.nz || 1, qd * CL / m / 9.81, 6, dt); P.climb = damp(P.climb || 0, P.vel.y, 2.5, dt); P.agl = agl;
+  P.vel.addScaledVector(acc, dt); P.pos.addScaledVector(P.vel, dt); P.yaw += clamp(angDiff(P.yaw, psi), -5 * dt, 5 * dt) * smooth(.12, .4, hypot(dA.x, dA.z)); /* falling straight down, the heading stays */ P.nz = damp(P.nz || 1, qd * CL / m / 9.81, 6, dt); P.climb = damp(P.climb || 0, P.vel.y, 2.5, dt); P.agl = agl;
   // the valley's edge
   const r = max(abs(P.pos.x), abs(P.pos.z)); if (r > PLAY) { const p = (r - PLAY) / 300; P.vel.x -= P.pos.x / r * p * 14 * dt; P.vel.z -= P.pos.z / r * p * 14 * dt; hint('edge', 'Headwinds pour in from outside the valley. Turn back.', 12); } if (P.pos.y > 1900) P.vel.y -= (P.pos.y - 1900) * .02 * dt;
   // contact
@@ -58,7 +73,7 @@ function touchDown(k) {
   if (P.launchT > 0) { const g = max(heightAt(P.pos.x, P.pos.z), 0) + me.hs * k * .8; P.pos.y = max(P.pos.y, g); P.vel.y = max(P.vel.y, 1.5); return; }
   const h = heightAt(P.pos.x, P.pos.z), wet = h < -1.35 * k, [gx, gz] = wet ? [0, 0] : gradAt(P.pos.x, P.pos.z, 3), l = 1 / hypot(gx, 1, gz), vn = -(P.vel.x * -gx + P.vel.y - P.vel.z * gz) * l, hv = hypot(P.vel.x, P.vel.z), slope = hypot(gx, gz);
   if (slope > 1.1 && !wet) { P.vel.x += -gx * l * (vn + 4) * 1.2; P.vel.z += -gz * l * (vn + 4) * 1.2; P.vel.y = max(P.vel.y, 1) + (vn + 1) * l; P.pos.y = h + me.hs * k * .85; if (vn > 5) hurt((vn - 5) * 5, 'You flew into a cliff', 'crash'); return; }
-  P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.braked = P.regain = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.bank = 0; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const lim = wet ? 7 : 4.4, hl = 15.5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
+  P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.braked = P.regain = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const lim = wet ? 7 : 4.4, hl = 15.5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
   const dmg = max(0, vn - lim) * 9 + max(0, hv - hl) * (wet ? 1 : 3); if (dmg > 3) { hurt(dmg, 'You hit the ground too hard', 'crash'); say(hv > hl ? 'Too fast' : 'Too hard', hv > hl ? 'Hold S near the ground to flare and lose speed.' : 'Pull up before you touch.', 3); P.busy = .8; } else if (!P.flags.landed) { P.flags.landed = 1; note('walk'); }
 }
 /* ── on foot ── */
@@ -80,7 +95,7 @@ function walk(dt) {
 }
 function vault(k, cost) {
   relieve(); P.braked = P.regain = 0;
-  const c = P.crouch, f = fwd(P.yaw, T3), up = lerp(4.2, 7.6, c) * lerp(.86, 1, k) * (1 + .1 * trait('legs')) * (P.swim ? .8 : 1), v = P.gs + lerp(3, 6.5, c) * lerp(.8, 1, k), n = 0; P.vel.set(f.x * v, up, f.z * v); P.mode = 'air'; P.pitch = .35; P.bank = 0; P.boost = 1.35; P.launchT = .35; P.crouch = 0; P.stam -= cost; P.spaceUsed = 1; mouseFly = false;
+  const c = P.crouch, f = fwd(P.yaw, T3), up = lerp(4.2, 7.6, c) * lerp(.86, 1, k) * (1 + .1 * trait('legs')) * (P.swim ? .8 : 1), v = P.gs + lerp(3, 6.5, c) * lerp(.8, 1, k), n = 0; P.vel.set(f.x * v, up, f.z * v); P.mode = 'air'; P.pitch = .35; P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.boost = 1.35; P.launchT = .35; P.crouch = 0; P.stam -= cost; P.spaceUsed = 1; mouseFly = false;
   dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 14, { spread: 1.2 * k + .4, v: 2.6, up: 1.4, size: 1.1 * k + .3 }); snd.flap(1); rumble(.25, .4, 120); if (!P.flags.launched) { P.flags.launched = 1; note('launch'); }
 }
 function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt * test.use.hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }

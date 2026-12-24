@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, leaning and tumbling
+
+- **Leaning builds up** instead of flipping you onto your side. Let go and you slowly come level again, so short taps hold a turn.
+- **Too far:** keep holding and the lean gets deeper. The view trembles, then the wing stalls and you tumble. Slow flight stalls sooner than fast flight.
+- **Getting out:** let go, or steer the other way. Keep leaning in and you go on tumbling. It costs height, and close to the ground it ends in a crash.
+- **Controller:** a stick that is not pushed all the way never tumbles. Steering with the mouse doesn't either.
+- **Falling steeply,** the heading no longer jumps round.
+- **Numbers to tune:** `LEAN` in `src/50-game.js`.
+
 ## 2026-12-24, a test menu
 
 - **Shift+T** opens it while you play. Shift+T or Esc closes it.
