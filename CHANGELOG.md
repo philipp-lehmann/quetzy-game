@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-24, Quetzal's Quest
+
+- **Title:** the game is now called Quetzal's Quest on the title screen. The two measuring lines below the title are gone; the labels under the two animals show the sizes.
+- **Own full size:** each Quetzalcoatlus grows to its own wingspan between 10.0 and 12.5 m, on a bell curve, so most end up near 11.25 m. This goes for you, your young and the six others in the valley. You learn yours when you are fully grown.
+- **Existing lives** keep their size and still end at 10.5 m. Their young get their own.
+- **Science:** how much adults varied is a guess, and the field note says so.
+
 ## 2026-12-24, difficulty, portraits and a proper death
 
 - **Difficulty:** Normal, Easy or Invincible, chosen when a life begins and changeable in the pause menu. Easy halves the damage, slows hunger, thirst and tiredness, and hunters notice you later and give up sooner. On Invincible nothing can kill you, but eggs can still be lost. Normal and all existing lives play as before.

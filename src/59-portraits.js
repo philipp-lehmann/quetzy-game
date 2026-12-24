@@ -16,7 +16,7 @@ function stepPortrait(dt) {
   const L = port.look, key = L ? port.n + L.sex + L.crest + L.body + L.k : ''; if (key !== port.key) { port.q?.dispose(); port.q = L ? new Quetz(L) : null; port.key = key; port.turn = .9; }
   me.g.visible = false; if (pair.q) pair.q.g.visible = false; port.t += dt; port.turn = damp(port.turn, 0, 5, dt); const p = port.at, t = port.t, A = PORT.a;
   if (port.q) { const m = port.q, k = L.k; m.hy = damp(m.hy, sin(t * .5) * .7 + sin(t * .23) * .3, 2, dt); m.hp = damp(m.hp, .12 * sin(t * .37), 2, dt); m.pose(dt); T0.copy(p); T0.y += m.hs * k; m.put(T0, A + .75 + .45 * sin(t * .22) + port.turn, 0, 0, k); }
-  const D = clamp(9.6 * innerHeight / max(200, innerWidth - 2 * slideTo), PORT.d, 20); // far enough for a grown one, the same for every slot
+  const D = clamp(11.2 * innerHeight / max(200, innerWidth - 2 * slideTo), PORT.d, 24); // far enough for a grown one, the same for every slot
   setHour(clamp(P.hour, 7, 18)); camera.position.set(p.x + sin(A) * D, p.y + 2.4, p.z + cos(A) * D); camera.position.y = max(camera.position.y, max(0, heightAt(camera.position.x, camera.position.z)) + 1); camera.fov = PORT.fov; camera.updateProjectionMatrix(); camera.lookAt(p.x, p.y + PORT.up, p.z);
 }
 function endPortrait() { port.on = false; port.q?.dispose(); port.q = null; port.key = ''; me.g.visible = true; if (pair.q) pair.q.g.visible = true; if (mode === 'panel') { const c = port.cam; camera.position.copy(c.p); camera.quaternion.copy(c.q); camera.fov = c.f; camera.updateProjectionMatrix(); setHour(P.hour); } }
@@ -29,8 +29,8 @@ function callPair() { // after the record or the lives changed
   if (!best) { dropPair(); return; } const L = pairLook(), key = L.sex + L.crest + L.body; if (key === pair.key) return; dropPair(); pair.q = new Quetz(L); pair.q.air = 1; pair.key = key;
 }
 function stepPair(dt, right, gap) {
-  const m = pair.q, k = clamp(best / SPAN, START_SPAN / SPAN, 1), t = show.t, p = pair.at.copy(P.pos).addScaledVector(right, gap); p.y += .5 * sin(t * .5 + 1) - .2; m.famp = damp(m.famp, sin(t * .31 + 2) > .4 ? .55 : 0, 3, dt); m.fph += dt * TAU * lerp(2.3, 1.35, k); m.load = 1.1; m.bank = P.bank; m.hy = .25 * sin(t * .4); m.pose(dt); m.put(p, P.yaw, P.pitch, P.bank + .05 * sin(t * .6), k);
+  const m = pair.q, k = clamp(best, START_SPAN, MAX_HIGH) / SPAN, t = show.t, p = pair.at.copy(P.pos).addScaledVector(right, gap); p.y += .5 * sin(t * .5 + 1) - .2; m.famp = damp(m.famp, sin(t * .31 + 2) > .4 ? .55 : 0, 3, dt); m.fph += dt * TAU * lerp(2.3, 1.35, k); m.load = 1.1; m.bank = P.bank; m.hy = .25 * sin(t * .4); m.pose(dt); m.put(p, P.yaw, P.pitch, P.bank + .05 * sin(t * .6), k);
 }
 function pairTags() { // names under the two
-  const on = !!pair.q && mode === 'title', e = $('pair'); e.hidden = !on; if (!on) return; const put = (b, p, k) => { T0.copy(p); T0.y -= .3 + 1.2 * k; T0.project(camera); b.style.transform = `translate(${((T0.x * .5 + .5) * innerWidth).toFixed(1)}px,${((-T0.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,0)`; }; put(e.children[0], P.pos, 1); put(e.children[1], pair.at, best / SPAN); const s = `Your largest, ${best.toFixed(1)} m`; if (e.children[1].textContent !== s) e.children[1].textContent = s;
+  const on = !!pair.q && mode === 'title', e = $('pair'); e.hidden = !on; if (!on) return; const put = (b, p, k) => { T0.copy(p); T0.y -= .3 + 1.2 * k; T0.project(camera); b.style.transform = `translate(${((T0.x * .5 + .5) * innerWidth).toFixed(1)}px,${((-T0.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,0)`; }; put(e.children[0], P.pos, kOf()); put(e.children[1], pair.at, best / SPAN); const s = `Your largest, ${best.toFixed(1)} m`; if (e.children[1].textContent !== s) e.children[1].textContent = s;
 }

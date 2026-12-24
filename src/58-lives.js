@@ -5,7 +5,7 @@ function writeLife(n, s) { lifeMem[n] = s; try { localStorage.setItem(lifeKey(n)
 function dropLife(n) { delete lifeMem[n]; try { localStorage.removeItem(lifeKey(n)); } catch (e) { } }
 /* before version 2 a life began at 4.2 m: keep the wingspan it had reached */
 function grown(s) { if ((s.v || 1) < 2) { s.p.grow = clamp((4.2 + 6.3 * s.p.grow - START_SPAN) / (SPAN - START_SPAN)); s.v = 2; } return s; }
-const spanOf = p => START_SPAN + (SPAN - START_SPAN) * p.grow, allLives = () => Array.from({ length: SLOTS }, (_, i) => ({ n: i + 1, s: readLife(i + 1) })), freeSlot = () => allLives().find(l => !l.s)?.n || 0;
+const spanOf = p => START_SPAN + ((p.max || SPAN) - START_SPAN) * p.grow, /* lives from before sizes varied stay at 10.5 m */ allLives = () => Array.from({ length: SLOTS }, (_, i) => ({ n: i + 1, s: readLife(i + 1) })), freeSlot = () => allLives().find(l => !l.s)?.n || 0;
 const lastLife = () => allLives().filter(l => l.s).sort((a, b) => (b.s.when || 0) - (a.s.when || 0))[0];
 /* what belongs to one life must not follow you into the next */
 function partLives() { for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } P.mateQ = null; P.carc = false; P.lastGround = null; P.joy = 0; P.gut = 0; P.idle = 0; P.callT = 0; }
@@ -31,6 +31,6 @@ function drawLives(focus) {
   if (focus && !ul.contains(document.activeElement)) ul.children[focus - 1].querySelector('button')?.focus();
 }
 function titleLives() { // buttons on the title screen
-  const all = allLives().filter(l => l.s), last = lastLife(); showBest(null); for (const l of all) showBest(l.s); callPair(); if (last) slotNow = last.n;
+  const all = allLives().filter(l => l.s), last = lastLife(); for (const l of all) keepLife(l.s.p); callPair(); if (last) slotNow = last.n;
   $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
 }

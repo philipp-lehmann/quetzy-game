@@ -1,4 +1,4 @@
-# Quetzy
+# Quetzal's Quest
 
 Hatch small, learn to fly, and grow into the largest animal that ever flew. An open world survival game about Quetzalcoatlus, set in a river valley in Texas 69 million years ago. Made with three.js, runs in the browser.
 
@@ -42,6 +42,7 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **A body with needs.** Food, water, stamina, sleep and warmth.
 - **Accomplishments.** Colour for what you saw in this life, grey for earlier lives, an outline for what is still out there.
 - **Field notes.** What the fossils say about what you just did, with sources.
+- **No two alike.** Each one has its own full size, from 10 to 12.5 metres. You find out by growing up.
 - **Three difficulty levels.** Normal, Easy and Invincible, for each life and changeable at any time.
 - **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
 

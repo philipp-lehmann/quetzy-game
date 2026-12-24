@@ -21,7 +21,7 @@ window.stand=(x,z,yaw)=>{P.mode='ground';P.gs=0;P.vel.set(0,0,0);P.pos.set(x,gro
 window.close1=()=>{for(let i=0;i<3;i++){const b=[...document.querySelectorAll('.panel:not([hidden]) [data-close]')][0];if(b)b.click()}};
 window.menu=(id,hour)=>{close1();P.hour=hour;run(3);P.hour=hour;api.openPanel(id==='finds'?'pause':id);if(id==='finds')document.querySelector('#pause [data-finds]').click();run(30);for(let i=0;i<4;i++)draw(.5);document.activeElement.blur()};
 window.adultLife=()=>{api.newLife({sex:'m',crest:'#e8412c',body:'#4f5b6c'});P.grow=1;P.invul=1e9;P.rest=100;run(2);quiet()};window.quiet=()=>{document.getElementById('say').className='';hudOn(0)};1"""
-steps = [wait(2600), ('js', "document.getElementById('best').hidden=true;draw(.03);1"), shot('title'), ('js', HELP),
+steps = [wait(2600), ('js', "draw(.03);1"), shot('title'), ('js', HELP),
   js("adultLife();hudOn(0);P.hour=9.8;fly(-420,-420,95,.75);for(let i=0;i<70;i++){P.stam=88;tick(.03)}const p=P.pos,a=P.yaw+2.5;look(p.x+Math.sin(a)*13,p.y+3.2,p.z+Math.cos(a)*13,p.x+Math.sin(P.yaw)*5,p.y-1.2,p.z+Math.cos(P.yaw)*5,60)"), wait(700), shot('soaring'),
   js("adultLife();P.hour=9.6;const r=rexes[0],X=PLACES.dance.x+12,Z=PLACES.dance.z;P.pos.set(X+400,200,Z);run(5);r.pos.set(X,ground(X,Z),Z);r.yaw=-1.1;run(8);orbit(r.pos,14,1.2,r.yaw+.95,2.7,45)"), wait(700), shot('tyrannosaurus'),
   js("adultLife();P.hour=8.6;const r=toros[0];P.pos.set(r.pos.x+60,120,r.pos.z);run(30);orbit(r.pos,13,1.5,r.yaw+.7,1.6,48)"), wait(700), shot('torosaurus'),

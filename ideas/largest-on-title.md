@@ -11,13 +11,13 @@ A fully grown Quetzalcoatlus and the largest one you ever raised, side by side a
 
 ## Science check
 
-- **Supported:** estimates of the full wingspan sit around 10 to 12 m. The game uses 10.5 m.
+- **Supported:** estimates of the full wingspan sit around 10 to 12 m. In the game each animal has its own full size from 10 to 12.5 m, and the grown one on the title has the average of 11.25 m.
 
 ## In the game
 
 - Both animals are in view together, fully grown and yours, at true scale. Yours has its own sex, crest and body colour.
 - They fly in loose formation, close enough to compare and never overlapping.
-- The two lines stay and belong to the two animals.
+- The two lines were removed the same day at Philipp's request. The labels under the animals carry the sizes.
 - No life lived yet: only the grown one, as today.
 - Yours is fully grown too: both the same size, and the text says "Full size reached".
 
