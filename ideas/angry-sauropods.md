@@ -23,7 +23,7 @@ An adult Alamosaurus should not only step on you by accident. Come too close, or
 - **It attacks if you:** stay close on foot for several seconds, run or call right beside it, strike at it, or take a hatchling. Taking one angers the nearest adult at once, and its neighbours come closer.
 - **Two attacks:** in front it walks at you and stamps. Behind it the tail sweeps low across the ground. A ring of dust shows where the foot comes down.
 - **Slow but long:** it does not run. You get away on foot if you leave in time, and in the air you are safe. Swallowing takes a moment, and that is the danger.
-- **Damage:** a stamp can end a young animal's life and costs a grown one about half its health. The tail throws you over and leaves a limp.
+- **Damage:** a full stamp kills, even a fully grown animal in good health. If the foot only catches you at the edge, it costs about half your health and leaves a limp. The tail throws you over and hurts, and can finish off a weakened animal. Philipp wants grown animals to be able to die here (24 December 2026).
 - **It gives up** after about 15 seconds or 40 metres, and the herd walks on.
 
 ## Rules for building it
@@ -31,7 +31,8 @@ An adult Alamosaurus should not only step on you by accident. Come too close, or
 - Never without the warning, except after taking a hatchling.
 - Standing at a distance to watch the herd stays safe, for new players too.
 - Not a second Torosaurus: that one charges fast and briefly. This one is slow, wide and hard to get around.
-- The difficulty levels apply as with every other attack.
+- Because it can kill at any size, the ring of dust must show early enough to walk out of it.
+- The difficulty levels apply as with every other attack: half the damage on Easy, none on Invincible.
 - One attacker at a time. Two of them at once would leave no way out.
 - Add "Chased off by an Alamosaurus" to `FINDS`, and change the field note.
 - First slice: warning, stamp and the reaction to a taken hatchling. Second: the tail.
