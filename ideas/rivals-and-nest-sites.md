@@ -4,7 +4,16 @@ What you do before the eggs depends on who you are: males defend their place on 
 
 **Status:** part done. Rivals for males are in (2026-12-24, `src/51-rival.js`). Male and female, and sharing the nest watch, are done (2026-12-23).
 
-**Open:** nest sites for females, your mate picking the site when you are male, and two males courting a female.
+Nest sites for females are built on the branch `idea/nest-sites` (2026-12-24, `src/53-sites.js`), waiting for Philipp to try them.
+
+**Open:** your mate picking the site when you are male, and two males courting a female.
+
+**Adjusted before building nest sites, 2026-12-24:**
+- The river has no flat sandbank with room for a nest, apart from the Dancing Bar. The second place is now a low beach on the Long Shallows, the West Shore, about 570 m from Egg Island. Crocodilians already live nearby.
+- The three places differ in how long the eggs take, how often raiders come, how many at once, and how long your mate needs to find food. All numbers are in one table.
+- Scraping the ground with E names the strengths and weaknesses of a place. A second E lays the eggs.
+- Your mate comes to the place you scrape. From far away it joins from behind you, because the real flight would take up to three minutes.
+- The young start life where the clutch hatched.
 
 **Adjusted before building, 2026-12-24:**
 - The rival comes when you bow, before the first round, never in the middle of a dance. That leaves the dance itself untouched.
