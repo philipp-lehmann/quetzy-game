@@ -13,7 +13,7 @@ const group = (...parts) => () => { const g = new THREE.Group(), off = []; for (
 /* a square of the real valley, cut out like a slice of cake */
 const tileMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'tile');
 const slice = (key, R, scale = 1) => () => {
-  const c = PLACES[key], n = 72, p = [], col = [], ix = [], sand = C3('#dcc69a'), meadow = C3('#8c9150'), wood = C3('#4c5f36'), mauve = C3('#b4707a'), ash = C3('#8a3f2c'), wet = C3('#6fc0b5'), deep = C3('#35767c'), k = C3(0); let low = 1e9; const hs = [];
+  const c = PLACES[key] || key, n = 72, p = [], col = [], ix = [], sand = C3('#dcc69a'), meadow = C3('#8c9150'), wood = C3('#4c5f36'), mauve = C3('#b4707a'), ash = C3('#8a3f2c'), wet = C3('#6fc0b5'), deep = C3('#35767c'), k = C3(0); let low = 1e9; const hs = [];
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const h = max(heightAt(c.x + (i / n - .5) * R * 2, c.z + (j / n - .5) * R * 2), -4); hs.push(h); low = min(low, h); } const base = min(low, 0) - R * .1;
   const at = (i, j) => j * (n + 1) + i;
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = c.x + (i / n - .5) * R * 2, z = c.z + (j / n - .5) * R * 2, h = hs[at(i, j)]; p.push((i / n - .5) * 2, (max(h, 0) - base) / R * scale, (j / n - .5) * 2); if (h < 0) k.copy(wet).lerp(deep, clamp(-h / 2)); else k.copy(sand).lerp(meadow, bioAt(x, z, 1)).lerp(wood, min(1, bioAt(x, z, 0) * 1.3)).lerp(mauve, bioAt(x, z, 3)).lerp(ash, bioAt(x, z, 2) * .8); col.push(k.r, k.g, k.b); }
@@ -25,6 +25,8 @@ const slice = (key, R, scale = 1) => () => {
 /* flat drawings for things without a body */
 const sketch = f => Object.assign(f, { flat: true });
 const cloudPath = g => { g.beginPath(); for (const [x, y, r] of [[150, 128, 44], [205, 96, 58], [272, 112, 50], [318, 136, 34]]) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.rect(150, 120, 168, 50); g.fill(); };
+
+const brookSpot = (b, t) => { const [x, z] = toXZ(brookU(b, t), b.v + b.side * t); return { x, z }; };
 
 const FINDS = {
   Animals: [
@@ -55,7 +57,7 @@ const FINDS = {
     ['p-reed', 'Reeds', 'Stand along quiet water.', thicket(1, 9, .8)],
   ],
   Places: [
-    ['l-start', 'Heron Bend', 'Where you hatch.', slice('start', 170, 2.4)], ['l-dance', 'The Dancing Bar', 'A wide sandbank in the river.', slice('dance', 210, 2.4)], ['l-lake', 'The Long Shallows', 'The largest lake.', slice('lake', 620, 2.4)], ['l-isle', 'Egg Island', 'Dry ground in the middle of a lake.', slice('isle', 120, 2.4)],
+    ['l-start', 'Heron Bend', 'Where you hatch.', slice('start', 170, 2.4)], ['l-dance', 'The Dancing Bar', 'A wide sandbank in the river.', slice('dance', 210, 2.4)], ['l-brook', 'Side stream', 'Stand in ankle-deep water where no crocodilian can follow.', slice(brookSpot(BROOKS[0], 260), 75, 2.4)], ['l-lake', 'The Long Shallows', 'The largest lake.', slice('lake', 620, 2.4)], ['l-isle', 'Egg Island', 'Dry ground in the middle of a lake.', slice('isle', 120, 2.4)],
     ['l-palm', 'Palm Lakes', 'Open water between palms.', slice('palm', 420, 2.4)], ['l-timber', 'The Dark Timber', 'The densest forest.', slice('timber', 420, 1.6)], ['l-bad', 'The Mauve Badlands', 'Bare, striped hills.', slice('bad', 620, 1.4)], ['l-needle', 'Needle Roost', 'A spire with a flat top.', slice('needle', 230)],
     ['l-shelf', 'High Shelf', 'A ledge above the valley.', slice('shelf', 420)], ['l-crag', 'Condor Crag', 'High rock on the edge of the valley.', slice('crag', 420)], ['l-volcano', 'Smoking Hill', 'Follow the steam.', slice('volcano', 1150)],
   ],
@@ -98,6 +100,7 @@ function checkFinds(dt) {
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
   see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); } }
+  if (P.mode === 'ground' && P.hp > 0 && inBrook(P.pos.x, P.pos.z)) { find('l-brook'); note('brook'); }
   for (const k of P.seen || []) find('l-' + k); if (P.flags.hunted) find('e-catch'); if (P.mode === 'air' && P.agl > 25) find('e-flight'); if (P.mode === 'air' && P.agl > 250) find('e-warm'); if (P.bask) find('e-bask'); if (P.safe && mode === 'sleep') find('e-roost'); if (weather.storm > .6) find('e-storm'); if (notes.has('summit')) find('e-summit'); if (P.mate) find('e-mate'); if (P.flags.hatched) find('e-clutch'); if (adult()) find('e-full');
   if (rexes.some(r => r.mode === 'charge')) chased = 1; else if (chased && P.hp > 0 && !hunted()) { chased = 0; find('e-escape'); }
 }

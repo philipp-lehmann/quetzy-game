@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-24, small streams
+
+- **Three side streams** feed the river: one beside Heron Bend, one from the side of the Dark Timber, one out of The Long Shallows. Follow any of them down and you reach the river. They are on the map.
+- **Safer water:** ankle-deep, so crocodilians cannot follow you in. Raptors still can.
+- **Food:** small fish, mussels, snails and crabs, and you can probe the mud. Trees and reeds grow along the banks.
+- **New** field note and a new place under Accomplishments.
+- **Numbers to tune:** `BROOKS` in `src/10-core.js`.
+
 ## 2026-12-24, choosing where to nest
 
 - **Females choose:** once paired, a female can nest on Egg Island, on the West Shore or on High Shelf. All three are on the map and the compass.

@@ -63,17 +63,17 @@ Most sources were read as abstracts and excerpts, not as full papers. Check the 
 Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
-- [ ] [Harder early food](ideas/early-food.md): part done: shells and stones on branch idea/early-food, dropping from the air open
+- [ ] [Harder early food](ideas/early-food.md): part done: shells and stones in, dropping from the air open
 - [ ] [Large sauropods fight back](ideas/angry-sauropods.md)
 - [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
 - [ ] [Better animal models](ideas/better-models.md): Quetzalcoatlus now, the other animals later, between larger builds
 - [ ] [Individuals](ideas/individuals.md)
-- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open
+- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females in, the mate's choice open
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md)
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
-- [ ] [Small streams](ideas/small-streams.md)
+- [ ] [Small streams](ideas/small-streams.md): part done: three side streams in, swelling and drying out open
 - [ ] [Rockier landscape](ideas/rockier-landscape.md): with crevasses as gullies
 - [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
 - [ ] [Venomous lizard](ideas/venomous-lizard.md)

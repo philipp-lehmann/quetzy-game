@@ -53,6 +53,20 @@ const PLACES = {
 const LAKES = [PLACES.lake, PLACES.palm, place('', -1290, 860, { r: 170 }), place('', -1980, 900, { r: 190 }), place('', 2150, 760, { r: 300 }), place('', -2700, -700, { r: 240 }), place('', 2700, -900, { r: 210 })];
 const FLATS = Object.values(PLACES).filter(p => p.flat);
 
+/* Side streams: ankle-deep, winding through low ground into the river. u: where they join it, side: 1 for south, -1 for
+   north, len: metres from the river, spring: the bed rises to the surface at the far end. The Long Shallows feed the third one. */
+const BROOKS = [{ u: -960, side: 1, len: 640, spring: 1 }, { u: -400, side: -1, len: 860, spring: 1 }, { u: 1200, side: -1, len: 520 }].map(b => ({ ...b, v: riverV(b.u) }));
+const brookU = (b, t) => b.u - .35 * t + 42 * sin(t / 95) + 12 * sin(t / 37); // t: metres from the middle of the river
+const brookAt = { d: 1e9, t: 0, b: null }; // scratch: the nearest stream
+function brookNear(u, v) {
+  brookAt.d = 1e9;
+  for (const b of BROOKS) {
+    const t = (v - b.v) * b.side; if (t < 0 || t > b.len) continue; const du = abs(u - brookU(b, t)); if (du > 260) continue;
+    const sl = -.35 + .442 * cos(t / 95) + .324 * cos(t / 37), d = du / sqrt(1 + sl * sl); if (d < brookAt.d) { brookAt.d = d; brookAt.t = t; brookAt.b = b; }
+  }
+  return brookAt.d;
+}
+
 const F = {}; // scratch: fields of the last sample
 function world(x, z) {
   const u = x * CA + z * SA, v = -x * SA + z * CA;
@@ -97,12 +111,17 @@ function world(x, z) {
     const q = hypot(dx, dz) / L.r * (1 + .34 * gn(x / 230, z / 230) + .06 * n2); if (q < dl) dl = q;
     if (q < 1.7) { const s = smooth(.96, 1.7, q); h = lerp(q < .96 ? -.02 - 2.5 * Math.pow(1 - q / .96, .8) * 1.1 : (q - .96) * 5, h, s); }
   }
+  const db = brookNear(u, v);
+  if (db < 120) { // cut the stream into the ground, with gentle banks
+    const { b, t } = brookAt, e = max(db - 5, 0), cut = -.21 + .05 * gn(x / 30, z / 30) + (b.spring ? 9 * smooth(b.len - 150, b.len, t) : 0) + e * .2 + e * e * .0035;
+    const s = 1.6 * smooth(6, 16, db), m = s > 0 ? max(s - abs(h - cut), 0) / s : 0; h = min(h, cut) - m * m * s / 4;
+  }
   for (const p of FLATS) {
     const dx = x - p.x, dz = z - p.z, R = p.flat[0]; if (abs(dx) > R * 2 || abs(dz) > R * 2) continue;
     const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
     if (p === PLACES.needle) bad = max(bad, 1 - smooth(R, R + 40, q));
   }
-  F.u = u; F.v = v; F.dr = dr; F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
+  F.u = u; F.v = v; F.dr = min(dr, db + 22); F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
 }
 /* What grows: called after world() */
 function grows(x, z, h, slope) {
@@ -121,7 +140,10 @@ const heightAt = (x, z) => {
   const fx = clamp((x + HALF) / CELL, 0, N - .001), fz = clamp((z + HALF) / CELL, 0, N - .001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * NV + i;
   return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NV] * (1 - u) + H[k + NV + 1] * u) * v;
 };
+/* standing water of a side stream: too shallow for crocodilians, and no longer a stream where it meets deep water */
+const inBrook = (x, z) => { if (brookNear(x * CA + z * SA, -x * SA + z * CA) > 11) return false; const h = heightAt(x, z); return h < .02 && h > -.33; };
 const groundAt = (x, z) => heightAt(x, z), gradAt = (x, z, e = 6) => [(heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)];
+const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) * CELL - HALF; return brookNear(x * CA + z * SA, -x * SA + z * CA) < 18; };
 { // coarse mean height, for a cheap ambient occlusion
   const M = 128, st = N / M, A = new Float32Array((M + 1) ** 2);
   for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) { let s = 0, n = 0; for (let b = -8; b <= 8; b += 4) for (let a = -8; a <= 8; a += 4) { const x = clamp(i * st + a, 0, N), y = clamp(j * st + b, 0, N); s += H[y * NV + x]; n++; } A[j * (M + 1) + i] = s / n; }
@@ -130,7 +152,7 @@ const groundAt = (x, z) => heightAt(x, z), gradAt = (x, z, e = 6) => [(heightAt(
       const k = j * NV + i, h = (H[k] + H[k + 1] + H[k + NV] + H[k + NV + 1]) / 4;
       const dx = (H[k + 1] - H[k] + H[k + NV + 1] - H[k + NV]) / (2 * CELL), dz = (H[k + NV] - H[k] + H[k + NV + 1] - H[k + 1]) / (2 * CELL), l = 1 / sqrt(dx * dx + dz * dz + 1);
       const gx = i / st, gz = j / st, a = gx | 0, b = gz | 0, m = b * (M + 1) + a, s = gx - a, t = gz - b, av = (A[m] * (1 - s) + A[m + 1] * s) * (1 - t) + (A[m + M + 1] * (1 - s) + A[m + M + 2] * s) * t;
-      const o = (j * N + i) * 4; nrm[o] = (-dx * l * .5 + .5) * 255; nrm[o + 1] = (-dz * l * .5 + .5) * 255; nrm[o + 2] = clamp(.86 - (av - h) * .018 + .02, .35, 1) * 255; nrm[o + 3] = clamp(h / 12 + .5) * 255;
+      const o = (j * N + i) * 4; nrm[o] = (-dx * l * .5 + .5) * 255; nrm[o + 1] = (-dz * l * .5 + .5) * 255; nrm[o + 2] = clamp(.86 - (av - h) * .018 + .02, .35, 1) * 255; nrm[o + 3] = clamp((h > -.33 && h < 3 && brookAtCell(i, j) ? h * (h < 0 ? 6 : .1) : h) / 12 + .5) * 255; // only the water reads this: streams look muddy, and their banks do not blot them out from afar
     }
     if (j % 256 === 0) await progress(.55 + .12 * j / N);
   }
