@@ -189,7 +189,7 @@ class Dino {
   pose(dt) {
     const c = this.c, P = this.P, k = this.k, sp = this.v / k; this.tm += dt; const T = 1.5 * sqrt(c.stride) / (.6 + .3 * sp / c.stride), duty = lerp(.68, .5, smooth(1, 5 * c.stride, sp)), am = smooth(.02, .4, sp), amp = sp * T * duty * am; this.wph += dt / T * am;
     const wv = this.wph * TAU, bob = am * sin(wv * 2) * .03 * c.stride, wv2 = this.tm * .6, D = this.dead;
-    c.sp.forEach((q, i) => { let x = 0, y = q.y + bob, z = q.z; if (i < c.tail) { const f = (c.tail - i) / c.tail; x = sin(wv - (c.tail - i) * .7) * f * f * .09 * c.len * (.15 * am + .1) + sin(wv2 - i) * f * .012 * c.len; y += sin(wv * 2 - i) * f * .015 * c.len * am - D * f * q.y * .6; }
+    c.sp.forEach((q, i) => { let x = 0, y = q.y + bob, z = q.z; if (i < c.tail) { const f = (c.tail - i) / c.tail; x = sin(wv - (c.tail - i) * .7) * f * f * .09 * c.len * (.15 * am + .1) + sin(wv2 - i) * f * .012 * c.len; y += sin(wv * 2 - i) * f * .015 * c.len * am - D * f * q.y * .6; if (this.swipe || this.low) { const b = c.sp[c.tail].z, l = b - q.z, a = (this.swipe || 0) * (.5 + .5 * f); x += sin(a) * l; z = b - cos(a) * l; y = lerp(y, .8 + (1 - f) * 3.4, (this.low || 0) * f); } } // swipe, low: the tail as a weapon
       if (i >= c.neck) { const n = c.sp.length - c.neck, f = (i - c.neck + 1) / n, a = this.np * (.45 + .55 * f), b = this.ny * f, dz = z - c.piv[0], dy = q.y - c.piv[1]; y = c.piv[1] + dy * cos(a) + dz * sin(a) + bob * 1.4; const zz = dz * cos(a) - dy * sin(a); z = c.piv[0] + zz * cos(b); x = zz * sin(b); }
       P[i].set(x, y, z); });
     this.f.tube(0, P, this.rx, this.ry);
