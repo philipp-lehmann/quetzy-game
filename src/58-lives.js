@@ -5,7 +5,7 @@ function writeLife(n, s) { lifeMem[n] = s; try { localStorage.setItem(lifeKey(n)
 function dropLife(n) { delete lifeMem[n]; try { localStorage.removeItem(lifeKey(n)); } catch (e) { } }
 /* before version 2 a life began at 4.2 m: keep the wingspan it had reached */
 function grown(s) { if ((s.v || 1) < 2) { s.p.grow = clamp((4.2 + 6.3 * s.p.grow - START_SPAN) / (SPAN - START_SPAN)); s.v = 2; } return s; }
-const allLives = () => Array.from({ length: SLOTS }, (_, i) => ({ n: i + 1, s: readLife(i + 1) })), freeSlot = () => allLives().find(l => !l.s)?.n || 0;
+const spanOf = p => START_SPAN + (SPAN - START_SPAN) * p.grow, allLives = () => Array.from({ length: SLOTS }, (_, i) => ({ n: i + 1, s: readLife(i + 1) })), freeSlot = () => allLives().find(l => !l.s)?.n || 0;
 const lastLife = () => allLives().filter(l => l.s).sort((a, b) => (b.s.when || 0) - (a.s.when || 0))[0];
 /* what belongs to one life must not follow you into the next */
 function partLives() { for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } P.mateQ = null; P.carc = false; P.lastGround = null; P.joy = 0; P.gut = 0; P.idle = 0; P.callT = 0; }
@@ -13,7 +13,7 @@ function playLife(n) { snd.init(); shutLives(); slotNow = n; load(readLife(n)); 
 function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); chooseSex(look => newLife(n, look)); }
 function shutLives() { slotAsk = 0; $('lives').hidden = true; if (openId === 'lives') openId = null; }
 function lifeFacts(s) {
-  const p = s.p, near = Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}`, `Wingspan ${(START_SPAN + (SPAN - START_SPAN) * p.grow).toFixed(1)} m`]; if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
+  const p = s.p, near = Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}`, `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase(); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
   if (s.when) { const d = new Date(s.when), t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); out.push('Saved ' + (d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) + ', ' + t); } return out;
 }
 function drawLives(focus) {

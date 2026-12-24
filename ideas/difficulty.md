@@ -2,9 +2,9 @@
 
 Three levels, so the valley can be a challenge, a relaxed life or a place to just fly.
 
-**Status:** open. Levels chosen by Philipp on 24 December 2026.
+**Status:** done on 24 December 2026. All factors are in one table in `src/49-difficulty.js`. Levels chosen by Philipp on 24 December 2026.
 
-## How it works today
+## How it was before
 
 - There is one difficulty. Damage from animals, falls and trees goes through `hurt` in `src/50-game.js`. Hunger and thirst take health directly in `survive` in `src/60-main.js`.
 
@@ -23,7 +23,7 @@ Three levels, so the valley can be a challenge, a relaxed life or a place to jus
 | Nest | as today | fewer raids | as on Easy, eggs can still be lost |
 | Death | yes | yes | no |
 
-The numbers for Easy and the details of Invincible are suggestions. Only the three names are fixed.
+The numbers for Easy and the details of Invincible are a first guess, to be tuned by playing.
 
 - **Choosing:** when a life begins, next to male or female. Normal is preselected, with one plain line for each level.
 - **Changing:** any time in the pause menu. No penalty and no comment.

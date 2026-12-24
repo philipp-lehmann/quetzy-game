@@ -8,8 +8,8 @@ const myLook = () => ({ crest: P.crest, sex: P.sex, body: P.body || SEX[P.sex].b
 /* choose who hatches; go(sex) starts the life */
 let bornGo = null, bornKind = [];
 function chooseSex(go) {
-  bornGo = go; const box = $('bornlist'); box.textContent = ''; bornKind = ['f', 'm'].map(sex => {
-    const crest = pick(CRESTS), body = pick(SEX[sex].bodies), b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), c = shoot(flier({ hy: .35 }, { sex, crest, body })); n.textContent = SEX[sex].name; s.textContent = SEX[sex].what; c.setAttribute('aria-hidden', 'true'); b.append(c, n, s); b.onclick = () => { snd.init(); $('born').hidden = true; openId = null; bornGo({ sex, crest, body }); }; box.append(b); return b;
+  bornGo = go; bornLevel = 'normal'; drawLevels(); const box = $('bornlist'); box.textContent = ''; bornKind = ['f', 'm'].map(sex => {
+    const crest = pick(CRESTS), body = pick(SEX[sex].bodies), b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), c = shoot(flier({ hy: .35 }, { sex, crest, body })); n.textContent = SEX[sex].name; s.textContent = SEX[sex].what; c.setAttribute('aria-hidden', 'true'); b.append(c, n, s); b.onclick = () => { snd.init(); $('born').hidden = true; openId = null; bornGo({ sex, crest, body, level: bornLevel }); }; box.append(b); return b;
   }); openPanel('born'); bornKind[0].focus();
 }
 
@@ -23,7 +23,7 @@ function driveOff(r) { r.hp = 0; r.flee = 30; if (r.egg) { r.egg = 0; if (nest) 
 function stepNest(dt) {
   if (!nest) return; const q = P.mateQ; nest.t += dt; nest.next -= dt;
   // raids: far apart, two at a time, a third only towards the end
-  if (nest.next < 0 && nest.t < nest.T - 10 && raiders.filter(r => !(r.flee > 0)).length < (nest.t > nest.T * .65 && nest.role === 'guard' ? 3 : 2)) { nest.next = lerp(21, 14, nest.t / nest.T) * rand(.85, 1.2); const a = rand(TAU), r = new Dino('troo', rand(.95, 1.15)); put(r, PLACES.isle.x + cos(a) * 58, PLACES.isle.z + sin(a) * 58); Object.assign(r, { hp: 1, flee: 0, t: 0 }); raiders.push(r); if (!P.flags.raid) { P.flags.raid = 1; snd.squeal(); } }
+  if (nest.next < 0 && nest.t < nest.T - 10 && raiders.filter(r => !(r.flee > 0)).length < (nest.t > nest.T * .65 && nest.role === 'guard' ? 3 : 2)) { nest.next = lerp(21, 14, nest.t / nest.T) * rand(.85, 1.2) * ease().raid; const a = rand(TAU), r = new Dino('troo', rand(.95, 1.15)); put(r, PLACES.isle.x + cos(a) * 58, PLACES.isle.z + sin(a) * 58); Object.assign(r, { hp: 1, flee: 0, t: 0 }); raiders.push(r); if (!P.flags.raid) { P.flags.raid = 1; snd.squeal(); } }
   if (q) {
     if (nest.role === 'coming' && matesNear()) { nest.role = 'guard'; nest.fed = 1; popup('Your mate takes the first watch'); }
     else if (nest.role === 'guard') { nest.fed = max(0, nest.fed - dt / GUARD_T); if (nest.fed < .3 && !nest.called) { nest.called = 1; snd.boom(.8, 1.15); q.show = 2; say('Your mate is hungry', 'Go to the nest and swap, so it can hunt.', 5); } }
