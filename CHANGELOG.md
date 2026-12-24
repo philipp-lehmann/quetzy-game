@@ -13,6 +13,10 @@ Newest first.
 - **To try it now:** Shift+T, "New drylands". Your life moves there and its map starts empty.
 - **Numbers to tune:** `CLIMATES` in `src/09-climate.js`.
 
+## 2026-12-24, Smoking Hill joins the mountains
+
+- **The volcano** no longer stands alone like a perfect cone. The mountains reach out to it, its flanks are uneven, and the dark rock ends in a ragged edge. This is so in every valley, the first one included.
+
 ## 2026-12-24, a new valley for every generation
 
 - **Generated valleys:** each generation grows up in a valley of its own, many thousands of years after the last. River, side streams, hills, mountains and forests are new. The map starts empty.

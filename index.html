@@ -4197,7 +4197,8 @@ function world(x, z) {
   let h = 1.5 + 9 * smooth(60, 1500, dr) + smooth(20, 260, dr) * (n1 * 7 + n2 * .7) + 1.4; if (h < .7) h = .7 + (h - .7) * .15;
   let bad = 0, volc = 0;
   // north-east: forested foothills, then mountains
-  const mt = smooth(1450, 3700, -v + n1 * 500);
+  const vd = hypot(x - PLACES.volcano.x, z - PLACES.volcano.z), near = exp(-((vd / 1500) ** 2)); // the range reaches out to the volcano
+  const mt = clamp(smooth(1450, 3700, -v + n1 * 500) + near * (.3 + .35 * n1) * smooth(700, 1900, -v));
   if (mt > 0) {
     const wx = u / 2100 + n1 * .22, wz = v / 1150 - n1 * .2; let r = 0, a = .62, f = 1, pr = 1;
     for (let i = 0; i < 6; i++) { let s = 1 - abs(gn(wx * f + i * 5, wz * f + i * 3)); s *= s; r += a * s * pr; pr = clamp(s * 1.3); a *= .43; f *= 2.13; }
@@ -4214,13 +4215,14 @@ function world(x, z) {
   const es = smooth(2290, 2390, ev) * .72 + smooth(2440, 2500, ev) * .28;
   if (es > 0) { h += es * (190 + 40 * n1); bad = max(bad, es * .55); }
   h += smooth(2600, 4300, v) * 240 * (.6 + n1);
-  // the volcano
-  const vd = hypot(x - PLACES.volcano.x, z - PLACES.volcano.z);
-  if (vd < 1250) {
-    const ang = atan2(z - PLACES.volcano.z, x - PLACES.volcano.x), g = gn(cos(ang) * 2.6 + vd / 900, sin(ang) * 2.6) + .5 * gn(cos(ang) * 7, sin(ang) * 7 + vd / 400);
-    volc = 1 - smooth(700, 1250, vd + g * 120);
-    let c = 690 * Math.pow(max(0, 1 - vd / 1230), 1.65) * (1 + g * .13 * smooth(80, 400, vd));
-    c -= 95 * (1 - smooth(45, 115, vd)); h = max(h * (1 - volc), 0) + c + volc * 60;
+  // the volcano: a cone with spurs and gullies that grows out of the hills around it
+  if (vd < 2300) {
+    const ang = atan2(z - PLACES.volcano.z, x - PLACES.volcano.x), g = gn(cos(ang) * 2.6 + vd / 900, sin(ang) * 2.6) + .5 * gn(cos(ang) * 7, sin(ang) * 7 + vd / 400), out = smooth(150, 900, vd);
+    const lobe = gn(cos(ang) * 1.3 + 40, sin(ang) * 1.3), D = vd * (1 - out * (.24 * lobe + .1 * n1)), t = max(0, 1 - D / 1900); // D: distance, longer on some sides than on others
+    let c = 690 * (.8 * Math.pow(max(0, 1 - D / 1230), 1.65) + .2 * t * t) * (1 + g * .13 * smooth(80, 400, vd)) + out * n2 * 6 * t;
+    c -= 95 * (1 - smooth(45, 115, vd)); const core = 1 - smooth(250, 800, D); c += 60 * core; h *= 1 - .85 * core; // the hills fade towards the top, so the crater stays clean
+    const k = 1 + 70 * smooth(20, 200, c), m = max(k - abs(h - c), 0) / k; h = max(h, c) + m * m * k / 4 * (1 - core) * smooth(0, 60, c); // a soft join instead of a crease, only on the slopes
+    volc = (1 - smooth(560, 1180, D + g * 170 + n2 * 60)) * smooth(-90, 40, c - h + 60 * core + 40);
   }
   // water: river, side channel, lakes
   const bed = -1.25 + 1.75 * gn(x / 48, z / 48) + (CLIMATE.bars && CLIMATE.bars * smooth(-.16, .06, gn(u / 330, 21.4)));
