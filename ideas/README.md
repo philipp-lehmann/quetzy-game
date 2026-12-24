@@ -11,6 +11,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
 | [Adult at ten metres](earlier-adulthood.md) | Open | Maturity before full size supported in a relative | Goals and texts still say fully grown |
 | [Dinosaurs that swim](swimming-dinosaurs.md) | Open | Swim tracks of other theropods, troodontids a guess | Raids on Egg Island must stay fair |
+| [Turtles worth the risk](turtles-and-crocodilians.md) | Open: first more crocodilians near turtles, then cracking the shell | Crocodile relatives ate turtles, the rest a guess | Drinking must stay possible, the start kind |
 | [Better walking and running for dinosaurs](dinosaur-movement.md) | Open, one group per run | Tail and speed from models, details a guess | Feet must not slide |
 | [A better T. rex](better-t-rex.md) | Open, with the smaller tyrannosaur | Supported | It was slower than the one in the game |
 | [Carry food](carry-food.md) | Open | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
