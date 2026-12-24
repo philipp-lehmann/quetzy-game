@@ -1,0 +1,42 @@
+# Better walking and running for dinosaurs
+
+Every dinosaur should move with weight, and run differently from how it walks. Quetzalcoatlus is fine as it is.
+
+**Status:** open. Asked for by Philipp on 24 December 2026.
+
+## How it works today
+
+- All dinosaurs share one walk in `pose` in `src/40-creatures.js`. Only stride length and leg positions differ.
+- Running is the same movement, faster. A foot is on the ground at least half of the time, so there is never a moment in the air.
+- Feet stay flat, hips do not sway or roll, and the body barely reacts to a step. The tail swings, but not in time with the legs on purpose.
+
+## Science check
+
+- **Supported by a model:** in a simulation of the small theropod Coelophysis, the tail swings to the side of the leg that moves back, and running without a tail costs more effort [1].
+- **Supported by a model:** a slow stroll for Tyrannosaurus, about 1.3 m/s, taken from how its tail would swing [2]. Its top speed was a fast walk rather than a run, see [A better T. rex](better-t-rex.md).
+- **Guess:** most details for every single species.
+
+## In the game
+
+- **Feet:** heel lifts first, toes push off and curl in the air, then the foot lands and takes the weight.
+- **Body:** hips sink a little on the loaded leg and roll with the step. Shoulders and head balance it, the head stays calm.
+- **Tail:** swings with the legs as in the model, and lags behind in turns.
+- **Run:** the small ones, troodontids, raptors and pachycephalosaurs, have a moment in the air, lean forward and hold the tail stiff.
+- **Tyrannosaur:** long, heavy steps without a moment in the air, each one felt through the ground.
+- **Four legs:** Torosaurus trots when it charges. Alamosaurus always keeps three feet down and moves slowly.
+- **Starting, stopping, turning:** lean into turns, brake with short steps, shift weight while standing.
+
+## Rules for building it
+
+- Feet must not slide. Check the distance a planted foot moves, for each species, walking and running.
+- Speeds and attacks stay as they are. This changes the look, not the balance.
+- One group per run: first troodontid and raptor, then tyrannosaur, then the horned and domed ones, then Alamosaurus.
+- Compare before and after from the side with the same camera. Watch the frame rate with a herd in view.
+- Build it before the smaller tyrannosaur, so that one gets the new walk too.
+
+## Sources
+
+Read as press reports and abstracts.
+
+1. AAAS on Bishop et al. 2021, Science Advances: https://www.aaas.org/news/some-bipedal-dinosaurs-may-have-wagged-their-tails
+2. Van Bijlert et al. 2021, Royal Society Open Science: https://pmc.ncbi.nlm.nih.gov/articles/PMC8059583

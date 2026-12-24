@@ -9,7 +9,11 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
 | [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
+| [Adult at ten metres](earlier-adulthood.md) | Open | Maturity before full size supported in a relative | Goals and texts still say fully grown |
+| [Dinosaurs that swim](swimming-dinosaurs.md) | Open | Swim tracks of other theropods, troodontids a guess | Raids on Egg Island must stay fair |
+| [Better walking and running for dinosaurs](dinosaur-movement.md) | Open, one group per run | Tail and speed from models, details a guess | Feet must not slide |
 | [A better T. rex](better-t-rex.md) | Open, with the smaller tyrannosaur | Supported | It was slower than the one in the game |
+| [Carry food](carry-food.md) | Open | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
 | [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
 | [Better animal models](better-models.md) | Open: Quetzalcoatlus now, the other animals later, between larger builds | Supported, wing shape debated | Close-up detail must not cost frame rate |
