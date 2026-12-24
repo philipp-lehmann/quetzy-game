@@ -7,7 +7,7 @@ Start as a hatchling and get away from the nest alive.
 - **Supported, but debated:** early flight. A 2021 study argues that pterosaurs could fly within days or even hours of hatching. It is based on four very young specimens of two smaller species [1]. The team that described hundreds of Hamipterus eggs concluded the opposite: hatchlings could walk but not fly, and probably needed care [2].
 - **Supported:** small ones flew differently. Hatchlings were probably less efficient over distance but more agile [3], and may have lived in dense vegetation that adults could not enter [1].
 - **Supported for another species:** nesting in groups by a lake, with storms washing eggs away. That is how the Hamipterus eggs were buried [2].
-- **Guess:** size. The 2021 study uses 1 m growing to 10 m as an illustration for giants, not as a measurement [1]. The game now starts at 4.2 m, which is a half-grown animal.
+- **Guess:** size. The 2021 study uses 1 m growing to 10 m as an illustration for giants, not as a measurement [1]. The game now starts at 2.4 m, which is still well past hatching.
 - **Guess:** whether parents stayed. The study expects no single answer for all pterosaurs [1].
 - I found no confirmed nest of Quetzalcoatlus or its close relatives.
 

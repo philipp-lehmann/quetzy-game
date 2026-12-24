@@ -65,30 +65,30 @@ Each idea has its own page with a science check. The order is the building order
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [Harder early food](ideas/early-food.md): build this first
 - [ ] [Large sauropods fight back](ideas/angry-sauropods.md)
-- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open
-- [ ] [Individuals](ideas/individuals.md)
-- [x] [Calls](ideas/calls.md)
-- [x] [Stamina, tiredness and warmth](ideas/body-needs.md)
-- [ ] [More predators](ideas/more-predators.md): part done: crocodilians and raptors in, smaller tyrannosaur open
-- [ ] [Venomous lizard](ideas/venomous-lizard.md)
-- [ ] [Ankylosaur](ideas/ankylosaur.md)
-- [ ] [Better animal models](ideas/better-models.md): one animal per night
-- [ ] [A better T. rex](ideas/better-t-rex.md)
-- [ ] [Small streams](ideas/small-streams.md)
-- [ ] [Swamp pits](ideas/swamp-pits.md)
-- [ ] [Rockier landscape](ideas/rockier-landscape.md)
-- [ ] [Geysers](ideas/geysers.md)
-- [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
-- [ ] [Small crevasses](ideas/crevasses.md)
-- [ ] [First escape from the nest](ideas/first-escape.md)
-- [ ] [Scavenge nests](ideas/scavenge-nests.md)
+- [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
+- [ ] [Scavenge nests](ideas/scavenge-nests.md)
+- [ ] [Better animal models](ideas/better-models.md): Quetzalcoatlus now, the other animals later, between larger builds
+- [ ] [Individuals](ideas/individuals.md)
+- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md)
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
+- [ ] [Small streams](ideas/small-streams.md)
+- [ ] [Rockier landscape](ideas/rockier-landscape.md): with crevasses as gullies
+- [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
+- [ ] [Venomous lizard](ideas/venomous-lizard.md)
+- [ ] [Ankylosaur](ideas/ankylosaur.md)
+- [ ] [Geysers](ideas/geysers.md)
+- [ ] [First escape from the nest](ideas/first-escape.md)
+- [x] [Calls](ideas/calls.md)
+- [x] [Stamina, tiredness and warmth](ideas/body-needs.md)
+- [ ] [More predators](ideas/more-predators.md): part done: crocodilians and raptors in, smaller tyrannosaur moved to A better T. rex
 - [x] [Death animation](ideas/death-animation.md)
 - [x] [Difficulty: Normal, Easy, Invincible](ideas/difficulty.md)
 - [x] [Your animal in the saved lives](ideas/portraits-in-saved-lives.md)
 - [x] [Your largest on the title screen](ideas/largest-on-title.md)
+- [ ] [Swamp pits](ideas/swamp-pits.md): on hold: a crash already grounds you, a second way to be stuck adds little
+- [ ] [Small crevasses](ideas/crevasses.md): on hold: built as gullies with Rockier landscape
 - [ ] [Journey to the sea](ideas/journey-to-the-sea.md): on hold
 - [ ] [Multiplayer](ideas/multiplayer.md): on hold: plan ready, waiting for three decisions
 <!-- ideas:end -->

@@ -7,7 +7,7 @@ Every Quetzalcoatlus should be someone: recognisable by looks, voice and strengt
 ## How it works today
 
 - **You:** male or female, one of six crest colours, one of four body colours. No strengths at birth. After each hatched clutch you pick one of five inherited traits (longer wings, deeper chest, sharper eyes, stronger legs, slower burn), up to three levels each.
-- **The others:** six fixed animals, three of each sex. They differ in crest colour, body colour and size (92 to 101%). They have no traits, no names, and the choice of mate changes nothing.
+- **The others:** six fixed animals, three of each sex. They differ in crest colour, body colour and full size. Since 24 December 2026 every animal, you included, has its own full wingspan between 10 and 12.5 m. They have no traits, no names, and the choice of mate changes nothing.
 
 ## Science check
 
@@ -17,6 +17,7 @@ Every Quetzalcoatlus should be someone: recognisable by looks, voice and strengt
 ## In the game
 
 - **Born with something:** each animal has one small strength and one small weakness from the five existing traits, about a third of a trait level each. Shown on the "Who hatches?" screen in plain words.
+- **Order:** build this after the new Quetzalcoatlus body, because the markings go on it.
 - **Recognisable:** throat stripes, crest shape, a notch in the wing, a slightly higher or lower call. You should know your mate from a distance.
 - **Choosing a mate matters:** when you walk up to another, one line shows its strength. After hatching, its strength is one of the traits you can pass on.
 - **Family line:** a small page with each generation: picture, sex, traits, wingspan, how it ended. The accomplishments page already has the picture studio (`shoot` in `src/56-finds.js`).

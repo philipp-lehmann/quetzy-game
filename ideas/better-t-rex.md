@@ -2,6 +2,8 @@
 
 Three tyrannosaurs already roam the valley. They should feel like animals, not alarms.
 
+**Status:** open. Includes the smaller tyrannosaur from [More predators](more-predators.md), because both pages describe the same faster, lighter animal.
+
 ## Science check
 
 - **Adjust:** speed. The one in the game charges at 8.8 m/s. A 2017 study found that running would have overloaded its leg bones, limiting it to a fast walk [1], reported as about 7.7 m/s at most [2]. Lower the charge to around 7.5 m/s.

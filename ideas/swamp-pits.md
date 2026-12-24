@@ -2,6 +2,8 @@
 
 Soft ground that swallows whoever lands on it.
 
+**Status:** on hold since 24 December 2026. A crash already grounds you for a while, so a second way to be stuck adds little.
+
 ## Science check
 
 - **Supported elsewhere:** mud traps killed dinosaurs. In China, at least 18 small meat-eaters were found stacked in mud-filled pits 1 to 2 m deep, about 160 million years old [1].

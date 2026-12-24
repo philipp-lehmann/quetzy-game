@@ -2,6 +2,8 @@
 
 Narrow cracks in the ground that hide things and punish careless steps.
 
+**Status:** on hold as an idea of its own. Gullies of about 10 m width come with [Rockier landscape](rockier-landscape.md), so the ground changes only once.
+
 ## Science check
 
 - **Wording:** crevasses are cracks in ice. In this landscape they would be gullies cut by water or fissures along a fault.

@@ -14,6 +14,7 @@ More kinds of ground, with rocky areas and sharper changes in height.
 - **Foothills:** sandstone ledges, boulder fields and scree between forest and mountains. Lizards sun themselves there, and small mammals hide between rocks.
 - **Dry fan:** gravel spreading out where a stream leaves the mountains, with few plants and strong thermals.
 - **Low terraces:** old river banks one to five metres high. They break the flat plain and give small animals a launch edge.
+- **Gullies:** about 10 m wide, from [Small crevasses](crevasses.md), in the badlands and foothills.
 - **Why it matters:** rock heats up quickly and makes lift, ledges make safe roosts, and rough ground makes landing harder.
 
 ## Technical note

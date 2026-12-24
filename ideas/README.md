@@ -4,36 +4,36 @@ One file per idea. Each says what the fossils support, what is guesswork, and ho
 
 ## Queue
 
-The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order.
+The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order. Philipp agreed to this order on 24 December 2026. In "Better animal models" only Quetzalcoatlus comes before "Individuals"; after that, go on with the next row.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
 | [Harder early food](early-food.md) | Open, build this first | Cracking shells is known from birds, a guess here | The start must stay kind |
 | [Large sauropods fight back](angry-sauropods.md) | Open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
-| [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
-| [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
-| [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |
-| [Stamina, tiredness and warmth](body-needs.md) | Done 2026-12-23 | Birds yes, pterosaurs a guess | The first day must stay easy |
-| [More predators](more-predators.md) | Part done: crocodilians and raptors in, smaller tyrannosaur open | Well supported | No Deinosuchus: it lived millions of years earlier |
-| [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
-| [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
-| [Better animal models](better-models.md) | Open, one animal per night | Supported, wing shape debated | Close-up detail must not cost frame rate |
-| [A better T. rex](better-t-rex.md) | Open | Supported | It was slower than the one in the game |
-| [Small streams](small-streams.md) | Open | Supported | Water only works at height zero so far |
-| [Swamp pits](swamp-pits.md) | Open | Supported in China, not here | Must be visible before you land |
-| [Rockier landscape](rockier-landscape.md) | Open | Supported at the valley's edge | The valley floor was flat |
-| [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
-| [Drought and wildfire](drought-and-wildfire.md) | Open | Dry climate supported, fire here a guess | Water level is fixed at height zero |
-| [Small crevasses](crevasses.md) | Open | Plausible | Too fine for the current terrain grid |
-| [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
-| [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
+| [A better T. rex](better-t-rex.md) | Open, with the smaller tyrannosaur | Supported | It was slower than the one in the game |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
+| [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
+| [Better animal models](better-models.md) | Open: Quetzalcoatlus now, the other animals later, between larger builds | Supported, wing shape debated | Close-up detail must not cost frame rate |
+| [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
+| [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
 | [Swimming in deeper water](deep-water-swimming.md) | Open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
+| [Small streams](small-streams.md) | Open | Supported | Water only works at height zero so far |
+| [Rockier landscape](rockier-landscape.md) | Open, with crevasses as gullies | Supported at the valley's edge | The valley floor was flat |
+| [Drought and wildfire](drought-and-wildfire.md) | Open | Dry climate supported, fire here a guess | Water level is fixed at height zero |
+| [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
+| [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
+| [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
+| [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
+| [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |
+| [Stamina, tiredness and warmth](body-needs.md) | Done 2026-12-23 | Birds yes, pterosaurs a guess | The first day must stay easy |
+| [More predators](more-predators.md) | Part done: crocodilians and raptors in, smaller tyrannosaur moved to A better T. rex | Well supported | No Deinosuchus: it lived millions of years earlier |
 | [Death animation](death-animation.md) | Done 2026-12-24 | A guess, nothing shows it | Short and skippable, no hovering body |
 | [Difficulty: Normal, Easy, Invincible](difficulty.md) | Done 2026-12-24 | Nothing to check | Normal must stay as it is today |
 | [Your animal in the saved lives](portraits-in-saved-lives.md) | Done 2026-12-24 | Nothing to check | Sheet covers the view on phones |
 | [Your largest on the title screen](largest-on-title.md) | Done 2026-12-24 | Full size supported | Only the wingspan is kept today, not the look |
+| [Swamp pits](swamp-pits.md) | On hold: a crash already grounds you, a second way to be stuck adds little | Supported in China, not here | Must be visible before you land |
+| [Small crevasses](crevasses.md) | On hold: built as gullies with Rockier landscape | Plausible | Too fine for the current terrain grid |
 | [Journey to the sea](journey-to-the-sea.md) | On hold | River and sea are real, the migration is fiction | Needs a new map. Not for the nightly task |
 | [Multiplayer](multiplayer.md) | On hold: plan ready, waiting for three decisions | Flocking supported for the smaller species | The game knows only one player so far. Not for the nightly task |
 
