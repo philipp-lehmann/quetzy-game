@@ -8,7 +8,7 @@ Hatch small, learn to fly, and grow into the largest animal that ever flew. An o
 
 Download the folder and open `index.html` in a browser. No server, no install, no internet.
 
-You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small prey, learn to launch, and find thermals that carry you. Stay clear of the big ones. Once grown, dance with a partner, nest on Egg Island and keep the raiders off until the eggs hatch. Your young carries on.
+You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small prey, learn to launch, and find thermals that carry you. Stay clear of the big ones. Once grown, dance with a partner, nest and keep the raiders off until the eggs hatch. Your young carries on.
 
 | | |
 | --- | --- |
@@ -118,6 +118,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `51-rival.js` | A rival male before the dance |
 | `52-raptors.js` | Raptors that shadow you by day |
 | `53-family.js` | Male and female, sharing the nest watch |
+| `53-sites.js` | Where a female nests, and what each place is like |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
 | `54-shells.js` | Snails, mussels and stones, and cracking shells |
 | `55-gamepad.js` | Controller input, menu navigation, rumble |

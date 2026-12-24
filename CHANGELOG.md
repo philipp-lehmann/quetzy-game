@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-24, choosing where to nest
+
+- **Females choose:** once paired, a female can nest on Egg Island, on the West Shore or on High Shelf. All three are on the map and the compass.
+- **Test the ground:** E scrapes the ground and says what is good and bad about the place. E again lays the eggs.
+- **Egg Island** plays as before. **West Shore:** the eggs hatch a fifth sooner and food is close, but raiders come more often and crocodilians live nearby. **High Shelf:** about half as many raiders, but the eggs take almost a third longer and your mate is away longer.
+- **Your mate** comes to the place you test. The young start life where they hatched.
+- **Males** still follow their mate to Egg Island.
+- **Compass:** while you have a nest, it points to the nest.
+- **Numbers to tune:** the table at the top of `src/53-sites.js`.
+
 ## 2026-12-24, harder early food
 
 - **Stones among the shells:** stones of the same size lie between snails and mussels. Pecking one costs a moment, nothing else. Look closely: a snail leaves a trail in the wet sand, a mussel lets out bubbles.
