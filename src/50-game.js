@@ -132,13 +132,13 @@ function findAction() {
   const night = P.hour > 19.5 || P.hour < 4.8; if ((night || P.rest < SLEEPY) && !hunted() && P.gs < .2) return [night ? 'Sleep here, in the open' : 'Nap here, in the open', 'tap', () => sleep(false)]; return null;
 }
 const roostAt = p => Object.values(PLACES).find(q => (q.roost || q === PLACES.isle) && hypot(p.x - q.x, p.z - q.z) < q.flat[0] + 4);
-const hunted = () => rexes.some(r => r.mode === 'charge' || (r.mode === 'stalk' && r.d < 90)) || raptors.some(r => r.mode === 'rush') || pachys.some(r => r.mode !== 'graze') || (nest && raiders.length);
+const hunted = () => rexes.some(r => r.mode === 'charge' || r.mode === 'warn' || (r.mode === 'stalk' && r.d < 90)) || raptors.some(r => r.mode === 'rush') || pachys.some(r => r.mode !== 'graze') || (nest && raiders.length);
 function act(dt) {
   action = findAction(); if (!action) { P.hold = null; return; } const [, kind, fn] = action; if (kind === 'tap') { P.hold = null; if (tap('KeyE')) fn(); return; }
   if (!down('KeyE')) { P.hold = null; return; } if (P.busy > 0) return; P.hold = fn; const k = kOf(); P.holdT = (P.holdT || 0) + dt;
   if (fn === 'drink') { P.water = min(100, P.water + 13 * dt); if (P.water > 60) P.flags.drank = 1; if (P.holdT > .7) { P.holdT = 0; snd.gulp(); } }
   if (fn === 'probe') { if (P.holdT > 1.5) { P.holdT = 0; probeMud(); dust.puff(P.probe?.x || P.pos.x, .02, P.probe?.z || P.pos.z, 3, { spread: .3, size: .3, water: 1 }); } }
-  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); carcass.next = 60; } }
+  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
 /* ───────── 12. Prey ───────── */
@@ -186,8 +186,25 @@ function stepCatch(dt) { // prey in the beak, head up, down it goes
 const rexes = [], toros = [], alamos = [], raiders = [], peers = []; let nest = null, dance = null;
 const openSpot = (x, z, R, lo = 1.2, hi = 60) => { for (let i = 0; i < 60; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z), [gx, gz] = gradAt(X, Z, 8); if (h > lo && h < hi && hypot(gx, gz) < .4 && abs(X) < PLAY && abs(Z) < PLAY) return [X, Z]; } return [x, z]; };
 const put = (d, x, z) => { d.pos.set(x, heightAt(x, z), z); return d; };
-const carcass = { d: put(new Dino('toro', .92), 0, 0), meat: 0, next: 1 }; carcass.d.dead = 1; carcass.d.np = -.5;
-function newCarcass() { const [x, z] = openSpot(...pick([[-300, 300], [900, 900], [-1300, -900], [1900, 300], [-2300, -100]]), 700, 2, 40); put(carcass.d, x, z); carcass.d.yaw = rand(TAU); carcass.d.posed = 0; carcass.meat = 150; carcass.d.gone = 0; }
+const carcass = { d: put(new Dino('toro', .92), 0, 0), meat: 0, end: 0 }; carcass.d.dead = 1; carcass.d.np = -.5;
+/* A fresh carcass is a tyrannosaur's kill, and it stays with it. Metres and seconds. It feeds for `meal`, then walks off as far as `away` and
+   comes back: that is your chance. `bite`: how much it eats per second. If it sees you it warns first. It charges once you are `close` to it, `near` the meat, or still within
+   `linger` when `warn` runs out. It breaks off `leash` from the kill. No carcass appears within `clear` of you or of where you hatch. */
+const KILL = { at: 4.2, bite: .4, meal: [40, 70], away: [120, 170], warn: 4, close: 30, near: 20, linger: 45, lose: 95, leash: 90, clear: 400 };
+const fromKill = (x, z) => hypot(carcass.d.pos.x - x, carcass.d.pos.z - z);
+const rexGoal = r => r.kill ? [carcass.d.pos.x, carcass.d.pos.z] : openSpot(...r.home);
+function newCarcass() {
+  let x, z; for (let i = 0; i < 40; i++) { [x, z] = openSpot(...pick([[-300, 300], [900, 900], [-1300, -900], [1900, 300], [-2300, -100]]), 700, 2, 40); if (hypot(x - PLACES.start.x, z - PLACES.start.z) > KILL.clear && (!P.pos || hypot(x - P.pos.x, z - P.pos.z) > KILL.clear)) break; }
+  put(carcass.d, x, z); carcass.d.yaw = rand(TAU); carcass.d.posed = 0; carcass.meat = REMAINS.full; carcass.d.gone = 0;
+  for (const r of rexes) r.kill = r.meal = 0; const far = r => hypot(r.pos.x - x, r.pos.z - z), r = rexes.filter(r => r.mode === 'roam' && (!P.pos || hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) > 300)).sort((a, b) => far(a) - far(b))[0]; if (!r) return; // the nearest one you cannot see
+  const a = carcass.d.yaw + PI / 2; put(r, x + sin(a) * KILL.at, z + cos(a) * KILL.at); r.yaw = a + PI; r.v = 0; r.posed = 0; r.kill = r.meal = 1; r.t = rand(...KILL.meal); r.pause = 0; r.tgt = rexGoal(r);
+}
+function guardKill(r, dt) { // feeding, or on a walk around it
+  const p = r.pos, c = carcass.d.pos; r.ny = 0;
+  if (r.meal) { carcass.meat = max(0, carcass.meat - KILL.bite * dt); r.v = damp(r.v, 0, 4, dt); r.yaw += clamp(angDiff(r.yaw, atan2(c.x - p.x, c.z - p.z)), -.6 * dt, .6 * dt); const tear = sin(r.tm * 1.1); r.np = damp(r.np, tear > .8 ? -.35 : -1.2 + .07 * sin(r.tm * 5), 3, dt); r.gape = tear > .6 ? .35 : .1; if (r.t < 0) { r.meal = 0; r.t = 0; for (let i = 0; i < 20; i++) { r.tgt = openSpot(c.x, c.z, KILL.away[1]); if (fromKill(...r.tgt) > KILL.away[0]) break; } } return; }
+  r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4; if (r.pause > 0) { r.pause -= dt; r.v = damp(r.v, 0, 2, dt); return; }
+  const home = fromKill(...r.tgt) < 1; if (r.walk(dt, ...r.tgt, 2.1, .5) < (home ? KILL.at : 8) || r.t < -150) { if (home) { r.meal = 1; r.t = rand(...KILL.meal); } else { r.pause = rand(8, 20); r.t = 0; r.tgt = rexGoal(r); } }
+}
 function populate() {
   for (const [x, z, R] of [[700, -700, 750], [-1500, 300, 800], [1700, 900, 800]]) { const r = put(new Dino('rex', rand(.93, 1.05)), ...openSpot(x, z, R)); Object.assign(r, { home: [x, z, R], mode: 'roam', t: 0, cool: 0, tgt: openSpot(x, z, R) }); rexes.push(r); }
   for (const [x, z] of [[-1050, -300], [350, 1050]]) for (let i = 0; i < 4; i++) { const r = put(new Dino('toro', i === 3 ? .6 : rand(.9, 1.08)), ...openSpot(x, z, 60)); Object.assign(r, { home: [x, z], t: rand(8), tgt: [r.pos.x, r.pos.z], mode: 'graze', cool: 0 }); toros.push(r); }
@@ -200,12 +217,14 @@ const SITES = { dance: () => [PLACES.dance.x + rand(-38, 38), PLACES.dance.z + r
 function stepRex(r, dt) {
   const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), ground = P.mode === 'ground', reachable = P.pos.y - p.y < 9 && !P.swim && !(P.hp <= 0); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 9, dt); r.gape = 0; const night = light < .3, cover = 1 - .35 * bioAt(P.pos.x, P.pos.z, 0);
   const sight = (P.stalk > .5 ? 48 : P.noise > 1 ? 120 : P.gs > .5 ? 88 : 62) * cover * (night ? .8 : 1) * (mode === 'sleep' ? .5 : 1) * (P.wing > 0 ? .6 : 1) * ease().sight; /* fair play: you cannot fly off */
-  if (r.mode === 'roam') { if (r.walk(dt, r.tgt[0], r.tgt[1], 2.1, .5) < 8 || r.t < -60) { r.t = rand(4, 14); r.tgt = carcass.meat > 0 && Math.random() < .3 && hypot(carcass.d.pos.x - p.x, carcass.d.pos.z - p.z) < 1500 ? [carcass.d.pos.x + 6, carcass.d.pos.z] : openSpot(...r.home); } if (r.t > 0) r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4;
-    if (ground && reachable && r.cool <= 0 && d < sight && P.invul <= 0) { r.mode = 'stalk'; r.t = 14; note('rex'); snd.growl(clamp(1 - d / 140), dx, dz); } }
-  else if (r.mode === 'stalk') { r.walk(dt, P.pos.x, P.pos.z, d > 60 ? 3.4 : 2.4, .9); r.np = damp(r.np, -.14, 2, dt); r.ny = 0; if (!ground || !reachable || d > 170 || r.t < 0) { r.mode = 'roam'; r.cool = 16; r.t = 5; } else if (d < 44 || (d < 70 && P.noise > 1)) { r.mode = 'charge'; r.t = 9.5 * ease().sight; r.roar = 1.1; snd.roar(1); rumble(.7, .7, 900); shake = max(shake, .35); hint('rexc', 'A tyrannosaur is charging. Launch now.', 1); } }
+  if (r.kill && carcass.meat <= 0) { r.kill = r.meal = 0; r.tgt = openSpot(...r.home); }
+  if (r.mode === 'roam') { if (r.kill) guardKill(r, dt); else { if (r.walk(dt, r.tgt[0], r.tgt[1], 2.1, .5) < 8 || r.t < -60) { r.t = rand(4, 14); r.tgt = carcass.meat > 0 && !rexes.some(o => o.kill) && Math.random() < .3 && hypot(carcass.d.pos.x - p.x, carcass.d.pos.z - p.z) < 1500 ? [carcass.d.pos.x + 6, carcass.d.pos.z] : openSpot(...r.home); } if (r.t > 0) r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4; }
+    if (ground && reachable && r.cool <= 0 && d < sight && P.invul <= 0 && !(r.kill && fromKill(p.x, p.z) > KILL.leash - 20)) { r.meal = 0; if (r.kill) r.tgt = rexGoal(r); if (r.kill && fromKill(p.x, p.z) < 60) { r.mode = 'warn'; r.t = KILL.warn; r.gape = 1; note('rex'); snd.roar(.45); rumble(.3, .4, 400); hint('kill', 'It guards its kill. Back away.', 12); } else { r.mode = 'stalk'; r.t = 14; note('rex'); snd.growl(clamp(1 - d / 140), dx, dz); } } }
+  else if (r.mode === 'warn') { r.v = damp(r.v, 0, 4, dt); r.yaw += clamp(angDiff(r.yaw, atan2(dx, dz)), -1.4 * dt, 1.4 * dt); r.ny = 0; r.np = damp(r.np, .16 + .08 * sin(r.tm * 3), 4, dt); r.gape = r.t > KILL.warn - 1.2 ? 1 : .35; if (!ground || !reachable || d > KILL.lose || r.t < -10) { r.mode = 'roam'; r.cool = 5; r.t = 0; } else if (d < KILL.close || fromKill(P.pos.x, P.pos.z) < KILL.near || (r.t < 0 && d < KILL.linger)) { r.mode = 'charge'; r.t = 9.5 * ease().sight; r.roar = 1.1; snd.roar(1); rumble(.7, .7, 900); shake = max(shake, .35); hint('rexc', 'A tyrannosaur is charging. Launch now.', 1); } }
+  else if (r.mode === 'stalk') { r.walk(dt, P.pos.x, P.pos.z, d > 60 ? 3.4 : 2.4, .9); r.np = damp(r.np, -.14, 2, dt); r.ny = 0; if (!ground || !reachable || d > 170 || r.t < 0 || r.kill && fromKill(p.x, p.z) > KILL.leash) { r.mode = 'roam'; r.cool = 16; r.t = r.kill ? 0 : 5; } else if (d < 44 || (d < 70 && P.noise > 1)) { r.mode = 'charge'; r.t = 9.5 * ease().sight; r.roar = 1.1; snd.roar(1); rumble(.7, .7, 900); shake = max(shake, .35); hint('rexc', 'A tyrannosaur is charging. Launch now.', 1); } }
   else { if (r.roar > 0) { r.roar -= dt; r.gape = 1; r.np = damp(r.np, .3, 8, dt); r.walk(dt, P.pos.x, P.pos.z, 1.5, 1.4); } else { r.np = damp(r.np, -.06, 5, dt); r.walk(dt, P.pos.x, P.pos.z, 8.8, 1.25); r.gape = d < 9 ? .9 : .15; if (r.d < 90 && Math.random() < dt * 5) { snd.step(clamp(1 - d / 90)); rumble(.65 * (1 - d / 90), .1, 110); shake = max(shake, .22 * (1 - d / 90)); } } const reach = 5 * r.k + 1.2 * kOf(); if (d < reach && P.pos.y - p.y < 6.5 && abs(angDiff(r.yaw, atan2(dx, dz))) < .8 && r.roar <= 0) { hurt(lerp(72, 46, P.grow), 'A tyrannosaur caught you', 'caught'); P.invul = max(P.invul, 1.4); if (P.mode === 'ground') P.gs = 3; r.roar = 1.3; snd.chomp(); dust.puff(P.pos.x, P.pos.y, P.pos.z, 8, { col: C3('#8a4a3c'), size: .5 }); }
-    if (P.pos.y - p.y > 11 || r.t < 0 || d > 170 || !reachable) { r.mode = 'roam'; r.cool = 28; r.t = 4; r.tgt = openSpot(...r.home); if (P.hp > 0 && d < 120) { P.flags.escaped = 1; } } }
-  if (heightAt(p.x + sin(r.yaw) * 5, p.z + cos(r.yaw) * 5) < -1.4) { r.yaw += 1.5 * dt; if (r.mode === 'roam') r.tgt = openSpot(...r.home); else { r.v *= .9; } } r.step(dt); r.pd = d;
+    if (P.pos.y - p.y > 11 || r.t < 0 || d > 170 || !reachable || r.kill && fromKill(p.x, p.z) > KILL.leash) { r.mode = 'roam'; r.cool = r.kill ? 6 : 28; r.t = r.kill ? 0 : 4; r.tgt = rexGoal(r); if (P.hp > 0 && d < 120) { P.flags.escaped = 1; } } }
+  if (heightAt(p.x + sin(r.yaw) * 5, p.z + cos(r.yaw) * 5) < -1.4 && !r.meal && r.mode !== 'warn') { r.yaw += 1.5 * dt; if (r.mode === 'roam') r.tgt = r.kill ? openSpot(p.x, p.z, 60) : openSpot(...r.home); else { r.v *= .9; } } r.step(dt); r.pd = d;
 }
 function stepToro(r, dt) {
   const d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z), g = P.mode === 'ground'; r.t -= dt; r.cool = max(0, r.cool - dt);
@@ -277,7 +296,7 @@ function doCall(kind) {
   if (kind === 'attract') {
     snd.boom(1, v); const near = peers.filter(q => q.pos.distanceTo(P.pos) < 1100).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)); near.slice(0, 2).forEach((q, i) => echoes.push({ q, t: 10.1 + i * 1.3 + q.pos.distanceTo(P.pos) / 340 })); if (!near.length) setTimeout(() => popup('Nobody answers'), 2600);
     if (adult() && !P.mate && P.mode === 'ground') { const q = near.find(q => q.mode === 'air' && !q.came && suitor(q)); if (q) { q.came = 1; q.coy = 0; q.site = 'call'; q.t = -1; q.dest = openSpot(P.pos.x, P.pos.z, 24, .3, 400); } }
-    for (const r of rexes) if (r.mode === 'roam' && at(r, 170) && P.mode === 'ground') { r.tgt = [P.pos.x, P.pos.z]; r.t = 0; r.cool = min(r.cool, 2); hint('heard', 'Something large heard you too', 30); }
+    for (const r of rexes) if (r.mode === 'roam' && at(r, 170) && P.mode === 'ground') { r.tgt = [P.pos.x, P.pos.z]; r.t = r.meal = r.pause = 0; r.cool = min(r.cool, 2); hint('heard', 'Something large heard you too', 30); }
   } else if (kind === 'scare') {
     P.stam -= 12; snd.hiss(1); if (dance?.duel) scareRival(); let n = 0; const R = 9 + 11 * kOf(); for (const r of raiders) if (at(r, R) && !(r.flee > 0)) { r.flee = nest ? 9 : 4.5; r.t = rand(5, 9); if (r.egg !== 1) r.grab = 0; n++; } for (const r of raptors) if (at(r, R) && r.mode !== 'leave' && !(r.flee > 0)) { r.flee = 4.5; r.hp -= .5; n++; } for (const r of toros) if (r.mode === 'charge' && at(r, R) && Math.random() < .35 + .5 * P.grow) { r.mode = 'graze'; r.cool = 7; n++; } for (const r of pachys) if (r.mode !== 'graze' && at(r, R) && Math.random() < .35 + .5 * P.grow) { r.angry = 0; endCharge(r, 7); n++; }
     if (rexes.some(r => r.mode !== 'roam' && at(r, 60))) hint('unmoved', 'The tyrannosaur does not care', 6); else if (n) popup(n > 1 ? 'They back off' : 'It backs off'); rumble(.2, .5, 200);

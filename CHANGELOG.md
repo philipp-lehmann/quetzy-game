@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-24, a tyrannosaur guards its kill
+
+- **A new carcass has an owner:** a tyrannosaur feeds on it and stays close by.
+- **Warning first:** if it sees you on the ground, it turns to you and roars. Come closer or linger and it charges. It breaks off about 90 m from the kill and goes back.
+- **Your chance:** after each meal it walks off for a few minutes. Your attract call can also draw it away, towards you.
+- **It gets eaten:** the body is whole at first and its frill has lost the red. As you and the tyrannosaur feed, it grows thin and the ribs come out. When nothing is left, the bones sink away, and a new kill appears elsewhere after a minute.
+- **Not on your doorstep:** a new carcass keeps at least 400 m from you and from where you hatch.
+- **A guess:** nobody knows how a tyrannosaur behaved at a kill.
+- **Numbers to tune:** `KILL` in `src/50-game.js`, `REMAINS` in `src/52-carcass.js`.
+
 ## 2026-12-24, leaning and tumbling
 
 - **Leaning builds up** instead of flipping you onto your side. Let go and you slowly come level again, so short taps hold a turn.
