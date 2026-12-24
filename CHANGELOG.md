@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-24, less to watch on Invincible
+
+- **Invincible hides the bars** for health, food, water, rest, cold and a strained wing. Only the wingspan stays, and the stamina bar at the bottom, because you can still run out of breath.
+- **Hunger and thirst** no longer matter there at all: no reminders, and an empty stomach no longer slows your recovery.
+
 ## 2026-12-24, pachycephalosaurs
 
 - **Two small groups** of dome-headed plant eaters live in the valley, three adults each and up to two young.
