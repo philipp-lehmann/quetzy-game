@@ -60,7 +60,7 @@ Most sources were read as abstracts and excerpts, not as full papers. Check the 
 Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
-- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): build next
+- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites open
 - [ ] [Individuals](ideas/individuals.md)
 - [x] [Calls](ideas/calls.md)
 - [x] [Stamina, tiredness and warmth](ideas/body-needs.md)
@@ -80,6 +80,10 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md)
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
+- [ ] [Death animation](ideas/death-animation.md)
+- [ ] [Difficulty: Normal, Easy, Invincible](ideas/difficulty.md)
+- [ ] [Your animal in the saved lives](ideas/portraits-in-saved-lives.md)
+- [ ] [Your largest on the title screen](ideas/largest-on-title.md)
 - [ ] [Journey to the sea](ideas/journey-to-the-sea.md): on hold
 <!-- ideas:end -->
 
@@ -105,6 +109,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `30-life.js` | Plants, thermals, weather, particles |
 | `40-creatures.js` | Animal bodies and poses |
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
+| `51-rival.js` | A rival male before the dance |
 | `52-raptors.js` | Raptors that shadow you by day |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |

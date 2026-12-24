@@ -135,9 +135,11 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 #threat i{position:absolute;left:-15px;top:calc(-1*min(36vh,300px));border:15px solid transparent;border-bottom:24px solid #f0705f;border-top:0}
 #dance{position:absolute;left:50%;top:58%;transform:translateX(-50%);display:flex;gap:2px}
 #dance b{width:68px;height:68px;display:grid;place-items:center;background:color-mix(in srgb,var(--deep) 90%,#0000);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);font:600 22px/1 var(--ui)}
+#duel{position:absolute;left:50%;top:calc(58% + 82px);transform:translateX(-50%);display:flex;gap:12px;align-items:center;font:500 16px/1 var(--ui)}#duel i{width:min(280px,42vw);height:10px;background:color-mix(in srgb,var(--deep) 70%,#0000);position:relative;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}#duel u{position:absolute;inset:0;background:var(--ochre);transform-origin:0 50%}#duel i::after{content:"";position:absolute;left:50%;top:0;width:2px;height:100%;background:#fffaf0}
 #calls{position:absolute;left:50%;top:60%;transform:translateX(-50%);display:flex;gap:10px}#calls b{background:var(--glass);padding:14px 20px;font:500 18px/1 var(--ui);white-space:nowrap}#calls b:nth-child(2){transform:translateY(-34px)}
 #dance b.y{background:var(--ochre);color:#421f27;text-shadow:none}#dance b.n{opacity:.4}
 @media(max-width:760px){#compass{display:none}#needs p{grid-template-columns:var(--lab,3.6em) 92px}#vit{grid-template-columns:auto 92px;left:14px;bottom:14px;font-size:14px}#goal{left:14px;top:12px;width:52vw}#goal b{font-size:18px}#goal span{font-size:15px}#sky{right:14px;top:12px;font-size:15px}#air{right:14px;bottom:14px}#air div{font-size:22px}#mid{width:36vw}#dance b{width:56px;height:56px}}
+@media(max-width:560px),(max-height:480px){#duel{top:calc(58% - 34px)}#duel i{width:140px}}
 @media(max-width:560px){#goal{top:104px;width:74vw}#say{top:30%}#calls{top:36%;gap:6px}#calls b{padding:12px 10px;font-size:16px}}
 #touch{position:absolute;inset:0;display:none}
 #touch button{position:absolute;pointer-events:auto;width:68px;height:68px;padding:0;border-radius:50%;background:var(--glass);font-size:15px;touch-action:none}
@@ -160,6 +162,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
   <div id="tag" hidden></div>
   <div id="threat"><i></i></div>
   <div id="dance" hidden></div>
+  <div id="duel" hidden><span>You</span><i><u></u></i><span>Rival</span></div>
   <div id="found" role="status">First time: <b></b></div>
   <div id="calls" hidden><b>← <span>Scare</span></b><b>↑ <span>Attract</span></b><b>→ <span>Celebrate</span></b></div>
   <div id="vit"><div id="needs"><p id="n-rest" hidden><span>Rest</span><i><u id="v-r"></u></i></p><p id="n-warm" hidden><span>Cold</span><i><u id="v-t"></u></i></p></div><span>Health</span><i><u id="v-h"></u></i><span>Food</span><i><u id="v-f"></u></i><span>Water</span><i><u id="v-w"></u></i><small id="size"></small></div>
@@ -220,6 +223,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <p><b>Sleep somewhere high</b>Thermals die at night and troodontids come out. You can stay up for two days before you get sleepy, and only sleep cures that. A nap helps a little. Roosts are marked on the map once seen. Resting there heals you and saves your life so far. Four lives fit side by side under Saved lives.</p>
   <p><b>Keep warm</b>Rain, night, deep water and height cool you down, most of all while you are small. Cold makes you slow to recover and slow to launch. In the sun, stand still and your wings open to bask. Otherwise move, find trees or a roost, or stand on the warm ground of Smoking Hill. At midday, shade and wading save water.</p>
   <p><b>Growing changes how you fly</b>A flapling is light and floats on weak lift. A full adult is heavy: faster, stronger, harder to keep up. Food makes you grow.</p>
+  <p><b>Hold your spot</b>As a male you may have to face a rival before the dance. Hold W to stand tall while he rests, let go when you need breath, and answer with ← or → when he swings his head. Once he wavers, a scare call ends it. Losing costs only time.</p>
   <p><b>Leave something behind</b>Once grown, find others at the Dancing Bar, mirror their display, then nest on Egg Island and keep the raiders off until the clutch hatches.</p>
 </div></div></section>
 <section class="panel" id="pause" hidden><div><h2>Paused</h2><div id="set">

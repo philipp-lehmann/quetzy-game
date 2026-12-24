@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, a rival at the dance
+
+- **Rivals, for males:** when you bow to a female, another male may land and claim the spot. At most one per courtship, and never at the first dance of a first life. The dance itself is unchanged.
+- **The contest:** hold W, or the stick up, to stand tall with open wings. It costs stamina, so let go to breathe, best while he rests. When he swings his head to one side, answer with ← or →. Size, health and a full stomach help. It takes well under a minute.
+- **Shortcut:** once he wavers, a scare call sends him off. Too early, it only costs you stamina.
+- **Winning** makes the dance one round shorter. **Losing** costs time and stamina, never health, and she stays. E lets you give way, Space launches.
+- **New:** the field note "Standing your ground" and the accomplishment "Held the spot".
+- **Try it:** play a grown male from the second generation on, or dance once and try again, and bow to a female on the Dancing Bar. Your first rival comes for certain, later ones about six times in ten.
+
 ## 2026-12-23, small prey
 
 - **New prey:** snails on the wet sand (2 food), mussels in the shallows (4), small fish in shoals near the bank (3 to 5), and multituberculates, mouse-like mammals, on land (3 to 10).

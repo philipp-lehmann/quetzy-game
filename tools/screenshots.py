@@ -12,7 +12,7 @@ ONLY = sys.argv[1:]  # name one or more pictures to retake only those
 def shot(name): shots.append(name); return ('shot', os.path.join(TMP, name + '.png'))
 def js(s): return ('js', '(()=>{' + s + '})()')
 wait = lambda ms: ('js', f'new Promise(r=>setTimeout(()=>r(1),{ms}))')
-pictures = ('js', "new Promise(r=>{const w=()=>document.querySelectorAll('#findlist canvas').length>=47?setTimeout(()=>r(1),900):setTimeout(w,150);w()})")
+pictures = ('js', "new Promise(r=>{const w=()=>document.querySelectorAll('#findlist canvas').length>=48?setTimeout(()=>r(1),900):setTimeout(w,150);w()})")
 HELP = """window.hudOn=v=>{document.getElementById('hud').style.opacity=v?'':0};
 window.run=(n,s=.03)=>{for(let i=0;i<n;i++)tick(s)};window.ground=(x,z)=>Math.max(heightAt(x,z),0);
 window.look=(x,y,z,tx,ty,tz,f=50)=>{for(let i=0;i<3;i++){camera.fov=f;camera.updateProjectionMatrix();camera.position.set(x,y,z);camera.lookAt(tx,ty,tz);draw(.02)}};

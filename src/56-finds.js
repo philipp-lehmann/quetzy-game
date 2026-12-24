@@ -70,6 +70,7 @@ const FINDS = {
     ['e-escape', 'Got away', 'Survive the charge of a tyrannosaur.', animal('rex', { jaw: .75, np: -.1 })],
     ['e-summit', 'Top of Smoking Hill', 'Land on the crater.', group([slice('volcano', 1150), 0, 0, 0], [flier({ spread: 1 }, {}, .1), 0, .72, .05, .5])],
     ['e-mate', 'A pair', 'Win a mate.', group([flier({ stoop: .1 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.6, 2.59], [flier({}, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.6, -.55])],
+    ['e-rival', 'Held the spot', 'As a male, outlast a rival before the dance.', group([flier({ spread: .85, hp: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 2, PI], [flier({ spread: .8, hp: .5, jawA: .7 }, { body: '#59606e', crest: '#2f9fb0' }), 0, 0, -2.6, 0])],
     ['e-swap', 'Shared watch', 'Swap with your mate at the nest.', group([() => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.traverse(m => { m.visible = true; }); return [g]; }, 0, 0, 0], [flier({ hp: -.3 }, { sex: 'f', body: '#7b6551' }), -1.2, 0, -2.6, .5])],
     ['e-clutch', 'Clutch hatched', 'Guard your eggs on Egg Island until they hatch.', () => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.traverse(m => { m.visible = true; }); return [g]; }],
     ['e-full', 'Full size', 'Grow to a wingspan of 10.5 m.', group([flier({}), 0, 0, 0], [flier({}, {}, .4), .4, 0, 2.6])],

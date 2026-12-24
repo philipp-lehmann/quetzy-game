@@ -53,7 +53,7 @@ function pollPad(dt) {
     // right stick: turns the camera on foot; in the air it glances aside and springs back
     pad.px = damp(pad.px, air ? -rx * 2.6 : 0, 7, dt); pad.py = damp(pad.py, air ? -ry * .95 : 0, 7, dt); if (padUsed() && air) mouseFly = false;
     if (!air && (rx || ry)) { camYaw -= rx * 2.9 * settings.mouse * dt; camPitch = clamp(camPitch - ry * 1.9 * inv * settings.mouse * dt, -1.25, .95); lookT = 2.5; }
-    if (dance || calling) { for (const [b, k] of [['up', 'KeyW'], ['down', 'KeyS'], ['left', 'KeyA'], ['right', 'KeyD']]) if (hit(b)) hits.add(k); } else if (on('up') || on('down')) zoom = clamp(zoom * exp((on('down') ? 1 : -1) * 1.1 * dt), .6, 2.2);
+    if (dance?.duel) pad.keys.KeyW = on('up'); if (dance || calling) { for (const [b, k] of [['up', 'KeyW'], ['down', 'KeyS'], ['left', 'KeyA'], ['right', 'KeyD']]) if (hit(b)) hits.add(k); } else if (on('up') || on('down')) zoom = clamp(zoom * exp((on('down') ? 1 : -1) * 1.1 * dt), .6, 2.2);
     if (mode !== 'dying') { if (did('strike') && mode === 'play') beginStrike(); if (did('pause')) openPanel('pause'); else if (did('map')) openPanel('map'); else if (did('notes')) openPanel('notes'); else if (did('photo')) startPhoto(); }
   }
   if (mode === 'title' || mode === 'panel' || mode === 'photo') { pad.keys = {}; stick.x = stick.y = 0; } pad.prev = held;

@@ -8,7 +8,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
-| [Rivals and nest sites](rivals-and-nest-sites.md) | Open, build next | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
+| [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
 | [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
 | [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |
 | [Stamina, tiredness and warmth](body-needs.md) | Done 2026-12-23 | Birds yes, pterosaurs a guess | The first day must stay easy |
@@ -28,6 +28,10 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
 | [Swimming in deeper water](deep-water-swimming.md) | Open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
+| [Death animation](death-animation.md) | Open | A guess, nothing shows it | Short and skippable, no hovering body |
+| [Difficulty: Normal, Easy, Invincible](difficulty.md) | Open | Nothing to check | Normal must stay as it is today |
+| [Your animal in the saved lives](portraits-in-saved-lives.md) | Open | Nothing to check | Sheet covers the view on phones |
+| [Your largest on the title screen](largest-on-title.md) | Open | Full size supported | Only the wingspan is kept today, not the look |
 | [Journey to the sea](journey-to-the-sea.md) | On hold | River and sea are real, the migration is fiction | Needs a new map. Not for the nightly task |
 
 ## Does it still fit?

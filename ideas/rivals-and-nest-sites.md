@@ -2,13 +2,21 @@
 
 What you do before the eggs depends on who you are: males defend their place on the dance ground, females choose where to nest. Requested by Philipp after his first hatched nest. He liked the dance, so keep it as it is.
 
-**Status:** open. Build next. Male and female, and sharing the nest watch, are done (2026-12-23).
+**Status:** part done. Rivals for males are in (2026-12-24, `src/51-rival.js`). Male and female, and sharing the nest watch, are done (2026-12-23).
+
+**Open:** nest sites for females, your mate picking the site when you are male, and two males courting a female.
+
+**Adjusted before building, 2026-12-24:**
+- The rival comes when you bow, before the first round, never in the middle of a dance. That leaves the dance itself untouched.
+- "Never at the first try in a life" now means the first dance of a first life. From the second generation on he can come at the first bow, otherwise good dancers would never meet him.
+- Winning takes one round off the dance (two instead of three).
+- Science: "thin neck bones make blows risky" was too sure of itself. Struts stiffen the neck bones of a relative from Morocco, and blows with the neck have been suggested [2]. Threats only is now a choice of the game, and the field note says so.
 
 ## Science check
 
 - **Supported in a relative:** crests differ between the sexes. A Darwinopterus found with her egg had no crest and broad hips, others had a tall crest and narrow hips [1]. Crests are usually read as signals to mates or rivals.
 - **Guess:** everything about how Quetzalcoatlus courted, fought or chose a place to nest. Its bones do not show the sexes. Say so in the field note.
-- **Guess:** harmless contests of posture instead of real fights. Long thin neck bones and hollow wings make hard blows risky.
+- **Guess:** harmless contests of posture instead of real fights. Neck blows have been suggested for relatives [2], so this is a choice, not a finding.
 - **Supported in other pterosaurs:** many eggs in one place, at a site of Hamipterus in China. Check a source before using this in a field note.
 
 ## In the game
@@ -41,3 +49,4 @@ What you do before the eggs depends on who you are: males defend their place on 
 ## Sources
 
 1. University of Leicester, 2011: https://www.eurekalert.org/news-releases/476879
+2. Popular Science, 2021, on the neck struts of azhdarchids: https://www.popsci.com/story/animals/ancient-flying-lizards-giraffe-like-necks/
