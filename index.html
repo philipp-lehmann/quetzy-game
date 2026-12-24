@@ -40,6 +40,7 @@ kbd{font:600 13px/1 var(--ui);background:var(--pale);color:var(--deep);padding:5
 #title header{width:max-content;max-width:100%}
 #best{margin-top:14px;text-align:center;font:500 17px/1.25 var(--ui)}#best i{display:block;height:9px;margin:0 auto 8px;border:solid var(--acc);border-width:0 2px 3px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}#best small{display:block;font:450 15px/1.35 var(--text)}
 #title[data-mood=night] #best i,[data-mood=night] #best i{border-color:var(--acc)}
+#pair b{position:absolute;left:0;top:0;white-space:nowrap;font:500 16px/1 var(--ui);padding:7px 11px;background:color-mix(in srgb,var(--deep) 74%,#0000);color:var(--pale)}#pair b+b{background:var(--acc);color:var(--on)}
 #title footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;color:var(--pale)}
 #title p{margin:0 0 20px;max-width:46ch;font-size:18px}
 #title .go{display:flex;flex-wrap:wrap;gap:12px}
@@ -64,6 +65,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 </style>
 <section id="title" class="load">
   <header><h1>Quetzalcoatlus</h1><div class="span">Science: about 10.5 m</div><div id="best"><i></i><span></span></div></header>
+  <div id="pair" hidden><b>Fully grown, 10.5 m</b><b></b></div>
   <footer>
     <div>
       <p id="pitch">You hatch small in a Late Cretaceous river valley, 69 million years ago. Stalk, drink, ride the warm air, outlive the tyrannosaurs, and grow into the largest animal that ever flew.</p>
@@ -203,6 +205,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 #bindlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 14px;margin-bottom:16px}#bindlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font:450 17px/1.25 var(--text)}#bindlist button.on{background:var(--acc);color:var(--on)}#bindlist kbd{background:var(--deep);color:var(--pale)}[data-mood=night] #bindlist kbd{background:var(--pale);color:var(--deep)}
 #lives ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
 #lives li{background:var(--card);padding:20px;display:flex;flex-direction:column;min-height:216px}#lives li.on{background:var(--card2);box-shadow:inset 5px 0 var(--acc)}#lives li.no{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
+#lives>div{width:min(780px,calc(100vw - 2*clamp(10px,2.2vw,32px)))}#lives li{transition:box-shadow .2s}#lives li.sel{box-shadow:inset 0 0 0 2px var(--acc)}#lives li.on.sel{box-shadow:inset 5px 0 var(--acc),inset 0 0 0 2px var(--acc)}#lives li canvas{display:block;width:min(100%,230px);height:auto;margin:-6px auto 8px}
 #lives li b{font:500 24px/1.1 var(--ui);margin-bottom:8px}#lives li p{white-space:pre-line;font-size:16px;margin:0}#lives .row{margin-top:auto;padding-top:16px;gap:8px}#lives .row button{min-height:44px;padding:0 18px}
 @media(max-width:760px){#lives li{min-height:0}#finds h2{font-size:31px;padding-top:8px}#findsum{display:block;margin:8px 0 0!important}}
 #findsum{font:450 20px/1 var(--ui);color:var(--dim);margin-left:12px;white-space:nowrap}#findlist h3{font:300 32px/1.1 var(--ui);margin:38px 0 16px}#findlist h3 small{font:450 17px/1 var(--ui);color:var(--dim);margin-left:12px}
@@ -5651,19 +5654,57 @@ function lifeFacts(s) {
 function drawLives(focus) {
   const playing = modeWas !== 'title', ul = $('lives').querySelector('ul'), free = freeSlot(); ul.textContent = ''; $('livesmsg').textContent = free ? 'Each slot holds one life and saves by itself. Copy a life to keep a second version of it.' : 'All slots are full. Delete a life to make room for a new one.';
   for (const { n, s } of allLives()) {
-    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; h.textContent = 'Life ' + n; li.append(h, p, row); ul.append(li);
+    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; li.onpointerenter = li.onpointerdown = () => showLife(n); li.addEventListener('focusin', () => showLife(n)); h.textContent = 'Life ' + n; li.append(h, p, row); ul.append(li);
     const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.setAttribute('aria-label', label + ', life ' + n); b.onclick = fn; row.append(b); return b; };
     if (!s) { li.className = 'no'; p.textContent = 'Empty'; btn('Begin a life', 'quiet', () => startLife(n)); continue; }
     if (slotAsk === n) { p.textContent = 'Delete this life? It cannot be brought back.'; const keepIt = btn('Keep it', 'main', () => { slotAsk = 0; drawLives(n); }); btn('Delete', 'quiet', () => { dropLife(n); slotAsk = 0; drawLives(n); }); keepIt.focus(); continue; }
-    p.textContent = lifeFacts(s).join('\n'); if (here) { li.className = 'on'; h.textContent += ', playing now'; }
+    p.textContent = lifeFacts(s).join('\n'); if (!port.wide) { const c = shoot(flier({ hy: .35 }, lookOf(s.p))); c.setAttribute('aria-hidden', 'true'); li.prepend(c); } if (here) { li.className = 'on'; h.textContent += ', playing now'; }
     const go = here ? btn('Keep living', 'main', () => { closePanel(); if (openId === 'pause') closePanel(); }) : btn('Continue', 'main', () => playLife(n));
     if (free) btn('Copy', 'quiet', () => { const to = freeSlot(); if (to) writeLife(to, { ...s, when: (s.when || 1) - 1 }); drawLives(n); }); if (!here) btn('Delete', 'quiet', () => { slotAsk = n; drawLives(); }); if (focus === n) go.focus();
   }
+  if (!port.n || !readLife(port.n)) port.n = playing ? slotNow : lastLife()?.n || 1; showLife(port.n);
   if (focus && !ul.contains(document.activeElement)) ul.children[focus - 1].querySelector('button')?.focus();
 }
 function titleLives() { // buttons on the title screen
-  const all = allLives().filter(l => l.s), last = lastLife(); showBest(null); for (const l of all) showBest(l.s); if (last) slotNow = last.n;
+  const all = allLives().filter(l => l.s), last = lastLife(); showBest(null); for (const l of all) showBest(l.s); callPair(); if (last) slotNow = last.n;
   $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
+}
+
+/* ───────── 17c. Portraits: the animal of a saved life, and your largest beside a grown one ───────── */
+/* Saved lives: the chosen slot's animal stands on the sand at Heron Bend, next to the sheet. The camera never moves closer, so size shows. */
+const port = { on: false, n: 0, q: null, look: null, key: '', at: null, cam: null, wide: true, t: 0, turn: 0 }, PORT = { a: 2.55, d: 11.8, up: 2.2, fov: 40 };
+const lookOf = p => ({ sex: p.sex || 'm', crest: p.crest, body: p.body || SEX[p.sex || 'm'].bodies[0] });
+function showLife(n) { // which slot to look at
+  port.n = n; const s = readLife(n); port.look = s ? { ...lookOf(s.p), k: spanOf(s.p) / SPAN } : null; [...$('lives').querySelector('ul').children].forEach((li, i) => li.classList.toggle('sel', i + 1 === n));
+}
+function portSpot() { // flat, bare and dry
+  let best = [PLACES.start.x, PLACES.start.z], low = 1e9; for (let i = 0; i < 300; i++) { const a = i * 2.4, d = sqrt(i / 300) * 60, x = PLACES.start.x + cos(a) * d, z = PLACES.start.z + sin(a) * d, h = heightAt(x, z), [gx, gz] = gradAt(x, z, 6); if (h < .5) continue; let s = hypot(gx, gz) * 20 + (bioAt(x, z, 0) + bioAt(x, z, 1)) * 5 + d * .02; trunksNear(x, z, 13, () => { s += 4; }); if (s < low) { low = s; best = [x, z]; } }
+  return V3(best[0], heightAt(...best), best[1]);
+}
+function stepPortrait(dt) {
+  const open = mode === 'panel' && openId === 'lives' && slideKey === 'lives' + innerWidth; if (open && port.wide !== slideTo > 0) { port.wide = slideTo > 0; drawLives($('lives').querySelector('ul').contains(document.activeElement) ? port.n : 0); }
+  if (!open || !port.wide) { if (port.on) endPortrait(); return; }
+  if (!port.on) { port.on = true; port.at ||= portSpot(); port.cam = { p: camera.position.clone(), q: camera.quaternion.clone(), f: camera.fov }; }
+  const L = port.look, key = L ? port.n + L.sex + L.crest + L.body + L.k : ''; if (key !== port.key) { port.q?.dispose(); port.q = L ? new Quetz(L) : null; port.key = key; port.turn = .9; }
+  me.g.visible = false; if (pair.q) pair.q.g.visible = false; port.t += dt; port.turn = damp(port.turn, 0, 5, dt); const p = port.at, t = port.t, A = PORT.a;
+  if (port.q) { const m = port.q, k = L.k; m.hy = damp(m.hy, sin(t * .5) * .7 + sin(t * .23) * .3, 2, dt); m.hp = damp(m.hp, .12 * sin(t * .37), 2, dt); m.pose(dt); T0.copy(p); T0.y += m.hs * k; m.put(T0, A + .75 + .45 * sin(t * .22) + port.turn, 0, 0, k); }
+  const D = clamp(9.6 * innerHeight / max(200, innerWidth - 2 * slideTo), PORT.d, 20); // far enough for a grown one, the same for every slot
+  setHour(clamp(P.hour, 7, 18)); camera.position.set(p.x + sin(A) * D, p.y + 2.4, p.z + cos(A) * D); camera.position.y = max(camera.position.y, max(0, heightAt(camera.position.x, camera.position.z)) + 1); camera.fov = PORT.fov; camera.updateProjectionMatrix(); camera.lookAt(p.x, p.y + PORT.up, p.z);
+}
+function endPortrait() { port.on = false; port.q?.dispose(); port.q = null; port.key = ''; me.g.visible = true; if (pair.q) pair.q.g.visible = true; if (mode === 'panel') { const c = port.cam; camera.position.copy(c.p); camera.quaternion.copy(c.q); camera.fov = c.f; camera.updateProjectionMatrix(); setHour(P.hour); } }
+
+/* Title: your largest flies beside the grown one, both equally far from the camera, so the sizes compare */
+const pair = { q: null, key: '', at: V3(), side: V3(), mid: V3() };
+const pairLook = () => bestLook || (() => { const s = allLives().filter(l => l.s).sort((a, b) => b.s.p.gen - a.s.p.gen || b.s.p.grow - a.s.p.grow)[0]; return s ? lookOf(s.s.p) : { sex: 'f', crest: CRESTS[1], body: SEX.f.bodies[0] }; })(); // records from before looks were kept: the colours of the family
+function dropPair() { if (!pair.q) return; pair.q.dispose(); pair.q = null; pair.key = ''; }
+function callPair() { // after the record or the lives changed
+  if (!best) { dropPair(); return; } const L = pairLook(), key = L.sex + L.crest + L.body; if (key === pair.key) return; dropPair(); pair.q = new Quetz(L); pair.q.air = 1; pair.key = key;
+}
+function stepPair(dt, right, gap) {
+  const m = pair.q, k = clamp(best / SPAN, START_SPAN / SPAN, 1), t = show.t, p = pair.at.copy(P.pos).addScaledVector(right, gap); p.y += .5 * sin(t * .5 + 1) - .2; m.famp = damp(m.famp, sin(t * .31 + 2) > .4 ? .55 : 0, 3, dt); m.fph += dt * TAU * lerp(2.3, 1.35, k); m.load = 1.1; m.bank = P.bank; m.hy = .25 * sin(t * .4); m.pose(dt); m.put(p, P.yaw, P.pitch, P.bank + .05 * sin(t * .6), k);
+}
+function pairTags() { // names under the two
+  const on = !!pair.q && mode === 'title', e = $('pair'); e.hidden = !on; if (!on) return; const put = (b, p, k) => { T0.copy(p); T0.y -= .3 + 1.2 * k; T0.project(camera); b.style.transform = `translate(${((T0.x * .5 + .5) * innerWidth).toFixed(1)}px,${((-T0.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,0)`; }; put(e.children[0], P.pos, 1); put(e.children[1], pair.at, best / SPAN); const s = `Your largest, ${best.toFixed(1)} m`; if (e.children[1].textContent !== s) e.children[1].textContent = s;
 }
 
 /* ───────── 15. Sound, all synthesised ───────── */
@@ -5718,7 +5759,7 @@ let openId = null, modeWas = 'play';
 /* the menus take their colours from the hour: five moods, defined at the top of index.html */
 const moodOf = h => h < 5 || h >= 20 ? 'night' : h < 8.5 ? 'dawn' : h < 12 ? 'garden' : h < 16.5 ? 'lagoon' : 'desert';
 function setMood(h = P.hour) { const m = moodOf(h), b = document.body; if (b.dataset.mood === m) return; b.dataset.mood = m; lineOf.clear(); }
-function openPanel(id) { if (mode === 'panel') return; setMood(); modeWas = mode; mode = 'panel'; openId = id; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); if (id === 'notes') drawNotes(); if (id === 'finds') drawFinds(); if (id === 'lives') { slotAsk = 0; drawLives(); } if (id === 'pause') { $('s-d').value = P.level; $('s-dw').textContent = ease().what; } if (id === 'how') howTo(); $(id).hidden = false; if (id === 'map') drawMap(); $(id).querySelector('button')?.focus(); snd.hush(); }
+function openPanel(id) { if (mode === 'panel') return; setMood(); modeWas = mode; mode = 'panel'; openId = id; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); if (id === 'notes') drawNotes(); if (id === 'finds') drawFinds(); if (id === 'lives') { slotAsk = 0; port.n = 0; drawLives(); } if (id === 'pause') { $('s-d').value = P.level; $('s-dw').textContent = ease().what; } if (id === 'how') howTo(); $(id).hidden = false; if (id === 'map') drawMap(); $(id).querySelector('button')?.focus(); snd.hush(); }
 function closePanel() { if (!openId || openId === 'end') return; const was = openId; $(openId).hidden = true; openId = null; mode = modeWas; if (was === 'binds') { pad.cap = null; openPanel('pause'); return; } if (was === 'finds') { artJob++; const b = findsBack; findsBack = null; if (b === 'pause' && mode !== 'title') { openPanel('pause'); return; } } if (was === 'lives') { if (mode === 'title') titleLives(); else { openPanel('pause'); return; } } if (mode !== 'title') { snd.wake(); canvas.focus(); } }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = closePanel;
 $('b-map').onclick = () => openPanel('map'); $('b-notes').onclick = () => openPanel('notes'); for (const b of document.querySelectorAll('[data-finds]')) b.onclick = openFinds; $('b-pause').onclick = () => openPanel('pause'); $('b-how').onclick = () => openPanel('how'); $('b-how2').onclick = () => { const m = modeWas; closePanel(); openPanel('how'); modeWas = m; }; $('b-binds').onclick = () => { closePanel(); openPanel('binds'); drawBinds(); }; $('b-rebind').onclick = () => { settings.pad = null; keep(); drawBinds(); }; $('b-quit').onclick = () => { save(); $('pause').hidden = true; openId = null; toTitle(); };
@@ -5809,9 +5850,11 @@ function heir(t) { endPanel('Whose life do you live?', 'Passed on: ' + TRAITS[t]
 function hatch(n) { P.flags.hatched = 1; snd.chime(1); const t = Object.keys(TRAITS).filter(k => trait(k) < 3).sort(() => Math.random() - .5).slice(0, 3); setTimeout(() => endPanel(`${n} of 6 hatched`, `They can fly within days. ${lifeLine()} Choose what the next one inherits, then live its life.`, t, []), 900); }
 function nextGen(t, sex = pick(['m', 'f'])) { const o = { gen: P.gen + 1, level: P.level, traits: { ...P.traits, [t]: trait(t) + 1 }, day: P.day + 14, crest: Math.random() < .7 ? P.crest : pick(CRESTS), sex, body: pick(SEX[sex].bodies), goal: 5, flags: { drank: 1, hunted: 1, launched: 1, roosted: 1 }, pos: V3(PLACES.isle.x - 8, 0, PLACES.isle.z + 6) }, seen = P.seen; shut(); for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } freshLife(o); P.seen = seen; embody(); begin(); save(); say('Generation ' + P.gen, TRAITS[t][0] + '. You are small again.', 6); }
 let best = 0; const BEST = 'quetzal-best-1'; try { best = +localStorage.getItem(BEST) || 0; } catch (e) { }
-function keepBest(s = span()) { if (s < best + .02) return; best = s; try { localStorage.setItem(BEST, best.toFixed(2)); } catch (e) { } }
+/* the look of the largest is kept with its wingspan, so it outlives the save it came from */
+const BESTLOOK = 'quetzal-best-look-1'; let bestLook = null; try { bestLook = JSON.parse(localStorage.getItem(BESTLOOK) || 'null'); } catch (e) { }
+function keepBest(s = span(), look = myLook()) { const up = s >= best + .02; if (!up && !(look && !bestLook && s > best - .05)) return; if (up) best = s; bestLook = look; try { localStorage.setItem(BEST, best.toFixed(2)); if (look) localStorage.setItem(BESTLOOK, JSON.stringify(look)); else localStorage.removeItem(BESTLOOK); } catch (e) { } }
 /* title: your widest wingspan so far, drawn to the same scale as the scientific estimate above it */
-function showBest(s) { if (s?.p) keepBest(s.p.gen > 1 ? SPAN : START_SPAN + (SPAN - START_SPAN) * s.p.grow); const e = $('best'), t = e.lastElementChild; e.firstElementChild.style.width = clamp(best / SPAN) * 100 + '%'; e.firstElementChild.hidden = !best; t.textContent = !best ? 'Your best: no life lived yet' : `Your best: ${best.toFixed(1)} m`; if (best) { const n = document.createElement('small'); n.textContent = best >= SPAN - .05 ? 'Full size reached' : `${(SPAN - best).toFixed(1)} m to go`; t.append(n); } }
+function showBest(s) { if (s?.p) { if (s.p.gen > 1) keepBest(SPAN, null); else keepBest(spanOf(s.p), lookOf(s.p)); } const e = $('best'), t = e.lastElementChild; e.firstElementChild.style.width = clamp(best / SPAN) * 100 + '%'; e.firstElementChild.hidden = !best; t.textContent = !best ? 'Your best: no life lived yet' : `Your best: ${best.toFixed(1)} m`; if (best) { const n = document.createElement('small'); n.textContent = best >= SPAN - .05 ? 'Full size reached' : `${(SPAN - best).toFixed(1)} m to go`; t.append(n); } }
 
 function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, hp, food, water, stam, rest, warm, hour, day, gen, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); writeLife(slotNow, { v: 2, when: Date.now(), at: P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], p: JSON.parse(JSON.stringify({ grow, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { partLives(); freshLife(s.p); P.pos.set(s.at[0], 0, s.at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
@@ -5823,7 +5866,7 @@ $('b-new').onclick = () => { const n = freeSlot(); if (n) startLife(n); else ope
 /* title: a grown animal banking over the river at first light */
 const show = { t: 0 };
 function stepTitle(dt) { show.t += dt; const t = show.t, R = 210, a = -t * 17 / R + 2.4, c = PLACES.start; P.pos.set(c.x + 60 + cos(a) * R, 46 + sin(t * .23) * 6, c.z - 40 + sin(a) * R); P.yaw = PI - a; P.bank = .42 + .06 * sin(t * .5); P.pitch = .05; P.mode = 'air'; P.nz = 1.15; P.V = 17; P.vel.set(0, 0, 0); P.flap = damp(P.flap, sin(t * .37) > .55 ? .8 : 0, 3, dt); P.agl = 40; P.hour = 6.75 + (t * .004) % 1.2; camYaw = P.yaw; animateMe(dt);
-  const v = P.yaw + 2.15 + .35 * sin(t * .11), d = innerWidth < innerHeight ? 21 : 13.5; camera.position.set(P.pos.x + sin(v) * d, P.pos.y - .5 + 2.2 * sin(t * .17), P.pos.z + cos(v) * d); camera.fov = 52; camera.updateProjectionMatrix(); T0.copy(P.pos); T0.y -= innerWidth < innerHeight ? -1 : .2; camera.lookAt(T0); }
+  const v = P.yaw + 2.15 + .35 * sin(t * .11), tall = innerWidth < innerHeight, two = !!pair.q, d = tall ? two ? 34 : 21 : two ? 22 : 13.5, gap = two ? tall ? 3 + 2.6 * best / SPAN : 4.6 + 5.6 * best / SPAN : 0, side = tall ? pair.side.set(0, -1, 0) : pair.side.set(cos(v), 0, -sin(v)), aside = two ? tall ? -3.5 : clamp((innerWidth / innerHeight - 1.2) * 11, 0, 6.3) : 0, T2 = pair.mid; if (two) stepPair(dt, side, gap); T2.copy(P.pos).addScaledVector(side, gap / 2 - aside); camera.position.set(T2.x + sin(v) * d, T2.y - .5 + 2.2 * sin(t * .17), T2.z + cos(v) * d); camera.fov = 52; camera.updateProjectionMatrix(); T0.copy(T2); T0.y -= tall ? -1 : .2; camera.lookAt(T0); }
 function startPhoto() { modeWas = mode; mode = 'photo'; $('hud').classList.add('off'); $('shot').hidden = false; photo.a = camYaw + PI + .6; photo.e = .12; photo.d = 9 * kOf() + 4; if (document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } }
 function endPhoto() { mode = modeWas; $('hud').classList.remove('off'); $('shot').hidden = true; canvas.focus(); }
 
@@ -5842,7 +5885,7 @@ function tick(dt) {
     revT -= dt; if (revT < 0) { revT = .5; reveal(); } setMood(); checkFinds(dt); stepDung(dt); stepFamily(dt); saveT += dt; if (saveT > 25 && P.mode === 'ground' && P.hp > 25 && !hunted()) { saveT = 0; save(); }
   } else if (mode === 'photo') { const t = P.pos, e = photo.e; camera.position.set(t.x + sin(photo.a) * cos(e) * photo.d, t.y + sin(e) * photo.d + .5, t.z + cos(photo.a) * cos(e) * photo.d); camera.position.y = max(camera.position.y, max(0, heightAt(camera.position.x, camera.position.z)) + .4); camera.lookAt(t.x, t.y + .5, t.z); }
   else if (mode === 'panel') { if (modeWas === 'title') { stepTitle(dt); world1(dt); } else G.uTime.value += dt; } // menus pause your life, but wind and water go on
-  hits.clear();
+  if (pair.q && mode !== 'title' && modeWas !== 'title') dropPair(); stepPortrait(dt); hits.clear();
 }
 /* while a menu is open, the view slides over so that you stay visible next to the sheet */
 let slideX = 0, slideTo = 0, slideKey = '';
@@ -5852,9 +5895,9 @@ function slide(dt) {
 }
 function draw(dt) {
   slide(dt);
-  camera.updateMatrixWorld(); pvm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pvm); sky.position.copy(camera.position); sky.updateMatrixWorld(); sky.material.uniforms.uMoon.value.copy(moonDir); water.position.set(round(camera.position.x / 50) * 50, 0, round(camera.position.z / 50) * 50);
+  camera.updateMatrixWorld(); pairTags(); pvm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pvm); sky.position.copy(camera.position); sky.updateMatrixWorld(); sky.material.uniforms.uMoon.value.copy(moonDir); water.position.set(round(camera.position.x / 50) * 50, 0, round(camera.position.z / 50) * 50);
   selectNodes(); placeTrees(); drawClouds(dt); dust.step(dt); flock.step(G.uTime.value); const low = P.mode !== 'air' || P.agl < 90; for (const c of carpets) c.visible = camera.position.y - heightAt(camera.position.x, camera.position.z) < 48;
-  const S = lerp(38, 170, smooth(5, 160, camera.position.y - heightAt(camera.position.x, camera.position.z))), c = sun.shadow.camera; if (abs(c.right - S) > S * .06) { c.left = c.bottom = -S; c.right = c.top = S; c.updateProjectionMatrix(); sun.shadow.normalBias = S * .0011; } const L = G.uSun.value, tx = S * 2 / sun.shadow.mapSize.x; T0.copy(P.pos).addScaledVector(fwd(mode === 'title' ? P.yaw : camYaw, T1), S * .45); T0.set(round(T0.x / tx / 8) * tx * 8, round(T0.y / tx / 8) * tx * 8, round(T0.z / tx / 8) * tx * 8); sun.target.position.copy(T0); sun.position.copy(T0).addScaledVector(L, 1200); sun.target.updateMatrixWorld();
+  const S = lerp(38, 170, smooth(5, 160, camera.position.y - heightAt(camera.position.x, camera.position.z))), c = sun.shadow.camera; if (abs(c.right - S) > S * .06) { c.left = c.bottom = -S; c.right = c.top = S; c.updateProjectionMatrix(); sun.shadow.normalBias = S * .0011; } const L = G.uSun.value, tx = S * 2 / sun.shadow.mapSize.x; if (port.on) T0.copy(port.at); else T0.copy(P.pos).addScaledVector(fwd(mode === 'title' ? P.yaw : camYaw, T1), S * .45); T0.set(round(T0.x / tx / 8) * tx * 8, round(T0.y / tx / 8) * tx * 8, round(T0.z / tx / 8) * tx * 8); sun.target.position.copy(T0); sun.position.copy(T0).addScaledVector(L, 1200); sun.target.updateMatrixWorld();
   if (lastShade.distanceTo(L) > .25) { shadeTerrain(true); lastShade.copy(L); } else { shadeTerrain(false); lastShade.lerp(L, .06); } renderer.render(scene, camera);
 }
 function frame(now) { requestAnimationFrame(frame); const ms = now - last; last = now; const dt = clamp(ms / 1000, .001, .05); watchSpeed(ms); pollPad(dt); tick(dt); draw(dt); }

@@ -40,6 +40,7 @@ kbd{font:600 13px/1 var(--ui);background:var(--pale);color:var(--deep);padding:5
 #title header{width:max-content;max-width:100%}
 #best{margin-top:14px;text-align:center;font:500 17px/1.25 var(--ui)}#best i{display:block;height:9px;margin:0 auto 8px;border:solid var(--acc);border-width:0 2px 3px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}#best small{display:block;font:450 15px/1.35 var(--text)}
 #title[data-mood=night] #best i,[data-mood=night] #best i{border-color:var(--acc)}
+#pair b{position:absolute;left:0;top:0;white-space:nowrap;font:500 16px/1 var(--ui);padding:7px 11px;background:color-mix(in srgb,var(--deep) 74%,#0000);color:var(--pale)}#pair b+b{background:var(--acc);color:var(--on)}
 #title footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;color:var(--pale)}
 #title p{margin:0 0 20px;max-width:46ch;font-size:18px}
 #title .go{display:flex;flex-wrap:wrap;gap:12px}
@@ -64,6 +65,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 </style>
 <section id="title" class="load">
   <header><h1>Quetzalcoatlus</h1><div class="span">Science: about 10.5 m</div><div id="best"><i></i><span></span></div></header>
+  <div id="pair" hidden><b>Fully grown, 10.5 m</b><b></b></div>
   <footer>
     <div>
       <p id="pitch">You hatch small in a Late Cretaceous river valley, 69 million years ago. Stalk, drink, ride the warm air, outlive the tyrannosaurs, and grow into the largest animal that ever flew.</p>
@@ -203,6 +205,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 #bindlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 14px;margin-bottom:16px}#bindlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font:450 17px/1.25 var(--text)}#bindlist button.on{background:var(--acc);color:var(--on)}#bindlist kbd{background:var(--deep);color:var(--pale)}[data-mood=night] #bindlist kbd{background:var(--pale);color:var(--deep)}
 #lives ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
 #lives li{background:var(--card);padding:20px;display:flex;flex-direction:column;min-height:216px}#lives li.on{background:var(--card2);box-shadow:inset 5px 0 var(--acc)}#lives li.no{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
+#lives>div{width:min(780px,calc(100vw - 2*clamp(10px,2.2vw,32px)))}#lives li{transition:box-shadow .2s}#lives li.sel{box-shadow:inset 0 0 0 2px var(--acc)}#lives li.on.sel{box-shadow:inset 5px 0 var(--acc),inset 0 0 0 2px var(--acc)}#lives li canvas{display:block;width:min(100%,230px);height:auto;margin:-6px auto 8px}
 #lives li b{font:500 24px/1.1 var(--ui);margin-bottom:8px}#lives li p{white-space:pre-line;font-size:16px;margin:0}#lives .row{margin-top:auto;padding-top:16px;gap:8px}#lives .row button{min-height:44px;padding:0 18px}
 @media(max-width:760px){#lives li{min-height:0}#finds h2{font-size:31px;padding-top:8px}#findsum{display:block;margin:8px 0 0!important}}
 #findsum{font:450 20px/1 var(--ui);color:var(--dim);margin-left:12px;white-space:nowrap}#findlist h3{font:300 32px/1.1 var(--ui);margin:38px 0 16px}#findlist h3 small{font:450 17px/1 var(--ui);color:var(--dim);margin-left:12px}

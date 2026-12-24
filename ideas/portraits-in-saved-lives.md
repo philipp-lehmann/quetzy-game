@@ -2,9 +2,9 @@
 
 Pick a slot and see the animal that lives in it, standing in the valley on the right.
 
-**Status:** open. Asked for by Philipp on 24 December 2026.
+**Status:** done on 24 December 2026, in `src/59-portraits.js`. Asked for by Philipp on 24 December 2026.
 
-## How it works today
+## How it was before
 
 - **Saved lives** is a sheet on the left with four slots as text: day, generation, wingspan, nearest place, time saved. The 3D valley is visible to the right of it.
 - Each save already holds what a portrait needs: `sex`, `crest`, `body` and `grow`. Nothing new has to be stored.

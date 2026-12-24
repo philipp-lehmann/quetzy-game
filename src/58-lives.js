@@ -19,17 +19,18 @@ function lifeFacts(s) {
 function drawLives(focus) {
   const playing = modeWas !== 'title', ul = $('lives').querySelector('ul'), free = freeSlot(); ul.textContent = ''; $('livesmsg').textContent = free ? 'Each slot holds one life and saves by itself. Copy a life to keep a second version of it.' : 'All slots are full. Delete a life to make room for a new one.';
   for (const { n, s } of allLives()) {
-    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; h.textContent = 'Life ' + n; li.append(h, p, row); ul.append(li);
+    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; li.onpointerenter = li.onpointerdown = () => showLife(n); li.addEventListener('focusin', () => showLife(n)); h.textContent = 'Life ' + n; li.append(h, p, row); ul.append(li);
     const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.setAttribute('aria-label', label + ', life ' + n); b.onclick = fn; row.append(b); return b; };
     if (!s) { li.className = 'no'; p.textContent = 'Empty'; btn('Begin a life', 'quiet', () => startLife(n)); continue; }
     if (slotAsk === n) { p.textContent = 'Delete this life? It cannot be brought back.'; const keepIt = btn('Keep it', 'main', () => { slotAsk = 0; drawLives(n); }); btn('Delete', 'quiet', () => { dropLife(n); slotAsk = 0; drawLives(n); }); keepIt.focus(); continue; }
-    p.textContent = lifeFacts(s).join('\n'); if (here) { li.className = 'on'; h.textContent += ', playing now'; }
+    p.textContent = lifeFacts(s).join('\n'); if (!port.wide) { const c = shoot(flier({ hy: .35 }, lookOf(s.p))); c.setAttribute('aria-hidden', 'true'); li.prepend(c); } if (here) { li.className = 'on'; h.textContent += ', playing now'; }
     const go = here ? btn('Keep living', 'main', () => { closePanel(); if (openId === 'pause') closePanel(); }) : btn('Continue', 'main', () => playLife(n));
     if (free) btn('Copy', 'quiet', () => { const to = freeSlot(); if (to) writeLife(to, { ...s, when: (s.when || 1) - 1 }); drawLives(n); }); if (!here) btn('Delete', 'quiet', () => { slotAsk = n; drawLives(); }); if (focus === n) go.focus();
   }
+  if (!port.n || !readLife(port.n)) port.n = playing ? slotNow : lastLife()?.n || 1; showLife(port.n);
   if (focus && !ul.contains(document.activeElement)) ul.children[focus - 1].querySelector('button')?.focus();
 }
 function titleLives() { // buttons on the title screen
-  const all = allLives().filter(l => l.s), last = lastLife(); showBest(null); for (const l of all) showBest(l.s); if (last) slotNow = last.n;
+  const all = allLives().filter(l => l.s), last = lastLife(); showBest(null); for (const l of all) showBest(l.s); callPair(); if (last) slotNow = last.n;
   $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
 }
