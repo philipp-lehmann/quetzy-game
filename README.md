@@ -34,6 +34,8 @@ You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small
 | Accomplishments | <kbd>K</kbd> | In the pause menu |
 | Photo mode | <kbd>P</kbd> | Click the right stick |
 
+<kbd>Shift</kbd> + <kbd>T</kbd> opens a test menu: day and time, your condition, how fast it changes, and how many animals there are.
+
 Controller buttons can be changed under Pause, Controller buttons. Touch works too, with buttons on the screen.
 
 ## The valley
@@ -126,6 +128,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `54-shells.js` | Snails, mussels and stones, and cracking shells |
 | `55-gamepad.js` | Controller input, menu navigation, rumble |
 | `56-finds.js` | Accomplishments: list, detection, pictures |
+| `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
 | `58-lives.js` | Save slots |
 | `60-main.js` | Sound, input, HUD, camera, saving, main loop |

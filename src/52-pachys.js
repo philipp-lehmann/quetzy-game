@@ -64,7 +64,7 @@ function stepPachy(r, dt) {
 function stepPachys(dt) {
   for (const r of pachys) stepPachy(r, dt);
   for (const g of groups) { // young ones stay close to the adults, and a lost one is not replaced at once
-    g.wait = max(0, g.wait - dt); if (g.wait > 0 || mode === 'title' || Math.random() > dt || critters.filter(c => c.herd === g && !c.gone).length >= PACHY.young) continue;
-    const r = pick(pachys.filter(o => o.herd === g)), a = rand(TAU), x = r.pos.x + cos(a) * 7, z = r.pos.z + sin(a) * 7, d = hypot(x - P.pos.x, z - P.pos.z); if (d > 35 && d < 135 && heightAt(x, z) > .3) addYoung(g, x, z);
+    g.wait = max(0, g.wait - dt); if (g.wait > 0 || mode === 'title' || Math.random() > dt * test.prey.pachy || critters.filter(c => c.herd === g && !c.gone).length >= PACHY.young * test.prey.pachy) continue;
+    const r = pick(pachys.filter(o => o.herd === g)); if (!r) continue; const a = rand(TAU), x = r.pos.x + cos(a) * 7, z = r.pos.z + sin(a) * 7, d = hypot(x - P.pos.x, z - P.pos.z); if (d > 35 && d < 135 && heightAt(x, z) > .3) addYoung(g, x, z);
   }
 }

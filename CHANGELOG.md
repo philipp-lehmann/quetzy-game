@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, a test menu
+
+- **Shift+T** opens it while you play. Shift+T or Esc closes it.
+- **Day and time:** set both, and make time run faster or stop.
+- **Your condition:** health, food, water, stamina, rest, warmth and wingspan. A wingspan set here does not count as your record.
+- **How fast it changes:** hunger, thirst, stamina, tiredness, cooling, damage and healing.
+- **Animals:** how often each small animal and hunter appears, and how many large ones there are.
+- **Reloading** the page sets animals and speeds back to normal. Your condition, the day and the time are saved with the life.
+
 ## 2026-12-24, less to watch on Invincible
 
 - **Invincible hides the bars** for health, food, water, rest, cold and a strained wing. Only the wingspan stays, and the stamina bar at the bottom, because you can still run out of breath.
