@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, an air brake for landing
+
+- **Air brake:** hold S (or pull the stick back) near the ground and the wings beat against your flight, as the others do before they land. The nose comes up and the legs come down.
+- **You stay in control:** it is only a force. Pull a stick halfway and it brakes half as hard. You can steer, brake in short bursts, and stop at any time.
+- **Letting go** ends it at once. If you are slow and high, you drop, so keep some speed or keep braking.
+- **Flying on:** hold Space. For a few seconds after braking the wings push harder, until you are back at flying speed. That costs extra stamina.
+- **Out of breath** you brake only half as well. Brake too late out of a steep dive and it still hurts.
+- **Numbers to tune:** `BRAKE` in `src/50-game.js`.
+
 ## 2026-12-24, small streams
 
 - **Three side streams** feed the river: one beside Heron Bend, one from the side of the Dark Timber, one out of The Long Shallows. Follow any of them down and you reach the river. They are on the map.
