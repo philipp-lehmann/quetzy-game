@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-24, names
+
+- **Every animal has a name,** one short syllable like a call: Miiirk, Pips, Yiik, Liuu. It stands in capital letters under Saved lives. Each heir gets its own, and lives you saved earlier have one now too.
+- **The sounds** are in `NAME` in `src/50-game.js`.
+
 ## 2026-12-24, an air brake for landing
 
 - **Air brake:** hold S (or pull the stick back) near the ground and the wings beat against your flight, as the others do before they land. The nose comes up and the legs come down.
