@@ -117,6 +117,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
 | `51-rival.js` | A rival male before the dance |
 | `52-raptors.js` | Raptors that shadow you by day |
+| `52-sauropods.js` | Alamosaurus that warn, attack and give up |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-sites.js` | Where a female nests, and what each place is like |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |

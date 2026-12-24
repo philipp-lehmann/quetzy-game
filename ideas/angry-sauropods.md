@@ -2,7 +2,13 @@
 
 An adult Alamosaurus should not only step on you by accident. Come too close, or take a hatchling, and it comes for you.
 
-**Status:** open. Asked for by Philipp on 24 December 2026. It is the other half of hunting young sauropods.
+**Status:** first slice built on the branch `idea/angry-sauropods` (2026-12-24, `src/52-sauropods.js`), waiting for Philipp to try it. Open: the tail. Asked for by Philipp on 24 December 2026. It is the other half of hunting young sauropods.
+
+**Decided while building, 2026-12-24:**
+- Patience runs out after about four seconds within ten metres, sooner if you run or call. From 13 metres on it calms down again.
+- A pale ring shows how far the stamp reaches, and a dark shadow where it kills. It lands after 1.5 seconds. In the tests, walking out of it was enough at every size.
+- On Easy a full stamp costs 65 of 100 health, so a healthy animal survives one but not two in a row.
+- The half-grown one in the herd never attacks. After an attack the herd stays calm for 25 seconds.
 
 ## How it works today
 

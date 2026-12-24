@@ -4838,7 +4838,7 @@ class Dino {
   // stand on the ground at pos, tilted to the slope for four-legged animals
   step(dt) {
     const p = this.pos, d = hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z); this.d = d; p.y = max(heightAt(p.x, p.z), -(this.c.float ? this.c.float + (this.sink || 0) : this.c.legs[0].y * .4) * this.k); const f = 1.6 * this.k * this.c.stride, sx = sin(this.yaw), cz = cos(this.yaw), h1 = heightAt(p.x + sx * f, p.z + cz * f), h0 = heightAt(p.x - sx * f, p.z - cz * f);
-    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25), 3, dt); this.g.rotation.set(-this.tilt, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
+    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
     const vis = d < 2400 && !this.gone; this.g.visible = vis; if (!vis) return; this.acc = (this.acc || 0) + dt; box.min.set(p.x - this.c.len * this.k, p.y - 2, p.z - this.c.len * this.k); box.max.set(p.x + this.c.len * this.k, p.y + this.c.len * this.k, p.z + this.c.len * this.k);
     if ((frustum.intersectsBox(box) || !this.posed) && (this.dead < 1 || !this.posed || d < 40) && this.acc >= (d < 160 ? 0 : d < 500 ? .05 : .15)) { this.pose(this.acc); this.acc = 0; this.posed = 1; } else if (this.acc > .3) { this.wph += this.acc * .5; this.acc = 0; }
   }
@@ -4956,12 +4956,12 @@ function beginStrike() {
   if (P.shell) { if (P.mode === 'ground' && !P.strike && !(P.busy > 0) && !P.hold && !dance) throwShell(); return; }
   if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
   const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...raptors, ...crocs]) { const p = c.pos, d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); if (d < R && a < 1.25 && d / R + a * .5 < bs) { bs = d / R + a * .5; best = c; } }
-  if (best) P.yaw += clamp(angDiff(P.yaw, atan2(best.pos.x - P.pos.x, best.pos.z - P.pos.z)), -.7, .7); const g = best ? best.pos.clone().setY(best.pos.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; snd.whoosh(.5);
+  if (best) P.yaw += clamp(angDiff(P.yaw, atan2(best.pos.x - P.pos.x, best.pos.z - P.pos.z)), -.7, .7); const g = best ? best.pos.clone().setY(best.pos.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; if (!best) irk(5, 2); snd.whoosh(.5);
 }
 function stepStrike(dt) {
   const s = P.strike; s.t += dt; if (s.c && s.t < .16) s.g.lerp(T0.copy(s.c.pos).setY(s.c.pos.y + .08), .5);
   if (s.t > .2 && !s.done) { s.done = 1; const c = s.c; dust.puff(s.g.x, s.g.y, s.g.z, 6, { spread: .2, v: 1.2, size: .35 });
-    if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; snd.squeal(); if (c.egg) { c.egg = 0; nest && nest.eggs++; } } else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
+    if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; snd.squeal(); if (c.egg) { c.egg = 0; nest && nest.eggs++; } } else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'hatchling') robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
   if (s.t > .52) P.strike = null;
 }
 
@@ -4980,7 +4980,7 @@ function findAction() {
   const night = P.hour > 19.5 || P.hour < 4.8; if ((night || P.rest < SLEEPY) && !hunted() && P.gs < .2) return [night ? 'Sleep here, in the open' : 'Nap here, in the open', 'tap', () => sleep(false)]; return null;
 }
 const roostAt = p => Object.values(PLACES).find(q => (q.roost || q === PLACES.isle) && hypot(p.x - q.x, p.z - q.z) < q.flat[0] + 4);
-const hunted = () => rexes.some(r => r.mode === 'charge' || (r.mode === 'stalk' && r.d < 90)) || raptors.some(r => r.mode === 'rush') || (nest && raiders.length);
+const hunted = () => rexes.some(r => r.mode === 'charge' || (r.mode === 'stalk' && r.d < 90)) || raptors.some(r => r.mode === 'rush') || bull?.mood && bull.mood !== 'warn' || (nest && raiders.length);
 function act(dt) {
   action = findAction(); if (!action) { P.hold = null; return; } const [, kind, fn] = action; if (kind === 'tap') { P.hold = null; if (tap('KeyE')) fn(); return; }
   if (!down('KeyE')) { P.hold = null; return; } if (P.busy > 0) return; P.hold = fn; const k = kOf(); P.holdT = (P.holdT || 0) + dt;
@@ -5062,8 +5062,8 @@ function stepToro(r, dt) {
 }
 function stepAlamo(r, dt, i) {
   const H1 = r.herd; if (i === 0) { const w = H1.way[H1.i], d = hypot(w[0] - H1.x, w[1] - H1.z); if (d < 12) H1.i = (H1.i + 1) % H1.way.length; else { H1.x += (w[0] - H1.x) / d * .8 * dt; H1.z += (w[1] - H1.z) / d * .8 * dt; } }
-  const tx = H1.x + r.off[0], tz = H1.z + r.off[1], d = hypot(tx - r.pos.x, tz - r.pos.z), pd = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.angry > 0) { r.angry -= dt; r.walk(dt, P.pos.x, P.pos.z, 4.2, .5); r.np = -.2; } else if (d > 9 && r.t < 14) { r.walk(dt, tx, tz, d > 60 ? 2.4 : 1.35, .22); r.np = damp(r.np, .05, .5, dt); } else { r.v = damp(r.v, 0, 1, dt); if (r.t < 0) { r.t = rand(16, 40); r.eat = pick([-.75, .25, 0]); } r.np = damp(r.np, r.eat || 0, .5, dt); } r.ny = sin(r.tm * .17) * .35;
-  if (P.mode === 'ground') { const R = 2.6 * r.k + .5 * kOf(); if (pd < R + 1 && r.v > .6) hurt(26, 'You were trampled by an Alamosaurus'), P.invul = max(P.invul, 1.5); if (pd < R) { P.pos.x += (P.pos.x - r.pos.x) / pd * (R - pd); P.pos.z += (P.pos.z - r.pos.z) / pd * (R - pd); } } if (pd < 60) note('alamo'); if (r.v > .4 && r.d < 60 && Math.random() < dt * 1.6) { snd.step(.5 * (1 - r.d / 60)); rumble(.35 * (1 - r.d / 60), 0, 130); shake = max(shake, .1 * (1 - r.d / 60)); } r.step(dt);
+  const tx = H1.x + r.off[0], tz = H1.z + r.off[1], d = hypot(tx - r.pos.x, tz - r.pos.z), pd = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (i === 0) herdCalm = max(0, herdCalm - dt); if (alamoMood(r, dt, pd)); else if (d > 9 && r.t < 14) { r.walk(dt, tx, tz, d > 60 ? 2.4 : 1.35, .22); r.np = damp(r.np, .05, .5, dt); } else { r.v = damp(r.v, 0, 1, dt); if (r.t < 0) { r.t = rand(16, 40); r.eat = pick([-.75, .25, 0]); } r.np = damp(r.np, r.eat || 0, .5, dt); } if (!r.mood) r.ny = sin(r.tm * .17) * .35;
+  if (P.mode === 'ground') { const R = 2.6 * r.k + .5 * kOf(); if (pd < R + 1 && r.v > .6 && !r.mood) hurt(26, 'You were trampled by an Alamosaurus'), P.invul = max(P.invul, 1.5); if (pd < R) { P.pos.x += (P.pos.x - r.pos.x) / pd * (R - pd); P.pos.z += (P.pos.z - r.pos.z) / pd * (R - pd); } } if (pd < 60) note('alamo'); if (r.v > .4 && r.d < 60 && Math.random() < dt * 1.6) { snd.step(.5 * (1 - r.d / 60)); rumble(.35 * (1 - r.d / 60), 0, 130); shake = max(shake, .1 * (1 - r.d / 60)); } r.step(dt);
   if (i === 0 && r.d < 300 && critters.filter(c => c.kind === 'hatchling').length < 4 && Math.random() < dt) { const D = new Dino('alamo', .062), a = rand(TAU), x = H1.x + cos(a) * 24, z = H1.z + sin(a) * 24; if (heightAt(x, z) > .5) { put(D, x, z); critters.push({ kind: 'hatchling', dino: D, pos: D.pos.clone(), yaw: rand(TAU), aware: 0, t: 1, v: 0, s: 1, ph: 0 }); } else D.g.visible = false; }
 }
 /* others of your kind */
@@ -5119,7 +5119,7 @@ function stepCalls(dt) {
 }
 function doCall(kind) {
   if (dance?.duel && (kind !== 'scare' || dance.phase !== 'duel') || P.callT > 0 || P.catch || P.strike || P.hp <= 0) return; if (kind === 'scare' && P.stam < 12) { hint('hoarse', 'Too out of breath to threaten anything', 4); return; }
-  P.call = { kind, t: 0, T: kind === 'attract' ? 1.8 : 1.3 }; P.callT = kind === 'scare' ? 4 : 2.2; note('calls'); const v = lerp(3.4, 1, Math.pow(P.grow, .6)), at = (o, r) => hypot(o.pos.x - P.pos.x, o.pos.z - P.pos.z) < r; P.calls = (P.calls || 0) + 1;
+  P.call = { kind, t: 0, T: kind === 'attract' ? 1.8 : 1.3 }; P.callT = kind === 'scare' ? 4 : 2.2; note('calls'); const v = lerp(3.4, 1, Math.pow(P.grow, .6)), at = (o, r) => hypot(o.pos.x - P.pos.x, o.pos.z - P.pos.z) < r; P.calls = (P.calls || 0) + 1; irk(14, kind === 'scare' ? 5 : 2);
   for (const c of critters) if (at(c, kind === 'scare' ? 34 : 16)) c.aware = max(c.aware, kind === 'scare' ? 2 : .7);
   if (kind === 'attract') {
     snd.boom(1, v); const near = peers.filter(q => q.pos.distanceTo(P.pos) < 1100).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)); near.slice(0, 2).forEach((q, i) => echoes.push({ q, t: 10.1 + i * 1.3 + q.pos.distanceTo(P.pos) / 340 })); if (!near.length) setTimeout(() => popup('Nobody answers'), 2600);
@@ -5151,7 +5151,7 @@ const GOALS = [
   ['Rest on Needle Roost', 'A flat-topped spire at the edge of the badlands. Glide in low and flare with S.', () => P.flags.roosted, 'needle'],
   ['Grow to a 6 m wingspan', 'Everything you eat helps. Carcasses feed you fastest, but you will not be alone there.', () => span() >= 6],
   ['See the valley', () => `Fly over its landmarks. ${P.seen?.size || 0} of 8 found.`, () => (P.seen?.size || 0) >= 8],
-  ['Reach full size', 'Hatchlings follow the Alamosaurus herd. Do not let the adults step on you.', () => adult()],
+  ['Reach full size', 'Hatchlings follow the Alamosaurus herd. Take one, and the nearest adult comes for you.', () => adult()],
   ['Find a mate', 'Others gather on the Dancing Bar by day. Males have a tall crest, females a low one. Walk up and press E.', () => P.mate, 'dance'],
   ['Nest with your mate', () => P.sex === 'f' ? 'Try the ground at Egg Island, the West Shore or High Shelf with E, then lay where you like it best.' : 'Land on Egg Island in the Long Shallows, lay your clutch and take turns with your mate until it hatches.', () => P.flags.hatched, 'isle'],
 ];
@@ -5165,7 +5165,7 @@ const NOTES = {
   launch: ['How did it take off?', 'Researchers disagree. The 2021 monograph has it leap at least 2.4 m from its hind legs. Others argue that all four limbs did the work, which is the version you play.', 'wh', 'ut'],
   soar: ['Was it a good glider?', 'One 2022 model says no: at full size its wing loading was so high that it could soar only in strong lift. Here that arrives as you grow. A flapling floats, an adult has to choose its thermals.', 'goto'],
   probe: ['Shellfish and mud', 'The shallow lakes held clams, snails and crustaceans. They were probably food for the smaller species, Quetzalcoatlus lawsoni. No crabs are known from this valley, so those are a guess. Gulls and crows crack shells by dropping them on hard ground, and their young need practice. That this animal ever did is invented.', 'leh', 'aud'],
-  alamo: ['Alamosaurus', 'A long-necked titanosaur common in these beds, and among the largest dinosaurs known from North America. Its herds and hatchlings are the game filling in gaps.', 'leh'],
+  alamo: ['Alamosaurus', 'A long-necked titanosaur common in these beds, and among the largest dinosaurs known from North America. Three young ones were found buried together in Big Bend, without adults, so the young may have kept to themselves. A herd that walks with hatchlings and defends them is invented. A giant that defends its space is a safer guess.', 'leh'],
   rex: ['Tyrannosaurus, probably', 'Remains from these rocks are assigned to it with a question mark. How it hunted here is guesswork.', 'leh'],
   toro: ['Torosaurus', 'A bone bed in the middle of the formation held one juvenile and two adults. The eyespots on the frill are invented.', 'hl'],
   troo: ['Troodontids', 'Known here only from scraps that nobody could name. The night-time packs and the nest raids are the game speaking, not the fossils.', 'wk'],
@@ -5296,6 +5296,48 @@ function stepRaptors(dt) {
     const h0 = heightAt(px, pz), h1 = heightAt(p.x, p.z), run = hypot(p.x - px, p.z - pz); if ((h1 < -.3 && h1 < h0) || (run > .001 && (h1 - h0) / run > 1.2)) { p.x = px; p.z = pz; r.yaw += r.side * 2.5 * dt; if (r.mode === 'leave' || r.flee > 0) r.stuck = (r.stuck || 0) + dt; if (r.stuck > 3 && !seen) { r.t = -1; r.stuck = 0; } }
     r.step(dt);
   }
+}
+
+/* ───────── Sauropods that fight back ─────────
+   An adult Alamosaurus that loses patience warns first: the head comes up, it turns to you and stamps. Stay, and it comes for you.
+   Taking a hatchling skips the warning. Only one attacks at a time. Slow and wide: what kills is the foot, and its shadow shows where. */
+const GIANT = { near: 10, patience: 4, warn: 2.8, leave: 13, time: 15, far: 40, speed: 4.2, reach: 7.5, wind: 1.5, rest: 2, full: 130, edge: 50, r0: 1.6, r1: 3.2, calm: 25, see: 60 }; // metres, seconds and damage
+let bull = null, herdCalm = 0; // the one that is after you, and the pause after it
+const footMark = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#1c1014', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); footMark.add(new THREE.Mesh(new THREE.RingGeometry(.93, 1.07, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#f6dfae', transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))); footMark.renderOrder = 2; footMark.children[0].renderOrder = 3; footMark.visible = false; scene.add(footMark);
+const grownAlamo = r => r.k > .7, giants = () => alamos.filter(grownAlamo).sort((a, b) => hypot(a.pos.x - P.pos.x, a.pos.z - P.pos.z) - hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z));
+function calmHerd(rest = 0) { for (const r of alamos) { r.mood = ''; r.temper = 0; r.drawn = 0; r.rear = 0; } bull = null; herdCalm = rest; footMark.visible = false; }
+/* something annoys the nearest one: a call beside it, a peck at its leg */
+function irk(R, much) { const r = giants()[0]; if (r && !bull && herdCalm <= 0 && P.mode === 'ground' && hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < R) r.temper = (r.temper || 0) + much; }
+function enrage(r) { bull = r; r.mood = 'angry'; r.left = GIANT.time * ease().sight; r.wait = 1; r.up = 0; r.from = hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z); snd.growl(1); rumble(.4, .5, 400); hint('alamoc', 'It comes for you. Get out from under its feet, or fly.', 8); }
+/* a hatchling was taken: the nearest adult comes at once, the others close in */
+function robbed() { const [r, ...rest] = giants().filter(o => hypot(o.pos.x - P.pos.x, o.pos.z - P.pos.z) < GIANT.see); if (!r || bull && bull.mood === 'angry') return; if (bull) bull.mood = ''; enrage(r); for (const o of rest) o.drawn = 8; }
+/* moves an annoyed adult. False while it minds its own business */
+function alamoMood(r, dt, d) {
+  r.pd = d; if (!grownAlamo(r)) return false; const p = r.pos, ground = P.mode === 'ground' && P.hp > 0, a = atan2(P.pos.x - p.x, P.pos.z - p.z), off = angDiff(r.yaw, a);
+  if (r.mood && r !== bull) r.mood = ''; r.rear = r.mood === 'stamp' ? r.rear : damp(r.rear || 0, 0, 14, dt);
+  if (!r.mood) {
+    if (r.drawn > 0) { r.drawn -= dt; if (d > 17) { r.walk(dt, P.pos.x, P.pos.z, 2.2, .4); r.np = damp(r.np, .4, 2, dt); return true; } }
+    const bold = ground && mode === 'play' && !dance && herdCalm <= 0 && d < GIANT.near; r.temper = bold ? (r.temper || 0) + dt * (P.noise > 1 ? 2.5 : 1) : max(0, (r.temper || 0) - dt * .7);
+    if (r.temper < GIANT.patience || bull || !ground || d > 16) return false; bull = r; r.mood = 'warn'; r.left = GIANT.warn; r.stamped = 0; snd.growl(.6); note('alamo'); hint('alamow', 'Alamosaurus. Step back.', 1);
+  }
+  r.left -= dt; r.ny = clamp(off, -1, 1) * .35;
+  if (r.mood === 'warn') {
+    r.v = damp(r.v, 0, 3, dt); r.yaw += clamp(off, -.6, .6) * dt; r.np = damp(r.np, .8, 4, dt); if (!r.stamped && r.left < GIANT.warn * .55) { r.stamped = 1; r.rear = .35; snd.step(1); snd.thud(.5); rumble(.6, .3, 200); shake = max(shake, .3); const f = [p.x + sin(r.yaw) * 2.5, p.z + cos(r.yaw) * 2.5]; dust.puff(f[0], heightAt(...f) + .1, f[1], 10, { spread: 1, v: 2.5, up: 1, size: 1.1 }); }
+    if (!ground || d > GIANT.leave) { calmHerd(3); return true; } if (r.left < 0) enrage(r); return true;
+  }
+  if (P.hp <= 0) { calmHerd(GIANT.calm); return true; } r.aloft = ground ? 0 : (r.aloft || 0) + dt;
+  if (r.mood === 'angry') {
+    r.np = damp(r.np, .1, 3, dt); r.wait -= dt; if (d > 5) r.walk(dt, P.pos.x, P.pos.z, GIANT.speed, .7); else { r.v = damp(r.v, 0, 3, dt); r.yaw += clamp(off, -.7, .7) * dt; }
+    if (r.left < 0 || d > max(GIANT.far, r.from + 12) || r.aloft > 3) { calmHerd(GIANT.calm); popup('It lets you go'); find('e-chased'); return true; }
+    if (ground && d < GIANT.reach && abs(off) < .95 && r.wait <= 0) { r.mood = 'stamp'; r.up = 0; r.hit = [P.pos.x, P.pos.z]; r.puff = 0; const [x, z] = r.hit, [gx, gz] = gradAt(x, z, 2); footMark.position.set(x, heightAt(x, z) + .06, z); footMark.quaternion.setFromUnitVectors(T0.set(0, 1, 0), T1.set(-gx, 1, -gz).normalize()); footMark.visible = true; snd.growl(.7); hint('alamos', 'Get out of the ring', 6); }
+    return true;
+  }
+  // the stamp: it rears, a shadow and a ring of dust grow where the foot will land
+  r.up += dt; const u = clamp(r.up / GIANT.wind), [x, z] = r.hit; r.v = damp(r.v, 0, 5, dt); r.np = damp(r.np, .7, 5, dt); r.rear = smooth(0, .75, u) * (1 - smooth(.9, 1, u)); { const k = kOf(), m = lerp(.7, GIANT.r0 + .4 * k, u), R = GIANT.r1 + .4 * k; footMark.scale.setScalar(m); footMark.children[0].scale.setScalar(R / m); footMark.material.opacity = .35 + .35 * u; footMark.children[0].material.opacity = (.35 + .5 * u) * lerp(.35, 1, light); }
+  if ((r.puff -= dt) < 0) { r.puff = .16; for (let i = 0; i < 7; i++) { const b = i / 7 * TAU + r.up * 2, X = x + cos(b) * GIANT.r1, Z = z + sin(b) * GIANT.r1; dust.puff(X, heightAt(X, Z) + .1, Z, 1, { spread: .2, v: .5, up: .8, size: 1, a: .6, life: .8 }); } }
+  if (u < 1) return true;
+  footMark.visible = false; r.mood = 'angry'; r.wait = GIANT.rest; r.rear = 0; snd.thud(1); snd.step(1); rumble(1, .6, 350); shake = max(shake, .7); dust.puff(x, heightAt(x, z) + .1, z, 26, { spread: 1.4, v: 4, up: 1.8, size: 1.4 });
+  const k = kOf(), l = hypot(P.pos.x - x, P.pos.z - z); if (P.pos.y - max(heightAt(x, z), 0) < 2.2 + me.hs * k && l < GIANT.r1 + .4 * k) { hurt(l < GIANT.r0 + .4 * k ? GIANT.full : GIANT.edge, 'An Alamosaurus stamped on you'); P.gs = 0; } return true;
 }
 
 /* ───────── 16a. Male and female, and two parents at one nest ───────── */
@@ -5676,6 +5718,7 @@ const FINDS = {
     ['e-storm', 'Storm', 'Be outside when lightning comes.', sketch(g => { g.fillStyle = '#8a7f97'; cloudPath(g); g.fillStyle = '#f0b03f'; g.beginPath(); for (const [x, y] of [[246, 162], [196, 238], [232, 238], [206, 300], [284, 214], [246, 214], [274, 162]]) g.lineTo(x, y); g.fill(); })],
     ['e-track', 'On the trail', 'Look closely at a dropping.', () => [new THREE.Mesh(dungMesh.meat.geometry, skinMat)]],
     ['e-escape', 'Got away', 'Survive the charge of a tyrannosaur.', animal('rex', { jaw: .75, np: -.1 })],
+    ['e-chased', 'Chased off', 'Get away from an angry Alamosaurus.', animal('alamo', { np: .7 })],
     ['e-summit', 'Top of Smoking Hill', 'Land on the crater.', group([slice('volcano', 1150), 0, 0, 0], [flier({ spread: 1 }, {}, .1), 0, .72, .05, .5])],
     ['e-mate', 'A pair', 'Win a mate.', group([flier({ stoop: .1 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.6, 2.59], [flier({}, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.6, -.55])],
     ['e-rival', 'Held the spot', 'As a male, outlast a rival before the dance.', group([flier({ spread: .85, hp: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 2, PI], [flier({ spread: .8, hp: .5, jawA: .7 }, { body: '#59606e', crest: '#2f9fb0' }), 0, 0, -2.6, 0])],
@@ -5985,7 +6028,7 @@ const DIRS = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: '
 function hud(dt) {
   lids(); sayT -= dt; if (sayT < 0) $('say').classList.remove('on'); askT -= dt; hudT -= dt; const tg = $('tag'), n = P.near; P.hurtT = max(0, (P.hurtT || 0) - dt * 1.4); $('hurt').style.opacity = max(P.hurtT * .7, P.hp < 30 ? .25 + .15 * sin(G.uTime.value * 4) : 0);
   if (n && !n.gone && !n.caught && mode === 'play' && !dance) { T0.copy(n.pos); T0.y += n.kind === 'hatchling' ? .9 : .2 + .15 * min(1.5, n.s || 1); T0.project(camera); if (T0.z < 1) { tg.hidden = false; tg.style.transform = `translate(${(T0.x * .5 + .5) * innerWidth}px,${(-T0.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; const K = KIND[n.kind], u = shellLabel(n), s = tooBig(n) ? 'too big for you yet' : K.still ? n.food + ' food' : n.fleeing ? 'fleeing' : n.aware > .45 ? 'wary, hold still' : 'unaware', t = u ?? `${nameOf(n)}, ${s}`; if (tg.textContent !== t) { tg.textContent = t; tg.className = n.fleeing ? 'bad' : n.aware > .45 ? 'warn' : ''; } } else tg.hidden = true; } else tg.hidden = true;
-  const th = [...rexes.filter(r => r.mode !== 'roam'), ...raptors.filter(r => r.mode === 'rush')].sort((a, b) => a.pd - b.pd)[0], te = $('threat'); if (th) { const a = angDiff(atan2(th.pos.x - P.pos.x, th.pos.z - P.pos.z), camYaw); te.style.opacity = th.mode === 'stalk' ? .5 : 1; te.style.transform = `rotate(${a}rad)`; } else te.style.opacity = 0;
+  const th = [...rexes.filter(r => r.mode !== 'roam'), ...raptors.filter(r => r.mode === 'rush'), ...(bull?.mood ? [bull] : [])].sort((a, b) => a.pd - b.pd)[0], te = $('threat'); if (th) { const a = angDiff(atan2(th.pos.x - P.pos.x, th.pos.z - P.pos.z), camYaw); te.style.opacity = th.mode === 'stalk' || th.mood === 'warn' ? .5 : 1; te.style.transform = `rotate(${a}rad)`; } else te.style.opacity = 0;
   if (hudT > 0) return; hudT = .08; keepBest(); const sc = (id, v) => { const e = $(id); e.style.transform = `scaleX(${clamp(v / 100)})`; e.parentNode.classList.toggle('low', v < 22); }; sc('v-h', P.hp); sc('v-f', P.food); sc('v-w', P.water); needHud(); $('stam').firstElementChild.style.transform = `scaleX(${clamp(P.stam / 100)})`; $('stam').classList.toggle('tired', !!P.tired);
   $('size').textContent = `Wingspan ${span().toFixed(1)} m${P.gen > 1 ? ', generation ' + P.gen : ''}`; const g = GOALS[P.goal]; $('goal').children[0].textContent = nest ? 'The nest' : g ? g[0] : 'Live on'; $('goal').children[1].textContent = nest ? nestWords() : g ? words(typeof g[1] === 'function' ? g[1]() : g[1]) : 'The valley is yours.';
   const h = floor(P.hour), m = floor((P.hour - h) * 6) * 10; $('clock').textContent = `Day ${P.day}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; $('windv').textContent = `${wind.length().toFixed(0)} m/s`; $('wind').style.transform = `rotate(${angDiff(atan2(wind.x, wind.z), camYaw)}rad)`;
@@ -6057,7 +6100,7 @@ function keepLife(p) { if (p.gen > 1 && !p.max) keepBest(SPAN, null); else keepB
 
 function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); writeLife(slotNow, { v: 2, when: Date.now(), at: P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], p: JSON.parse(JSON.stringify({ grow, max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { partLives(); freshLife(s.p); P.pos.set(s.at[0], 0, s.at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
-function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; clearRaiders(); clearRaptors(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
+function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; clearRaiders(); clearRaptors(); if (dance) endDance(); for (const c of critters) c.gone = 1; calmHerd(); for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
 function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); freshLife({ max: rollMax(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }
