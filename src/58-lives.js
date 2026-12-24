@@ -4,7 +4,10 @@ function readLife(n) { try { const s = JSON.parse(localStorage.getItem(lifeKey(n
 function writeLife(n, s) { lifeMem[n] = s; try { localStorage.setItem(lifeKey(n), JSON.stringify(s)); } catch (e) { } }
 function dropLife(n) { delete lifeMem[n]; try { localStorage.removeItem(lifeKey(n)); } catch (e) { } }
 /* before version 2 a life began at 4.2 m: keep the wingspan it had reached */
-function grown(s) { if ((s.v || 1) < 2) { s.p.grow = clamp((4.2 + 6.3 * s.p.grow - START_SPAN) / (SPAN - START_SPAN)); s.v = 2; } return s; }
+function grown(s) { if ((s.v || 1) < 2) { s.p.grow = clamp((4.2 + 6.3 * s.p.grow - START_SPAN) / (SPAN - START_SPAN)); s.v = 2; } if (s.v < 3) { s.p.name = oldName(s.p); s.v = 3; } return s; } // version 3 brought the names
+const freeName = () => newName(Math.random, [P.name, ...allLives().map(l => l.s?.p.name)]);
+/* a life from before there were names: always the same one for the same save */
+function oldName(p) { let h = 7; for (const c of [p.max, p.crest, p.sex, p.body, p.gen, p.stats?.far].join()) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return newName(rng(h)); }
 const spanOf = p => START_SPAN + ((p.max || SPAN) - START_SPAN) * p.grow, /* lives from before sizes varied stay at 10.5 m */ allLives = () => Array.from({ length: SLOTS }, (_, i) => ({ n: i + 1, s: readLife(i + 1) })), freeSlot = () => allLives().find(l => !l.s)?.n || 0;
 const lastLife = () => allLives().filter(l => l.s).sort((a, b) => (b.s.when || 0) - (a.s.when || 0))[0];
 /* what belongs to one life must not follow you into the next */
@@ -19,11 +22,11 @@ function lifeFacts(s) {
 function drawLives(focus) {
   const playing = modeWas !== 'title', ul = $('lives').querySelector('ul'), free = freeSlot(); ul.textContent = ''; $('livesmsg').textContent = free ? 'Each slot holds one life and saves by itself. Copy a life to keep a second version of it.' : 'All slots are full. Delete a life to make room for a new one.';
   for (const { n, s } of allLives()) {
-    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; li.onpointerenter = li.onpointerdown = () => showLife(n); li.addEventListener('focusin', () => showLife(n)); h.textContent = 'Life ' + n; li.append(h, p, row); ul.append(li);
-    const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.setAttribute('aria-label', label + ', life ' + n); b.onclick = fn; row.append(b); return b; };
+    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; li.onpointerenter = li.onpointerdown = () => showLife(n); li.addEventListener('focusin', () => showLife(n)); const no = document.createElement('small'); h.textContent = s ? s.p.name : 'Life ' + n; no.textContent = s ? 'Life ' + n : ''; no.hidden = !s; li.append(h, no, p, row); ul.append(li);
+    const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.setAttribute('aria-label', label + ', ' + (s ? s.p.name + ', ' : '') + 'life ' + n); b.onclick = fn; row.append(b); return b; };
     if (!s) { li.className = 'no'; p.textContent = 'Empty'; btn('Begin a life', 'quiet', () => startLife(n)); continue; }
-    if (slotAsk === n) { p.textContent = 'Delete this life? It cannot be brought back.'; const keepIt = btn('Keep it', 'main', () => { slotAsk = 0; drawLives(n); }); btn('Delete', 'quiet', () => { dropLife(n); slotAsk = 0; drawLives(n); }); keepIt.focus(); continue; }
-    p.textContent = lifeFacts(s).join('\n'); if (!port.wide) { const c = shoot(flier({ hy: .35 }, lookOf(s.p))); c.setAttribute('aria-hidden', 'true'); li.prepend(c); } if (here) { li.className = 'on'; h.textContent += ', playing now'; }
+    if (slotAsk === n) { p.textContent = `Delete ${s.p.name.toUpperCase()}? This life cannot be brought back.`; const keepIt = btn('Keep it', 'main', () => { slotAsk = 0; drawLives(n); }); btn('Delete', 'quiet', () => { dropLife(n); slotAsk = 0; drawLives(n); }); keepIt.focus(); continue; }
+    p.textContent = lifeFacts(s).join('\n'); if (!port.wide) { const c = shoot(flier({ hy: .35 }, lookOf(s.p))); c.setAttribute('aria-hidden', 'true'); li.prepend(c); } if (here) { li.className = 'on'; no.textContent += ', playing now'; }
     const go = here ? btn('Keep living', 'main', () => { closePanel(); if (openId === 'pause') closePanel(); }) : btn('Continue', 'main', () => playLife(n));
     if (free) btn('Copy', 'quiet', () => { const to = freeSlot(); if (to) writeLife(to, { ...s, when: (s.when || 1) - 1 }); drawLives(n); }); if (!here) btn('Delete', 'quiet', () => { slotAsk = n; drawLives(); }); if (focus === n) go.focus();
   }
