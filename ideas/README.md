@@ -8,7 +8,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
-| [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
+| [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
 | [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
 | [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |
 | [Stamina, tiredness and warmth](body-needs.md) | Done 2026-12-23 | Birds yes, pterosaurs a guess | The first day must stay easy |
