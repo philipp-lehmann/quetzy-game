@@ -78,12 +78,15 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md)
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
 - [ ] [Small streams](ideas/small-streams.md): part done: three side streams in, swelling and drying out open
-- [ ] [Rockier landscape](ideas/rockier-landscape.md): with crevasses as gullies
+- [ ] [Rockier landscape](ideas/rockier-landscape.md): first bare rock on steep slopes, then ledges and gullies
 - [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
 - [ ] [Venomous lizard](ideas/venomous-lizard.md)
 - [ ] [Ankylosaur](ideas/ankylosaur.md)
 - [ ] [Geysers](ideas/geysers.md)
 - [ ] [First escape from the nest](ideas/first-escape.md)
+- [ ] [The evolution tree as a fossil skeleton](ideas/evolution-skeleton.md)
+- [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md): after Rockier landscape
+- [ ] [Evolution by lifestyle](ideas/evolution-by-lifestyle.md): on hold: for later
 - [x] [Pachycephalosaurs](ideas/pachycephalosaurs.md)
 - [x] [Calls](ideas/calls.md)
 - [x] [Stamina, tiredness and warmth](ideas/body-needs.md)
@@ -95,6 +98,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Swamp pits](ideas/swamp-pits.md): on hold: a crash already grounds you, a second way to be stuck adds little
 - [ ] [Small crevasses](ideas/crevasses.md): on hold: built as gullies with Rockier landscape
 - [ ] [Journey to the sea](ideas/journey-to-the-sea.md): on hold
+- [ ] [Web game first, engine later](ideas/web-first-engine-later.md): on hold: direction for later, the web game tests the gameplay first
 - [ ] [Multiplayer](ideas/multiplayer.md): on hold: plan ready, waiting for three decisions
 <!-- ideas:end -->
 
