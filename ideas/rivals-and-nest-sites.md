@@ -4,7 +4,7 @@ What you do before the eggs depends on who you are: males defend their place on 
 
 **Status:** part done. Rivals for males are in (2026-12-24, `src/51-rival.js`). Male and female, and sharing the nest watch, are done (2026-12-23).
 
-Nest sites for females are built on the branch `idea/nest-sites` (2026-12-24, `src/53-sites.js`), waiting for Philipp to try them.
+Nest sites for females are in (2026-12-24, `src/53-sites.js`).
 
 **Open:** your mate picking the site when you are male, and two males courting a female.
 

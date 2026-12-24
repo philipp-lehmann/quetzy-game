@@ -8,17 +8,17 @@ The checklist in the main README is written from this table by `node build.mjs`.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
-| [Harder early food](early-food.md) | Part done: shells and stones on branch idea/early-food, dropping from the air open | Cracking shells is known from birds, a guess here | The start must stay kind |
+| [Harder early food](early-food.md) | Part done: shells and stones in, dropping from the air open | Cracking shells is known from birds, a guess here | The start must stay kind |
 | [Large sauropods fight back](angry-sauropods.md) | Open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
 | [A better T. rex](better-t-rex.md) | Open, with the smaller tyrannosaur | Supported | It was slower than the one in the game |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
 | [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
 | [Better animal models](better-models.md) | Open: Quetzalcoatlus now, the other animals later, between larger builds | Supported, wing shape debated | Close-up detail must not cost frame rate |
 | [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
-| [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
+| [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females in, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
 | [Swimming in deeper water](deep-water-swimming.md) | Open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
-| [Small streams](small-streams.md) | Open | Supported | Water only works at height zero so far |
+| [Small streams](small-streams.md) | Part done: three side streams in, swelling and drying out open | Supported | Water only works at height zero so far |
 | [Rockier landscape](rockier-landscape.md) | Open, with crevasses as gullies | Supported at the valley's edge | The valley floor was flat |
 | [Drought and wildfire](drought-and-wildfire.md) | Open | Dry climate supported, fire here a guess | Water level is fixed at height zero |
 | [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |

@@ -217,7 +217,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <p><b>Launch early</b>Hold Space to crouch, let go to vault, then hold Space again to flap. It takes more than a second. A charging tyrannosaur covers ten metres in that time.</p>
   <p><b>Flapping is for getting up, not for getting around</b>It empties your stamina in under half a minute. Circle in thermals instead: look for puffy clouds, circling birds and rising dust. Wind blowing against a slope lifts you too.</p>
   <p><b>Use your voice</b>Hold Q and pick a direction. Attract brings answers from others, and sometimes a tyrannosaur. Scare drives small raiders off but costs stamina. Celebrate after a catch to recover a little.</p>
-  <p><b>Watch the water</b>Crocodilians wait in the shallows of the river and lakes. Look for a low back and small ripples before you drink, and leave when they appear. They matter less as you grow.</p>
+  <p><b>Watch the water</b>Crocodilians wait in the shallows of the river and lakes. Look for a low back and small ripples before you drink, and leave when they appear. They matter less as you grow. The small side streams are too shallow for them.</p>
   <p><b>Look behind you in the ferns</b>By day a small raptor may follow you through ferns and forest. It rushes in while you eat or drink, or when you are hurt or worn out. Turn and strike, scare it off, wade into the water or walk out onto open sand. Once you are half grown it keeps away.</p>
   <p><b>Land with the nose up</b>Glide in low, hold S to flare and bleed off speed. Touch down under about 50 km/h or it hurts. A real crash strains a wing, and you can't launch until it has healed. Stand still or sleep to speed that up.</p>
   <p><b>Sleep somewhere high</b>Thermals die at night and troodontids come out. You can stay up for two days before you get sleepy, and only sleep cures that. A nap helps a little. Roosts are marked on the map once seen. Resting there heals you and saves your life so far. Four lives fit side by side under Saved lives.</p>
@@ -4128,6 +4128,20 @@ const PLACES = {
 const LAKES = [PLACES.lake, PLACES.palm, place('', -1290, 860, { r: 170 }), place('', -1980, 900, { r: 190 }), place('', 2150, 760, { r: 300 }), place('', -2700, -700, { r: 240 }), place('', 2700, -900, { r: 210 })];
 const FLATS = Object.values(PLACES).filter(p => p.flat);
 
+/* Side streams: ankle-deep, winding through low ground into the river. u: where they join it, side: 1 for south, -1 for
+   north, len: metres from the river, spring: the bed rises to the surface at the far end. The Long Shallows feed the third one. */
+const BROOKS = [{ u: -960, side: 1, len: 640, spring: 1 }, { u: -400, side: -1, len: 860, spring: 1 }, { u: 1200, side: -1, len: 520 }].map(b => ({ ...b, v: riverV(b.u) }));
+const brookU = (b, t) => b.u - .35 * t + 42 * sin(t / 95) + 12 * sin(t / 37); // t: metres from the middle of the river
+const brookAt = { d: 1e9, t: 0, b: null }; // scratch: the nearest stream
+function brookNear(u, v) {
+  brookAt.d = 1e9;
+  for (const b of BROOKS) {
+    const t = (v - b.v) * b.side; if (t < 0 || t > b.len) continue; const du = abs(u - brookU(b, t)); if (du > 260) continue;
+    const sl = -.35 + .442 * cos(t / 95) + .324 * cos(t / 37), d = du / sqrt(1 + sl * sl); if (d < brookAt.d) { brookAt.d = d; brookAt.t = t; brookAt.b = b; }
+  }
+  return brookAt.d;
+}
+
 const F = {}; // scratch: fields of the last sample
 function world(x, z) {
   const u = x * CA + z * SA, v = -x * SA + z * CA;
@@ -4172,12 +4186,17 @@ function world(x, z) {
     const q = hypot(dx, dz) / L.r * (1 + .34 * gn(x / 230, z / 230) + .06 * n2); if (q < dl) dl = q;
     if (q < 1.7) { const s = smooth(.96, 1.7, q); h = lerp(q < .96 ? -.02 - 2.5 * Math.pow(1 - q / .96, .8) * 1.1 : (q - .96) * 5, h, s); }
   }
+  const db = brookNear(u, v);
+  if (db < 120) { // cut the stream into the ground, with gentle banks
+    const { b, t } = brookAt, e = max(db - 5, 0), cut = -.21 + .05 * gn(x / 30, z / 30) + (b.spring ? 9 * smooth(b.len - 150, b.len, t) : 0) + e * .2 + e * e * .0035;
+    const s = 1.6 * smooth(6, 16, db), m = s > 0 ? max(s - abs(h - cut), 0) / s : 0; h = min(h, cut) - m * m * s / 4;
+  }
   for (const p of FLATS) {
     const dx = x - p.x, dz = z - p.z, R = p.flat[0]; if (abs(dx) > R * 2 || abs(dz) > R * 2) continue;
     const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
     if (p === PLACES.needle) bad = max(bad, 1 - smooth(R, R + 40, q));
   }
-  F.u = u; F.v = v; F.dr = dr; F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
+  F.u = u; F.v = v; F.dr = min(dr, db + 22); F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
 }
 /* What grows: called after world() */
 function grows(x, z, h, slope) {
@@ -4196,7 +4215,10 @@ const heightAt = (x, z) => {
   const fx = clamp((x + HALF) / CELL, 0, N - .001), fz = clamp((z + HALF) / CELL, 0, N - .001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * NV + i;
   return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NV] * (1 - u) + H[k + NV + 1] * u) * v;
 };
+/* standing water of a side stream: too shallow for crocodilians, and no longer a stream where it meets deep water */
+const inBrook = (x, z) => { if (brookNear(x * CA + z * SA, -x * SA + z * CA) > 11) return false; const h = heightAt(x, z); return h < .02 && h > -.33; };
 const groundAt = (x, z) => heightAt(x, z), gradAt = (x, z, e = 6) => [(heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)];
+const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) * CELL - HALF; return brookNear(x * CA + z * SA, -x * SA + z * CA) < 18; };
 { // coarse mean height, for a cheap ambient occlusion
   const M = 128, st = N / M, A = new Float32Array((M + 1) ** 2);
   for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) { let s = 0, n = 0; for (let b = -8; b <= 8; b += 4) for (let a = -8; a <= 8; a += 4) { const x = clamp(i * st + a, 0, N), y = clamp(j * st + b, 0, N); s += H[y * NV + x]; n++; } A[j * (M + 1) + i] = s / n; }
@@ -4205,7 +4227,7 @@ const groundAt = (x, z) => heightAt(x, z), gradAt = (x, z, e = 6) => [(heightAt(
       const k = j * NV + i, h = (H[k] + H[k + 1] + H[k + NV] + H[k + NV + 1]) / 4;
       const dx = (H[k + 1] - H[k] + H[k + NV + 1] - H[k + NV]) / (2 * CELL), dz = (H[k + NV] - H[k] + H[k + NV + 1] - H[k + 1]) / (2 * CELL), l = 1 / sqrt(dx * dx + dz * dz + 1);
       const gx = i / st, gz = j / st, a = gx | 0, b = gz | 0, m = b * (M + 1) + a, s = gx - a, t = gz - b, av = (A[m] * (1 - s) + A[m + 1] * s) * (1 - t) + (A[m + M + 1] * (1 - s) + A[m + M + 2] * s) * t;
-      const o = (j * N + i) * 4; nrm[o] = (-dx * l * .5 + .5) * 255; nrm[o + 1] = (-dz * l * .5 + .5) * 255; nrm[o + 2] = clamp(.86 - (av - h) * .018 + .02, .35, 1) * 255; nrm[o + 3] = clamp(h / 12 + .5) * 255;
+      const o = (j * N + i) * 4; nrm[o] = (-dx * l * .5 + .5) * 255; nrm[o + 1] = (-dz * l * .5 + .5) * 255; nrm[o + 2] = clamp(.86 - (av - h) * .018 + .02, .35, 1) * 255; nrm[o + 3] = clamp((h > -.33 && h < 3 && brookAtCell(i, j) ? h * (h < 0 ? 6 : .1) : h) / 12 + .5) * 255; // only the water reads this: streams look muddy, and their banks do not blot them out from afar
     }
     if (j % 256 === 0) await progress(.55 + .12 * j / N);
   }
@@ -4349,6 +4371,8 @@ const tGeo = new THREE.InstancedBufferGeometry(), nodeAttr = new THREE.Instanced
 { const p = [], ix = [], w = GRID + 1; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) p.push(i / GRID, 0, j / GRID); for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) { const a = j * w + i; (i + j) % 2 ? ix.push(a, a + w, a + 1, a + 1, a + w, a + w + 1) : ix.push(a, a + w, a + w + 1, a, a + w + 1, a + 1); }
   tGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); tGeo.setIndex(ix); tGeo.setAttribute('aNode', nodeAttr); }
 const lodR = { value: 330 };
+/* The same courses as brookNear() in 10-core.js. From afar the grid is wider than a side stream, so it is held open here. */
+const f1 = v => v.toFixed(4), BROOK = `float qBrook(vec2 p){float u=p.x*${f1(CA)}+p.y*${f1(SA)},v=p.y*${f1(CA)}-p.x*${f1(SA)},m=1e9,t,d;${BROOKS.map(b => `t=(v-(${f1(b.v)}))*${f1(b.side)};if(t>0.&&t<${f1(b.len - (b.spring ? 130 : 0))}){d=-.35+.442*cos(t/95.)+.324*cos(t/37.);m=min(m,abs(u-(${f1(b.u)}-.35*t+42.*sin(t/95.)+12.*sin(t/37.)))/sqrt(1.+d*d));}`).join('')}return m;}`;
 const GROUND = /* glsl */`
 vec2 uvw=vQ.xz/QW+.5; vec4 nm=texture2D(uNm,uvw), bi=texture2D(uB,uvw); float gd=length(vQ-cameraPosition);
 vec3 gN; gN.xz=nm.xy*2.-1.; gN.y=sqrt(max(.03,1.-dot(gN.xz,gN.xz)));
@@ -4372,10 +4396,10 @@ diffuseColor.rgb=g;
 gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN=normalize(gN);
 float gAO=nm.b;`;
 const tMat = patch(new THREE.MeshLambertMaterial(), 'ground', {
-  '#include <common>': '#include <common>\nattribute vec4 aNode;uniform float uLod;' + HV,
+  '#include <common>': '#include <common>\nattribute vec4 aNode;uniform float uLod;' + HV + BROOK,
   '#include <beginnormal_vertex>': 'vec3 objectNormal=vec3(0.,1.,0.);',
   '#include <begin_vertex>': `vec2 wp=aNode.xy+position.xz*aNode.z;float rg=uLod*exp2(aNode.w);float k=clamp((distance(cameraPosition,vec3(wp.x,qH(wp),wp.y))-rg*.66)/(rg*.28),0.,1.);
-    wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y);`
+    wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y); float gs=aNode.z*${(1 / GRID).toFixed(5)}*(1.+k)-${CELL.toFixed(2)}; if(gs>.01&&transformed.y<9.&&qBrook(wp)<min(gs*1.3,22.))transformed.y=min(transformed.y,-.3);`
 }, { '#include <map_fragment>': GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.directDiffuse*=.6+.4*gAO;' }, { uLod: lodR });
 const terrain = new THREE.Mesh(tGeo, tMat); terrain.frustumCulled = false; terrain.receiveShadow = true; scene.add(terrain);
 const frustum = new THREE.Frustum(), box = new THREE.Box3(), pvm = new THREE.Matrix4();
@@ -4970,9 +4994,11 @@ const critters = [], KIND = { // food, flee speed, wariness radius, burrows, sca
   mammal: { n: 'Mammal', f: 8, v: 5.2, w: 7, hide: 1, s: 1.15 }, lizard: { n: 'Lizard', f: 10, v: 5.8, w: 7, hide: 1, s: 1.25 }, turtle: { n: 'Turtle', f: 15, v: .35, w: 3, hide: 0, s: 1.15 }, fish: { n: 'Gar', f: [8, 20], v: 4.6, w: 6, hide: 0, s: [1, 2], wet: 1 }, crab: { n: 'Crab', f: [3, 8], v: 1.4, w: 4, hide: 0, s: [1, 2.2] },
   multi: { n: 'Multituberculate', f: [3, 10], v: 5, w: 6, hide: 1, s: [.75, 1.6] }, minnow: { n: 'Small fish', f: [3, 5], v: 3.6, w: 4.5, hide: 0, s: [.9, 1.5], wet: 1 }, snail: { n: 'Snail', f: 2, v: 0, w: 0, hide: 0, s: 1.35, still: 1 }, mussel: { n: 'Mussel', f: 4, v: 0, w: 0, hide: 0, s: 1.5, still: 1 }, hatchling: { n: 'Alamosaurus hatchling', f: 34, v: 3.6, w: 9, hide: 0, s: 1 } };
 function spawnCritter() {
-  const a = rand(TAU), d = rand(16, 78), x = P.pos.x + sin(a) * d, z = P.pos.z + cos(a) * d, h = heightAt(x, z); let kind; if (d < 45 && camera.position.distanceTo(P.pos) < 40 && abs(angDiff(camYaw, a)) < .7 && h > 0) return;
+  let a = rand(TAU), d = rand(16, 78), x = P.pos.x + sin(a) * d, z = P.pos.z + cos(a) * d; const seek = Math.random() < .3; // a stream is narrow, so look for it now and then
+  for (let i = 0; seek && i < 14 && !inBrook(x, z); i++) { a = rand(TAU); d = rand(16, 60); x = P.pos.x + sin(a) * d; z = P.pos.z + cos(a) * d; }
+  const h = heightAt(x, z), brook = inBrook(x, z); let kind; if (d < 45 && camera.position.distanceTo(P.pos) < 40 && abs(angDiff(camYaw, a)) < .7 && h > 0) return;
   const u = Math.random(), few = (k, n) => critters.filter(c => c.kind === k).length < n;
-  if (h < -.5 && h > -1) kind = 'fish'; else if (h < -.12 && h >= -.5) kind = u < .35 ? 'mussel' : u < .8 ? 'minnow' : 'fish'; else if (h > -.05 && h < .45) kind = u < .3 ? 'snail' : u < .85 ? 'crab' : 'turtle'; else if (h > .45 && h < 300) kind = bioAt(x, z, 1) > .35 ? (u < .5 ? 'multi' : u < .78 ? 'mammal' : 'lizard') : u < .6 ? 'lizard' : u < .9 ? 'multi' : 'mammal'; else return;
+  if (h < -.5 && h > -1) kind = 'fish'; else if (h < -.12 && h >= -.5) kind = u < .35 ? 'mussel' : u < .8 || brook ? 'minnow' : 'fish'; else if (h > -.05 && h < .45) kind = u < .3 ? 'snail' : u < .85 ? 'crab' : 'turtle'; else if (h > .45 && h < 300) kind = bioAt(x, z, 1) > .35 ? (u < .5 ? 'multi' : u < .78 ? 'mammal' : 'lizard') : u < .6 ? 'lizard' : u < .9 ? 'multi' : 'mammal'; else return;
   if (!few(kind, { mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4)) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
   const shoal = {}; for (let i = 0, n = 4 + (Math.random() * 4 | 0); i < n; i++) { const X = x + rand(-1.2, 1.2), Z = z + rand(-1.2, 1.2); if (heightAt(X, Z) < -.1) addCritter(kind, X, Z, shoal); }
 }
@@ -5108,13 +5134,13 @@ function doCall(kind) {
 const crocs = []; const waterSpot = (x, z, R) => { for (let i = 0; i < 700; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h < -.35 && h > -1.9 && [0, 1, 2, 3, 4, 5, 6, 7].some(q => heightAt(X + cos(q * .785) * 17, Z + sin(q * .785) * 17) > .05)) return [X, Z]; } return null; }; // within reach of a bank
 const bankSpot = (x, z, R) => { for (let i = 0; i < 160; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h > .08 && h < .5) return [X, Z]; } return null; };
 function stepCroc(r, dt) {
-  const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), h = heightAt(p.x, p.z), ph = heightAt(P.pos.x, P.pos.z), px = p.x, pz = p.z, prey = P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && ph < .55 && P.pos.y - max(ph, 0) < 4; r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 11, dt); r.gape = 0; let limit = -.12;
+  const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), h = heightAt(p.x, p.z), ph = heightAt(P.pos.x, P.pos.z), px = p.x, pz = p.z, prey = P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && ph < .55 && P.pos.y - max(ph, 0) < 4 && !inBrook(P.pos.x, P.pos.z); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 11, dt); r.gape = 0; let limit = -.12;
   if (r.mode === 'lunge') { limit = .75; r.sink = 0; r.gape = r.t > .25 ? 1 : 0; r.np = damp(r.np, .16, 8, dt); r.walk(dt, P.pos.x, P.pos.z, 9, 3.2); r.v = max(r.v, 6.4); if (Math.random() < dt * 24) dust.puff(p.x + sin(r.yaw) * 1.4, .1, p.z + cos(r.yaw) * 1.4, 3, { water: 1, v: 3, up: 3.4, size: .6 });
     if (d < 1.75 * r.k + .75 * kOf() && prey) { hurt(lerp(58, 13, P.grow), 'A crocodilian pulled you under', 'caught'); P.invul = max(P.invul, 1.2); snd.chomp(); snd.splash(1); P.hold = null; if (P.grow < .6) { P.pos.x -= dx / (d || 1) * .9; P.pos.z -= dz / (d || 1) * .9; } P.busy = .35; r.mode = 'back'; r.t = 5; r.cool = lerp(16, 60, P.grow); } else if (r.t < 0) { r.mode = 'back'; r.t = 5; r.cool = 13; } }
   else if (r.mode === 'creep') { r.sink = damp(r.sink, .13, 2, dt); r.np = damp(r.np, 0, 3, dt); r.walk(dt, P.pos.x, P.pos.z, 1.45, 1); if (Math.random() < dt * 1.5) dust.puff(p.x + sin(r.yaw), .03, p.z + cos(r.yaw), 1, { water: 1, v: .3, up: .3, size: .35, a: .35 }); if (d < 17) hint('ripple', 'Ripples in the water', 9); if (!prey || d > 34 || r.t < 0) { r.mode = 'lurk'; r.t = rand(4, 9); } else if (d < 5.4 * r.k + .6 * kOf()) { r.mode = 'lunge'; r.t = 1.05; snd.splash(.8); note('croc'); } }
   else if (r.mode === 'bask') { limit = 1.2; const l = hypot(r.tgt[0] - p.x, r.tgt[1] - p.z); if (l > .8) r.walk(dt, r.tgt[0], r.tgt[1], .7, .7); else { r.v = damp(r.v, 0, 3, dt); r.gape = .75; } r.sink = 0; if (d < 60) note('croc'); if ((d < 13 && P.mode === 'ground') || r.t < 0 || light < .5) { r.mode = 'back'; r.t = 6; if (d < 40) snd.splash(.5); } }
   else { const back = r.mode === 'back'; r.sink = damp(r.sink || 0, .06, 1, dt); r.np = damp(r.np, .03, 2, dt); if (h > -.3) { limit = 1.2; r.walk(dt, r.home[0], r.home[1], back ? 2.6 : 1, 1.6); } else if (hypot(r.tgt[0] - p.x, r.tgt[1] - p.z) > 2.5 && r.t < 8) r.walk(dt, r.tgt[0], r.tgt[1], .55, .5); else r.v = damp(r.v, 0, 1, dt); if (r.t < 0) { r.mode = 'lurk'; r.t = rand(8, 26); const b = light > .7 && Math.random() < .3 && d > 40 ? bankSpot(r.home[0], r.home[1], 70) : null; if (b && hypot(b[0] - p.x, b[1] - p.z) < 70) { r.mode = 'bask'; r.tgt = b; r.t = rand(30, 80); } else r.tgt = waterSpot(r.home[0], r.home[1], 50) || r.home; } if (!back && prey && r.cool <= 0 && d < 30 * ease().sight && (P.grow < .85 || d < 9)) { r.mode = 'creep'; r.t = 22; } }
-  const nh = heightAt(p.x, p.z); if (nh > limit && nh > h) { p.x = px; p.z = pz; if (r.mode === 'lurk' || r.mode === 'back') r.tgt = r.home; if (r.mode === 'creep' && r.v > .4) r.v *= .8; } r.step(dt);
+  const nh = heightAt(p.x, p.z); if ((nh > limit && nh > h) || (inBrook(p.x, p.z) && !inBrook(px, pz))) { p.x = px; p.z = pz; if (r.mode === 'lurk' || r.mode === 'back') r.tgt = r.home; if (r.mode === 'creep' && r.v > .4) r.v *= .8; } r.step(dt);
 }
 /* ───────── 14. Goals and field notes ───────── */
 const GOALS = [
@@ -5132,6 +5158,7 @@ const GOALS = [
 const LINK = { aud: ['Audubon on birds that drop their food', 'https://audubon.org/news/gravity-gives-these-birds-drop-tough-crack-foods'], neck: ['Popular Science on azhdarchid necks, 2021', 'https://www.popsci.com/story/animals/ancient-flying-lizards-giraffe-like-necks/'], crest: ['Scientific American on crests and display', 'https://www.scientificamerican.com/blog/tetrapod-zoology/mutual-sexual-selection-dinosaurs-and-pterosaurs/'], agu: ['Rowe et al. 1992 on the mammals of the Aguja Formation', 'https://www.jsg.utexas.edu/rowe/files/017-Rowe-et-al-19921.pdf'], dar: ['University of Leicester on Darwinopterus, 2011', 'https://www.eurekalert.org/news-releases/476879'], yan: ['Yang et al. 2023, Proc. R. Soc. B', 'https://doi.org/10.1098/rspb.2023.1102'], cop: ['Chin et al. 1998, Nature', 'https://doi.org/10.1038/31461'], pco: ['Qvarnström et al. 2019, PeerJ', 'https://doi.org/10.7717/peerj.7375'], pm: ['GSA 2006 on the Pena Mountain vents', 'https://gsa.confex.com/gsa/2006SC/webprogram/Paper99761.html'], cr: ['Brown et al., J. Paleontology', 'https://doi.org/10.1017/jpa.2024.12'], ri: ['UT Austin on Riede et al. 2016', 'https://www.jsg.utexas.edu/news/2016/07/bird-research-suggests-calling-dinosaurs-may-have-been-tight-lipped/'], al: ['Andres & Langston 2021, J. Vertebrate Paleontology', 'https://www.tandfonline.com/doi/full/10.1080/02724634.2021.1907587'], leh: ['Lehman 2021, J. Vertebrate Paleontology', 'https://bioone.org/journals/journal-of-vertebrate-paleontology/volume-41/issue-sp1/02724634.2019.1593184/Habitat-of-the-Giant-Pterosaur-Quetzalcoatlus-Lawson-1975-Pterodactyloidea/10.1080/02724634.2019.1593184.full'], wh: ['Witton & Habib 2010, PLoS ONE', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2981443'], wn: ['Witton & Naish 2008, PLoS ONE', 'https://doi.org/10.1371/journal.pone.0002271'], goto: ['Goto et al. 2022, PNAS Nexus', 'https://doi.org/10.1093/pnasnexus/pgac023'], hum: ['Humphries et al. 2007, PLoS Biology', 'https://doi.org/10.1371/journal.pbio.0050204'], ut: ['UT Austin on the 2021 monograph', 'https://www.jsg.utexas.edu/news/2021/12/worlds-largest-pterosaur-leaped-aloft-to-fly/'], uc: ['UC Berkeley on the 2021 monograph', 'https://news.berkeley.edu/2021/12/07/fleshing-out-the-bones-of-quetzalcoatlus-earths-largest-flier-ever'], ud: ['Unwin & Deeming 2019, Proc. R. Soc. B', 'https://doi.org/10.1098/rspb.2019.0409'], hl: ['Hunt & Lehman 2008, J. Paleontology', 'https://www.cambridge.org/core/journals/journal-of-paleontology/article/attributes-of-the-ceratopsian-dinosaur-torosaurus-and-new-material-from-the-javelina-formation-maastrichtian-of-texas/9B440AA65E1884F40BD3E3F8B249548E'], wt: ['Mark Witton on Currie & Jacobsen 1995', 'https://markwitton-com.blogspot.com/2016/03/the-life-and-times-of-flying-reptiles.html'], tu: ['Turner et al. 2007, Science', 'https://doi.org/10.1126/science.1145076'], rat: ['Rattenborg 2017, Phil. Trans. R. Soc. B', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5206601'], yal: ['Yale on Wiemann et al. 2022', 'https://news.yale.edu/2022/05/25/taking-dinosaurs-temperature-new-biomarker'], ucd: ['UC Davis on the reanalysis', 'https://lettersandscience.ucdavis.edu/news/reanalysis-shows-dinosaurs-not-so-warm-blooded'], nor: ['Nordt et al. 2003, GSA Today', 'https://rock.geosociety.org/net/gsatoday/archive/13/12/pdf/i1052-5173-13-12-4.pdf'], wk: ['Javelina Formation, Wikipedia', 'https://en.wikipedia.org/wiki/Javelina_Formation'] };
 const NOTES = {
   place: ['A valley far from the sea', 'This is modelled on the Javelina Formation of west Texas: slow streams and shallow lakes in a wide inland valley, fan palms around the lakes, Javelinoxylon and araucaria forest on higher ground. An ash bed in the middle of it is about 69 million years old.', 'leh'],
+  brook: ['Life along small streams', 'Fossils of the giant species come from the deposits of streams, and it may have preferred to live along them. Channels here ran south-east. That they were too shallow for crocodilians, and where they flow in the game, is a guess.', 'leh'],
   walk: ['A four-legged flier', 'On the ground the wing folds up behind the elbow and the hand takes the weight. Its reach and stance have been compared to herons and storks.', 'uc'],
   stalk: ['Stalking, not swooping', 'Long legs, a stiff neck and a toothless beak suit picking small animals off the ground while walking. That is why you hunt on foot here.', 'wn'],
   skim: ['No fishing on the wing', 'Dragging a beak through water costs far more energy than large pterosaurs could spare, so skim-feeding is ruled out in the game too.', 'hum'],
@@ -5591,7 +5618,7 @@ const group = (...parts) => () => { const g = new THREE.Group(), off = []; for (
 /* a square of the real valley, cut out like a slice of cake */
 const tileMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'tile');
 const slice = (key, R, scale = 1) => () => {
-  const c = PLACES[key], n = 72, p = [], col = [], ix = [], sand = C3('#dcc69a'), meadow = C3('#8c9150'), wood = C3('#4c5f36'), mauve = C3('#b4707a'), ash = C3('#8a3f2c'), wet = C3('#6fc0b5'), deep = C3('#35767c'), k = C3(0); let low = 1e9; const hs = [];
+  const c = PLACES[key] || key, n = 72, p = [], col = [], ix = [], sand = C3('#dcc69a'), meadow = C3('#8c9150'), wood = C3('#4c5f36'), mauve = C3('#b4707a'), ash = C3('#8a3f2c'), wet = C3('#6fc0b5'), deep = C3('#35767c'), k = C3(0); let low = 1e9; const hs = [];
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const h = max(heightAt(c.x + (i / n - .5) * R * 2, c.z + (j / n - .5) * R * 2), -4); hs.push(h); low = min(low, h); } const base = min(low, 0) - R * .1;
   const at = (i, j) => j * (n + 1) + i;
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = c.x + (i / n - .5) * R * 2, z = c.z + (j / n - .5) * R * 2, h = hs[at(i, j)]; p.push((i / n - .5) * 2, (max(h, 0) - base) / R * scale, (j / n - .5) * 2); if (h < 0) k.copy(wet).lerp(deep, clamp(-h / 2)); else k.copy(sand).lerp(meadow, bioAt(x, z, 1)).lerp(wood, min(1, bioAt(x, z, 0) * 1.3)).lerp(mauve, bioAt(x, z, 3)).lerp(ash, bioAt(x, z, 2) * .8); col.push(k.r, k.g, k.b); }
@@ -5603,6 +5630,8 @@ const slice = (key, R, scale = 1) => () => {
 /* flat drawings for things without a body */
 const sketch = f => Object.assign(f, { flat: true });
 const cloudPath = g => { g.beginPath(); for (const [x, y, r] of [[150, 128, 44], [205, 96, 58], [272, 112, 50], [318, 136, 34]]) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.rect(150, 120, 168, 50); g.fill(); };
+
+const brookSpot = (b, t) => { const [x, z] = toXZ(brookU(b, t), b.v + b.side * t); return { x, z }; };
 
 const FINDS = {
   Animals: [
@@ -5633,7 +5662,7 @@ const FINDS = {
     ['p-reed', 'Reeds', 'Stand along quiet water.', thicket(1, 9, .8)],
   ],
   Places: [
-    ['l-start', 'Heron Bend', 'Where you hatch.', slice('start', 170, 2.4)], ['l-dance', 'The Dancing Bar', 'A wide sandbank in the river.', slice('dance', 210, 2.4)], ['l-lake', 'The Long Shallows', 'The largest lake.', slice('lake', 620, 2.4)], ['l-isle', 'Egg Island', 'Dry ground in the middle of a lake.', slice('isle', 120, 2.4)],
+    ['l-start', 'Heron Bend', 'Where you hatch.', slice('start', 170, 2.4)], ['l-dance', 'The Dancing Bar', 'A wide sandbank in the river.', slice('dance', 210, 2.4)], ['l-brook', 'Side stream', 'Stand in ankle-deep water where no crocodilian can follow.', slice(brookSpot(BROOKS[0], 260), 75, 2.4)], ['l-lake', 'The Long Shallows', 'The largest lake.', slice('lake', 620, 2.4)], ['l-isle', 'Egg Island', 'Dry ground in the middle of a lake.', slice('isle', 120, 2.4)],
     ['l-palm', 'Palm Lakes', 'Open water between palms.', slice('palm', 420, 2.4)], ['l-timber', 'The Dark Timber', 'The densest forest.', slice('timber', 420, 1.6)], ['l-bad', 'The Mauve Badlands', 'Bare, striped hills.', slice('bad', 620, 1.4)], ['l-needle', 'Needle Roost', 'A spire with a flat top.', slice('needle', 230)],
     ['l-shelf', 'High Shelf', 'A ledge above the valley.', slice('shelf', 420)], ['l-crag', 'Condor Crag', 'High rock on the edge of the valley.', slice('crag', 420)], ['l-volcano', 'Smoking Hill', 'Follow the steam.', slice('volcano', 1150)],
   ],
@@ -5676,6 +5705,7 @@ function checkFinds(dt) {
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
   see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); } }
+  if (P.mode === 'ground' && P.hp > 0 && inBrook(P.pos.x, P.pos.z)) { find('l-brook'); note('brook'); }
   for (const k of P.seen || []) find('l-' + k); if (P.flags.hunted) find('e-catch'); if (P.mode === 'air' && P.agl > 25) find('e-flight'); if (P.mode === 'air' && P.agl > 250) find('e-warm'); if (P.bask) find('e-bask'); if (P.safe && mode === 'sleep') find('e-roost'); if (weather.storm > .6) find('e-storm'); if (notes.has('summit')) find('e-summit'); if (P.mate) find('e-mate'); if (P.flags.hatched) find('e-clutch'); if (adult()) find('e-full');
   if (rexes.some(r => r.mode === 'charge')) chased = 1; else if (chased && P.hp > 0 && !hunted()) { chased = 0; find('e-escape'); }
 }
@@ -5939,7 +5969,7 @@ function reveal() { const R = 260 + min(P.agl || 0, 500) * 1.7, c = HALF * 2 / E
 function drawMap() {
   const cv = $('map').querySelector('canvas'), g = cv.getContext('2d'), W = 900, MH = 4350, q = (x, z) => [(x + MH) / MH / 2 * W, (z + MH) / MH / 2 * W], cut = (img, S) => { const s = S * (1 - MH / HALF) / 2; g.drawImage(img, s, s, S - s * 2, S - s * 2, 0, 0, W, W); };
   if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = W; const c = mapBase.getContext('2d'), im = c.createImageData(W, W), d = im.data; const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / W * HALF * 2 - HALF, z = (j + .5) / W * HALF * 2 - HALF, h = heightAt(x, z), k = (j * W + i) * 4; let p; if (h < 0) p = mix([124, 195, 181], [43, 111, 124], clamp(-h / 2)); else { const [gx, gz] = gradAt(x, z, 6), s = clamp(1 + (gx + gz) * .75, .35, 1.4); p = mix([247, 231, 190], [195, 210, 139], bioAt(x, z, 1)); p = mix(p, [84, 134, 104], min(1, bioAt(x, z, 0) * 1.3)); p = mix(p, [205, 122, 128], bioAt(x, z, 3)); p = mix(p, [118, 72, 78], bioAt(x, z, 2)); p = mix(p, [228, 221, 240], smooth(300, 600, h) * .6); p = p.map(v => v * s); } d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; } c.putImageData(im, 0, 0); }
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / W * HALF * 2 - HALF, z = (j + .5) / W * HALF * 2 - HALF, h = heightAt(x, z), k = (j * W + i) * 4; let p; const brook = h > -.33 && h < 1.5 && brookNear(x * CA + z * SA, -x * SA + z * CA) < 10; if (h < 0 || brook) p = mix([124, 195, 181], [43, 111, 124], brook ? .7 : clamp(-h / 2)); else { const [gx, gz] = gradAt(x, z, 6), s = clamp(1 + (gx + gz) * .75, .35, 1.4); p = mix([247, 231, 190], [195, 210, 139], bioAt(x, z, 1)); p = mix(p, [84, 134, 104], min(1, bioAt(x, z, 0) * 1.3)); p = mix(p, [205, 122, 128], bioAt(x, z, 3)); p = mix(p, [118, 72, 78], bioAt(x, z, 2)); p = mix(p, [228, 221, 240], smooth(300, 600, h) * .6); p = p.map(v => v * s); } d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; } c.putImageData(im, 0, 0); }
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, W); cut(mapBase, W); const m = document.createElement('canvas'); m.width = m.height = EX; const mg = m.getContext('2d'), mi = mg.createImageData(EX, EX); for (let i = 0; i < EX * EX; i++) { mi.data[i * 4 + 3] = seenMap[i] ? 255 : 14; } mg.putImageData(mi, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; cut(m, EX); g.globalCompositeOperation = 'source-over';
   g.textAlign = 'center'; g.lineJoin = 'round'; const px = max(1, 13 * 900 / (cv.clientWidth || 900) / 19), used = []; const label = (t, x, y, c = '#3a2440', s = 19) => { s *= px; const w = t.length * s * .31; for (const o of [0, 38 + s * .5, -s * 1.3]) if (!used.some(u => abs(u[0] - x) < u[2] + w && abs(u[1] - y - o) < s) || o < 0) { y += o; break; } used.push([x, y, w]); g.font = `600 ${s * 1.08}px Jost, sans-serif`; g.lineWidth = 5; g.strokeStyle = '#fff8ecdd'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
   const goal = GOALS[P.goal]?.[3]; for (const [k, p] of Object.entries(PLACES)) { const [x, y] = q(p.x, p.z), on = P.seen?.has(k), gl = goal === k; if (!on && !gl) continue; g.fillStyle = gl ? '#d9503f' : '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); if (p.roost) { g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); } else g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label(p.name, clamp(x, 90, W - 90), y - 15, gl ? '#a8352a' : '#3a2440'); }

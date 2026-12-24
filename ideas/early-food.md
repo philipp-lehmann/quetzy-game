@@ -2,7 +2,7 @@
 
 Food at the start should take a little finding out. Shells hide among stones and have to be cracked, and as you grow you leave them behind for bigger prey.
 
-**Status:** first slice built on the branch `idea/early-food` (2026-12-24, `src/54-shells.js`), waiting for Philipp to try it. Open: dropping a shell from the air. Small carcasses come with [Scavenge cadavers](scavenge-cadavers.md). Asked for by Philipp on 24 December 2026.
+**Status:** first slice is in the game (2026-12-24, `src/54-shells.js`). Open: dropping a shell from the air. Small carcasses come with [Scavenge cadavers](scavenge-cadavers.md). Asked for by Philipp on 24 December 2026.
 
 **Decided while building, 2026-12-24:**
 - The first mussel takes three hits on hard ground, the second two, every later one a single hit. You know a kind after three.
