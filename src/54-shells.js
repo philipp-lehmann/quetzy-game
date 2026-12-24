@@ -1,7 +1,8 @@
 /* ───────── Shells and stones ─────────
    Snails and mussels hide among stones of the same size. A snail goes down whole. A mussel is shut: strike to pick it up,
-   strike again to throw it down, and only hard ground cracks it. How often you managed is kept in P.flags.snail and P.flags.mussel. */
+   strike again to throw it down, and only hard ground cracks it. In the air the same strike lets it fall: a ring shows where it will land. How often you managed is kept in P.flags.snail and P.flags.mussel. */
 const SHELL = { learn: 3, near: 5, stones: 10, seek: 1.5, spacing: 30 }; // learn: after this many you know the kind and one throw is enough. near: metres at which you can name it
+const DROP = { high: 6, help: 2, mark: 90, stay: 60 }; // a fall of this many metres opens it at once. help: metres by which it may miss a flat stone. mark: height up to which the ring shows. stay: seconds the ring marks an opened one
 const veteran = () => P.grow > .4 || P.gen > 1; // the grown and the well brought up need no lessons
 const knows = kind => veteran() || (P.flags[kind] || 0) >= SHELL.learn;
 Object.assign(small, {
@@ -56,17 +57,33 @@ function shellStruck(c) {
 }
 /* strike with a shell in the beak: head up, then down with it */
 function throwShell() { const s = P.shell; if (s.slam || s.fly) return; s.slam = .44; P.busy = max(P.busy, .7); }
-function letGo() { const s = P.shell; if (!s) return; P.shell = null; const c = s.c; if (c.gone) return; c.caught = 0; if (P.mode === 'air') { c.gone = 1; return; } const f = fwd(P.yaw, V3()); c.pos.set(P.pos.x + f.x * 1.2 * kOf(), 0, P.pos.z + f.z * 1.2 * kOf()); c.pos.y = heightAt(c.pos.x, c.pos.z); }
+function letGo() { const s = P.shell; if (!s) return; P.shell = null; const c = s.c; if (c.gone) return; if (P.mode === 'air') { P.shell = s; dropShell(); return; } c.caught = 0; const f = fwd(P.yaw, V3()); c.pos.set(P.pos.x + f.x * 1.2 * kOf(), 0, P.pos.z + f.z * 1.2 * kOf()); c.pos.y = heightAt(c.pos.x, c.pos.z); }
 function landShell(c, at) {
   c.pos.copy(at.p); c.caught = 0; const hard = at.hard; if (!hard) { snd.thud(.12); dust.puff(at.p.x, at.p.y, at.p.z, 4, { spread: .15, v: .7, size: .3 }); P.flags.soft = (P.flags.soft || 0) + 1; if (!knows('mussel')) popup(P.flags.soft === 2 ? 'Soft ground. Try a flat stone by the bank' : 'It just lies there'); return; }
-  snd.clack(1.25); rumble(.1, .3, 70); P.din = .7; c.hits = (c.hits || 0) + 1; const need = knows('mussel') ? 1 : max(1, SHELL.learn - (P.flags.mussel || 0));
+  snd.clack(1.25); rumble(.1, .3, 70); P.din = .7; c.hits = (c.hits || 0) + 1; const need = at.fall > DROP.high || knows('mussel') ? 1 : max(1, SHELL.learn - (P.flags.mussel || 0));
   if (c.hits < need) { dust.puff(at.p.x, at.p.y + .05, at.p.z, 3, { spread: .1, v: 1, size: .2 }); popup('A crack in the shell. Again'); return; }
-  c.open = 1; c.m.geometry = small.open; P.flags.mussel = (P.flags.mussel || 0) + 1; dust.puff(at.p.x, at.p.y + .05, at.p.z, 7, { spread: .15, v: 1.6, up: 1.2, size: .22 }); find('e-crack'); note('probe'); if (P.flags.mussel <= SHELL.learn) popup('It is open. Strike to eat');
+  c.open = 1; c.m.geometry = small.open; P.flags.mussel = (P.flags.mussel || 0) + 1; dust.puff(at.p.x, at.p.y + .05, at.p.z, 7, { spread: .15, v: 1.6, up: 1.2, size: .22 }); find('e-crack'); note('probe'); if (at.fall > DROP.high) { find('e-drop'); popup('It cracked open. Land and eat'); } else if (P.flags.mussel <= SHELL.learn) popup('It is open. Strike to eat');
+}
+/* from the air: it keeps your speed and falls */
+const falling = []; let marked = null;
+const dropMark = new THREE.Mesh(new THREE.RingGeometry(.72, 1, 36).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false })); dropMark.renderOrder = 4; dropMark.visible = false; scene.add(dropMark);
+function dropShell() { const s = P.shell; P.shell = null; if (s.c.gone) return; P.flags.dropped = 1; const p = s.c.m.position.clone(); falling.push({ c: s.c, p, v: P.vel.clone(), y0: p.y }); snd.whoosh(.25); }
+/* where it comes down: ground, flat stone or water */
+function landing(p, v) { const q = p.clone(), w = v.clone(); for (let i = 0; i < 160; i++) { w.y -= 9.8 * .05; q.addScaledVector(w, .05); if (q.y <= max(heightAt(q.x, q.z), 0)) break; } return touchdown(q); }
+function touchdown(q) { const h = heightAt(q.x, q.z), b = h > -.1 && slabNear(q.x, q.z, DROP.help); if (b) { const d = hypot(q.x - b.x, q.z - b.z), m = min(1, b.r * .45 / max(d, .01)); q.x = b.x + (q.x - b.x) * m; q.z = b.z + (q.z - b.z) * m; } q.y = heightAt(q.x, q.z) + (b ? .14 : 0); return { p: q, hard: !!b || bareRock(q.x, q.z), wet: !b && h < -.02 }; }
+function stepFalling(dt) {
+  for (let i = falling.length - 1; i >= 0; i--) {
+    const f = falling[i], c = f.c; if (c.gone) { falling.splice(i, 1); continue; } f.v.y -= 9.8 * dt; f.p.addScaledVector(f.v, dt); c.m.position.copy(f.p); c.m.rotation.x += 9 * dt; c.pos.copy(P.pos); if (f.p.y > max(heightAt(f.p.x, f.p.z), 0)) continue; falling.splice(i, 1); const at = touchdown(f.p); at.fall = f.y0 - at.p.y;
+    if (at.wet) { c.pos.copy(at.p); c.caught = 0; dust.puff(at.p.x, .05, at.p.z, 8, { water: 1, spread: .2, v: 1.2, up: 2, size: .35 }); snd.splash(.25); popup(at.p.y < -.5 ? 'It sank' : 'It fell in the water'); if (at.p.y < -.5) c.gone = 1; continue; }
+    landShell(c, at); if (c.open) marked = { c, t: DROP.stay };
+  }
+  let at = null, hard = false; if (P.shell && P.mode === 'air' && P.agl < DROP.mark && P.agl > 2) { const l = landing(P.shell.c.m.position, P.vel); if (!l.wet) { at = l.p; hard = l.hard; } } else if (marked) { marked.t -= dt; if (marked.t < 0 || marked.c.gone || marked.c.caught) marked = null; else if (marked.c.pos.distanceTo(P.pos) > 5) { at = marked.c.pos; hard = true; } }
+  dropMark.visible = !!at; if (at) { const [gx, gz] = gradAt(at.x, at.z, 2); dropMark.position.set(at.x, at.y + .1, at.z); dropMark.quaternion.setFromUnitVectors(T0.set(0, 1, 0), T1.set(-gx, 1, -gz).normalize()); dropMark.scale.setScalar(max(1, camera.position.distanceTo(at) * .03)); dropMark.material.color.set(hard ? '#ffd24a' : '#ffffff'); dropMark.material.opacity = hard ? .95 : .4; }
 }
 function stepShells(dt) {
   drawSlabs(dt); P.din = max(0, (P.din || 0) - dt); if (P.din > 0) P.noise = max(P.noise || 0, 1.3); // the crack carries
-  const s = P.shell; if (!s) return; const c = s.c; if (s.fly) { s.fly.t += dt; const u = min(1, s.fly.t / .2); c.m.position.lerpVectors(s.fly.from, s.fly.p, u * u); c.m.rotation.x += 14 * dt; if (u >= 1) { P.shell = null; landShell(c, s.fly); } return; }
-  if (P.mode !== 'ground' || mode !== 'play' || P.hp <= 0 || dance || P.hold || P.hurtT > .9) { letGo(); return; }
+  stepFalling(dt); const s = P.shell; if (!s) return; const c = s.c; if (s.fly) { s.fly.t += dt; const u = min(1, s.fly.t / .2); c.m.position.lerpVectors(s.fly.from, s.fly.p, u * u); c.m.rotation.x += 14 * dt; if (u >= 1) { P.shell = null; landShell(c, s.fly); } return; }
+  if (P.mode === 'air' && (s.slam || P.tumble) || s.c.gone || mode !== 'play' || P.hp <= 0 || dance || P.hold || P.hurtT > .9) { letGo(); return; }
   s.t += dt; me.tipWorld(T0); c.m.position.copy(T0); c.m.rotation.set(.3, P.yaw + 1.4, 0); c.pos.copy(P.pos);
   if (s.slam && (s.slam -= dt) < .16) { const k = kOf(), f = fwd(P.yaw, V3()), x = P.pos.x + f.x * (2.4 * k + .5), z = P.pos.z + f.z * (2.4 * k + .5), b = slabNear(x, z, .9 + k), p = V3(x, 0, z); if (b) { const d = hypot(x - b.x, z - b.z), m = min(1, b.r * .45 / max(d, .01)); p.x = b.x + (x - b.x) * m; p.z = b.z + (z - b.z) * m; } p.y = heightAt(p.x, p.z) + (b ? .14 : 0); s.slam = 0; s.fly = { t: 0, from: c.m.position.clone(), p, hard: !!b || bareRock(p.x, p.z) }; snd.whoosh(.35); }
 }

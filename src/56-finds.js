@@ -67,6 +67,7 @@ const FINDS = {
   ],
   Events: [
     ['e-catch', 'First catch', 'Catch any animal.', flier({ stoop: 1 })],
+    ['e-drop', 'From up high', 'Drop a mussel from the air onto rock or a flat stone.', () => [Object.assign(new THREE.Mesh(small.mussel, skinMat), {})]],
     ['e-crack', 'Cracked it', 'Get a mussel open.', () => [Object.assign(new THREE.Mesh(small.open, skinMat), {})]],
     ['e-flight', 'First flight', 'Launch and climb above the trees.', flier({ air: 1, fph: .4, famp: .3 }, { tilt: [-.25, -.35, -.62] })],
     ['e-warm', 'Warm air', 'Climb to 250 m.', sketch(g => { g.fillStyle = '#f8f1e3'; cloudPath(g); g.strokeStyle = '#f0b03f'; g.lineWidth = 13; g.lineCap = g.lineJoin = 'round'; for (const [x, y] of [[176, 262], [232, 292], [288, 262]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, 204); g.moveTo(x - 17, 222); g.lineTo(x, 203); g.lineTo(x + 17, 222); g.stroke(); } })],

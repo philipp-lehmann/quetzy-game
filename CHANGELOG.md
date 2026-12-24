@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, mussels from the air
+
+- **Take a mussel up with you:** launching no longer makes you drop it.
+- **Let it fall:** strike in the air. A ring shows where it will land, golden over rock and flat stones. From more than six metres it cracks at once.
+- **Finding it again:** the ring stays on an opened mussel for a minute. Over deep water it is lost.
+- **A new accomplishment:** From up high.
+- **A guess:** gulls and crows do this. Nobody knows of a pterosaur that did.
+- **Numbers to tune:** `DROP` in `src/54-shells.js`.
+
 ## 2026-12-24, ferns and bushes
 
 - **Tall fern:** upright and dark, in the shade of the woods.

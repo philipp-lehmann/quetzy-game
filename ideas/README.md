@@ -8,7 +8,6 @@ The checklist in the main README is written from this table by `node build.mjs`.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
-| [Harder early food](early-food.md) | Part done: shells and stones in, dropping from the air open | Cracking shells is known from birds, a guess here | The start must stay kind |
 | [Large sauropods fight back](angry-sauropods.md) | Part done: warning and stamp on branch idea/angry-sauropods, the tail open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
 | [A better T. rex](better-t-rex.md) | Open, with the smaller tyrannosaur | Supported | It was slower than the one in the game |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
@@ -25,6 +24,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
 | [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
+| [Harder early food](early-food.md) | Done 2026-12-24 | Cracking shells is known from birds, a guess here | The start must stay kind |
 | [More plants: ferns and bushes](more-plants.md) | Done 2026-12-24 | Ferns supported, bushes here a guess | Must not cost frame rate or hide small prey |
 | [Pachycephalosaurs](pachycephalosaurs.md) | Done 2026-12-24 | Plausible, not known from this valley | A charge you can dodge, not a second Torosaurus |
 | [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |
