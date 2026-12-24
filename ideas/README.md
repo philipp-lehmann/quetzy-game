@@ -16,7 +16,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Better animal models](better-models.md) | Open: Quetzalcoatlus now, the other animals later, between larger builds | Supported, wing shape debated | Close-up detail must not cost frame rate |
 | [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
 | [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females in, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
-| [Swimming in deeper water](deep-water-swimming.md) | Open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
+| [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Small streams](small-streams.md) | Part done: three side streams in, swelling and drying out open | Supported | Water only works at height zero so far |
 | [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |

@@ -180,12 +180,17 @@ function selectNodes() {
 }
 
 /* Water: one plane, in a grid because the depth of a single huge square is too coarse for shallow streams; how deep it is comes from the height map, reflections from the sky function and a short march over the hills. */
+const WAKE = { uWk: { value: new THREE.Vector4() }, uWs: { value: V3() } }; // a swimmer: place and heading; how much it swims, speed, size
 const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rotateX(-PI / 2), patch(new THREE.MeshLambertMaterial({ transparent: true }), 'water', {}, {
+  '#include <common>': '#include <common>\nuniform vec4 uWk;uniform vec3 uWs;',
   '#include <map_fragment>': /* glsl */`
   vec2 uvw=vQ.xz/QW+.5; float dep=max(abs(uvw.x-.5),abs(uvw.y-.5))>.499?1.5:-(texture2D(uNm,uvw).a-.5)*12.; if(dep<-.12)discard;
   float gd=length(vQ-cameraPosition); vec2 fl=vec2(uTime*.011,uTime*.007);
   vec2 rp=(texture2D(uN,vQ.xz*.06+fl).ba-.5)+(texture2D(uN,vQ.xz*.15-fl*1.7).ba-.5)*.8+(texture2D(uN,vQ.xz*.013+fl*.4).ba-.5)*1.1;
   rp+=(texture2D(uN,vQ.xz*.9+fract(uTime*vec2(3.1,2.3))).ba-.5)*uWet*.9;
+  float wk=0.; if(uWs.x>.01){vec2 r=vQ.xz-uWk.xy; float z=uWs.z, L=length(r); if(L<40.*z+6.){float a=-dot(r,uWk.zw), b=abs(r.x*uWk.w-r.y*uWk.z), sp=smoothstep(.2,1.8,uWs.y), wd=z*(.14+.05*max(a,0.)/z), q=(b-z*.45-a*.34)/wd;
+    float arm=exp(-q*q)*step(0.,a+z*.6)*exp(-max(a,0.)/(9.*z))*sp, ring=sin(L/z*4.5-uTime*4.)*exp(-L/(2.2*z))*(1.-.6*sp); vec2 od=r/max(L,.01); rp+=uWs.x*(od*ring*.5+vec2(uWk.w,-uWk.z)*sign(r.x*uWk.w-r.y*uWk.z)*-q*arm*.9);
+    wk=uWs.x*(arm+exp(-b*b/(z*z*.16))*smoothstep(0.,1.5*z,a)*exp(-max(a,0.)/(4.*z))*.7*sp)*smoothstep(.36,.62,texture2D(uN,vQ.xz*.3/sqrt(z)+fl).g);}}
   vec3 wN=normalize(vec3(rp*(.2+.03*length(uWind))/(1.+gd*.012),1.).xzy); vec3 wF=normalize(vec3(wN.x*.35,1.,wN.z*.35)); vec3 wV=normalize(cameraPosition-vQ);
   float fr=.02+.98*pow(1.-max(dot(wN,wV),0.),5.); float dp=max(dep,0.); float al=1.-exp(-dp*1.25);
   diffuseColor.rgb=mix(${cl('#6f8d68')},${cl('#1c4f50')},1.-exp(-dp*.95));`,
@@ -194,11 +199,11 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
   vec3 wR=reflect(-wV,wN); wR.y=abs(wR.y)+.005; vec3 rf=qSky(wR); float t=14.; vec3 wM=reflect(-wV,wF); wM.y=max(abs(wM.y),.004); float hz=0.; vec3 hq=vec3(0.);
   for(int i=0;i<10;i++){vec3 p=vQ+wM*t; vec2 u=p.xz/QW+.5; float f=texture2D(uB,u).r; float h=texture2D(uHs,u).r+f*17.; float cv=smoothstep(-.5-t*.012,.5+t*.012,h-p.y)*step(0.,min(min(u.x,u.y),1.-max(u.x,u.y))); if(cv>hz){vec3 hc=mix(mix(${glC('#6f7436')},${glC('#a5736c')},texture2D(uB,u).a),${glC('#2f3f1f')},smoothstep(.1,.4,f));hq=qFog(hc*(uAmb*.8+uSunC*.28),p);hz=cv;if(cv>.98)break;} t*=1.62;} rf=mix(rf,hq,hz);
   float vis=qSun(vQ); vec3 gl=uSunC*vis*(pow(max(dot(wR,uSun),0.),260.)*2.6+pow(max(dot(wR,uSun),0.),40.)*.12);
-  float fo=smoothstep(.13,.0,abs(dep-.05-.04*sin(uTime*.9+vQ.x*.2+vQ.z*.13)))*smoothstep(.45,.6,texture2D(uN,vQ.xz*.22+fl).g);
+  float fo=smoothstep(.13,.0,abs(dep-.05-.04*sin(uTime*.9+vQ.x*.2+vQ.z*.13)))*smoothstep(.45,.6,texture2D(uN,vQ.xz*.22+fl).g); fo=max(fo,wk*.6);
   float a=clamp(max(al,fr)+fo*.5,0.,1.); vec3 wc=mix(outgoingLight,rf,clamp(fr/max(a,.01),0.,1.))+gl*(1.-fo)+(uAmb+uSunC*vis*.3)*fo*.4;
   outgoingLight=wc; diffuseColor.a=a*smoothstep(-.12,.02,dep);
   #include <opaque_fragment>`
-}));
+}, WAKE));
 water.receiveShadow = true; water.renderOrder = 1; scene.add(water);
 
 /* Clouds: soft puffs in clumps. Those over thermals are the tops of the rising air. */

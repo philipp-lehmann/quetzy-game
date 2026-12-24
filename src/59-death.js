@@ -21,7 +21,7 @@ function stepDeath(dt) { // before animateMe
 }
 function layDown(dt) { // after animateMe: rest on the slope or the water, never above it
   const d = P.death, m = me, k = kOf(), g = m.g; if (d.down) {
-    const h = heightAt(P.pos.x, P.pos.z), wet = h < -.3 * k, base = wet ? -.24 * k + .04 * k * sin(G.uTime.value * 1.3) : h; d.base = d.base === undefined ? wet && !d.fell ? min(P.pos.y - m.hs * k, base) : base : damp(d.base, base, 6, dt); P.pos.y = d.base + m.hs * k; m.put(P.pos, P.yaw + (d.jerk || 0), P.pitch, P.bank, k);
+    const h = heightAt(P.pos.x, P.pos.z), wet = h < -.3 * k, base = wet ? -.24 * k + .04 * k * sin(G.uTime.value * 1.3) : h; d.base = d.base === undefined ? wet && !d.fell ? min(P.pos.y - m.hs * k, base) : base : damp(d.base, base, 6, dt); if (P.fl > .3 && !d.fell) d.base = .12 * k + .04 * k * sin(G.uTime.value * 1.3) - m.hs * k; /* it already lay on the water */ P.pos.y = d.base + m.hs * k; m.put(P.pos, P.yaw + (d.jerk || 0), P.pitch, P.bank, k);
     if (!wet) { const [gx, gz] = gradAt(P.pos.x, P.pos.z, 1.6 * k); T0.set(-gx, 1, -gz).normalize(); LAYQ.setFromUnitVectors(UP, T0); LAYI.identity().slerp(LAYQ, m.dead || 0); g.quaternion.premultiply(LAYI); }
   }
   g.rotateZ(d.roll); g.updateMatrixWorld(); if (d.open) { m.spread = damp(m.spread, .8 * d.open, 14, dt); m.jawA = .8; } zoom = d.z0 * (1 + .55 * smooth(.6, 4, d.t)); camPitch = damp(camPitch, -.42, .9, dt); camYaw += dt * .07 * d.side;

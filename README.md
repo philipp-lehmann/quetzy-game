@@ -73,7 +73,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Better animal models](ideas/better-models.md): Quetzalcoatlus now, the other animals later, between larger builds
 - [ ] [Individuals](ideas/individuals.md)
 - [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females in, the mate's choice open
-- [ ] [Swimming in deeper water](ideas/deep-water-swimming.md)
+- [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
 - [ ] [Small streams](ideas/small-streams.md): part done: three side streams in, swelling and drying out open
 - [ ] [Rockier landscape](ideas/rockier-landscape.md): first bare rock on steep slopes, then ledges and gullies

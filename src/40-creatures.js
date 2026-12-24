@@ -81,15 +81,15 @@ class Quetz {
     this.g.add(this.mesh, this.wing, this.head); for (const m of [this.mesh, this.wing, this.headM, this.jaw]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; }
     this.J = Array.from({ length: 40 }, () => V3()); this.D = Array.from({ length: 24 }, () => V3()); this.tip = V3(); this.mouth = V3();
     // pose state
-    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0, dead: 0, deadW: 0, deadN: 0, limp: 0, side: 1, lame: 0, lameS: 1, droop: 0 });
+    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0, dead: 0, deadW: 0, deadN: 0, limp: 0, side: 1, lame: 0, lameS: 1, droop: 0, swim: 0, low: 0, push: 0 });
     scene.add(this.g);
   }
   gait(ph, duty, amp, lift) { ph -= floor(ph); if (ph < duty) return [(.5 - ph / duty) * amp, 0]; const t = (ph - duty) / (1 - duty), e = t * t * (3 - 2 * t); return [(e - .5) * amp, sin(t * PI) * lift]; }
   pose(dt) {
-    const J = this.J, D = this.D, A = this.air, dd = this.dead, dw = this.deadW, dn = this.deadN, lp = this.limp, Aw = max(A, this.spread, dw), Gd = 1 - A, th = this.throat * .1; this.tm += dt; const br = sin(this.tm * 1.5) * .012 * (1 - dd), sl = this.sleep;
+    const J = this.J, D = this.D, A = this.air, dd = this.dead, dw = this.deadW, dn = this.deadN, lp = this.limp, sw0 = this.swim * (1 - A) * (1 - dd), pu = this.push, pad0 = this.wph * TAU, Aw = max(A, this.spread, dw, sw0 * .85), Gd = 1 - A, th = this.throat * .1; this.tm += dt; const br = sin(this.tm * 1.5) * .012 * (1 - dd), sl = this.sleep;
     // lm: how lame. Up while the sore arm bears weight, down onto the good one
     const lm = this.lame * (1 - dd) * (1 - sl) * Gd, nod = cos((this.wph + (this.lameS > 0 ? 0 : .5) - .06) * TAU); this.roll = lm * this.lameS * (.03 + .05 * this.wamp * (.5 + .5 * nod));
-    const hs = this.hs = lerp(lerp(STAND - .85 * this.crouch, .64, sl) - .12 * this.stoop, .36, dd) + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp + lm * (nod * .09 * this.wamp - .06), tilt = lerp(lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .05, dd), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
+    const hs = this.hs = lerp(lerp(STAND - .85 * this.crouch, .64, sl) - .12 * this.stoop, .36, dd) + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp * (1 - sw0) + lm * (nod * .09 * this.wamp - .06), tilt = lerp(lerp(lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .05, dd), .1 + .22 * pu, sw0), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
     const S = J[0].set(0, cy + by * .62, bz * .62), Hp = J[1].set(0, cy - by * .62, -bz * .62);
     const duty = lerp(.68, .5, smooth(2, 6, this.spd)), T = 1.15 / (.55 + .2 * this.spd), amp = max(this.spd * T * duty, this.wamp * .5) * this.wamp;
     for (let s = -1, w = 0; w < 2; w++, s = 1) {
@@ -99,6 +99,8 @@ class Quetz {
       const hand = T3.set(s * (.6 + .18 * this.crouch), gy + fy, S.z + .16 + gz - .25 * this.crouch); T0.set(s * .06, 1, -.14 - gz * .16 - .95 * this.crouch - sl * 1.3 + gy * .7).normalize();
       const wr = J[38].copy(hand).addScaledVector(T0, LEN[2]); const el = knee(sh, wr, LEN[0], LEN[1], s * .75, .15, -1, J[39]);
       D[o].subVectors(el, sh).normalize(); D[o + 1].subVectors(wr, el).normalize(); D[o + 2].copy(T0).negate(); D[o + 3].set(s * .16, .8 - .3 * this.crouch, -.58).normalize(); D[o + 4].set(s * .1, .7, -.7).normalize(); D[o + 5].set(s * .05, .55, -.84).normalize(); if (sore && this.droop > .01) for (let i = 3; i < 6; i++) nl(D[o + i], D[o + i], T1.set(s * .42, i < 4 ? .3 : -.12, -.85).normalize(), this.droop * sore * .8);
+      // swimming: wings half folded on the water, hands stroking in turn, both down for a push
+      if (sw0) for (let i = 0; i < 6; i++) { const st = sin(pad0 + (w ? PI : 0)) * this.wamp * (1 - pu), e = [-.02, -.1, -.2, .1, .06, .02][i] - (i < 3 ? .1 * max(0, st) + .55 * pu : -.1 * pu), a = [-.55, .7, .15, -1.2, -1.4, -1.5][i] + (i < 3 ? [.1, .16, .2][i] * st : 0); nl(D[o + i], D[o + i], T0.set(s * cos(e) * cos(a), sin(e), cos(e) * sin(a)), sw0); }
       // air: spread, with the outer wing lagging through the stroke
       const f = this.famp, ph = this.fph, up = max(0, cos(ph)) * f, tk = this.tuck, bk = this.brake, asy = s * this.bank;
       let x = sh.x, y = sh.y, z = sh.z;
@@ -112,14 +114,15 @@ class Quetz {
       // leg
       const L = J[E + 7].set(s * .17, Hp.y - .04, Hp.z); [gz, gy] = this.gait(this.wph + q, duty, amp, .3); const hy = this.feet ? this.feet[w * 2 + 1] : 0;
       const an = J[38].set(s * .26, gy + hy + .15 + gy * .3, Hp.z + .06 + gz), kn = knee(L, an, .76, 1.12, s * .3, .2, 1, J[39]);
-      nl(T1, D[20].subVectors(kn, L).normalize(), T0.set(s * .45, -.12 - bk * .5 - dd * .12, -.88).normalize(), max(A, dd)); const K = J[20 + w * 3].copy(L).addScaledVector(T1, .76); nl(T1, D[21].subVectors(an, kn).normalize(), T0.set(s * .16, -.02 - bk * .5 - dd * .03, -1).normalize(), max(A, dd)); const Ak = J[21 + w * 3].copy(K).addScaledVector(T1, 1.12); nl(T1, D[22].set(s * .08, -.32 - gy * 2, 1).normalize(), T0.set(s * .05, -.12 + dd * .1, -1).normalize(), max(A, dd)); J[22 + w * 3].copy(Ak).addScaledVector(T1, .4);
+      D[20].subVectors(kn, L).normalize(); D[21].subVectors(an, kn).normalize(); D[22].set(s * .08, -.32 - gy * 2, 1).normalize(); if (sw0) { const kick = sin(pad0 + (w ? 0 : PI)) * this.wamp * (1 - pu); nl(D[20], D[20], T0.set(s * .35, -.4 - .25 * kick - .5 * pu, -.7).normalize(), sw0); nl(D[21], D[21], T0.set(s * .1, -.45 + .4 * kick - .6 * pu, -.9).normalize(), sw0); nl(D[22], D[22], T0.set(s * .06, -.5 + .3 * kick, -.8).normalize(), sw0); }
+      nl(T1, D[20], T0.set(s * .45, -.12 - bk * .5 - dd * .12, -.88).normalize(), max(A, dd)); const K = J[20 + w * 3].copy(L).addScaledVector(T1, .76); nl(T1, D[21], T0.set(s * .16, -.02 - bk * .5 - dd * .03, -1).normalize(), max(A, dd)); const Ak = J[21 + w * 3].copy(K).addScaledVector(T1, 1.12); nl(T1, D[22], T0.set(s * .05, -.12 + dd * .1, -1).normalize(), max(A, dd)); J[22 + w * 3].copy(Ak).addScaledVector(T1, .4);
     }
     // neck and head
     const nb = J[26].set(0, S.y + .1 * Gd + by * .16, S.z + bz * .16); let np = nb; const hy = this.hy, bob = sin(this.wph * TAU * 2 + .6) * 3 * this.wamp;
     const R = this.reach; let jx; if (R > .01) { const g = J[37].copy(this.goal); jx = knee(nb, g, NECK * 6 * .98, HEADL, 0, 1, .15, J[36]); D[12].subVectors(jx, nb).normalize(); D[13].subVectors(g, jx).normalize(); }
     for (let i = 0; i <= 6; i++) {
       const hd = i === 6, air = hd ? -3 : NA[i], gr = hd ? -13 : NG[i], st = hd ? -24 : NS[i], zz = hd ? -34 : NZ[i];
-      let e = lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7) + (hd ? -4 : 7) * lm * nod * this.wamp, st, this.stoop), zz, sl), air, A) * DEG + this.hp * (hd ? .5 : .12) + lp * .4, yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); if (dn) { e = lerp(e, [2, -8, -14, -13, -8, -3, -1][i] * DEG, dn); yw = lerp(yw, this.side * [.1, .25, .45, .6, .7, .75, .95][i], dn); } T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
+      let e = lerp(lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7) + (hd ? -4 : 7) * lm * nod * this.wamp, st, this.stoop), zz, sl), sw0 ? lerp([48, 60, 60, 50, 34, 18, -8][i], [10, 7, 3, 0, -2, -3, 1][i], this.low) : 0, sw0), air, A) * DEG + this.hp * (hd ? .5 : .12) + lp * .4, yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); if (dn) { e = lerp(e, [2, -8, -14, -13, -8, -3, -1][i] * DEG, dn); yw = lerp(yw, this.side * [.1, .25, .45, .6, .7, .75, .95][i], dn); } T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
       if (R > .01) { const src = hd ? D[13] : D[12]; if (!hd) { T2.copy(src); T2.y += (i - 2.5) * -.16; T2.normalize(); } else T2.copy(src); nl(T0, T0, T2, R); }
       if (hd) { D[14].copy(T0); break; } np = J[27 + i].copy(np).addScaledVector(T0, NECK);
     }
@@ -148,7 +151,7 @@ class Quetz {
     this.wg.attributes.position.needsUpdate = this.wg.attributes.normal.needsUpdate = true;
   }
   // body centre position, heading, pitch up, bank right
-  put(p, yaw, pitch, bank, k) { this.k = k; this.g.scale.setScalar(k); const A = this.air; this.g.rotation.set(-pitch * A, yaw, bank * A + (this.roll || 0)); this.g.position.set(p.x, p.y - this.hs * k * (1 - A), p.z); }
+  put(p, yaw, pitch, bank, k) { this.k = k; this.g.scale.setScalar(k); const A = this.air; this.g.rotation.set(-pitch * A, yaw, bank * A + (this.roll || 0) + this.swim * (1 - A) * .05 * sin(this.tm * 1.1)); this.g.position.set(p.x, p.y - this.hs * k * (1 - A), p.z); }
   tipWorld(o) { return o.copy(this.tip).applyMatrix4(this.g.matrixWorld); }
   dispose() { scene.remove(this.g); this.f.geo.dispose(); this.wg.dispose(); this.headM.geometry.dispose(); this.jaw.geometry.dispose(); }
 }
