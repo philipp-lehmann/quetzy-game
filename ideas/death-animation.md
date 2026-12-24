@@ -2,9 +2,9 @@
 
 Dying should look like something that happened to this animal, not like a model tipping over.
 
-**Status:** open. Asked for by Philipp on 24 December 2026.
+**Status:** done on 24 December 2026, in `src/59-death.js`. All kinds are in. Asked for by Philipp on 24 December 2026.
 
-## How it works today
+## How it was before
 
 - `die()` in `src/60-main.js` plays a cry, and `tick` rolls the body to one side while the end panel waits 2.6 seconds. Every death looks the same, on the ground and in the air.
 - `P.cause` already holds the reason as text, such as "You starved" or "A Torosaurus gored you".
@@ -19,7 +19,7 @@ Dying should look like something that happened to this animal, not like a model 
 - **In the air:** the wings go slack and it falls, then lies where it lands. Over water it ends floating, wings spread.
 - **Starved, thirsty or exhausted:** slower. It sinks down as if to sleep and the head drops.
 - **Caught by a crocodilian or tyrannosaur:** a short struggle, then the camera pulls away. No blood.
-- **The camera** drifts slowly up and back, the sound fades, and then the end panel opens.
+- **The camera** drifts slowly up and back, and then the end panel opens.
 
 ## Rules for building it
 
@@ -32,4 +32,4 @@ Dying should look like something that happened to this animal, not like a model 
 ## Technical note
 
 - Choose the version from a short key set together with `P.cause`, not by reading the text.
-- `fly` still runs while `mode` is `dying`, but `walk` does not.
+- `P.how` is that key: 'caught', 'weak' or empty. A new predator passes 'caught' as the third argument of `hurt`.

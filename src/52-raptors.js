@@ -27,7 +27,7 @@ function stepRaptors(dt) {
     else if (r.mode === 'rush') {
       if (r.wind > 0) { r.wind -= dt; r.gape = 1; r.v = damp(r.v, 0, 8, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 7 * dt; r.np = damp(r.np, .25, 10, dt); }
       else { r.np = damp(r.np, -.1, 6, dt); r.gape = d < 5 ? .9 : .2; r.walk(dt, P.pos.x, P.pos.z, 8.4, 4.5); if (Math.random() < dt * 9) dust.puff(p.x, p.y + .05, p.z, 1, { size: .4, spread: .2 }); }
-      if (d < 1.1 + .85 * kOf() && r.wind <= 0) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; if (r.bites > 2) r.hp = 1; }
+      if (d < 1.1 + .85 * kOf() && r.wind <= 0) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; if (r.bites > 2) r.hp = 1; }
       else if ((r.left -= dt) < 0 || !ground || !level || wade) { r.mode = 'shadow'; r.cool = 8; }
     } else { // shadow: keep behind you, freeze when looked at, wait for an opening
       r.stare = seen && d < 28 ? r.stare + dt : max(0, r.stare - dt * 2); r.open = cover < .25 || !ground || wade ? r.open + dt : 0;

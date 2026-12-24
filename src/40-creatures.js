@@ -81,13 +81,13 @@ class Quetz {
     this.g.add(this.mesh, this.wing, this.head); for (const m of [this.mesh, this.wing, this.headM, this.jaw]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; }
     this.J = Array.from({ length: 40 }, () => V3()); this.D = Array.from({ length: 24 }, () => V3()); this.tip = V3(); this.mouth = V3();
     // pose state
-    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0 });
+    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0, dead: 0, deadW: 0, deadN: 0, limp: 0, side: 1 });
     scene.add(this.g);
   }
   gait(ph, duty, amp, lift) { ph -= floor(ph); if (ph < duty) return [(.5 - ph / duty) * amp, 0]; const t = (ph - duty) / (1 - duty), e = t * t * (3 - 2 * t); return [(e - .5) * amp, sin(t * PI) * lift]; }
   pose(dt) {
-    const J = this.J, D = this.D, A = this.air, Aw = max(A, this.spread), Gd = 1 - A, th = this.throat * .1; this.tm += dt; const br = sin(this.tm * 1.5) * .012, sl = this.sleep;
-    const hs = this.hs = lerp(STAND - .85 * this.crouch, .64, sl) - .12 * this.stoop + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp, tilt = lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
+    const J = this.J, D = this.D, A = this.air, dd = this.dead, dw = this.deadW, dn = this.deadN, lp = this.limp, Aw = max(A, this.spread, dw), Gd = 1 - A, th = this.throat * .1; this.tm += dt; const br = sin(this.tm * 1.5) * .012 * (1 - dd), sl = this.sleep;
+    const hs = this.hs = lerp(lerp(STAND - .85 * this.crouch, .64, sl) - .12 * this.stoop, .36, dd) + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp, tilt = lerp(lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .05, dd), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
     const S = J[0].set(0, cy + by * .62, bz * .62), Hp = J[1].set(0, cy - by * .62, -bz * .62);
     const duty = lerp(.68, .5, smooth(2, 6, this.spd)), T = 1.15 / (.55 + .2 * this.spd), amp = max(this.spd * T * duty, this.wamp * .5) * this.wamp;
     for (let s = -1, w = 0; w < 2; w++, s = 1) {
@@ -101,21 +101,23 @@ class Quetz {
       const f = this.famp, ph = this.fph, up = max(0, cos(ph)) * f, tk = this.tuck, bk = this.brake, asy = s * this.bank;
       let x = sh.x, y = sh.y, z = sh.z;
       for (let i = 0; i < 6; i++) {
-        const el2 = [.2, .12, .05, .0, -.02, -.04][i] + this.load * [.0, .015, .03, .07, .13, .2][i] * .8 + bk * .16 + f * [.5, .66, .74, .78, .78, .78][i] * sin(ph - [0, .22, .45, .75, .95, 1.15][i]) + asy * .05 * i - tk * .06;
-        const sw = lerp([-.15, .42, .2, -.28, -.5, -.72][i], [-.75, .98, .12, -1.22, -1.38, -1.5][i], tk) + up * [-.12, .34, -.1, -.5, -.6, -.65][i] - asy * .05 + bk * [.0, .12, .12, .1, .1, .1][i];
+        let el2 = [.2, .12, .05, .0, -.02, -.04][i] + this.load * [.0, .015, .03, .07, .13, .2][i] * .8 + bk * .16 + f * [.5, .66, .74, .78, .78, .78][i] * sin(ph - [0, .22, .45, .75, .95, 1.15][i]) + asy * .05 * i - tk * .06;
+        let sw = lerp([-.15, .42, .2, -.28, -.5, -.72][i], [-.75, .98, .12, -1.22, -1.38, -1.5][i], tk) + up * [-.12, .34, -.1, -.5, -.6, -.65][i] - asy * .05 + bk * [.0, .12, .12, .1, .1, .1][i];
+        if (lp) { el2 += lp * [.25, .4, .6, .85, 1, 1.05][i]; sw -= lp * [.1, .1, .15, .2, .2, .2][i]; }
+        if (dw) { el2 = lerp(el2, [-.34, -.2, -.03, -.01, 0, 0][i], dw); sw = lerp(sw, (s * this.side > 0 ? [-.35, .5, .15, -.55, -.8, -1] : [-.75, .85, -.2, -1.25, -1.4, -1.5])[i], dw); }
         T0.set(s * cos(el2) * cos(sw), sin(el2), cos(el2) * sin(sw)); nl(T1, D[o + i], T0, Aw); x += T1.x * LEN[i]; y += T1.y * LEN[i]; z += T1.z * LEN[i]; J[E + 1 + i].set(x, y, z);
       }
       // leg
       const L = J[E + 7].set(s * .17, Hp.y - .04, Hp.z); [gz, gy] = this.gait(this.wph + q, duty, amp, .3); const hy = this.feet ? this.feet[w * 2 + 1] : 0;
       const an = J[38].set(s * .26, gy + hy + .15 + gy * .3, Hp.z + .06 + gz), kn = knee(L, an, .76, 1.12, s * .3, .2, 1, J[39]);
-      nl(T1, D[20].subVectors(kn, L).normalize(), T0.set(s * .45, -.12 - bk * .5, -.88).normalize(), A); const K = J[20 + w * 3].copy(L).addScaledVector(T1, .76); nl(T1, D[21].subVectors(an, kn).normalize(), T0.set(s * .16, -.02 - bk * .5, -1).normalize(), A); const Ak = J[21 + w * 3].copy(K).addScaledVector(T1, 1.12); nl(T1, D[22].set(s * .08, -.32 - gy * 2, 1).normalize(), T0.set(s * .05, -.12, -1).normalize(), A); J[22 + w * 3].copy(Ak).addScaledVector(T1, .4);
+      nl(T1, D[20].subVectors(kn, L).normalize(), T0.set(s * .45, -.12 - bk * .5 - dd * .12, -.88).normalize(), max(A, dd)); const K = J[20 + w * 3].copy(L).addScaledVector(T1, .76); nl(T1, D[21].subVectors(an, kn).normalize(), T0.set(s * .16, -.02 - bk * .5 - dd * .03, -1).normalize(), max(A, dd)); const Ak = J[21 + w * 3].copy(K).addScaledVector(T1, 1.12); nl(T1, D[22].set(s * .08, -.32 - gy * 2, 1).normalize(), T0.set(s * .05, -.12 + dd * .1, -1).normalize(), max(A, dd)); J[22 + w * 3].copy(Ak).addScaledVector(T1, .4);
     }
     // neck and head
     const nb = J[26].set(0, S.y + .1 * Gd + by * .16, S.z + bz * .16); let np = nb; const hy = this.hy, bob = sin(this.wph * TAU * 2 + .6) * 3 * this.wamp;
     const R = this.reach; let jx; if (R > .01) { const g = J[37].copy(this.goal); jx = knee(nb, g, NECK * 6 * .98, HEADL, 0, 1, .15, J[36]); D[12].subVectors(jx, nb).normalize(); D[13].subVectors(g, jx).normalize(); }
     for (let i = 0; i <= 6; i++) {
       const hd = i === 6, air = hd ? -3 : NA[i], gr = hd ? -13 : NG[i], st = hd ? -24 : NS[i], zz = hd ? -34 : NZ[i];
-      let e = lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7), st, this.stoop), zz, sl), air, A) * DEG + this.hp * (hd ? .5 : .12), yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
+      let e = lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7), st, this.stoop), zz, sl), air, A) * DEG + this.hp * (hd ? .5 : .12) + lp * .4, yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); if (dn) { e = lerp(e, [2, -8, -14, -13, -8, -3, -1][i] * DEG, dn); yw = lerp(yw, this.side * [.1, .25, .45, .6, .7, .75, .95][i], dn); } T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
       if (R > .01) { const src = hd ? D[13] : D[12]; if (!hd) { T2.copy(src); T2.y += (i - 2.5) * -.16; T2.normalize(); } else T2.copy(src); nl(T0, T0, T2, R); }
       if (hd) { D[14].copy(T0); break; } np = J[27 + i].copy(np).addScaledVector(T0, NECK);
     }
@@ -136,7 +138,7 @@ class Quetz {
         const cc = sin(PI * Math.pow(u, .8)) * .78 * (.4 + .6 * sp), ax = lerp(ank.x, tip.x, u), ay = lerp(ank.y, tip.y, u), az = lerp(ank.z, tip.z, u) + cc; const gx = lx - s * (.04 + .08 * u), gy = ly - lerp(.2, .1, u), gz = lz - lerp(.34, -.1, smooth(.2, .7, u)); const g0 = 1 - smooth(0, .13, u);
         const tx = lerp(lerp(gx, hip.x, g0 * .9), ax, A), ty = lerp(lerp(gy, hip.y, g0 * .8), ay, A), tz = lerp(lerp(gz, hip.z, g0 * .8), az, A), ch = abs(tz - lz) + .2;
         const root = A * (1 - smooth(0, .34, u)), tight = lerp(1, smooth(0, .2, u), A); // spread, the inner edge follows flank, thigh and shin instead of cutting straight to the ankle
-        for (let j = 0; j < WC; j++) { const r = j / (WC - 1), q = (o0 + i * WC + j) * 3, bl = A * (this.load * .06 * ch * sin(PI * Math.pow(r, .7)) + sin(this.tm * 17 + u * 14 + r * 3) * .018 * r * r * (1 + this.brake * 3)); P[q] = lerp(lx, tx, r); P[q + 1] = lerp(ly, ty, r) + bl * tight; P[q + 2] = lerp(lz, tz, r);
+        for (let j = 0; j < WC; j++) { const r = j / (WC - 1), q = (o0 + i * WC + j) * 3, bl = A * (this.load * (1 - this.dead) * .06 * ch * sin(PI * Math.pow(r, .7)) + sin(this.tm * 17 + u * 14 + r * 3) * .018 * (1 - this.dead) * r * r * (1 + this.brake * 3)); P[q] = lerp(lx, tx, r); P[q + 1] = lerp(ly, ty, r) + bl * tight; P[q + 2] = lerp(lz, tz, r);
           if (root > .001) { const f = r < .4 ? r / .4 : r < .64 ? (r - .4) / .24 : (r - .64) / .36, a = r < .4 ? sh : r < .64 ? hip : kne, b = r < .4 ? hip : r < .64 ? kne : ank; P[q] += (lerp(a.x, b.x, f) - lerp(sh.x, ank.x, r)) * root; P[q + 1] += (lerp(a.y, b.y, f) - lerp(sh.y, ank.y, r)) * root; P[q + 2] += (lerp(a.z, b.z, f) - lerp(sh.z, ank.z, r)) * root; } }
       }
       for (let i = 0; i < WS; i++) for (let j = 0; j < WC; j++) { const q = (o0 + i * WC + j) * 3, a = (o0 + min(i + 1, WS - 1) * WC + j) * 3, b = (o0 + max(i - 1, 0) * WC + j) * 3, c = (o0 + i * WC + min(j + 1, WC - 1)) * 3, d = (o0 + i * WC + max(j - 1, 0)) * 3; const x1 = P[a] - P[b], y1 = P[a + 1] - P[b + 1], z1 = P[a + 2] - P[b + 2], x2 = P[c] - P[d], y2 = P[c + 1] - P[d + 1], z2 = P[c + 2] - P[d + 2]; let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; const l = (w ? 1 : -1) / (hypot(nx, ny, nz) || 1); Q[q] = nx * l; Q[q + 1] = ny * l; Q[q + 2] = nz * l; }
