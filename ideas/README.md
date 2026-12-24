@@ -9,7 +9,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
 | [Harder early food](early-food.md) | Part done: shells and stones in, dropping from the air open | Cracking shells is known from birds, a guess here | The start must stay kind |
-| [Large sauropods fight back](angry-sauropods.md) | Open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
+| [Large sauropods fight back](angry-sauropods.md) | Part done: warning and stamp on branch idea/angry-sauropods, the tail open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
 | [A better T. rex](better-t-rex.md) | Open, with the smaller tyrannosaur | Supported | It was slower than the one in the game |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
 | [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |

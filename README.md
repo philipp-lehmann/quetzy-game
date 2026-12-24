@@ -64,7 +64,7 @@ Each idea has its own page with a science check. The order is the building order
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [Harder early food](ideas/early-food.md): part done: shells and stones in, dropping from the air open
-- [ ] [Large sauropods fight back](ideas/angry-sauropods.md)
+- [ ] [Large sauropods fight back](ideas/angry-sauropods.md): part done: warning and stamp on branch idea/angry-sauropods, the tail open
 - [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
