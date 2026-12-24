@@ -256,7 +256,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <label for="s-r">Rumble</label><input id="s-r" type="checkbox" checked>
 </div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-tree">Evolution</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
 <section class="panel" id="born" hidden><div><button class="x" data-close>Close</button><h2>Who hatches?</h2><div id="levels" role="group" aria-label="Difficulty"></div><p id="levelmsg" role="status"></p><p>Choose who to be and the life begins. Both play the same. Partners need one of each.</p><div id="bornlist"></div></div></section>
-<section class="panel" id="test" hidden><div><button class="x" data-close>Close</button><h2>Test menu</h2><p>1 × is the normal value. Animals and speeds go back to normal when you reload the page. Your condition, the day and the time stay with this life.</p><div id="testlist"></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button></div></div></section>
+<section class="panel" id="test" hidden><div><button class="x" data-close>Close</button><h2>Test menu</h2><p>1 × is the normal value. Animals and speeds go back to normal when you reload the page. Your condition, the day and the time stay with this life.</p><div id="testlist"></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button><button class="quiet" id="b-green">New green valley</button><button class="quiet" id="b-dry">New drylands</button></div></div></section>
 <section class="panel" id="finds" hidden><div><button class="x" data-close>Close</button><h2>Accomplishments <span id="findsum"></span></h2><p id="findsmsg"></p><div id="findlist"></div></div></section>
 <section class="panel" id="tree" hidden><div><button class="x" data-close>Close</button><h2>Evolution</h2><p>Each time your eggs hatch, your line inherits one more step. You choose which, then live on as one of your descendants, in a new valley.</p><div id="treebox"></div></div></section>
 <section class="panel" id="lives" hidden><div><button class="x" data-close>Close</button><h2>Saves</h2><p id="livesmsg"></p><ul></ul></div></section>
@@ -4095,6 +4095,25 @@ void main() {
 <script>
 (async () => {
 'use strict';
+/* ───────── Climates ─────────
+   One per generation, each harder than the one before. A valley keeps its climate in the save. 1 is the valley as it was built.
+   drop: how far the water has sunk, in metres. bars: how high the river bed rises
+   between the pools that are left, 0 for an unbroken river. trees, ferns: how much still grows. storm: chance that dark clouds build. cover: small
+   clouds. lift: strength of thermals. sun: warmth at midday. night: cooling after dark. thirst: extra need for water in the heat.
+   fog: haze. haze: its colour, and how strong. prey: how often small animals appear. swap: ground and water colours. leaf: plants, darkest and lightest. */
+const CLIMATES = {
+  green: { name: 'Green valley', drop: 0, bars: 0, trees: 1, ferns: 1, storm: .42, cover: .36, lift: 1, sun: 1, night: 1, thirst: 1, fog: 1, haze: ['#ffffff', 0], prey: {}, swap: {}, leaf: ['.8,.86,.72', '1.2,1.1,.92'],
+    next: 'The next valley will be green, much like this one.', again: 'The next valley will be green, much like this one.', hello: '' },
+  dry: { name: 'Drylands', drop: 1.1, bars: 1.9, trees: .5, ferns: .5, storm: .07, cover: .2, lift: 1.3, sun: 1.25, night: 1.7, thirst: 2, fog: 1.7, haze: ['#e6cd9c', .45],
+    prey: { fish: 1.8, minnow: 1.8, lizard: 1.5, multi: .6, mammal: .5, crab: .7, turtle: 1.5 }, leaf: ['1.25,.95,.6', '1.75,1.25,.8'],
+    swap: { '#92794f': '#b8a074', '#6a523b': '#9a7c55', '#67703a': '#a3915a', '#97905a': '#bfa974', '#4b5a34': '#8d7d4c', '#2f3d1c': '#6b6236', '#4b5a2a': '#8a7b47', '#6e6747': '#8a7752', '#57583f': '#76684a', '#6f8d68': '#93936a', '#1c4f50': '#3b5f55' },
+    next: 'The rains are failing. The next valley will be dry: water far apart, hot days and cold nights, but strong warm air.', again: 'It stays dry. The next valley will be much like this one.', hello: 'The rains have failed and the streams are gone. Drink whenever you can.' },
+};
+/* generation 1 to 6: wetlands, green valley, ferns, drylands, ash, apocalypse. Those not built yet borrow the nearest one */
+const LADDER = ['green', 'green', 'green', 'dry', 'dry', 'dry'], climateFor = gen => LADDER[Math.min(gen, LADDER.length) - 1] || 'green';
+const climateOf = s => !s?.seed ? 'green' : CLIMATES[s.climate] ? s.climate : climateFor(s.p?.gen || 1); // the valley laid out by hand stays green
+let CLIMATE_ID = 'green', CLIMATE = CLIMATES.green;
+
 /* ───────── 1. Basics ───────── */
 const $ = id => document.getElementById(id);
 const progress = async (p, msg) => { $('bar').firstElementChild.style.width = p * 100 + '%'; if (msg) $('loadmsg').textContent = msg; await new Promise(r => setTimeout(r)); };
@@ -4204,7 +4223,7 @@ function world(x, z) {
     c -= 95 * (1 - smooth(45, 115, vd)); h = max(h * (1 - volc), 0) + c + volc * 60;
   }
   // water: river, side channel, lakes
-  const bed = -1.25 + 1.75 * gn(x / 48, z / 48);
+  const bed = -1.25 + 1.75 * gn(x / 48, z / 48) + (CLIMATE.bars && CLIMATE.bars * smooth(-.16, .06, gn(u / 330, 21.4)));
   let c = 1 - smooth(w * .6, w + 24, d1); if (c > 0) h = lerp(h, bed - .7 * c, c);
   c = (1 - smooth(8, 34, d2)) * smooth(2600, 1900, abs(u)); if (c > 0) h = lerp(h, bed * .7 - .3, c);
   let dl = 9;
@@ -4218,9 +4237,10 @@ function world(x, z) {
     const { b, t } = brookAt, e = max(db - 5, 0), cut = -.21 + .05 * gn(x / 30, z / 30) + (b.spring ? 9 * smooth(b.len - 150, b.len, t) : 0) + e * .2 + e * e * .0035;
     const s = 1.6 * smooth(6, 16, db), m = s > 0 ? max(s - abs(h - cut), 0) / s : 0; h = min(h, cut) - m * m * s / 4;
   }
+  h += CLIMATE.drop; // less water: the whole land stands higher above it
   for (const p of FLATS) {
     const dx = x - p.x, dz = z - p.z, R = p.flat[0]; if (abs(dx) > R * 2 || abs(dz) > R * 2) continue;
-    const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
+    const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + CLIMATE.drop + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
     if (p === PLACES.needle) bad = max(bad, 1 - smooth(R, R + 40, q));
   }
   F.u = u; F.v = v; F.dr = min(dr, db + 22); F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
@@ -4233,7 +4253,7 @@ function grows(x, z, h, slope) {
   for (const p of FLATS) f *= smooth(p.flat[0] * .9, p.flat[0] * 1.5, hypot(x - p.x, z - p.z));
   let g = (.72 + n1 * .9 + f0 * .4) * (1 - bad * .93) * (1 - smooth(.6, .9, slope)) * smooth(.5, 1.7, h) * (1 - smooth(380, 520, h)) * (1 - volc * smooth(120, 260, h));
   for (const p of FLATS) if (!p.roost && p !== PLACES.isle) g *= smooth(p.flat[0] * .6, p.flat[0] * 1.1, hypot(x - p.x, z - p.z));
-  return [clamp(f), clamp(g)];
+  return [clamp(f) * CLIMATE.trees, clamp(g) * CLIMATE.ferns];
 }
 
 /* Lays out a valley by its number. Landmarks keep their places for now, except for the two beside the river */
@@ -4249,17 +4269,18 @@ function flaw() {
   if (BROOKS[2].len < 260 || BROOKS[2].len > 900) return 'lake and river';
   if (river(PLACES.isle, 330) || river(PLACES.needle, 170) || river(PLACES.palm, 330)) return 'river too close';
   for (const p of [PLACES.start, PLACES.dance]) {
-    if (ring(p, p.flat[0] + 35, 16, (x, z) => +(world(x, z) < -.25)) < .1) return 'no water';
+    if ((!CLIMATE.bars || p === PLACES.start) && ring(p, p.flat[0] + 35, 16, (x, z) => +(world(x, z) < -.25)) < .1) return 'no water';
     if (ring(p, 150, 16, (x, z) => +(world(x, z) > 16)) > .1) return 'walled in';
   }
-  if (ring(PLACES.start, 110, 20, (x, z) => { const h = world(x, z); return grows(x, z, h, .1)[1]; }) < .28) return 'bare start';
+  if (ring(PLACES.start, 110, 20, (x, z) => { const h = world(x, z); return grows(x, z, h, .1)[1]; }) < .28 * CLIMATE.ferns) return 'bare start';
   if (ring(PLACES.needle, 75, 12, (x, z) => +(world(x, z) > 85)) > .1) return 'needle hidden';
   if (ring(PLACES.isle, 85, 24, (x, z) => +(world(x, z) > -.4)) > 0) return 'no island';
   return '';
 }
 
 { // the valley of the trip, or of the life played last
-  let seed = trip?.seed || 0; if (!trip) try { let when = -1; for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (s.when || 0) > when) { when = s.when || 0; seed = s.seed || 0; } } } catch (e) { }
+  let life = null, seed = trip?.seed || 0; try { for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (trip ? n === trip.n : (s.when || 0) >= (life?.when || 0))) life = s; } } catch (e) { }
+  if (!trip) seed = life?.seed || 0; if (seed) CLIMATE = CLIMATES[CLIMATE_ID = climateOf(life)];
   for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }
 
@@ -4426,24 +4447,25 @@ const tGeo = new THREE.InstancedBufferGeometry(), nodeAttr = new THREE.Instanced
   tGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); tGeo.setIndex(ix); tGeo.setAttribute('aNode', nodeAttr); }
 const lodR = { value: 330 };
 /* The same courses as brookNear() in 10-core.js. From afar the grid is wider than a side stream, so it is held open here. */
-const f1 = v => v.toFixed(4), BROOK = `float qBrook(vec2 p){float u=p.x*${f1(CA)}+p.y*${f1(SA)},v=p.y*${f1(CA)}-p.x*${f1(SA)},m=1e9,t,d;${BROOKS.map(b => `t=(v-(${f1(b.v)}))*${f1(b.side)};if(t>0.&&t<${f1(b.len - (b.spring ? 130 : 0))}){d=-.35+.442*cos(t/95.)+.324*cos(t/37.);m=min(m,abs(u-(${f1(b.u)}-.35*t+42.*sin(t/95.)+12.*sin(t/37.)))/sqrt(1.+d*d));}`).join('')}return m;}`;
+const f1 = v => v.toFixed(4), BROOK = `float qBrook(vec2 p){float u=p.x*${f1(CA)}+p.y*${f1(SA)},v=p.y*${f1(CA)}-p.x*${f1(SA)},m=1e9,t,d;${BROOKS.map(b => `t=(v-(${f1(b.v)}))*${f1(b.side)};if(t>0.&&t<${f1(b.len - (b.spring ? 130 : 0))}){d=-.35+.442*cos(t/95.)+.324*cos(t/37.);m=min(m,abs(u-(${f1(b.u)}-.35*t+42.*sin(t/95.)+12.*sin(t/37.)))/sqrt(1.+d*d));}`).join('')}return m;}`.replace('return m;', CLIMATE.drop ? 'return 1e9;' : 'return m;'); // dry beds hold no water
+const cl = h => glC(CLIMATE.swap[h] || h); // a colour as this climate has it
 const GROUND = /* glsl */`
 vec2 uvw=vQ.xz/QW+.5; vec4 nm=texture2D(uNm,uvw), bi=texture2D(uB,uvw); float gd=length(vQ-cameraPosition);
 vec3 gN; gN.xz=nm.xy*2.-1.; gN.y=sqrt(max(.03,1.-dot(gN.xz,gN.xz)));
 float steep=1.-gN.y, hh=vQ.y; vec2 qp=mix(vQ.xz,vec2(vQ.x+vQ.z,vQ.y*1.4),smoothstep(.3,.55,steep));
 vec4 a1=texture2D(uN,vQ.xz*.0023), a2=texture2D(uN,qp*.019), a3=texture2D(uN,qp*.13), a4=texture2D(uN,qp*.61);
 float nr=exp(-gd*.012), md=exp(-gd*.0022);
-vec3 soil=mix(${glC('#92794f')},${glC('#6a523b')},a2.r), fern=mix(mix(${glC('#67703a')},${glC('#97905a')},smoothstep(.35,.7,a1.r)),${glC('#4b5a34')},smoothstep(.4,.7,a2.g));
+vec3 soil=mix(${cl('#92794f')},${cl('#6a523b')},a2.r), fern=mix(mix(${cl('#67703a')},${cl('#97905a')},smoothstep(.35,.7,a1.r)),${cl('#4b5a34')},smoothstep(.4,.7,a2.g));
 vec3 g=mix(soil,fern*(.8+.4*a3.r),smoothstep(.1,.5,bi.g+(a2.r-.5)*.55));
-float can=smoothstep(.08,.5,bi.r+(a2.g-.5)*.3); g=mix(g,mix(${glC('#2f3d1c')},${glC('#4b5a2a')},a3.g),can*.85);
-float bank=1.-smoothstep(1.,2.3,hh+(a2.r-.5)*1.7); g=mix(g,mix(${glC('#dcc79c')},${glC('#bda57c')},a2.g)*(.88+.24*a3.r),bank);
+float can=smoothstep(.08,.5,bi.r+(a2.g-.5)*.3); g=mix(g,mix(${cl('#2f3d1c')},${cl('#4b5a2a')},a3.g),can*.85);
+float bank=1.-smoothstep(1.,2.3,hh+(a2.r-.5)*1.7); g=mix(g,mix(${cl('#dcc79c')},${cl('#bda57c')},a2.g)*(.88+.24*a3.r),bank);
 float volc=bi.b, bad=smoothstep(.12,.6,bi.a+(a2.r-.5)*.25);
-vec3 bed=texture2D(uBand,vec2(.5,(hh+a1.r*16.+a2.r*2.6)/92.)).rgb; bed=mix(bed*(.86+.28*a3.r),mix(${glC('#b98d74')},${glC('#a3767a')},a2.r),(1.-smoothstep(.03,.2,steep))*.62);
+vec3 bed=texture2D(uBand,vec2(.5,(hh+a1.r*16.+a2.r*2.6)/92.)).rgb; bed=mix(bed*(.86+.28*a3.r),mix(${cl('#b98d74')},${cl('#a3767a')},a2.r),(1.-smoothstep(.03,.2,steep))*.62);
 g=mix(g,bed,bad*(1.-bank));
-float rk=smoothstep(.2,.38,steep+(a2.r-.5)*.16)*(1.-bad*.8); vec3 rock=mix(${glC('#a08c74')},${glC('#6f6058')},a2.r)*(.75+.5*a3.r)*(.86+.2*sin(hh*.9+a1.r*30.));
-g=mix(g,rock,rk); g=mix(g,mix(${glC('#9a917f')},${glC('#77706a')},a2.g),smoothstep(360.,520.,hh+a1.r*90.)*(1.-rk)*.85);
-vec3 bas=mix(${glC('#4b4442')},${glC('#2f2a2b')},a2.r)*(.8+.4*a3.r); bas=mix(bas,${glC('#8a4a30')},smoothstep(430.,640.,hh)*a2.g); g=mix(g,bas,smoothstep(.15,.6,volc+(a2.r-.5)*.3));
-g=mix(g,mix(${glC('#6e6747')},${glC('#57583f')},a3.r),1.-smoothstep(-.6,.05,hh));
+float rk=smoothstep(.2,.38,steep+(a2.r-.5)*.16)*(1.-bad*.8); vec3 rock=mix(${cl('#a08c74')},${cl('#6f6058')},a2.r)*(.75+.5*a3.r)*(.86+.2*sin(hh*.9+a1.r*30.));
+g=mix(g,rock,rk); g=mix(g,mix(${cl('#9a917f')},${cl('#77706a')},a2.g),smoothstep(360.,520.,hh+a1.r*90.)*(1.-rk)*.85);
+vec3 bas=mix(${cl('#4b4442')},${cl('#2f2a2b')},a2.r)*(.8+.4*a3.r); bas=mix(bas,${cl('#8a4a30')},smoothstep(430.,640.,hh)*a2.g); g=mix(g,bas,smoothstep(.15,.6,volc+(a2.r-.5)*.3));
+g=mix(g,mix(${cl('#6e6747')},${cl('#57583f')},a3.r),1.-smoothstep(-.6,.05,hh));
 g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh)); g*=1.-uWet*.32;
 g*=mix(1.,.82+.36*a4.g,nr);
 diffuseColor.rgb=g;
@@ -4487,7 +4509,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000).rotateX(-PI /
   rp+=(texture2D(uN,vQ.xz*.9+fract(uTime*vec2(3.1,2.3))).ba-.5)*uWet*.9;
   vec3 wN=normalize(vec3(rp*(.2+.03*length(uWind))/(1.+gd*.012),1.).xzy); vec3 wF=normalize(vec3(wN.x*.35,1.,wN.z*.35)); vec3 wV=normalize(cameraPosition-vQ);
   float fr=.02+.98*pow(1.-max(dot(wN,wV),0.),5.); float dp=max(dep,0.); float al=1.-exp(-dp*1.25);
-  diffuseColor.rgb=mix(${glC('#6f8d68')},${glC('#1c4f50')},1.-exp(-dp*.95));`,
+  diffuseColor.rgb=mix(${cl('#6f8d68')},${cl('#1c4f50')},1.-exp(-dp*.95));`,
   '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(normalize(wN+vec3(0.,1.,0.)),0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;',
   '#include <opaque_fragment>': /* glsl */`
   vec3 wR=reflect(-wV,wN); wR.y=abs(wR.y)+.005; vec3 rf=qSky(wR); float t=14.; vec3 wM=reflect(-wV,wF); wM.y=max(abs(wM.y),.004); float hz=0.; vec3 hq=vec3(0.);
@@ -4583,7 +4605,7 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
 }
 const SWAY = { '#include <common>': '#include <common>\nattribute float aSw;uniform float uTime;uniform vec2 uWind;varying float vT;', '#include <begin_vertex>': `vec3 transformed=position;vec3 ip=instanceMatrix[3].xyz;vT=fract(sin(dot(ip.xz,vec2(12.98,78.2)))*437.5);
   float ws=length(uWind);transformed.xz+=uWind*.05*aSw*(sin(uTime*(1.1+vT)+ip.x*.3+position.y*.4)+.8);transformed.y+=.05*aSw*ws*sin(uTime*4.+position.x*2.+vT*40.)*.3;` };
-const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.8,.86,.72),vec3(1.2,1.1,.92),vT);' };
+const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' };
 const SOFT = 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;';
 const GLOW = 'vec3 qd=normalize(vQ-cameraPosition);reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*qSun(vQ)*(.1+.32*pow(max(dot(qd,uSun),0.),3.));\n#include <aomap_fragment>';
 const nearMat = patch(new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }), 'plant', SWAY, { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW });
@@ -4628,7 +4650,7 @@ await progress(.95, 'Warming the air');
 /* ───────── 6. Thermals, clouds, weather ───────── */
 const HOT = []; { const r = rng(8); for (let i = 0; i < 9000 && HOT.length < 34; i++) { const x = (r() - .5) * 7600, z = (r() - .5) * 7600, h = heightAt(x, z); if (h > 2 && h < 330 && bioAt(x, z, 0) < .35 && HOT.every(p => hypot(p[0] - x, p[1] - z) > 720)) HOT.push([x, z]); } }
 HOT.push([PLACES.volcano.x + 150, PLACES.volcano.z + 60], [-300, -150], [-60, 330]);
-for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: 3.1 + (i * 29 % 20) / 10, age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
+for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: (3.1 + (i * 29 % 20) / 10) * CLIMATE.lift, age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
 const weather = { kind: 0, storm: 0, target: 0, next: 260, rain: 0, flash: 0, bolt: 9, ang: 3.6, spd: 4 };
 /* vertical and horizontal air motion at a point */
 const airOut = V3();
@@ -4654,17 +4676,17 @@ const KEYS = [ // elevation in degrees: zenith, horizon, glow, light, sky fill, 
   [-6, '#16244d', '#75506c', '#a8483a', '#c78f8c', '#5e6aa0', '#4a3c48', .1, 1.5], [-1, '#2c4680', '#d58a68', '#e8693a', '#ff8a4c', '#8088b0', '#6a5450', .7, 1.45],
   [5, '#3a69ab', '#f0bd90', '#f08a45', '#ffa562', '#8a9fc4', '#7a5f4c', 2.4, 1.2], [16, '#3a78c0', '#dcd8c8', '#d8a868', '#ffd7a4', '#9fc0e0', '#8a7454', 3.4, 1.25],
   [40, '#2b6cbc', '#bfdae2', '#a89a80', '#fff0d8', '#a8cbe8', '#8f7f5a', 3.9, 1.3], [90, '#2464b4', '#b4d4e2', '#9a9484', '#fff6e8', '#a8cdea', '#8f7f5a', 4, 1.3]].map(k => [k[0], ...k.slice(1, 7).map(C3), k[7], k[8]]);
-const sunDir = V3(), moonDir = V3(), tmpC = C3(0), grey = C3('#79838c'), greyD = C3('#4b545e'); let sunElev = 40, light = 1, lastShade = V3();
+const sunDir = V3(), moonDir = V3(), tmpC = C3(0), hazeC = C3(CLIMATE.haze[0]), grey = C3('#79838c'), greyD = C3('#4b545e'); let sunElev = 40, light = 1, lastShade = V3();
 function setHour(h) {
   const a = (h - 6) / 12 * PI; sunDir.set(cos(a), sin(a) * .87, sin(a) * .5).normalize(); moonDir.set(-sunDir.x, max(.25, -sunDir.y), -sunDir.z).normalize(); sunElev = asin(sunDir.y) * 180 / PI;
   let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] < sunElev) i++; const A = KEYS[i], B = KEYS[i + 1], t = clamp((sunElev - A[0]) / (B[0] - A[0])), st = weather.storm, day = smooth(-8, 10, sunElev);
   const mix = (u, k, g, m) => u.copy(A[k]).lerp(B[k], t).lerp(tmpC.copy(g).multiplyScalar(.12 + .88 * day), st * m);
-  mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
+  mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); G.uHor.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .92 * day), CLIMATE.haze[1] * day); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
   const moon = sunElev < -4; G.uSun.value.copy(moon ? moonDir : sunDir); if (!moon) G.uSun.value.y = max(G.uSun.value.y, .012);
   sun.intensity = lerp(A[7], B[7], t) * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
   G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - st);
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
-  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6, 9.4, h)); G.uMist.value = dawn * .0026 + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4, 3.4e-4, st) * (1 + dawn * .35);
+  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6, 9.4, h)); G.uMist.value = dawn * .0026 + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, 3.4e-4, st) * (1 + dawn * .35);
 }
 
 /* ───────── 7. Particles, rain, birds ───────── */
@@ -5094,7 +5116,7 @@ function spawnCritter() {
   const h = heightAt(x, z), brook = inBrook(x, z); let kind; if (d < 45 && camera.position.distanceTo(P.pos) < 40 && abs(angDiff(camYaw, a)) < .7 && h > 0) return;
   const u = Math.random(), few = (k, n) => critters.filter(c => c.kind === k).length < n;
   if (h < -.5 && h > -1) kind = 'fish'; else if (h < -.12 && h >= -.5) kind = u < .35 ? 'mussel' : u < .8 || brook ? 'minnow' : 'fish'; else if (h > -.05 && h < .45) kind = u < .3 ? 'snail' : u < .85 ? 'crab' : 'turtle'; else if (h > .45 && h < 300) kind = bioAt(x, z, 1) > .35 ? (u < .5 ? 'multi' : u < .78 ? 'mammal' : 'lizard') : u < .6 ? 'lizard' : u < .9 ? 'multi' : 'mammal'; else return;
-  if (!few(kind, ({ mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4) * test.prey[kind]) || Math.random() > test.prey[kind] / mostPrey()) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
+  if (!few(kind, ({ mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4) * preyOf(kind)) || Math.random() > preyOf(kind) / mostPrey()) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
   const shoal = {}; for (let i = 0, n = 4 + (Math.random() * 4 | 0); i < n; i++) { const X = x + rand(-1.2, 1.2), Z = z + rand(-1.2, 1.2); if (heightAt(X, Z) < -.1) addCritter(kind, X, Z, shoal); }
 }
 /* q: 0 for the smallest of its kind, 1 for the largest. A young hunter meets more small ones */
@@ -5148,8 +5170,8 @@ function guardKill(r, dt) { // feeding, or on a walk around it
   const home = fromKill(...r.tgt) < 1; if (r.walk(dt, ...r.tgt, 2.1, .5) < (home ? KILL.at : 8) || r.t < -150) { if (home) { r.meal = 1; r.t = rand(...KILL.meal); } else { r.pause = rand(8, 20); r.t = 0; r.tgt = rexGoal(r); } }
 }
 function populate() {
-  for (const [x, z, R] of [[700, -700, 750], [-1500, 300, 800], [1700, 900, 800]]) { const r = put(new Dino('rex', rand(.93, 1.05)), ...openSpot(x, z, R)); Object.assign(r, { home: [x, z, R], mode: 'roam', t: 0, cool: 0, tgt: openSpot(x, z, R) }); rexes.push(r); }
-  for (const [x, z] of [[-1050, -300], [350, 1050]]) for (let i = 0; i < 4; i++) { const r = put(new Dino('toro', i === 3 ? .6 : rand(.9, 1.08)), ...openSpot(x, z, 60)); Object.assign(r, { home: [x, z], t: rand(8), tgt: [r.pos.x, r.pos.z], mode: 'graze', cool: 0 }); toros.push(r); }
+  for (const [x, z, R] of CLIMATE.drop ? [[PLACES.lake.x, PLACES.lake.z, 620], [PLACES.palm.x, PLACES.palm.z, 560], [LAKES[4].x, LAKES[4].z, 600]] : [[700, -700, 750], [-1500, 300, 800], [1700, 900, 800]]) { const r = put(new Dino('rex', rand(.93, 1.05)), ...openSpot(x, z, R)); Object.assign(r, { home: [x, z, R], mode: 'roam', t: 0, cool: 0, tgt: openSpot(x, z, R) }); rexes.push(r); }
+  for (const [x, z] of CLIMATE.drop ? [[PLACES.palm.x + 330, PLACES.palm.z + 60], [PLACES.lake.x - 420, PLACES.lake.z + 330]] : [[-1050, -300], [350, 1050]]) for (let i = 0; i < 4; i++) { const r = put(new Dino('toro', i === 3 ? .6 : rand(.9, 1.08)), ...openSpot(x, z, 60)); Object.assign(r, { home: [x, z], t: rand(8), tgt: [r.pos.x, r.pos.z], mode: 'graze', cool: 0 }); toros.push(r); }
   const herd = { x: 300, z: 60, i: 0, way: [[300, 60], [620, 320], [950, 620], [600, 420], [-60, 200], [-350, -150]] }; for (let i = 0; i < 6; i++) { const r = put(new Dino('alamo', i === 5 ? .5 : rand(.85, 1.02)), herd.x + rand(-55, 55), herd.z + rand(-55, 55)); Object.assign(r, { herd, off: [cos(i * 1.05) * (26 + i * 4), sin(i * 1.05) * (26 + i * 4)], t: rand(20), mode: 'walk' }); alamos.push(r); }
   for (const [i, [sex, body, crest]] of [['m', 0, '#f08a24'], ['f', 0, '#d92f6a'], ['f', 1, '#f2c230'], ['m', 1, '#2f9fb0'], ['m', 3, '#d92f6a'], ['f', 2, '#e8412c']].entries()) { const m = new Quetz({ sex, crest, body: SEX[sex].bodies[body] }), k = rollMax() / SPAN, s = i < 2 ? 'dance' : 'air'; const q = { m, k, sex, pos: V3(), yaw: rand(TAU), bank: 0, vy: 0, v: 0, mode: 'ground', site: 'dance', t: rand(40, 90), coy: 0, call: rand(20), spot: null }; if (s === 'dance') { const p = PLACES.dance; q.pos.set(p.x + (i ? 24 : -18), 0, p.z + (i ? 8 : -12)); } else { q.mode = 'air'; q.th = thermals[(3 + i * 4) % thermals.length]; q.pos.set(q.th.x, 220 + i * 40, q.th.z); m.air = 1; q.t = 45 + i * 12; } peers.push(q); }
   for (const [x, z, R] of [[-1080, -960, 190], [PLACES.palm.x, PLACES.palm.z, 290], [PLACES.lake.x - 330, PLACES.lake.z + 60, 260], [PLACES.lake.x + 260, PLACES.lake.z + 260, 260], [330, 760, 130], [LAKES[4].x, LAKES[4].z, 330], [LAKES[5].x, LAKES[5].z, 270]]) { const w = waterSpot(x, z, R); if (!w || hypot(w[0] - PLACES.start.x, w[1] - PLACES.start.z) < 170) continue; const r = put(new Dino('croc', rand(.85, 1.2)), ...w); Object.assign(r, { home: w, tgt: w, mode: 'lurk', t: rand(20), cool: 0, sink: .06 }); crocs.push(r); }
@@ -5245,7 +5267,7 @@ function doCall(kind) {
   } else { snd.clatter(1, v); for (const q of peers) if (q.pos.distanceTo(P.pos) < 90) { q.show = -(.9 + rand(.6)); q.clat = rand(.5, 1.1); } if (P.joy > 0) { P.joy = 0; P.stam = min(100, P.stam + 22); P.hp = min(100, P.hp + 4); popup('That felt good'); } }
 }
 /* ── crocodilians ── No named species is known from these beds, so this one has no name either. */
-const crocs = []; const waterSpot = (x, z, R) => { for (let i = 0; i < 700; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h < -.35 && h > -1.9 && [0, 1, 2, 3, 4, 5, 6, 7].some(q => heightAt(X + cos(q * .785) * 17, Z + sin(q * .785) * 17) > .05)) return [X, Z]; } return null; }; // within reach of a bank
+const crocs = [], bank = CLIMATE.drop ? 42 : 17; const waterSpot = (x, z, R) => { for (let i = 0; i < 700; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h < -.35 && h > -1.9 && [0, 1, 2, 3, 4, 5, 6, 7].some(q => heightAt(X + cos(q * .785) * bank, Z + sin(q * .785) * bank) > .05)) return [X, Z]; } return null; }; // within reach of a bank
 const bankSpot = (x, z, R) => { for (let i = 0; i < 160; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h > .08 && h < .5) return [X, Z]; } return null; };
 function stepCroc(r, dt) {
   const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), h = heightAt(p.x, p.z), ph = heightAt(P.pos.x, P.pos.z), px = p.x, pz = p.z, prey = P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && ph < .55 && P.pos.y - max(ph, 0) < 4 && !inBrook(P.pos.x, P.pos.z); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 11, dt); r.gape = 0; let limit = -.12;
@@ -5568,8 +5590,8 @@ const NESTS = {
   shelf: { name: 'High Shelf', x: PLACES.shelf.x + 11, z: PLACES.shelf.z - 17, R: 24, T: 1.3, raid: 2.5, most: [1, 2], away: 36, test: 'Few raiders climb this high. It is cold, so the eggs take longer, and your mate has to fly far for food.', lay: 'Few raiders climb up here, but the cold slows the eggs.' },
 };
 if (VALLEY) { // the sandy shore lies elsewhere in every valley: the first dry, gentle spot beside the Long Shallows
-  const L = PLACES.lake, dry = (x, z) => { const h = heightAt(x, z), [gx, gz] = gradAt(x, z, 8); return h > .45 && h < 3.5 && hypot(gx, gz) < .12; };
-  find: for (let i = 0; i < 48; i++) for (let R = 330; R < 760; R += 12) { const a = 2.06 + (i % 2 ? 1 : -1) * ceilHalf(i) * .13, x = L.x + cos(a) * R, z = L.z + sin(a) * R; if (heightAt(x - cos(a) * 28, z - sin(a) * 28) < -.1 && dry(x, z) && dry(x - 8, z + 6) && dry(x + cos(a) * 18, z + sin(a) * 18) && bioAt(x, z, 0) < .4) { Object.assign(NESTS.shore, { x, z }); break find; } }
+  const L = PLACES.lake, D = CLIMATE.drop ? 75 : 28, dry = (x, z) => { const h = heightAt(x, z), [gx, gz] = gradAt(x, z, 8); return h > (CLIMATE.drop ? .25 : .45) && h < 3.5 && hypot(gx, gz) < .12; };
+  find: for (let i = 0; i < 48; i++) for (let R = CLIMATE.drop ? 190 : 330; R < 760; R += 12) { const a = 2.06 + (i % 2 ? 1 : -1) * ceilHalf(i) * .13, x = L.x + cos(a) * R, z = L.z + sin(a) * R; if (heightAt(x - cos(a) * D, z - sin(a) * D) < -.1 && dry(x, z) && dry(x - 8, z + 6) && dry(x + cos(a) * 18, z + sin(a) * 18) && bioAt(x, z, 0) < .4) { Object.assign(NESTS.shore, { x, z }); break find; } }
 }
 const nestChoice = () => P.sex === 'f' ? Object.keys(NESTS) : ['isle'];
 const siteAt = p => nestChoice().find(k => hypot(p.x - NESTS[k].x, p.z - NESTS[k].z) < NESTS[k].R);
@@ -5610,8 +5632,8 @@ const sheltered = () => P.mode === 'ground' && !!roostAt(P.pos), sunUp = () => s
 /* where body warmth settles if nothing changes; asleep you sit folded up and lose less */
 function warmTarget(asleep) {
   const k = 1.5 * kOf(), ground = P.mode === 'ground', shade = shadeAt(), roost = sheltered(), high = smooth(150, 900, P.pos.y);
-  const cool = (12 * (1 - light) + weather.rain * 12 * (1 - .6 * shade) + 26 * high) * lerp(1, .45, P.grow) * (roost ? .5 : 1) * (asleep ? .6 : 1) * (1 - .25 * shade) + P.wet * lerp(16, 9, P.grow) * (roost ? .5 : 1);
-  const sunny = 8 * light + 34 * smooth(20, 60, sunElev) * (1 - weather.storm) * (1 - .85 * shade), move = asleep ? 0 : ground ? 12 * smooth(.3, 6, P.gs) : 16 * P.flap;
+  const cool = (12 * CLIMATE.night * (1 - light) + weather.rain * 12 * (1 - .6 * shade) + 26 * high) * lerp(1, .45, P.grow) * (roost ? .5 : 1) * (asleep ? .6 : 1) * (1 - .25 * shade) + P.wet * lerp(16, 9, P.grow) * (roost ? .5 : 1);
+  const sunny = 8 * light + 34 * CLIMATE.sun * smooth(20, 60, sunElev) * (1 - weather.storm) * (1 - .85 * shade), move = asleep ? 0 : ground ? 12 * smooth(.3, 6, P.gs) : 16 * P.flap;
   return clamp(50 + sunny - cool * ease().tire * test.use.cold + move + (P.bask ? 25 * sunUp() : 0) + (P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < 5 + k ? 22 * bioAt(P.pos.x, P.pos.z, 2) * (1 - high * .5) : 0), 0, 100);
 }
 function stepNeeds(dt) {
@@ -6022,7 +6044,7 @@ function readDung(d) {
 const test = { prey: {}, hunt: { sauro: 1, troo: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1 };
 const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Alamosaurus hatchlings' };
 for (const k in SMALL) test.prey[k] = 1;
-const mostPrey = () => max(1, ...Object.values(test.prey));
+const preyOf = k => test.prey[k] * (CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
 
 /* large animals: how many there are. New ones get the home of one that was there from the start */
 const drop = r => { r.gone = 1; scene.remove(r.g); r.f.geo.dispose(); };
@@ -6091,7 +6113,7 @@ function drawTree(box, choose) {
   });
   const root = el('div', 'root'), pic = shoot(flier({ hy: .35 }, myLook())), who = el('div'); pic.setAttribute('aria-hidden', 'true'); who.append(el('b', '', P.name), el('small', '', 'Generation ' + P.gen)); root.append(pic, who);
   tree.append(arms, svg, root); tree.onkeydown = e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (d && treeMove(e.target, ...d)) e.preventDefault(); };
-  tell.textContent = inherited() ? `Your line has ${inherited()} of ${ALL_STEPS} steps.` : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), tell, tree);
+  tell.textContent = inherited() ? `Your line has ${inherited()} of ${ALL_STEPS} steps.` : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), el('p', 'todo', CLIMATES[climateFor(P.gen + 1)][climateFor(P.gen + 1) === CLIMATE_ID ? 'again' : 'next']), tell, tree);
 }
 /* arrows and stick: along a branch or over to the next one. Branches stand upright, and lie down on narrow screens */
 function treeMove(e, dx, dy) {
@@ -6115,11 +6137,11 @@ const spanOf = p => START_SPAN + ((p.max || SPAN) - START_SPAN) * p.grow, /* liv
 const lastLife = () => allLives().filter(l => l.s).sort((a, b) => (b.s.when || 0) - (a.s.when || 0))[0];
 /* what belongs to one life must not follow you into the next */
 function partLives() { for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } P.mateQ = null; P.carc = false; P.lastGround = null; P.joy = 0; P.gut = 0; P.idle = 0; P.callT = 0; }
-function playLife(n) { const s = readLife(n); snd.init(); shutLives(); if (seedOf(s) !== VALLEY && travel(n, seedOf(s))) return; slotNow = n; load(s); begin(); }
+function playLife(n) { const s = readLife(n); snd.init(); shutLives(); if (elsewhere(s) && travel(n, seedOf(s))) return; slotNow = n; load(s); begin(); }
 function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); const first = !best && allLives().every(l => !l.s); chooseSex(look => { newLife(n, look); if (!first) travel(n, newSeed(), 'start'); }); } // the very first life begins in the valley laid out by hand
 function shutLives() { slotAsk = 0; $('lives').hidden = true; if (openId === 'lives') openId = null; }
 function lifeFacts(s) {
-  const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}`, `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase(); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
+  const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}` + (climateOf(s) === 'green' ? '' : ', ' + CLIMATES[climateOf(s)].name.toLowerCase()), `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase(); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
   if (s.when) { const d = new Date(s.when), t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); out.push('Saved ' + (d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) + ', ' + t); } return out;
 }
 function drawLives(focus) {
@@ -6143,22 +6165,25 @@ function titleLives() { // buttons on the title screen
 
 /* ───────── 17d. Valleys: every generation grows up in one of its own ─────────
    The land is worked out once while the page loads, so moving to another valley means saving, reloading and living on there. */
-const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed || 0;
+const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed || 0, elsewhere = s => seedOf(s) !== VALLEY || climateOf(s) !== CLIMATE_ID;
 /* born: where the life starts in the new valley, 'start' or a nest site. Returns false if the browser keeps nothing: then you stay here */
-function travel(n, seed, born, news) {
+function travel(n, seed, born, news, climate) {
   try {
     const s = JSON.parse(localStorage.getItem(lifeKey(n)) || 'null'); if (!s) return false; sessionStorage.setItem(TRIP, JSON.stringify({ n, seed }));
-    if (born) { Object.assign(s, { seed, born, news, map: '0'.repeat(s.map.length), seen: [], near: '' }); localStorage.setItem(lifeKey(n), JSON.stringify(s)); }
+    if (born) { Object.assign(s, { seed, born, news, climate: climate || climateFor(s.p.gen), map: '0'.repeat(s.map.length), seen: [], near: '' }); localStorage.setItem(lifeKey(n), JSON.stringify(s)); }
   } catch (e) { return false; }
   mode = 'title'; openId = null; for (const p of document.querySelectorAll('.panel')) p.hidden = true; $('title').hidden = false; $('title').classList.add('load'); $('go').hidden = true; $('loading').hidden = false; $('bar').firstElementChild.style.width = 0; $('loadmsg').textContent = born ? 'Many thousands of years pass' : 'Back to your valley'; snd.hush(); setTimeout(() => location.reload(), born ? 900 : 50); return true;
 }
 /* after a reload: straight on with the life that made the trip */
 function arrive() {
   const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin();
-  if (s.born) { if (s.born === 'start') { P.seen.add('start'); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); } else { if (s.born === 'isle') for (const k of ['isle', 'lake']) { P.seen.add(k); find('l-' + k); } say('Generation ' + P.gen, (s.news ? s.news + '. ' : '') + 'A new valley, many thousands of years later. You are small again.', 8); } save(); }
+  if (s.born) { if (s.born === 'start') { P.seen.add('start'); notes.add('place'); say(CLIMATE.hello ? CLIMATE.name : 'Hatched', CLIMATE.hello || 'You are thirsty. The river is right in front of you.', 6); } else { if (s.born === 'isle') for (const k of ['isle', 'lake']) { P.seen.add(k); find('l-' + k); } say('Generation ' + P.gen, (s.news ? s.news + '. ' : '') + (CLIMATE.hello || 'A new valley, many thousands of years later.') + ' You are small again.', 9); } save(); }
 }
+/* from the test menu: this life in another climate */
+function tryClimate(id) { closePanel(); save(); travel(slotNow, newSeed(), 'start', '', id); }
 /* where a life begins that was born on the way here */
 function bornSpot(k) { const s = NESTS[k]; return s ? [s.x - 8, s.z + 6] : [PLACES.start.x, PLACES.start.z]; }
+$('b-green').onclick = () => tryClimate('green'); $('b-dry').onclick = () => tryClimate('dry');
 
 /* ───────── 18b. Dying ─────────
    kind: 'air' falls with slack wings until it lands, 'ground' gives way from the legs up, 'caught' struggles first, 'weak' sinks down slowly.
@@ -6293,7 +6318,7 @@ function reveal() { const R = 260 + min(P.agl || 0, 500) * 1.7, c = HALF * 2 / E
 function drawMap() {
   const cv = $('map').querySelector('canvas'), g = cv.getContext('2d'), W = 900, MH = 4350, q = (x, z) => [(x + MH) / MH / 2 * W, (z + MH) / MH / 2 * W], cut = (img, S) => { const s = S * (1 - MH / HALF) / 2; g.drawImage(img, s, s, S - s * 2, S - s * 2, 0, 0, W, W); };
   if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = W; const c = mapBase.getContext('2d'), im = c.createImageData(W, W), d = im.data; const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / W * HALF * 2 - HALF, z = (j + .5) / W * HALF * 2 - HALF, h = heightAt(x, z), k = (j * W + i) * 4; let p; const brook = h > -.33 && h < 1.5 && brookNear(x * CA + z * SA, -x * SA + z * CA) < 10; if (h < 0 || brook) p = mix([124, 195, 181], [43, 111, 124], brook ? .7 : clamp(-h / 2)); else { const [gx, gz] = gradAt(x, z, 6), s = clamp(1 + (gx + gz) * .75, .35, 1.4); p = mix([247, 231, 190], [195, 210, 139], bioAt(x, z, 1)); p = mix(p, [84, 134, 104], min(1, bioAt(x, z, 0) * 1.3)); p = mix(p, [205, 122, 128], bioAt(x, z, 3)); p = mix(p, [118, 72, 78], bioAt(x, z, 2)); p = mix(p, [228, 221, 240], smooth(300, 600, h) * .6); p = p.map(v => v * s); } d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; } c.putImageData(im, 0, 0); }
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / W * HALF * 2 - HALF, z = (j + .5) / W * HALF * 2 - HALF, h = heightAt(x, z), k = (j * W + i) * 4; let p; const brook = !CLIMATE.drop && h > -.33 && h < 1.5 && brookNear(x * CA + z * SA, -x * SA + z * CA) < 10; if (h < 0 || brook) p = mix([124, 195, 181], [43, 111, 124], brook ? .7 : clamp(-h / 2)); else { const [gx, gz] = gradAt(x, z, 6), s = clamp(1 + (gx + gz) * .75, .35, 1.4); p = mix([247, 231, 190], CLIMATE.drop ? [214, 190, 122] : [195, 210, 139], bioAt(x, z, 1)); p = mix(p, CLIMATE.drop ? [141, 136, 84] : [84, 134, 104], min(1, bioAt(x, z, 0) * 1.3)); p = mix(p, [205, 122, 128], bioAt(x, z, 3)); p = mix(p, [118, 72, 78], bioAt(x, z, 2)); p = mix(p, [228, 221, 240], smooth(300, 600, h) * .6); p = p.map(v => v * s); } d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; } c.putImageData(im, 0, 0); }
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, W); cut(mapBase, W); const m = document.createElement('canvas'); m.width = m.height = EX; const mg = m.getContext('2d'), mi = mg.createImageData(EX, EX); for (let i = 0; i < EX * EX; i++) { mi.data[i * 4 + 3] = seenMap[i] ? 255 : 14; } mg.putImageData(mi, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; cut(m, EX); g.globalCompositeOperation = 'source-over';
   g.textAlign = 'center'; g.lineJoin = 'round'; const px = max(1, 13 * 900 / (cv.clientWidth || 900) / 19), used = []; const label = (t, x, y, c = '#3a2440', s = 19) => { s *= px; const w = t.length * s * .31; for (const o of [0, 38 + s * .5, -s * 1.3]) if (!used.some(u => abs(u[0] - x) < u[2] + w && abs(u[1] - y - o) < s) || o < 0) { y += o; break; } used.push([x, y, w]); g.font = `600 ${s * 1.08}px Jost, sans-serif`; g.lineWidth = 5; g.strokeStyle = '#fff8ecdd'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
   const goal = GOALS[P.goal]?.[3]; for (const [k, p] of Object.entries(PLACES)) { const [x, y] = q(p.x, p.z), on = P.seen?.has(k), gl = goal === k; if (!on && !gl) continue; g.fillStyle = gl ? '#d9503f' : '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); if (p.roost) { g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); } else g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label(p.name, clamp(x, 90, W - 90), y - 15, gl ? '#a8352a' : '#3a2440'); }
@@ -6339,8 +6364,8 @@ addEventListener('resize', resize);
 function watchSpeed(ms) { if (settings.q !== 'auto' || document.hidden) return; frameT.push(ms); if (frameT.length < 90) return; frameT.sort((a, b) => a - b); const m = frameT[55]; frameT = []; if (m > 25) { if (dpr > .8 && m < 34) { dpr = max(.7, dpr * .85); renderer.setPixelRatio(dpr); resize(); } else if (autoQ > 0) quality(--autoQ); else if (dpr > .55) { dpr *= .85; renderer.setPixelRatio(dpr); resize(); } } }
 
 function stepAir(dt) {
-  const w = weather; w.next -= dt; if (w.next < 0) { w.kind = w.kind ? 0 : Math.random() < .42 ? 1 : 0; w.next = w.kind ? rand(90, 150) : rand(170, 330); w.ang += rand(-.7, .7); w.spd = w.kind ? rand(8, 11) : rand(2, 6.5); if (w.kind) popup('Dark clouds are building'); } w.storm = damp(w.storm, w.kind, .05, dt); w.rain = damp(w.rain, smooth(.55, .85, w.storm), .5, dt); const gust = 1 + .2 * sin(G.uTime.value * .23) + .12 * sin(G.uTime.value * .71); wind.x = damp(wind.x, sin(w.ang) * w.spd * gust, .3, dt); wind.z = damp(wind.z, cos(w.ang) * w.spd * gust, .3, dt);
-  G.uWind.value.set(wind.x, wind.z); G.uDrift.value.x += wind.x * dt * 1.4; G.uDrift.value.y += wind.z * dt * 1.4; G.uCover.value = lerp(.36, .85, w.storm); G.uWet.value = w.rain; rain.visible = w.rain > .02; w.flash *= exp(-7 * dt); w.bolt -= dt; if (w.storm > .75 && w.bolt < 0) { w.bolt = rand(6, 17); w.flash = 1; const near = Math.random() < .3; snd.thunder(near ? 1 : .5, near ? .25 : rand(1, 3)); if (near) setTimeout(() => rumble(.8, .4, 600), 250); if (near && mode === 'play' && P.mode === 'air' && P.agl > 260 && Math.random() < .5) { hurt(22, 'Lightning struck you in the storm', 'bolt'); say('Struck', 'Get low, or get down, until the storm passes.', 4); } }
+  const w = weather; w.next -= dt; if (w.next < 0) { w.kind = w.kind ? 0 : Math.random() < CLIMATE.storm ? 1 : 0; w.next = w.kind ? rand(90, 150) : rand(170, 330); w.ang += rand(-.7, .7); w.spd = w.kind ? rand(8, 11) : rand(2, 6.5); if (w.kind) popup('Dark clouds are building'); } w.storm = damp(w.storm, w.kind, .05, dt); w.rain = damp(w.rain, smooth(.55, .85, w.storm), .5, dt); const gust = 1 + .2 * sin(G.uTime.value * .23) + .12 * sin(G.uTime.value * .71); wind.x = damp(wind.x, sin(w.ang) * w.spd * gust, .3, dt); wind.z = damp(wind.z, cos(w.ang) * w.spd * gust, .3, dt);
+  G.uWind.value.set(wind.x, wind.z); G.uDrift.value.x += wind.x * dt * 1.4; G.uDrift.value.y += wind.z * dt * 1.4; G.uCover.value = lerp(CLIMATE.cover, .85, w.storm); G.uWet.value = w.rain; rain.visible = w.rain > .02; w.flash *= exp(-7 * dt); w.bolt -= dt; if (w.storm > .75 && w.bolt < 0) { w.bolt = rand(6, 17); w.flash = 1; const near = Math.random() < .3; snd.thunder(near ? 1 : .5, near ? .25 : rand(1, 3)); if (near) setTimeout(() => rumble(.8, .4, 600), 250); if (near && mode === 'play' && P.mode === 'air' && P.agl > 260 && Math.random() < .5) { hurt(22, 'Lightning struck you in the storm', 'bolt'); say('Struck', 'Get low, or get down, until the storm passes.', 4); } }
   const heat = smooth(4, 34, sunElev) * (1 - w.storm); for (const t of thermals) { t.age += dt / t.life; if (t.age > 1) { t.age = 0; } const c = t.always ? 1 : t.volcano ? 1 : smooth(0, .14, t.age) * (1 - smooth(.78, .97, t.age)); t.k = damp(t.k, c * (t.volcano ? max(.75, heat) : heat), .25, dt); if (t.k > .4 && Math.random() < dt * 5 && hypot(t.x - camera.position.x, t.z - camera.position.z) < 900) { const a = rand(TAU), r = rand(4, 26); dust.puff(t.x + cos(a) * r, t.y + rand(0, 6), t.z + sin(a) * r, 1, { v: 3, up: 9, size: rand(3, 7), life: 3.6, a: .16, col: C3('#c9a98a') }); } }
 }
 function animateMe(dt) {
@@ -6354,7 +6379,7 @@ function animateMe(dt) {
   m.lame = air ? 0 : P.lame; m.lameS = P.lameS; if (!P.death) m.limp = damp(m.limp || 0, P.tumble ? .5 : 0, 6, dt); m.droop = damp(m.droop, !air && P.wing > 0 ? 1 : 0, 4, dt); m.pose(dt); if (mode === 'sleep') P.pos.y = heightAt(P.pos.x, P.pos.z) + m.hs * k; /* walking does this otherwise */ const shiver = air || mode === 'title' ? 0 : chilled() * (.6 + .4 * sin(G.uTime.value * 1.7)); m.put(P.pos, P.yaw + sin(G.uTime.value * 61) * .014 * shiver, P.pitch, P.bank, k); m.g.position.y += sin(G.uTime.value * 73) * .008 * k * shiver; m.g.updateMatrixWorld();
 }
 function survive(dt, fast = 1) {
-  const lv = ease(), slow = (1 - .22 * trait('gut')) * lv.need, air = P.mode === 'air', hot = overheat(), sl = mode === 'sleep' ? .35 : 1; P.food -= dt * test.use.food * slow * sl * (.1 + .07 * P.grow + (P.flap > .3 && air ? .3 : 0) + (P.gs > 4 ? .1 : 0)); P.water -= dt * test.use.water * slow * sl * (.13 + .09 * hot + (P.flap > .3 && air ? .12 : 0) - weather.rain * .12); P.food = clamp(P.food, 0, 100); P.water = clamp(P.water, 0, 100);
+  const lv = ease(), slow = (1 - .22 * trait('gut')) * lv.need, air = P.mode === 'air', hot = overheat(), sl = mode === 'sleep' ? .35 : 1; P.food -= dt * test.use.food * slow * sl * (.1 + .07 * P.grow + (P.flap > .3 && air ? .3 : 0) + (P.gs > 4 ? .1 : 0)); P.water -= dt * test.use.water * slow * sl * (.13 + .09 * hot * CLIMATE.thirst + (P.flap > .3 && air ? .12 : 0) - weather.rain * .12); P.food = clamp(P.food, 0, 100); P.water = clamp(P.water, 0, 100);
   const cs = 1 + .33 * trait('chest'); if (air) { if (P.flap > .3 && P.boost <= 0) P.stam -= dt * (3.6 + 1.1 * P.grow + BRAKE.effort * (P.regain || 0)) * lv.tire * test.use.stam / cs; else if (P.brake > .3) P.stam -= dt * BRAKE.cost * lv.tire * test.use.stam / cs; else if (P.flap < .3) P.stam += dt * 2.6; } else if (!P.swim && P.gs < 3.2) P.stam += dt * (P.gs < .3 ? 13 : 7) * (P.food > 8 || !lv.starve ? 1 : .5) * (1 - .35 * drowse()) * (1 - .4 * chilled()); P.stam = clamp(P.stam, 0, 100 - 20 * drowse()); if (P.stam <= 0) P.tired = 1; if (P.stam > 16) P.tired = 0;
   if (P.food <= 0) { P.hp -= dt * .9 * lv.starve * test.use.starve; P.cause = 'You starved'; P.how = 'weak'; } if (P.water <= 0) { P.hp -= dt * 1.2 * lv.starve * test.use.starve; P.cause = 'You died of thirst'; P.how = 'weak'; } if (P.food > 45 && P.water > 35 && P.hp < 100 && !(P.veryCold > 20)) P.hp += dt * .45 * test.use.heal; P.hp = min(P.hp, 100); if (P.hp <= 0 && !lv.hurt) P.hp = 1; P.invul = max(0, P.invul - dt); P.busy = max(0, P.busy - dt); P.boost = max(0, P.boost - dt); P.launchT = max(0, (P.launchT || 0) - dt); if (P.hp <= 0) die();
 }
@@ -6380,7 +6405,7 @@ function keepBest(s = span(), look = myLook()) { const up = s >= best + .02; if 
 /* the record from a saved life. An heir from before sizes varied had a parent of 10.5 m */
 function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) keepBest(SPAN, null); else keepBest(spanOf(p), lookOf(p)); }
 
-function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 3, seed: VALLEY, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow, max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
+function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 3, seed: VALLEY, climate: CLIMATE_ID, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow, max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { partLives(); freshLife(s.p); const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
 function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; clearRaiders(); clearRaptors(); calmPachys(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
 function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }

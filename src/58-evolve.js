@@ -24,7 +24,7 @@ function drawTree(box, choose) {
   });
   const root = el('div', 'root'), pic = shoot(flier({ hy: .35 }, myLook())), who = el('div'); pic.setAttribute('aria-hidden', 'true'); who.append(el('b', '', P.name), el('small', '', 'Generation ' + P.gen)); root.append(pic, who);
   tree.append(arms, svg, root); tree.onkeydown = e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (d && treeMove(e.target, ...d)) e.preventDefault(); };
-  tell.textContent = inherited() ? `Your line has ${inherited()} of ${ALL_STEPS} steps.` : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), tell, tree);
+  tell.textContent = inherited() ? `Your line has ${inherited()} of ${ALL_STEPS} steps.` : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), el('p', 'todo', CLIMATES[climateFor(P.gen + 1)][climateFor(P.gen + 1) === CLIMATE_ID ? 'again' : 'next']), tell, tree);
 }
 /* arrows and stick: along a branch or over to the next one. Branches stand upright, and lie down on narrow screens */
 function treeMove(e, dx, dy) {

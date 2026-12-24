@@ -65,7 +65,7 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
 }
 const SWAY = { '#include <common>': '#include <common>\nattribute float aSw;uniform float uTime;uniform vec2 uWind;varying float vT;', '#include <begin_vertex>': `vec3 transformed=position;vec3 ip=instanceMatrix[3].xyz;vT=fract(sin(dot(ip.xz,vec2(12.98,78.2)))*437.5);
   float ws=length(uWind);transformed.xz+=uWind*.05*aSw*(sin(uTime*(1.1+vT)+ip.x*.3+position.y*.4)+.8);transformed.y+=.05*aSw*ws*sin(uTime*4.+position.x*2.+vT*40.)*.3;` };
-const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.8,.86,.72),vec3(1.2,1.1,.92),vT);' };
+const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' };
 const SOFT = 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;';
 const GLOW = 'vec3 qd=normalize(vQ-cameraPosition);reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*qSun(vQ)*(.1+.32*pow(max(dot(qd,uSun),0.),3.));\n#include <aomap_fragment>';
 const nearMat = patch(new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }), 'plant', SWAY, { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW });
@@ -110,7 +110,7 @@ await progress(.95, 'Warming the air');
 /* ───────── 6. Thermals, clouds, weather ───────── */
 const HOT = []; { const r = rng(8); for (let i = 0; i < 9000 && HOT.length < 34; i++) { const x = (r() - .5) * 7600, z = (r() - .5) * 7600, h = heightAt(x, z); if (h > 2 && h < 330 && bioAt(x, z, 0) < .35 && HOT.every(p => hypot(p[0] - x, p[1] - z) > 720)) HOT.push([x, z]); } }
 HOT.push([PLACES.volcano.x + 150, PLACES.volcano.z + 60], [-300, -150], [-60, 330]);
-for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: 3.1 + (i * 29 % 20) / 10, age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
+for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: (3.1 + (i * 29 % 20) / 10) * CLIMATE.lift, age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
 const weather = { kind: 0, storm: 0, target: 0, next: 260, rain: 0, flash: 0, bolt: 9, ang: 3.6, spd: 4 };
 /* vertical and horizontal air motion at a point */
 const airOut = V3();
@@ -136,17 +136,17 @@ const KEYS = [ // elevation in degrees: zenith, horizon, glow, light, sky fill, 
   [-6, '#16244d', '#75506c', '#a8483a', '#c78f8c', '#5e6aa0', '#4a3c48', .1, 1.5], [-1, '#2c4680', '#d58a68', '#e8693a', '#ff8a4c', '#8088b0', '#6a5450', .7, 1.45],
   [5, '#3a69ab', '#f0bd90', '#f08a45', '#ffa562', '#8a9fc4', '#7a5f4c', 2.4, 1.2], [16, '#3a78c0', '#dcd8c8', '#d8a868', '#ffd7a4', '#9fc0e0', '#8a7454', 3.4, 1.25],
   [40, '#2b6cbc', '#bfdae2', '#a89a80', '#fff0d8', '#a8cbe8', '#8f7f5a', 3.9, 1.3], [90, '#2464b4', '#b4d4e2', '#9a9484', '#fff6e8', '#a8cdea', '#8f7f5a', 4, 1.3]].map(k => [k[0], ...k.slice(1, 7).map(C3), k[7], k[8]]);
-const sunDir = V3(), moonDir = V3(), tmpC = C3(0), grey = C3('#79838c'), greyD = C3('#4b545e'); let sunElev = 40, light = 1, lastShade = V3();
+const sunDir = V3(), moonDir = V3(), tmpC = C3(0), hazeC = C3(CLIMATE.haze[0]), grey = C3('#79838c'), greyD = C3('#4b545e'); let sunElev = 40, light = 1, lastShade = V3();
 function setHour(h) {
   const a = (h - 6) / 12 * PI; sunDir.set(cos(a), sin(a) * .87, sin(a) * .5).normalize(); moonDir.set(-sunDir.x, max(.25, -sunDir.y), -sunDir.z).normalize(); sunElev = asin(sunDir.y) * 180 / PI;
   let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] < sunElev) i++; const A = KEYS[i], B = KEYS[i + 1], t = clamp((sunElev - A[0]) / (B[0] - A[0])), st = weather.storm, day = smooth(-8, 10, sunElev);
   const mix = (u, k, g, m) => u.copy(A[k]).lerp(B[k], t).lerp(tmpC.copy(g).multiplyScalar(.12 + .88 * day), st * m);
-  mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
+  mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); G.uHor.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .92 * day), CLIMATE.haze[1] * day); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
   const moon = sunElev < -4; G.uSun.value.copy(moon ? moonDir : sunDir); if (!moon) G.uSun.value.y = max(G.uSun.value.y, .012);
   sun.intensity = lerp(A[7], B[7], t) * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
   G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - st);
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
-  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6, 9.4, h)); G.uMist.value = dawn * .0026 + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4, 3.4e-4, st) * (1 + dawn * .35);
+  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6, 9.4, h)); G.uMist.value = dawn * .0026 + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, 3.4e-4, st) * (1 + dawn * .35);
 }
 
 /* ───────── 7. Particles, rain, birds ───────── */

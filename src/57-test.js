@@ -4,7 +4,7 @@
 const test = { prey: {}, hunt: { sauro: 1, troo: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1 };
 const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Alamosaurus hatchlings' };
 for (const k in SMALL) test.prey[k] = 1;
-const mostPrey = () => max(1, ...Object.values(test.prey));
+const preyOf = k => test.prey[k] * (CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
 
 /* large animals: how many there are. New ones get the home of one that was there from the start */
 const drop = r => { r.gone = 1; scene.remove(r.g); r.f.geo.dispose(); };

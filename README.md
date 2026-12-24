@@ -65,7 +65,7 @@ Most sources were read as abstracts and excerpts, not as full papers. Check the 
 Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
-- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: a generated valley for each generation, moving landmarks and the climate ladder open
+- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and the drylands in, four climates, moving landmarks and the finale open
 - [ ] [More plants: ferns and bushes](ideas/more-plants.md)
 - [ ] [Harder early food](ideas/early-food.md): part done: shells and stones in, dropping from the air open
 - [ ] [Large sauropods fight back](ideas/angry-sauropods.md): part done: warning and stamp on branch idea/angry-sauropods, the tail open
@@ -115,6 +115,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | File | Contents |
 | --- | --- |
 | `index.html` | Page, styles, title screen, HUD, panels |
+| `09-climate.js` | The climates and which generation gets which |
 | `10-core.js` | Maths, noise, valley terrain |
 | `20-render.js` | Renderer, light, ground, water, clouds |
 | `30-life.js` | Plants, thermals, weather, particles |

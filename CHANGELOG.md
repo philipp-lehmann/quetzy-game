@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-24, the drylands
+
+- **From the fourth generation on** your line lives in the drylands. Later climates will follow, so for now it stays dry.
+- **Water is far apart:** the streams are gone, the lakes have shrunk, and the river is a chain of pools with long dry stretches between them. There is always a pool near the start.
+- **Hot days, cold nights:** in the midday heat you get thirsty faster. It hardly ever rains.
+- **Hunters wait at the water:** tyrannosaurs and Torosaurus stay around the lakes that are left.
+- **What helps:** stronger thermals, more fish in the pools, more lizards. "Slow burn" on the evolution tree pays off here.
+- **You know before:** the evolution screen tells you what the next valley will be like.
+- **To try it now:** Shift+T, "New drylands". Your life moves there and its map starts empty.
+- **Numbers to tune:** `CLIMATES` in `src/09-climate.js`.
+
 ## 2026-12-24, a new valley for every generation
 
 - **Generated valleys:** each generation grows up in a valley of its own, many thousands of years after the last. River, side streams, hills, mountains and forests are new. The map starts empty.

@@ -2,12 +2,13 @@
 
 You leave a nest, and your young grow up in a different valley. Landscape and climate move on with every life, so the evolution tree becomes an answer to something.
 
-**Status:** part done. Since 24 December 2026 every generation gets a generated valley of its own. Still open: landmarks and lakes that move, and the climate ladder.
+**Status:** part done. Since 24 December 2026 every generation gets a generated valley of its own. The drylands are in, from the fourth generation on. Still open: the other climates, landmarks and lakes that move, the choice between valleys and the finale.
 
 **Decided, 24 December 2026:**
 - Valleys are generated, not drawn, so every line plays out differently.
 - Many thousands of years pass between two lives.
 - The climate gets harder with each generation, in the order below.
+- A line is six lives long, one per climate. That leaves five choices on a tree of 15 steps, so every line turns out different. Not built yet: today a line goes on without end.
 - Death stays as it is: you go back to your last rest.
 
 ## How it works today
@@ -16,7 +17,8 @@ You leave a nest, and your young grow up in a different valley. Landscape and cl
 - Number 0 is the valley laid out by hand. The very first life begins there. Older saves stay there too.
 - Landmarks and lakes keep their places for now, except Heron Bend, the Dancing Bar and the West Shore.
 - The page reloads to move to another valley, about four seconds.
-- The climate is the same everywhere.
+- The climate comes from `CLIMATES` and `LADDER` in `src/09-climate.js`. Climates that are missing borrow another: generations 1 to 3 are green, 4 and later are dry.
+- In the drylands the water sinks by 1.1 m (the whole land is raised instead) and the river bed rises into bars, so about half the river holds water. Measured over 60 valleys, the longest dry stretch is about 650 m on average.
 
 ## Science check
 
@@ -49,21 +51,20 @@ One step per generation, each harder than the one before.
 
 ## Open questions
 
-1. **How long is a line?** Six climates mean five choices on a tree of 15 steps. Suggested: keep it that way. A line can then only complete one branch and a bit, so each line turns out different. The other way, two or three generations per climate, fills the tree but makes a line very long.
-2. **What stays after the end?** Suggested: accomplishments and a family line with how far it came. No bonuses for the next line, so the start stays fair.
+1. **What stays after the end?** Suggested: accomplishments and a family line with how far it came. No bonuses for the next line, so the start stays fair.
 
 ## Order of work
 
 1. Done: a generated valley for each generation.
 2. Landmarks and lakes move too.
-3. The climate ladder. First Drylands, which shares its work with [Drought and wildfire](drought-and-wildfire.md), then Wetlands, Ferns, Ash.
+3. The climate ladder. Done: Drylands. Next: Wetlands, Ferns, Ash.
 4. A choice between two or three valleys after hatching, each with a hint.
 5. Apocalypse.
 
 ## Rules for building it
 
 - Every climate stays playable on Normal.
-- The climate follows from the generation, so it needs no extra field in the save.
+- The climate follows from the generation, and is saved with the life. A change to the ladder never changes a valley someone lives in.
 - Watch the frame rate in Ferns.
 
 ## Technical note

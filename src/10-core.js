@@ -107,7 +107,7 @@ function world(x, z) {
     c -= 95 * (1 - smooth(45, 115, vd)); h = max(h * (1 - volc), 0) + c + volc * 60;
   }
   // water: river, side channel, lakes
-  const bed = -1.25 + 1.75 * gn(x / 48, z / 48);
+  const bed = -1.25 + 1.75 * gn(x / 48, z / 48) + (CLIMATE.bars && CLIMATE.bars * smooth(-.16, .06, gn(u / 330, 21.4)));
   let c = 1 - smooth(w * .6, w + 24, d1); if (c > 0) h = lerp(h, bed - .7 * c, c);
   c = (1 - smooth(8, 34, d2)) * smooth(2600, 1900, abs(u)); if (c > 0) h = lerp(h, bed * .7 - .3, c);
   let dl = 9;
@@ -121,9 +121,10 @@ function world(x, z) {
     const { b, t } = brookAt, e = max(db - 5, 0), cut = -.21 + .05 * gn(x / 30, z / 30) + (b.spring ? 9 * smooth(b.len - 150, b.len, t) : 0) + e * .2 + e * e * .0035;
     const s = 1.6 * smooth(6, 16, db), m = s > 0 ? max(s - abs(h - cut), 0) / s : 0; h = min(h, cut) - m * m * s / 4;
   }
+  h += CLIMATE.drop; // less water: the whole land stands higher above it
   for (const p of FLATS) {
     const dx = x - p.x, dz = z - p.z, R = p.flat[0]; if (abs(dx) > R * 2 || abs(dz) > R * 2) continue;
-    const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
+    const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + CLIMATE.drop + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
     if (p === PLACES.needle) bad = max(bad, 1 - smooth(R, R + 40, q));
   }
   F.u = u; F.v = v; F.dr = min(dr, db + 22); F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
@@ -136,7 +137,7 @@ function grows(x, z, h, slope) {
   for (const p of FLATS) f *= smooth(p.flat[0] * .9, p.flat[0] * 1.5, hypot(x - p.x, z - p.z));
   let g = (.72 + n1 * .9 + f0 * .4) * (1 - bad * .93) * (1 - smooth(.6, .9, slope)) * smooth(.5, 1.7, h) * (1 - smooth(380, 520, h)) * (1 - volc * smooth(120, 260, h));
   for (const p of FLATS) if (!p.roost && p !== PLACES.isle) g *= smooth(p.flat[0] * .6, p.flat[0] * 1.1, hypot(x - p.x, z - p.z));
-  return [clamp(f), clamp(g)];
+  return [clamp(f) * CLIMATE.trees, clamp(g) * CLIMATE.ferns];
 }
 
 /* Lays out a valley by its number. Landmarks keep their places for now, except for the two beside the river */
@@ -152,17 +153,18 @@ function flaw() {
   if (BROOKS[2].len < 260 || BROOKS[2].len > 900) return 'lake and river';
   if (river(PLACES.isle, 330) || river(PLACES.needle, 170) || river(PLACES.palm, 330)) return 'river too close';
   for (const p of [PLACES.start, PLACES.dance]) {
-    if (ring(p, p.flat[0] + 35, 16, (x, z) => +(world(x, z) < -.25)) < .1) return 'no water';
+    if ((!CLIMATE.bars || p === PLACES.start) && ring(p, p.flat[0] + 35, 16, (x, z) => +(world(x, z) < -.25)) < .1) return 'no water';
     if (ring(p, 150, 16, (x, z) => +(world(x, z) > 16)) > .1) return 'walled in';
   }
-  if (ring(PLACES.start, 110, 20, (x, z) => { const h = world(x, z); return grows(x, z, h, .1)[1]; }) < .28) return 'bare start';
+  if (ring(PLACES.start, 110, 20, (x, z) => { const h = world(x, z); return grows(x, z, h, .1)[1]; }) < .28 * CLIMATE.ferns) return 'bare start';
   if (ring(PLACES.needle, 75, 12, (x, z) => +(world(x, z) > 85)) > .1) return 'needle hidden';
   if (ring(PLACES.isle, 85, 24, (x, z) => +(world(x, z) > -.4)) > 0) return 'no island';
   return '';
 }
 
 { // the valley of the trip, or of the life played last
-  let seed = trip?.seed || 0; if (!trip) try { let when = -1; for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (s.when || 0) > when) { when = s.when || 0; seed = s.seed || 0; } } } catch (e) { }
+  let life = null, seed = trip?.seed || 0; try { for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (trip ? n === trip.n : (s.when || 0) >= (life?.when || 0))) life = s; } } catch (e) { }
+  if (!trip) seed = life?.seed || 0; if (seed) CLIMATE = CLIMATES[CLIMATE_ID = climateOf(life)];
   for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }
 
