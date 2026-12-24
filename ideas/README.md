@@ -9,6 +9,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
 | [Harder early food](early-food.md) | Open, build this first | Cracking shells is known from birds, a guess here | The start must stay kind |
+| [Large sauropods fight back](angry-sauropods.md) | Open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
 | [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
 | [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
 | [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |

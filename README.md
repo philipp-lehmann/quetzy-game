@@ -64,6 +64,7 @@ Each idea has its own page with a science check. The order is the building order
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [Harder early food](ideas/early-food.md): build this first
+- [ ] [Large sauropods fight back](ideas/angry-sauropods.md)
 - [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females on branch idea/nest-sites, the mate's choice open
 - [ ] [Individuals](ideas/individuals.md)
 - [x] [Calls](ideas/calls.md)
