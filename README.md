@@ -63,6 +63,7 @@ Most sources were read as abstracts and excerpts, not as full papers. Check the 
 Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
+- [ ] [More plants: ferns and bushes](ideas/more-plants.md)
 - [ ] [Harder early food](ideas/early-food.md): part done: shells and stones in, dropping from the air open
 - [ ] [Large sauropods fight back](ideas/angry-sauropods.md): part done: warning and stamp on branch idea/angry-sauropods, the tail open
 - [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
