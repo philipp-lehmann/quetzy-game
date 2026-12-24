@@ -43,6 +43,7 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **Accomplishments.** Colour for what you saw in this life, grey for earlier lives, an outline for what is still out there.
 - **Field notes.** What the fossils say about what you just did, with sources.
 - **No two alike.** Each one has its own full size, from 10 to 12.5 metres. You find out by growing up.
+- **Injuries that show.** Bites and hard landings make you limp, and a crash grounds you until the wing has healed.
 - **Three difficulty levels.** Normal, Easy and Invincible, for each life and changeable at any time.
 - **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
 

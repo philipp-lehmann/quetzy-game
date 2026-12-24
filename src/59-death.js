@@ -5,7 +5,7 @@ const DEATH = { ground: 3.2, weak: 4, caught: 4, air: 4 }; // seconds until the 
 const hitGround = d => { d.down = 1; d.t0 = d.t; const k = kOf(), h = heightAt(P.pos.x, P.pos.z), wet = h < -.3 * k; P.mode = 'ground'; snd.thud(d.fell ? 1 : .35); if (wet) snd.splash(1); rumble(d.fell ? .7 : .3, .3, 260); if (d.fell) shake = .5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, d.fell ? 22 : 9, { spread: 1.8 * k, v: d.fell ? 3.4 : 1.4, up: 1.4, size: k + .3, water: wet }); };
 function startDeath() {
   const kind = P.mode === 'air' ? 'air' : P.how || 'ground', c = P.catch; if (c) { const m = c.c.m || c.c.dino?.g; if (m) m.visible = false; c.c.gone = 1; P.catch = null; }
-  P.strike = P.hold = P.call = null; P.crouch = P.boost = P.busy = P.bask = 0; P.gs = 0; calling = null; $('calls').hidden = true; $('hud').classList.add('off');
+  P.strike = P.hold = P.call = null; P.crouch = P.boost = P.busy = P.bask = 0; P.gs = P.limp = P.lame = P.wing = 0; calling = null; $('calls').hidden = true; $('hud').classList.add('off');
   P.death = { kind, t: 0, t0: 0, down: kind === 'air' ? 0 : 1, fell: kind === 'air' ? 1 : 0, side: pick([-1, 1]), roll: 0, z0: zoom }; me.side = P.death.side; if (!P.death.down) P.launchT = 0;
 }
 function stepDeath(dt) { // before animateMe

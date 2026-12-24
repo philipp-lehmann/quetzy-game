@@ -41,7 +41,7 @@ const coldTip = () => 'Cold. ' + (P.swim ? 'Get out of the water.' : P.mode === 
 const calmLids = matchMedia('(prefers-reduced-motion:reduce)');
 function needHud() {
   const row = (id, on, v, low) => { const e = $(id), b = e.lastElementChild; e.hidden = !on; if (!on) return; b.firstElementChild.style.transform = `scaleX(${clamp(v / 100, .02)})`; b.classList.toggle('low', low); };
-  row('n-rest', P.rest < 45, P.rest, P.rest <= 0); const hot = P.warm > 60; row('n-warm', P.warm < 37 || P.warm > HOT_AT, P.warm, P.warm < 14); $('n-warm').classList.toggle('hot', hot); const l = hot ? 'Hot' : 'Cold', s = $('n-warm').firstElementChild; if (s.textContent !== l) s.textContent = l;
+  row('n-wing', P.wing > 0, 100 * (1 - P.wing / P.wingT), true); row('n-rest', P.rest < 45, P.rest, P.rest <= 0); const hot = P.warm > 60; row('n-warm', P.warm < 37 || P.warm > HOT_AT, P.warm, P.warm < 14); $('n-warm').classList.toggle('hot', hot); const l = hot ? 'Hot' : 'Cold', s = $('n-warm').firstElementChild; if (s.textContent !== l) s.textContent = l;
 }
 function lids() {
   const e = $('lids'), d = mode === 'play' ? drowse() : 0, t = G.uTime.value; if (d <= 0) { if (!e.hidden) e.hidden = true; return; } e.hidden = false;

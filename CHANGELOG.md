@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, limping and a strained wing
+
+- **Limp:** a bite, a kick or a hard landing leaves you limping for about 10 to 30 seconds. One arm takes short, careful steps, the body dips onto the good side and you walk up to 38 % slower.
+- **Strained wing:** a real crash into the ground, a cliff or trees also stops you flying for about 25 to 40 seconds. You can't launch, and in the air you can only glide. The wing hangs, and a Wing bar shows it healing.
+- **Healing:** standing still makes both heal two and a half times as fast, sleep ten times as fast.
+- **Fair play:** hunters notice you from less far away while your wing is strained.
+- **Difficulty:** half as long on Easy. On Invincible you only limp briefly and can always fly.
+- **Numbers to tune:** at the top of `src/54-wounds.js`, and `limp` and `wing` in `src/49-difficulty.js`.
+
 ## 2026-12-24, Quetzal's Quest
 
 - **Title:** the game is now called Quetzal's Quest on the title screen. The two measuring lines below the title are gone; the labels under the two animals show the sizes.

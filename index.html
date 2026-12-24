@@ -162,7 +162,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
   <div id="duel" hidden><span>You</span><i><u></u></i><span>Rival</span></div>
   <div id="found" role="status">First time: <b></b></div>
   <div id="calls" hidden><b>← <span>Scare</span></b><b>↑ <span>Attract</span></b><b>→ <span>Celebrate</span></b></div>
-  <div id="vit"><div id="needs"><p id="n-rest" hidden><span>Rest</span><i><u id="v-r"></u></i></p><p id="n-warm" hidden><span>Cold</span><i><u id="v-t"></u></i></p></div><span>Health</span><i><u id="v-h"></u></i><span>Food</span><i><u id="v-f"></u></i><span>Water</span><i><u id="v-w"></u></i><small id="size"></small></div>
+  <div id="vit"><div id="needs"><p id="n-wing" hidden><span>Wing</span><i><u></u></i></p><p id="n-rest" hidden><span>Rest</span><i><u id="v-r"></u></i></p><p id="n-warm" hidden><span>Cold</span><i><u id="v-t"></u></i></p></div><span>Health</span><i><u id="v-h"></u></i><span>Food</span><i><u id="v-f"></u></i><span>Water</span><i><u id="v-w"></u></i><small id="size"></small></div>
   <div id="mid"><div id="ask"></div><div id="stam"><i></i></div></div>
   <div id="air"><div id="a-c"></div><div id="vario"><i></i></div><div id="a-s"></div><div id="a-h"></div></div>
   <div id="touch"><div id="stick"><i></i></div>
@@ -219,7 +219,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <p><b>Use your voice</b>Hold Q and pick a direction. Attract brings answers from others, and sometimes a tyrannosaur. Scare drives small raiders off but costs stamina. Celebrate after a catch to recover a little.</p>
   <p><b>Watch the water</b>Crocodilians wait in the shallows of the river and lakes. Look for a low back and small ripples before you drink, and leave when they appear. They matter less as you grow.</p>
   <p><b>Look behind you in the ferns</b>By day a small raptor may follow you through ferns and forest. It rushes in while you eat or drink, or when you are hurt or worn out. Turn and strike, scare it off, wade into the water or walk out onto open sand. Once you are half grown it keeps away.</p>
-  <p><b>Land with the nose up</b>Glide in low, hold S to flare and bleed off speed. Touch down under about 50 km/h or it hurts.</p>
+  <p><b>Land with the nose up</b>Glide in low, hold S to flare and bleed off speed. Touch down under about 50 km/h or it hurts. A real crash strains a wing, and you can't launch until it has healed. Stand still or sleep to speed that up.</p>
   <p><b>Sleep somewhere high</b>Thermals die at night and troodontids come out. You can stay up for two days before you get sleepy, and only sleep cures that. A nap helps a little. Roosts are marked on the map once seen. Resting there heals you and saves your life so far. Four lives fit side by side under Saved lives.</p>
   <p><b>Keep warm</b>Rain, night, deep water and height cool you down, most of all while you are small. Cold makes you slow to recover and slow to launch. In the sun, stand still and your wings open to bask. Otherwise move, find trees or a roost, or stand on the warm ground of Smoking Hill. At midday, shade and wading save water.</p>
   <p><b>Growing changes how you fly</b>A flapling is light and floats on weak lift. A full adult is heavy: faster, stronger, harder to keep up. Food makes you grow.</p>
@@ -4687,22 +4687,24 @@ class Quetz {
     this.g.add(this.mesh, this.wing, this.head); for (const m of [this.mesh, this.wing, this.headM, this.jaw]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; }
     this.J = Array.from({ length: 40 }, () => V3()); this.D = Array.from({ length: 24 }, () => V3()); this.tip = V3(); this.mouth = V3();
     // pose state
-    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0, dead: 0, deadW: 0, deadN: 0, limp: 0, side: 1 });
+    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0, dead: 0, deadW: 0, deadN: 0, limp: 0, side: 1, lame: 0, lameS: 1, droop: 0 });
     scene.add(this.g);
   }
   gait(ph, duty, amp, lift) { ph -= floor(ph); if (ph < duty) return [(.5 - ph / duty) * amp, 0]; const t = (ph - duty) / (1 - duty), e = t * t * (3 - 2 * t); return [(e - .5) * amp, sin(t * PI) * lift]; }
   pose(dt) {
     const J = this.J, D = this.D, A = this.air, dd = this.dead, dw = this.deadW, dn = this.deadN, lp = this.limp, Aw = max(A, this.spread, dw), Gd = 1 - A, th = this.throat * .1; this.tm += dt; const br = sin(this.tm * 1.5) * .012 * (1 - dd), sl = this.sleep;
-    const hs = this.hs = lerp(lerp(STAND - .85 * this.crouch, .64, sl) - .12 * this.stoop, .36, dd) + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp, tilt = lerp(lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .05, dd), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
+    // lm: how lame. Up while the sore arm bears weight, down onto the good one
+    const lm = this.lame * (1 - dd) * (1 - sl) * Gd, nod = cos((this.wph + (this.lameS > 0 ? 0 : .5) - .06) * TAU); this.roll = lm * this.lameS * (.03 + .05 * this.wamp * (.5 + .5 * nod));
+    const hs = this.hs = lerp(lerp(STAND - .85 * this.crouch, .64, sl) - .12 * this.stoop, .36, dd) + br * Gd + abs(sin(this.wph * TAU * 2)) * .05 * this.wamp + lm * (nod * .09 * this.wamp - .06), tilt = lerp(lerp(lerp(.5, .26, this.stoop) * (1 - .55 * this.crouch) * (1 - sl * .8), .05, dd), .03, A), by = sin(tilt), bz = cos(tilt), cy = hs * Gd;
     const S = J[0].set(0, cy + by * .62, bz * .62), Hp = J[1].set(0, cy - by * .62, -bz * .62);
     const duty = lerp(.68, .5, smooth(2, 6, this.spd)), T = 1.15 / (.55 + .2 * this.spd), amp = max(this.spd * T * duty, this.wamp * .5) * this.wamp;
     for (let s = -1, w = 0; w < 2; w++, s = 1) {
       const o = w * 6, E = w * 9 + 2, sh = J[E].set(s * .22, S.y + .05, S.z), q = w ? 0 : .5; // joints E..E+6: shoulder, elbow, wrist, knuckle, finger joints, tip
       // ground: hand planted, wing finger folded up behind
-      let [gz, gy] = this.gait(this.wph + q + .16, duty, amp, .34); const fy = this.feet ? this.feet[w * 2] : 0;
+      const sore = s * this.lameS > 0 ? lm : 0, dt2 = duty * (1 - .4 * sore); let [gz, gy] = this.gait(this.wph + q + .16 - sore * .2 * duty, dt2, amp * dt2 / duty, .34 - .12 * sore); gy += sore * .16 * (1 - this.wamp); const fy = this.feet ? this.feet[w * 2] : 0;
       const hand = T3.set(s * (.6 + .18 * this.crouch), gy + fy, S.z + .16 + gz - .25 * this.crouch); T0.set(s * .06, 1, -.14 - gz * .16 - .95 * this.crouch - sl * 1.3 + gy * .7).normalize();
       const wr = J[38].copy(hand).addScaledVector(T0, LEN[2]); const el = knee(sh, wr, LEN[0], LEN[1], s * .75, .15, -1, J[39]);
-      D[o].subVectors(el, sh).normalize(); D[o + 1].subVectors(wr, el).normalize(); D[o + 2].copy(T0).negate(); D[o + 3].set(s * .16, .8 - .3 * this.crouch, -.58).normalize(); D[o + 4].set(s * .1, .7, -.7).normalize(); D[o + 5].set(s * .05, .55, -.84).normalize();
+      D[o].subVectors(el, sh).normalize(); D[o + 1].subVectors(wr, el).normalize(); D[o + 2].copy(T0).negate(); D[o + 3].set(s * .16, .8 - .3 * this.crouch, -.58).normalize(); D[o + 4].set(s * .1, .7, -.7).normalize(); D[o + 5].set(s * .05, .55, -.84).normalize(); if (sore && this.droop > .01) for (let i = 3; i < 6; i++) nl(D[o + i], D[o + i], T1.set(s * .42, i < 4 ? .3 : -.12, -.85).normalize(), this.droop * sore * .8);
       // air: spread, with the outer wing lagging through the stroke
       const f = this.famp, ph = this.fph, up = max(0, cos(ph)) * f, tk = this.tuck, bk = this.brake, asy = s * this.bank;
       let x = sh.x, y = sh.y, z = sh.z;
@@ -4723,7 +4725,7 @@ class Quetz {
     const R = this.reach; let jx; if (R > .01) { const g = J[37].copy(this.goal); jx = knee(nb, g, NECK * 6 * .98, HEADL, 0, 1, .15, J[36]); D[12].subVectors(jx, nb).normalize(); D[13].subVectors(g, jx).normalize(); }
     for (let i = 0; i <= 6; i++) {
       const hd = i === 6, air = hd ? -3 : NA[i], gr = hd ? -13 : NG[i], st = hd ? -24 : NS[i], zz = hd ? -34 : NZ[i];
-      let e = lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7), st, this.stoop), zz, sl), air, A) * DEG + this.hp * (hd ? .5 : .12) + lp * .4, yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); if (dn) { e = lerp(e, [2, -8, -14, -13, -8, -3, -1][i] * DEG, dn); yw = lerp(yw, this.side * [.1, .25, .45, .6, .7, .75, .95][i], dn); } T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
+      let e = lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7) + (hd ? -4 : 7) * lm * nod * this.wamp, st, this.stoop), zz, sl), air, A) * DEG + this.hp * (hd ? .5 : .12) + lp * .4, yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); if (dn) { e = lerp(e, [2, -8, -14, -13, -8, -3, -1][i] * DEG, dn); yw = lerp(yw, this.side * [.1, .25, .45, .6, .7, .75, .95][i], dn); } T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
       if (R > .01) { const src = hd ? D[13] : D[12]; if (!hd) { T2.copy(src); T2.y += (i - 2.5) * -.16; T2.normalize(); } else T2.copy(src); nl(T0, T0, T2, R); }
       if (hd) { D[14].copy(T0); break; } np = J[27 + i].copy(np).addScaledVector(T0, NECK);
     }
@@ -4752,7 +4754,7 @@ class Quetz {
     this.wg.attributes.position.needsUpdate = this.wg.attributes.normal.needsUpdate = true;
   }
   // body centre position, heading, pitch up, bank right
-  put(p, yaw, pitch, bank, k) { this.k = k; this.g.scale.setScalar(k); const A = this.air; this.g.rotation.set(-pitch * A, yaw, bank * A); this.g.position.set(p.x, p.y - this.hs * k * (1 - A), p.z); }
+  put(p, yaw, pitch, bank, k) { this.k = k; this.g.scale.setScalar(k); const A = this.air; this.g.rotation.set(-pitch * A, yaw, bank * A + (this.roll || 0)); this.g.position.set(p.x, p.y - this.hs * k * (1 - A), p.z); }
   tipWorld(o) { return o.copy(this.tip).applyMatrix4(this.g.matrixWorld); }
   dispose() { scene.remove(this.g); this.f.geo.dispose(); this.wg.dispose(); this.headM.geometry.dispose(); this.jaw.geometry.dispose(); }
 }
@@ -4837,11 +4839,12 @@ await progress(.97, 'Waking the animals');
 /* ───────── Difficulty ─────────
    Belongs to one life and is saved with it. Every factor is here: 1 is the valley as it was built, so Normal changes nothing.
    hurt: damage. starve: health lost to an empty stomach. need: how fast food and water run down. tire: stamina, rest and cold.
-   sight: from how far you are noticed, and how long you are chased. raid: time between raiders, larger is calmer. */
+   sight: from how far you are noticed, and how long you are chased. raid: time between raiders, larger is calmer.
+   limp, wing: how long a limp and a strained wing last, 0 for never. */
 const HARD = {
-  normal: { name: 'Normal', what: 'The valley as it is. Mistakes can end a life.', hurt: 1, starve: 1, need: 1, tire: 1, sight: 1, raid: 1 },
-  easy: { name: 'Easy', what: 'Half the damage, slower hunger and thirst, and hunters that give up sooner.', hurt: .5, starve: .5, need: .67, tire: .7, sight: .75, raid: 1.4 },
-  invincible: { name: 'Invincible', what: 'As calm as Easy, and nothing can kill you. Eggs can still be lost.', hurt: 0, starve: 0, need: .67, tire: .7, sight: .75, raid: 1.4 },
+  normal: { name: 'Normal', what: 'The valley as it is. Mistakes can end a life.', hurt: 1, starve: 1, need: 1, tire: 1, sight: 1, raid: 1, limp: 1, wing: 1 },
+  easy: { name: 'Easy', what: 'Half the damage, slower hunger and thirst, and hunters that give up sooner.', hurt: .5, starve: .5, need: .67, tire: .7, sight: .75, raid: 1.4, limp: .6, wing: .5 },
+  invincible: { name: 'Invincible', what: 'As calm as Easy, and nothing can kill you. Eggs can still be lost.', hurt: 0, starve: 0, need: .67, tire: .7, sight: .75, raid: 1.4, limp: .4, wing: 0 },
 };
 const ease = () => HARD[P.level] || HARD.normal, levelName = p => p.level && p.level !== 'normal' ? HARD[p.level]?.name || '' : '';
 let bornLevel = 'normal';
@@ -4858,7 +4861,7 @@ const TRAITS = { wings: ['Longer wings', 'Less drag. You glide further on the sa
 /* how large one gets is its own: a bell curve from 10 to 12.5 m, most of them near the middle. SPAN is only the size the body model is drawn at */
 const rollMax = () => lerp(MAX_LOW, MAX_HIGH, (rand() + rand() + rand()) / 3);
 const P = {}; let me = null; // P is the saved life, me is its body
-const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, sleepT: 0, tired: 0, brake: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, hour: 7.4, day: 1, gen: 1, crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
+const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, sleepT: 0, tired: 0, brake: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
 const trait = k => P.traits[k] || 0, span = () => spanOf(P), kOf = () => span() / SPAN, adult = () => P.grow >= 1;
 const settings = { q: 'auto', vol: .7, mouse: 1, inv: false, rumble: true, pad: null };
 let mode = 'title', camYaw = 0, camPitch = -.12, mouseFly = false, shake = 0, noLock = false;
@@ -4875,7 +4878,7 @@ function fly(dt) {
   const kx = calling ? 0 : (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) + stick.x * -1, ky = calling ? 0 : (down('KeyS', 'ArrowDown') ? 1 : 0) - (down('KeyW', 'ArrowUp') ? 1 : 0) + stick.y * -1;
   if (abs(kx) > .1 || abs(ky) > .1) mouseFly = false; const psi = atan2(dA.x, dA.z); let bankC = -kx * .95, pitC = ky > 0 ? .5 * ky : ky * .75;
   if (mouseFly) { bankC = clamp(-angDiff(psi, camYaw) * 1.7, -1.05, 1.05); pitC = clamp(camPitch * 1.15 + .17, -1.1, .6); }
-  const canFlap = !P.tired && P.stam > 0, wantFlap = down('Space') || P.boost > 0; P.flap = damp(P.flap, wantFlap && (canFlap || P.boost > 0) ? 1 : 0, 6, dt);
+  const wantFlap = down('Space') || P.boost > 0, canFlap = !P.tired && P.stam > 0 && !(wantFlap && strained()); P.flap = damp(P.flap, wantFlap && (canFlap || P.boost > 0) ? 1 : 0, 6, dt);
   if (!mouseFly && abs(ky) < .1) pitC = .015 + .2 * P.flap; else if (P.flap > .5 && pitC > -.1 && pitC < .3) pitC += .08;
   P.tuck = damp(P.tuck, down('ShiftLeft', 'ShiftRight') ? 1 : pad.rt, 5, dt); if (P.tuck > .5 && !mouseFly && abs(ky) < .1) pitC = -.55;
   const low = 1 - smooth(1.2 * span(), 3 * span(), agl); P.brake = damp(P.brake, (ky > .3 || (mouseFly && camPitch > .1)) && P.flap < .4 && low > 0 ? low : 0, 4, dt);
@@ -4895,16 +4898,16 @@ function fly(dt) {
 function touchDown(k) {
   if (P.launchT > 0) { const g = max(heightAt(P.pos.x, P.pos.z), 0) + me.hs * k * .8; P.pos.y = max(P.pos.y, g); P.vel.y = max(P.vel.y, 1.5); return; }
   const h = heightAt(P.pos.x, P.pos.z), wet = h < -1.35 * k, [gx, gz] = wet ? [0, 0] : gradAt(P.pos.x, P.pos.z, 3), l = 1 / hypot(gx, 1, gz), vn = -(P.vel.x * -gx + P.vel.y - P.vel.z * gz) * l, hv = hypot(P.vel.x, P.vel.z), slope = hypot(gx, gz);
-  if (slope > 1.1 && !wet) { P.vel.x += -gx * l * (vn + 4) * 1.2; P.vel.z += -gz * l * (vn + 4) * 1.2; P.vel.y = max(P.vel.y, 1) + (vn + 1) * l; P.pos.y = h + me.hs * k * .85; if (vn > 5) hurt((vn - 5) * 5, 'You flew into a cliff'); return; }
+  if (slope > 1.1 && !wet) { P.vel.x += -gx * l * (vn + 4) * 1.2; P.vel.z += -gz * l * (vn + 4) * 1.2; P.vel.y = max(P.vel.y, 1) + (vn + 1) * l; P.pos.y = h + me.hs * k * .85; if (vn > 5) hurt((vn - 5) * 5, 'You flew into a cliff', 'crash'); return; }
   P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.pitch = 0; P.bank = 0; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const lim = wet ? 7 : 4.4, hl = 15.5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
-  const dmg = max(0, vn - lim) * 9 + max(0, hv - hl) * (wet ? 1 : 3); if (dmg > 3) { hurt(dmg, 'You hit the ground too hard'); say(hv > hl ? 'Too fast' : 'Too hard', hv > hl ? 'Hold S near the ground to flare and lose speed.' : 'Pull up before you touch.', 3); P.busy = .8; } else if (!P.flags.landed) { P.flags.landed = 1; note('walk'); }
+  const dmg = max(0, vn - lim) * 9 + max(0, hv - hl) * (wet ? 1 : 3); if (dmg > 3) { hurt(dmg, 'You hit the ground too hard', 'crash'); say(hv > hl ? 'Too fast' : 'Too hard', hv > hl ? 'Hold S near the ground to flare and lose speed.' : 'Pull up before you touch.', 3); P.busy = .8; } else if (!P.flags.landed) { P.flags.landed = 1; note('walk'); }
 }
 /* ── on foot ── */
 function walk(dt) {
   const k = kOf(), h = heightAt(P.pos.x, P.pos.z), depth = -h, swim = depth > 1.35 * k; P.swim = swim; P.depth = depth; if (!swim) (P.lastGround ||= {}).x = P.pos.x, P.lastGround.z = P.pos.z;
   let mx = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) - stick.x, mz = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0) + stick.y; if (calling) mx = mz = 0; const ml = hypot(mx, mz), lock = P.busy > 0 || P.strike || P.hold || dance || P.catch;
   const stalk = (down('KeyC', 'ControlLeft') || (hypot(stick.x, stick.y) > .12 && hypot(stick.x, stick.y) < .6)) && !swim, run = down('ShiftLeft', 'ShiftRight') && P.stam > 3 && !P.tired && P.rest > 0 && !stalk; let want = 0;
-  if (ml > .15 && !lock) { const a = camYaw + atan2(mx, mz), d = angDiff(P.yaw, a); P.yaw += clamp(d, -1, 1) * min(1, abs(d) * 4) * (run ? 2.6 : 3.2 - k) * dt; want = min(1, ml) * (stalk ? 1.15 : run ? 7 * (1 + .18 * trait('legs')) : 3.1) * (.66 + .34 * k) * (1 - .55 * smooth(.2, 1.3 * k, depth)) * (abs(d) > 1.4 ? .3 : 1); P.turn = d; } else P.turn = 0;
+  if (ml > .15 && !lock) { const a = camYaw + atan2(mx, mz), d = angDiff(P.yaw, a); P.yaw += clamp(d, -1, 1) * min(1, abs(d) * 4) * (run ? 2.6 : 3.2 - k) * dt; want = min(1, ml) * (stalk ? 1.15 : run ? 7 * (1 + .18 * trait('legs')) : 3.1) * (.66 + .34 * k) * (1 - .38 * P.lame) * (1 - .55 * smooth(.2, 1.3 * k, depth)) * (abs(d) > 1.4 ? .3 : 1); P.turn = d; } else P.turn = 0;
   if (swim) want *= .7; P.stalk = damp(P.stalk || 0, stalk ? 1 : 0, 5, dt); P.gs = damp(P.gs, want, P.gs > want ? 3.2 : 4, dt);
   const f = fwd(P.yaw, T3), nx = P.pos.x + f.x * P.gs * dt, nz = P.pos.z + f.z * P.gs * dt, nh = max(heightAt(nx, nz), -1.35 * k), ch = max(h, -1.35 * k), gr = (nh - ch) / max(P.gs * dt, .001); P.launchT = 0;
   if (gr < 1.15) { const s = 1 - .5 * clamp(gr); P.pos.x += (nx - P.pos.x) * s; P.pos.z += (nz - P.pos.z) * s; } else P.gs *= .8;
@@ -4914,14 +4917,14 @@ function walk(dt) {
   const g = max(heightAt(P.pos.x, P.pos.z), -1.35 * k), ty = g + me.hs * k; if (ty < P.pos.y - 1.6 - k) P.fallH = (P.fallH || 0) + dt; P.pos.y = P.pos.y > ty ? max(ty, P.pos.y - max(6, P.gs * 2.5) * dt) : damp(P.pos.y, ty, 18, dt); P.agl = 0; P.climb = 0; P.V = P.gs;
   if (run && P.gs > 2) P.stam -= 7 * dt * ease().tire / (1 + .33 * trait('chest')); if (swim) P.stam -= 1.2 * dt * ease().tire; P.noise = swim ? .6 : P.gs < .25 ? .012 : stalk ? .05 : run ? 2.6 : .5;
   // crouch and vault
-  const cost = (swim ? 34 : 9) * ease().tire; if (down('Space') && !lock && !P.spaceUsed) { if (P.stam < cost || P.tired) { hint('tired', 'Out of breath. Stand still for a moment.', 5); } else { P.crouch = min(1, P.crouch + dt * (swim ? 1.1 : 1.9) * (1 - .25 * chilled())); P.gs *= 1 - .4 * dt; if (P.crouch >= 1) vault(k, cost); } } else if (P.crouch > .3 && !lock && !down('Space')) vault(k, cost); else P.crouch = max(0, P.crouch - dt * 3); if (!down('Space')) P.spaceUsed = 0;
+  const cost = (swim ? 34 : 9) * ease().tire; if (down('Space') && !lock && !P.spaceUsed && strained()) P.crouch = max(0, P.crouch - dt * 3); else if (down('Space') && !lock && !P.spaceUsed) { if (P.stam < cost || P.tired) { hint('tired', 'Out of breath. Stand still for a moment.', 5); } else { P.crouch = min(1, P.crouch + dt * (swim ? 1.1 : 1.9) * (1 - .25 * chilled())); P.gs *= 1 - .4 * dt; if (P.crouch >= 1) vault(k, cost); } } else if (P.crouch > .3 && !lock && !down('Space')) vault(k, cost); else P.crouch = max(0, P.crouch - dt * 3); if (!down('Space')) P.spaceUsed = 0;
 }
 function vault(k, cost) {
   relieve();
   const c = P.crouch, f = fwd(P.yaw, T3), up = lerp(4.2, 7.6, c) * lerp(.86, 1, k) * (1 + .1 * trait('legs')) * (P.swim ? .8 : 1), v = P.gs + lerp(3, 6.5, c) * lerp(.8, 1, k), n = 0; P.vel.set(f.x * v, up, f.z * v); P.mode = 'air'; P.pitch = .35; P.bank = 0; P.boost = 1.35; P.launchT = .35; P.crouch = 0; P.stam -= cost; P.spaceUsed = 1; mouseFly = false;
   dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 14, { spread: 1.2 * k + .4, v: 2.6, up: 1.4, size: 1.1 * k + .3 }); snd.flap(1); rumble(.25, .4, 120); if (!P.flags.launched) { P.flags.launched = 1; note('launch'); }
 }
-function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt; P.hurtT = 1; P.cause = why; P.how = how; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
+function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
 const eat = f => { const over = max(0, P.food + f - 100); P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; const g0 = span(), was = P.grow; P.grow = min(1, P.grow + (f - over * .5) * .00185 * (3 - 2 * P.grow)); /* the young grow fastest */ const g1 = span(); if (g0 < 6 && g1 >= 6) { say('Six metres across', 'You are big enough to swallow a sauropod hatchling whole.', 6); } if (was < 1 && P.grow >= 1) { say('Full grown', `${g1.toFixed(1)} metres, wingtip to wingtip${g1 > 11.9 ? '. Few ever get this large' : ''}. You are heavy now: weak lift will no longer carry you.`, 8); note('grown'); } };
 
 /* ── striking ── */
@@ -5016,7 +5019,7 @@ function populate() {
 const SITES = { dance: () => [PLACES.dance.x + rand(-38, 38), PLACES.dance.z + rand(-38, 38)], palm: () => openSpot(PLACES.palm.x + 330, PLACES.palm.z - 40, 90, .5, 8), lake: () => openSpot(PLACES.lake.x - 520, PLACES.lake.z + 60, 110, .5, 8), needle: () => [PLACES.needle.x + rand(-10, 10), PLACES.needle.z + rand(-10, 10)], isle: () => [PLACES.isle.x + 16, PLACES.isle.z + 8] };
 function stepRex(r, dt) {
   const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), ground = P.mode === 'ground', reachable = P.pos.y - p.y < 9 && !P.swim && !(P.hp <= 0); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 9, dt); r.gape = 0; const night = light < .3, cover = 1 - .35 * bioAt(P.pos.x, P.pos.z, 0);
-  const sight = (P.stalk > .5 ? 48 : P.noise > 1 ? 120 : P.gs > .5 ? 88 : 62) * cover * (night ? .8 : 1) * (mode === 'sleep' ? .5 : 1) * ease().sight;
+  const sight = (P.stalk > .5 ? 48 : P.noise > 1 ? 120 : P.gs > .5 ? 88 : 62) * cover * (night ? .8 : 1) * (mode === 'sleep' ? .5 : 1) * (P.wing > 0 ? .6 : 1) * ease().sight; /* fair play: you cannot fly off */
   if (r.mode === 'roam') { if (r.walk(dt, r.tgt[0], r.tgt[1], 2.1, .5) < 8 || r.t < -60) { r.t = rand(4, 14); r.tgt = carcass.meat > 0 && Math.random() < .3 && hypot(carcass.d.pos.x - p.x, carcass.d.pos.z - p.z) < 1500 ? [carcass.d.pos.x + 6, carcass.d.pos.z] : openSpot(...r.home); } if (r.t > 0) r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4;
     if (ground && reachable && r.cool <= 0 && d < sight && P.invul <= 0) { r.mode = 'stalk'; r.t = 14; note('rex'); snd.growl(clamp(1 - d / 140), dx, dz); } }
   else if (r.mode === 'stalk') { r.walk(dt, P.pos.x, P.pos.z, d > 60 ? 3.4 : 2.4, .9); r.np = damp(r.np, -.14, 2, dt); r.ny = 0; if (!ground || !reachable || d > 170 || r.t < 0) { r.mode = 'roam'; r.cool = 16; r.t = 5; } else if (d < 44 || (d < 70 && P.noise > 1)) { r.mode = 'charge'; r.t = 9.5 * ease().sight; r.roar = 1.1; snd.roar(1); rumble(.7, .7, 900); shake = max(shake, .35); hint('rexc', 'A tyrannosaur is charging. Launch now.', 1); } }
@@ -5359,12 +5362,28 @@ const coldTip = () => 'Cold. ' + (P.swim ? 'Get out of the water.' : P.mode === 
 const calmLids = matchMedia('(prefers-reduced-motion:reduce)');
 function needHud() {
   const row = (id, on, v, low) => { const e = $(id), b = e.lastElementChild; e.hidden = !on; if (!on) return; b.firstElementChild.style.transform = `scaleX(${clamp(v / 100, .02)})`; b.classList.toggle('low', low); };
-  row('n-rest', P.rest < 45, P.rest, P.rest <= 0); const hot = P.warm > 60; row('n-warm', P.warm < 37 || P.warm > HOT_AT, P.warm, P.warm < 14); $('n-warm').classList.toggle('hot', hot); const l = hot ? 'Hot' : 'Cold', s = $('n-warm').firstElementChild; if (s.textContent !== l) s.textContent = l;
+  row('n-wing', P.wing > 0, 100 * (1 - P.wing / P.wingT), true); row('n-rest', P.rest < 45, P.rest, P.rest <= 0); const hot = P.warm > 60; row('n-warm', P.warm < 37 || P.warm > HOT_AT, P.warm, P.warm < 14); $('n-warm').classList.toggle('hot', hot); const l = hot ? 'Hot' : 'Cold', s = $('n-warm').firstElementChild; if (s.textContent !== l) s.textContent = l;
 }
 function lids() {
   const e = $('lids'), d = mode === 'play' ? drowse() : 0, t = G.uTime.value; if (d <= 0) { if (!e.hidden) e.hidden = true; return; } e.hidden = false;
   const blink = calmLids.matches ? 0 : Math.pow(max(0, sin(t * .55) * sin(t * .23 + 1)), 6), y = smooth(0, .25, d) * (3 + 4 * d) + blink * 8 * d; e.firstElementChild.style.transform = `translateY(${y - 100}%)`; e.lastElementChild.style.transform = `translateY(${100 - y}%)`;
 }
+
+/* ───────── Limping, and a strained wing ─────────
+   Every bite, kick or hard landing leaves a limp for a while. A real crash (ground, cliff or tree) also strains a wing: no launching and
+   no flapping until it has healed. Both are short, heal faster while you stand still, and fastest asleep. Neither is saved. */
+const WOUND = { limpAt: 8, wingAt: 25, still: 2.5, asleep: 10 }; // damage before the difficulty is counted
+function wound(d, how) {
+  const lv = ease(), crash = how === 'crash'; if (how === 'bolt') return;
+  if (d >= WOUND.limpAt && lv.limp) { const t = clamp(6 + d * .4, 9, 32) * lv.limp; if (!(P.limp > t)) P.limp = t; P.lameS = P.lame > .2 ? P.lameS : pick([-1, 1]); }
+  if (crash && d >= WOUND.wingAt && lv.wing) { const t = clamp(12 + d * .4, 22, 42) * lv.wing; if (!(P.wing > t)) P.wing = P.wingT = t; P.limp = max(P.limp, P.wing); P.told = 0; }
+}
+function stepWounds(dt) {
+  const asleep = mode === 'sleep', heal = dt * (asleep ? WOUND.asleep : P.mode === 'ground' && P.gs < .25 ? WOUND.still : 1), had = P.wing > 0; P.limp = max(0, P.limp - heal); P.wing = max(0, P.wing - heal); P.lame = damp(P.lame, P.limp > 0 ? smooth(0, 8, P.limp) * .5 + .5 : 0, 3, dt);
+  if (had && !P.wing) { popup('Your wing carries you again'); snd.flap(.6); }
+  if (P.wing > 0 && !P.told && mode === 'play') { P.told = 1; if (!P.flags.strained) { P.flags.strained = 1; say('Wing strained', P.mode === 'air' ? 'You can glide but not flap. Look for a soft place to land.' : 'You cannot launch for a while. Stand still or sleep, and it heals faster.', 6); } else say('Wing strained', P.mode === 'air' ? 'Glide down.' : 'Rest a little.', 3); }
+}
+const strained = () => { if (!(P.wing > 0)) return false; hint('wing', P.mode === 'air' ? 'Wing strained. You can only glide.' : P.gs < .25 ? 'Wing strained. It is healing.' : 'Wing strained. Stand still to heal faster.', 4); return true; };
 
 
 /* ───────── Controller ─────────
@@ -5676,7 +5695,7 @@ const DEATH = { ground: 3.2, weak: 4, caught: 4, air: 4 }; // seconds until the 
 const hitGround = d => { d.down = 1; d.t0 = d.t; const k = kOf(), h = heightAt(P.pos.x, P.pos.z), wet = h < -.3 * k; P.mode = 'ground'; snd.thud(d.fell ? 1 : .35); if (wet) snd.splash(1); rumble(d.fell ? .7 : .3, .3, 260); if (d.fell) shake = .5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, d.fell ? 22 : 9, { spread: 1.8 * k, v: d.fell ? 3.4 : 1.4, up: 1.4, size: k + .3, water: wet }); };
 function startDeath() {
   const kind = P.mode === 'air' ? 'air' : P.how || 'ground', c = P.catch; if (c) { const m = c.c.m || c.c.dino?.g; if (m) m.visible = false; c.c.gone = 1; P.catch = null; }
-  P.strike = P.hold = P.call = null; P.crouch = P.boost = P.busy = P.bask = 0; P.gs = 0; calling = null; $('calls').hidden = true; $('hud').classList.add('off');
+  P.strike = P.hold = P.call = null; P.crouch = P.boost = P.busy = P.bask = 0; P.gs = P.limp = P.lame = P.wing = 0; calling = null; $('calls').hidden = true; $('hud').classList.add('off');
   P.death = { kind, t: 0, t0: 0, down: kind === 'air' ? 0 : 1, fell: kind === 'air' ? 1 : 0, side: pick([-1, 1]), roll: 0, z0: zoom }; me.side = P.death.side; if (!P.death.down) P.launchT = 0;
 }
 function stepDeath(dt) { // before animateMe
@@ -5847,7 +5866,7 @@ function watchSpeed(ms) { if (settings.q !== 'auto' || document.hidden) return; 
 
 function stepAir(dt) {
   const w = weather; w.next -= dt; if (w.next < 0) { w.kind = w.kind ? 0 : Math.random() < .42 ? 1 : 0; w.next = w.kind ? rand(90, 150) : rand(170, 330); w.ang += rand(-.7, .7); w.spd = w.kind ? rand(8, 11) : rand(2, 6.5); if (w.kind) popup('Dark clouds are building'); } w.storm = damp(w.storm, w.kind, .05, dt); w.rain = damp(w.rain, smooth(.55, .85, w.storm), .5, dt); const gust = 1 + .2 * sin(G.uTime.value * .23) + .12 * sin(G.uTime.value * .71); wind.x = damp(wind.x, sin(w.ang) * w.spd * gust, .3, dt); wind.z = damp(wind.z, cos(w.ang) * w.spd * gust, .3, dt);
-  G.uWind.value.set(wind.x, wind.z); G.uDrift.value.x += wind.x * dt * 1.4; G.uDrift.value.y += wind.z * dt * 1.4; G.uCover.value = lerp(.36, .85, w.storm); G.uWet.value = w.rain; rain.visible = w.rain > .02; w.flash *= exp(-7 * dt); w.bolt -= dt; if (w.storm > .75 && w.bolt < 0) { w.bolt = rand(6, 17); w.flash = 1; const near = Math.random() < .3; snd.thunder(near ? 1 : .5, near ? .25 : rand(1, 3)); if (near) setTimeout(() => rumble(.8, .4, 600), 250); if (near && mode === 'play' && P.mode === 'air' && P.agl > 260 && Math.random() < .5) { hurt(22, 'Lightning struck you in the storm'); say('Struck', 'Get low, or get down, until the storm passes.', 4); } }
+  G.uWind.value.set(wind.x, wind.z); G.uDrift.value.x += wind.x * dt * 1.4; G.uDrift.value.y += wind.z * dt * 1.4; G.uCover.value = lerp(.36, .85, w.storm); G.uWet.value = w.rain; rain.visible = w.rain > .02; w.flash *= exp(-7 * dt); w.bolt -= dt; if (w.storm > .75 && w.bolt < 0) { w.bolt = rand(6, 17); w.flash = 1; const near = Math.random() < .3; snd.thunder(near ? 1 : .5, near ? .25 : rand(1, 3)); if (near) setTimeout(() => rumble(.8, .4, 600), 250); if (near && mode === 'play' && P.mode === 'air' && P.agl > 260 && Math.random() < .5) { hurt(22, 'Lightning struck you in the storm', 'bolt'); say('Struck', 'Get low, or get down, until the storm passes.', 4); } }
   const heat = smooth(4, 34, sunElev) * (1 - w.storm); for (const t of thermals) { t.age += dt / t.life; if (t.age > 1) { t.age = 0; } const c = t.always ? 1 : t.volcano ? 1 : smooth(0, .14, t.age) * (1 - smooth(.78, .97, t.age)); t.k = damp(t.k, c * (t.volcano ? max(.75, heat) : heat), .25, dt); if (t.k > .4 && Math.random() < dt * 5 && hypot(t.x - camera.position.x, t.z - camera.position.z) < 900) { const a = rand(TAU), r = rand(4, 26); dust.puff(t.x + cos(a) * r, t.y + rand(0, 6), t.z + sin(a) * r, 1, { v: 3, up: 9, size: rand(3, 7), life: 3.6, a: .16, col: C3('#c9a98a') }); } }
 }
 function animateMe(dt) {
@@ -5858,14 +5877,14 @@ function animateMe(dt) {
   if (!P.hold) P.holdA = damp(P.holdA || 0, 0, 7, dt); if (P.hold) P.lastG = [gx, gy, gz]; else if (P.holdA > .02 && !P.strike && P.lastG)[gx, gy, gz] = P.lastG; const r = max(ry, P.holdA || 0); m.reach = r; if (r > .01) { const dx = (gx - P.pos.x) / k, dz = (gz - P.pos.z) / k, c = cos(P.yaw), s = sin(P.yaw); m.goal.set(dx * c - dz * s, (gy - (P.pos.y - m.hs * k)) / k, dx * s + dz * c); }
   let hy = air ? clamp(angDiff(P.yaw, camYaw), -.7, .7) * .5 : clamp(angDiff(P.yaw, camYaw), -1.1, 1.1) * .5 * (1 - (P.stalk || 0) * .6), hp = 0; if (P.near && !air && !P.strike) { const a = angDiff(P.yaw, atan2(P.near.pos.x - P.pos.x, P.near.pos.z - P.pos.z)); if (abs(a) < 1.4) hy = a * .7; } if (P.yawn > 0) hp = .45 * sin(P.yawn / 1.9 * PI); if (P.catch) hp = 1.15 * smooth(.2, .6, P.catch.t); const cl = P.call?.kind; if (cl) hp = cl === 'cheer' ? .85 : cl === 'attract' ? -.2 : .05; if (dance) { hy = P.dy || 0; hp = P.dp || 0; } m.hy = damp(m.hy, hy, 5, dt); m.hp = damp(m.hp, hp, 7, dt); m.jawA = damp(m.jawA, P.strike && P.strike.t < .22 ? .8 : P.catch ? .25 : P.hurtT > .5 ? .7 : P.yawn > 0 ? 1.1 * sin(P.yawn / 1.9 * PI) : cl === 'scare' ? .85 : cl === 'cheer' ? .22 + .22 * sin(G.uTime.value * 44) : 0, 18, dt); m.spread = damp(m.spread, (cl === 'scare' || duelTall()) && !air ? .85 : P.bask ? .72 : 0, cl === 'scare' || duelTall() ? 9 : P.bask ? 2 : m.spread > .1 && P.gs < .3 ? 4 : 9, dt); m.throat = damp(m.throat, cl === 'attract' ? .6 + .4 * sin(P.call.t * 7) : 0, 8, dt);
   if (!air) { m.feet ||= [0, 0, 0, 0]; const c = cos(P.yaw), s = sin(P.yaw), by = P.pos.y - m.hs * k; for (let w = 0; w < 2; w++) { const x = (w ? 1 : -1) * k; for (const [i, X, Z] of [[w * 2, x * .6, .8 * k], [w * 2 + 1, x * .26, -.4 * k]]) { const wx = P.pos.x + X * c + Z * s, wz = P.pos.z - X * s + Z * c; m.feet[i] = clamp((heightAt(wx, wz) - by) / k, -.7, .8); } } } else m.feet = null;
-  m.pose(dt); if (mode === 'sleep') P.pos.y = heightAt(P.pos.x, P.pos.z) + m.hs * k; /* walking does this otherwise */ const shiver = air || mode === 'title' ? 0 : chilled() * (.6 + .4 * sin(G.uTime.value * 1.7)); m.put(P.pos, P.yaw + sin(G.uTime.value * 61) * .014 * shiver, P.pitch, P.bank, k); m.g.position.y += sin(G.uTime.value * 73) * .008 * k * shiver; m.g.updateMatrixWorld();
+  m.lame = air ? 0 : P.lame; m.lameS = P.lameS; m.droop = damp(m.droop, !air && P.wing > 0 ? 1 : 0, 4, dt); m.pose(dt); if (mode === 'sleep') P.pos.y = heightAt(P.pos.x, P.pos.z) + m.hs * k; /* walking does this otherwise */ const shiver = air || mode === 'title' ? 0 : chilled() * (.6 + .4 * sin(G.uTime.value * 1.7)); m.put(P.pos, P.yaw + sin(G.uTime.value * 61) * .014 * shiver, P.pitch, P.bank, k); m.g.position.y += sin(G.uTime.value * 73) * .008 * k * shiver; m.g.updateMatrixWorld();
 }
 function survive(dt, fast = 1) {
   const lv = ease(), slow = (1 - .22 * trait('gut')) * lv.need, air = P.mode === 'air', hot = overheat(), sl = mode === 'sleep' ? .35 : 1; P.food -= dt * slow * sl * (.1 + .07 * P.grow + (P.flap > .3 && air ? .3 : 0) + (P.gs > 4 ? .1 : 0)); P.water -= dt * slow * sl * (.13 + .09 * hot + (P.flap > .3 && air ? .12 : 0) - weather.rain * .12); P.food = clamp(P.food, 0, 100); P.water = clamp(P.water, 0, 100);
   const cs = 1 + .33 * trait('chest'); if (air) { if (P.flap > .3 && P.boost <= 0) P.stam -= dt * (3.6 + 1.1 * P.grow) * lv.tire / cs; else if (P.flap < .3) P.stam += dt * 2.6; } else if (!P.swim && P.gs < 3.2) P.stam += dt * (P.gs < .3 ? 13 : 7) * (P.food > 8 ? 1 : .5) * (1 - .35 * drowse()) * (1 - .4 * chilled()); P.stam = clamp(P.stam, 0, 100 - 20 * drowse()); if (P.stam <= 0) P.tired = 1; if (P.stam > 16) P.tired = 0;
   if (P.food <= 0) { P.hp -= dt * .9 * lv.starve; P.cause = 'You starved'; P.how = 'weak'; } if (P.water <= 0) { P.hp -= dt * 1.2 * lv.starve; P.cause = 'You died of thirst'; P.how = 'weak'; } if (P.food > 45 && P.water > 35 && P.hp < 100 && !(P.veryCold > 20)) P.hp += dt * .45; P.hp = min(P.hp, 100); if (P.hp <= 0 && !lv.hurt) P.hp = 1; P.invul = max(0, P.invul - dt); P.busy = max(0, P.busy - dt); P.boost = max(0, P.boost - dt); P.launchT = max(0, (P.launchT || 0) - dt); if (P.hp <= 0) die();
 }
-let treeHit = 0; function brush(dt) { treeHit -= dt; if (P.mode !== 'air' || P.agl > 34 || treeHit > 0) return; const k = kOf(); trunksNear(P.pos.x, P.pos.z, 6, (x, y, z, s, r, t) => { if (treeHit > 0 || t > 3) return; const top = [24, 15.5, 12, 3.6][t] * s, cr2 = [3.6, 3.8, 2, 1.2][t] * s, d = hypot(P.pos.x - x, P.pos.z - z); if (P.pos.y < y + top && d < (P.pos.y > y + top * .42 ? cr2 : r + .7 * k)) { treeHit = .9; const V = P.vel.length(); P.vel.multiplyScalar(.62); snd.rustle(1); shake = .5; dust.puff(P.pos.x, P.pos.y, P.pos.z, 10, { col: C3('#6f8a3e'), size: .5, v: 3, spread: 1 }); if (V > 9) hurt((V - 6) * .7, 'You broke a wing in the trees'); } }); }
+let treeHit = 0; function brush(dt) { treeHit -= dt; if (P.mode !== 'air' || P.agl > 34 || treeHit > 0) return; const k = kOf(); trunksNear(P.pos.x, P.pos.z, 6, (x, y, z, s, r, t) => { if (treeHit > 0 || t > 3) return; const top = [24, 15.5, 12, 3.6][t] * s, cr2 = [3.6, 3.8, 2, 1.2][t] * s, d = hypot(P.pos.x - x, P.pos.z - z); if (P.pos.y < y + top && d < (P.pos.y > y + top * .42 ? cr2 : r + .7 * k)) { treeHit = .9; const V = P.vel.length(); P.vel.multiplyScalar(.62); snd.rustle(1); shake = .5; dust.puff(P.pos.x, P.pos.y, P.pos.z, 10, { col: C3('#6f8a3e'), size: .5, v: 3, spread: 1 }); if (V > 9) P.brushed = 1, hurt((V - 6) * .7, 'You broke a wing in the trees', 'crash'); } }); }
 
 /* ───────── 19. Sleeping, dying, beginning again ───────── */
 function sleep(safe) { mode = 'sleep'; P.sleepT = P.hour > 17.5 || P.hour < 5.5 ? 6.2 : (P.hour + 2.5) % 24; P.safe = safe; P.gs = 0; if (safe && roostAt(P.pos)) P.flags.roosted = 1; if (document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } }
@@ -5909,7 +5928,7 @@ function tick(dt) {
   if (mode === 'title') { stepTitle(dt); world1(dt); }
   else if (mode === 'play' || mode === 'sleep' || mode === 'dying') {
     if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate(); if (P.hour >= 24) { P.hour -= 24; P.day++; } }
-    if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCritters(dt); stepNest(dt); if (mode !== 'dying') { survive(dt); stepNeeds(dt); }
+    if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCritters(dt); stepNest(dt); if (mode !== 'dying') { survive(dt); stepNeeds(dt); stepWounds(dt); }
     if (P.mode === 'air') { P.stats.top = max(P.stats.top, P.agl); if (P.flap > .3) { glideX = P.pos.x; glideZ = P.pos.z; } else P.stats.far = max(P.stats.far, hypot(P.pos.x - glideX, P.pos.z - glideZ)); if (P.lift > 1.5 && P.climb > .6) note('soar'); } else P.lastGround = { x: P.pos.x, z: P.pos.z };
     if (mode === 'play') stepGoals(); animateMe(dt); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
     revT -= dt; if (revT < 0) { revT = .5; reveal(); } setMood(); checkFinds(dt); stepDung(dt); stepFamily(dt); saveT += dt; if (saveT > 25 && P.mode === 'ground' && P.hp > 25 && !hunted()) { saveT = 0; save(); }
