@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, harder early food
+
+- **Stones among the shells:** stones of the same size lie between snails and mussels. Pecking one costs a moment, nothing else. Look closely: a snail leaves a trail in the wet sand, a mussel lets out bubbles.
+- **Labels** only say "Something small" until you have managed three of a kind. After that they name it from close by.
+- **Mussels are shut:** strike to pick one up, strike again to throw it down. On a large flat stone or bare rock it cracks, on sand it just lies there. The first one takes three hits, later ones a single hit. The noise carries to a tyrannosaur.
+- **Probing the mud** turns up a mussel, a snail or a stone instead of food.
+- **No lessons twice:** grown animals and heirs know it all already.
+- **Numbers to tune:** at the top of `src/54-shells.js`.
+
 ## 2026-12-24, limping and a strained wing
 
 - **Limp:** a bite, a kick or a hard landing leaves you limping for about 10 to 30 seconds. One arm takes short, careful steps, the body dips onto the good side and you walk up to 38 % slower.
