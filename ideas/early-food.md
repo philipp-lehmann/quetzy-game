@@ -2,7 +2,14 @@
 
 Food at the start should take a little finding out. Shells hide among stones and have to be cracked, and as you grow you leave them behind for bigger prey.
 
-**Status:** open, next in line. Asked for by Philipp on 24 December 2026.
+**Status:** first slice built on the branch `idea/early-food` (2026-12-24, `src/54-shells.js`), waiting for Philipp to try it. Open: dropping a shell from the air. Small carcasses come with [Scavenge cadavers](scavenge-cadavers.md). Asked for by Philipp on 24 December 2026.
+
+**Decided while building, 2026-12-24:**
+- The first mussel takes three hits on hard ground, the second two, every later one a single hit. You know a kind after three.
+- Grown animals and heirs know all of this from the start.
+- Flat stones lie along every bank, about 800 in the valley and 16 within 120 m of Heron Bend.
+- The list of finds no longer names a snail or mussel you have only looked at, because that gave the answer away.
+- A mussel can be carried on foot and while swimming. Launching drops it.
 
 ## How it works today
 

@@ -119,6 +119,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `52-raptors.js` | Raptors that shadow you by day |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
+| `54-shells.js` | Snails, mussels and stones, and cracking shells |
 | `55-gamepad.js` | Controller input, menu navigation, rumble |
 | `56-finds.js` | Accomplishments: list, detection, pictures |
 | `57-droppings.js` | Droppings: who leaves them, reading them |

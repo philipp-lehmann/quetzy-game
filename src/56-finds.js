@@ -43,8 +43,8 @@ const FINDS = {
     ['lizard', 'Lizard', 'In open, dry places.', critter('lizard')],
     ['mammal', 'Small mammal', 'Hides among the ferns.', critter('mammal')],
     ['multi', 'Multituberculate', 'Looks like a mouse, but is none.', critter('multi')],
-    ['snail', 'Snail', 'Sits where the water meets the sand.', critter('snail')],
-    ['mussel', 'Mussel', 'On the bottom, a step into the water.', critter('mussel')],
+    ['snail', 'Snail', 'Leaves a trail where the water meets the sand.', critter('snail')],
+    ['mussel', 'Mussel', 'Lets out a bubble now and then, a step into the water.', critter('mussel')],
   ],
   Plants: [
     ['p-arau', 'Araucaria', 'Tall conifers on higher ground.', plant(() => TREES.arau[0])],
@@ -61,6 +61,7 @@ const FINDS = {
   ],
   Events: [
     ['e-catch', 'First catch', 'Catch any animal.', flier({ stoop: 1 })],
+    ['e-crack', 'Cracked it', 'Get a mussel open.', () => [Object.assign(new THREE.Mesh(small.open, skinMat), {})]],
     ['e-flight', 'First flight', 'Launch and climb above the trees.', flier({ air: 1, fph: .4, famp: .3 }, { tilt: [-.25, -.35, -.62] })],
     ['e-warm', 'Warm air', 'Climb to 250 m.', sketch(g => { g.fillStyle = '#f8f1e3'; cloudPath(g); g.strokeStyle = '#f0b03f'; g.lineWidth = 13; g.lineCap = g.lineJoin = 'round'; for (const [x, y] of [[176, 262], [232, 292], [288, 262]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, 204); g.moveTo(x - 17, 222); g.lineTo(x, 203); g.lineTo(x + 17, 222); g.stroke(); } })],
     ['e-bask', 'Basking', 'Stand still in the sun on a cool morning.', flier({ spread: 1 })],
@@ -94,7 +95,7 @@ function inSight(p, R, up = .5) { T0.set(p.x, p.y + up, p.z); const c = camera.p
 function checkFinds(dt) {
   const e = $('found'); foundT -= dt; if (foundT <= 0) { if (foundQ.length) { e.lastElementChild.textContent = foundQ.shift(); e.classList.add('on'); foundT = 3.4; } else e.classList.remove('on'); } else if (foundT < .5) e.classList.remove('on');
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
-  see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'snail', 'mussel', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
+  see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); } }
   for (const k of P.seen || []) find('l-' + k); if (P.flags.hunted) find('e-catch'); if (P.mode === 'air' && P.agl > 25) find('e-flight'); if (P.mode === 'air' && P.agl > 250) find('e-warm'); if (P.bask) find('e-bask'); if (P.safe && mode === 'sleep') find('e-roost'); if (weather.storm > .6) find('e-storm'); if (notes.has('summit')) find('e-summit'); if (P.mate) find('e-mate'); if (P.flags.hatched) find('e-clutch'); if (adult()) find('e-full');
   if (rexes.some(r => r.mode === 'charge')) chased = 1; else if (chased && P.hp > 0 && !hunted()) { chased = 0; find('e-escape'); }
