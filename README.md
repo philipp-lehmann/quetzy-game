@@ -69,6 +69,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Adult at ten metres](ideas/earlier-adulthood.md)
 - [ ] [Dinosaurs that swim](ideas/swimming-dinosaurs.md)
 - [ ] [Turtles worth the risk](ideas/turtles-and-crocodilians.md): first more crocodilians near turtles, then several pecks to open one
+- [ ] [A nicer nesting spot](ideas/nicer-nest.md): first the nest itself, then the surroundings
 - [ ] [Better walking and running for dinosaurs](ideas/dinosaur-movement.md): one group per run
 - [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
 - [ ] [Carry food](ideas/carry-food.md)
