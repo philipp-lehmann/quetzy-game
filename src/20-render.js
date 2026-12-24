@@ -126,24 +126,25 @@ const tGeo = new THREE.InstancedBufferGeometry(), nodeAttr = new THREE.Instanced
   tGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); tGeo.setIndex(ix); tGeo.setAttribute('aNode', nodeAttr); }
 const lodR = { value: 330 };
 /* The same courses as brookNear() in 10-core.js. From afar the grid is wider than a side stream, so it is held open here. */
-const f1 = v => v.toFixed(4), BROOK = `float qBrook(vec2 p){float u=p.x*${f1(CA)}+p.y*${f1(SA)},v=p.y*${f1(CA)}-p.x*${f1(SA)},m=1e9,t,d;${BROOKS.map(b => `t=(v-(${f1(b.v)}))*${f1(b.side)};if(t>0.&&t<${f1(b.len - (b.spring ? 130 : 0))}){d=-.35+.442*cos(t/95.)+.324*cos(t/37.);m=min(m,abs(u-(${f1(b.u)}-.35*t+42.*sin(t/95.)+12.*sin(t/37.)))/sqrt(1.+d*d));}`).join('')}return m;}`;
+const f1 = v => v.toFixed(4), BROOK = `float qBrook(vec2 p){float u=p.x*${f1(CA)}+p.y*${f1(SA)},v=p.y*${f1(CA)}-p.x*${f1(SA)},m=1e9,t,d;${BROOKS.map(b => `t=(v-(${f1(b.v)}))*${f1(b.side)};if(t>0.&&t<${f1(b.len - (b.spring ? 130 : 0))}){d=-.35+.442*cos(t/95.)+.324*cos(t/37.);m=min(m,abs(u-(${f1(b.u)}-.35*t+42.*sin(t/95.)+12.*sin(t/37.)))/sqrt(1.+d*d));}`).join('')}return m;}`.replace('return m;', CLIMATE.drop ? 'return 1e9;' : 'return m;'); // dry beds hold no water
+const cl = h => glC(CLIMATE.swap[h] || h); // a colour as this climate has it
 const GROUND = /* glsl */`
 vec2 uvw=vQ.xz/QW+.5; vec4 nm=texture2D(uNm,uvw), bi=texture2D(uB,uvw); float gd=length(vQ-cameraPosition);
 vec3 gN; gN.xz=nm.xy*2.-1.; gN.y=sqrt(max(.03,1.-dot(gN.xz,gN.xz)));
 float steep=1.-gN.y, hh=vQ.y; vec2 qp=mix(vQ.xz,vec2(vQ.x+vQ.z,vQ.y*1.4),smoothstep(.3,.55,steep));
 vec4 a1=texture2D(uN,vQ.xz*.0023), a2=texture2D(uN,qp*.019), a3=texture2D(uN,qp*.13), a4=texture2D(uN,qp*.61);
 float nr=exp(-gd*.012), md=exp(-gd*.0022);
-vec3 soil=mix(${glC('#92794f')},${glC('#6a523b')},a2.r), fern=mix(mix(${glC('#67703a')},${glC('#97905a')},smoothstep(.35,.7,a1.r)),${glC('#4b5a34')},smoothstep(.4,.7,a2.g));
+vec3 soil=mix(${cl('#92794f')},${cl('#6a523b')},a2.r), fern=mix(mix(${cl('#67703a')},${cl('#97905a')},smoothstep(.35,.7,a1.r)),${cl('#4b5a34')},smoothstep(.4,.7,a2.g));
 vec3 g=mix(soil,fern*(.8+.4*a3.r),smoothstep(.1,.5,bi.g+(a2.r-.5)*.55));
-float can=smoothstep(.08,.5,bi.r+(a2.g-.5)*.3); g=mix(g,mix(${glC('#2f3d1c')},${glC('#4b5a2a')},a3.g),can*.85);
-float bank=1.-smoothstep(1.,2.3,hh+(a2.r-.5)*1.7); g=mix(g,mix(${glC('#dcc79c')},${glC('#bda57c')},a2.g)*(.88+.24*a3.r),bank);
+float can=smoothstep(.08,.5,bi.r+(a2.g-.5)*.3); g=mix(g,mix(${cl('#2f3d1c')},${cl('#4b5a2a')},a3.g),can*.85);
+float bank=1.-smoothstep(1.,2.3,hh+(a2.r-.5)*1.7); g=mix(g,mix(${cl('#dcc79c')},${cl('#bda57c')},a2.g)*(.88+.24*a3.r),bank);
 float volc=bi.b, bad=smoothstep(.12,.6,bi.a+(a2.r-.5)*.25);
-vec3 bed=texture2D(uBand,vec2(.5,(hh+a1.r*16.+a2.r*2.6)/92.)).rgb; bed=mix(bed*(.86+.28*a3.r),mix(${glC('#b98d74')},${glC('#a3767a')},a2.r),(1.-smoothstep(.03,.2,steep))*.62);
+vec3 bed=texture2D(uBand,vec2(.5,(hh+a1.r*16.+a2.r*2.6)/92.)).rgb; bed=mix(bed*(.86+.28*a3.r),mix(${cl('#b98d74')},${cl('#a3767a')},a2.r),(1.-smoothstep(.03,.2,steep))*.62);
 g=mix(g,bed,bad*(1.-bank));
-float rk=smoothstep(.2,.38,steep+(a2.r-.5)*.16)*(1.-bad*.8); vec3 rock=mix(${glC('#a08c74')},${glC('#6f6058')},a2.r)*(.75+.5*a3.r)*(.86+.2*sin(hh*.9+a1.r*30.));
-g=mix(g,rock,rk); g=mix(g,mix(${glC('#9a917f')},${glC('#77706a')},a2.g),smoothstep(360.,520.,hh+a1.r*90.)*(1.-rk)*.85);
-vec3 bas=mix(${glC('#4b4442')},${glC('#2f2a2b')},a2.r)*(.8+.4*a3.r); bas=mix(bas,${glC('#8a4a30')},smoothstep(430.,640.,hh)*a2.g); g=mix(g,bas,smoothstep(.15,.6,volc+(a2.r-.5)*.3));
-g=mix(g,mix(${glC('#6e6747')},${glC('#57583f')},a3.r),1.-smoothstep(-.6,.05,hh));
+float rk=smoothstep(.2,.38,steep+(a2.r-.5)*.16)*(1.-bad*.8); vec3 rock=mix(${cl('#a08c74')},${cl('#6f6058')},a2.r)*(.75+.5*a3.r)*(.86+.2*sin(hh*.9+a1.r*30.));
+g=mix(g,rock,rk); g=mix(g,mix(${cl('#9a917f')},${cl('#77706a')},a2.g),smoothstep(360.,520.,hh+a1.r*90.)*(1.-rk)*.85);
+vec3 bas=mix(${cl('#4b4442')},${cl('#2f2a2b')},a2.r)*(.8+.4*a3.r); bas=mix(bas,${cl('#8a4a30')},smoothstep(430.,640.,hh)*a2.g); g=mix(g,bas,smoothstep(.15,.6,volc+(a2.r-.5)*.3));
+g=mix(g,mix(${cl('#6e6747')},${cl('#57583f')},a3.r),1.-smoothstep(-.6,.05,hh));
 g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh)); g*=1.-uWet*.32;
 g*=mix(1.,.82+.36*a4.g,nr);
 diffuseColor.rgb=g;
@@ -187,7 +188,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000).rotateX(-PI /
   rp+=(texture2D(uN,vQ.xz*.9+fract(uTime*vec2(3.1,2.3))).ba-.5)*uWet*.9;
   vec3 wN=normalize(vec3(rp*(.2+.03*length(uWind))/(1.+gd*.012),1.).xzy); vec3 wF=normalize(vec3(wN.x*.35,1.,wN.z*.35)); vec3 wV=normalize(cameraPosition-vQ);
   float fr=.02+.98*pow(1.-max(dot(wN,wV),0.),5.); float dp=max(dep,0.); float al=1.-exp(-dp*1.25);
-  diffuseColor.rgb=mix(${glC('#6f8d68')},${glC('#1c4f50')},1.-exp(-dp*.95));`,
+  diffuseColor.rgb=mix(${cl('#6f8d68')},${cl('#1c4f50')},1.-exp(-dp*.95));`,
   '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(normalize(wN+vec3(0.,1.,0.)),0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;',
   '#include <opaque_fragment>': /* glsl */`
   vec3 wR=reflect(-wV,wN); wR.y=abs(wR.y)+.005; vec3 rf=qSky(wR); float t=14.; vec3 wM=reflect(-wV,wF); wM.y=max(abs(wM.y),.004); float hz=0.; vec3 hq=vec3(0.);
@@ -208,7 +209,7 @@ const clouds = new THREE.Mesh(puffGeo, new THREE.ShaderMaterial({ transparent: t
     float a=aS.x*6.28,s=sin(a),c=cos(a);vec2 p=position.xy;vQ=aP.xyz+(vR*p.x+vU*p.y*.86)*aP.w;gl_Position=projectionMatrix*viewMatrix*vec4(vQ,1.);}`,
   fragmentShader: PARS + `varying vec3 vR,vU;varying vec2 vv;varying vec4 vS;void main(){float r=dot(vv,vv);if(r>1.)discard;vec2 nu=vv*.2+vS.x*vec2(7.3,3.1)+uTime*.0012;float n=texture2D(uN,nu).r*.65+texture2D(uN,nu*2.7).r*.35;
     float a=smoothstep(.02,.5,(1.-r)*1.25-(1.-n)*.8+.1)*vS.z;if(a<.01)discard;vec3 nn=normalize(vR*vv.x+vU*vv.y+cross(vR,vU)*sqrt(1.-r)+(n-.5)*.9);vec3 d=normalize(vQ-cameraPosition);
-    float l=clamp(dot(nn,uSun)*.5+.5,0.,1.);l=l*l*mix(.4,1.,vS.y);float ft=pow(max(dot(d,uSun),0.),7.);vec3 c=uAmb*mix(1.1,1.9,vS.y)*(1.-.5*vS.w)+uSunC*(.12+l*.95+ft*.6*(1.-a*.7))*(1.-.7*vS.w);
+    float l=clamp(dot(nn,uSun)*.5+.5,0.,1.);l=l*l*mix(.4,1.,vS.y);float ft=pow(max(dot(d,uSun),0.),7.);vec3 c=uAmb*mix(1.1,1.9,vS.y)*(1.-.5*vS.w)+uSunC*(.12+l*.95+ft*.6*(1.-a*.7))*(1.-.7*vS.w);${CLIMATE.ash ? 'c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(.62,.53,.48),vS.w);' : ''}
     gl_FragColor=vec4(qFog(c,vQ),a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

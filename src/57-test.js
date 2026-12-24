@@ -4,7 +4,7 @@
 const test = { prey: {}, hunt: { sauro: 1, troo: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1 };
 const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Alamosaurus hatchlings' };
 for (const k in SMALL) test.prey[k] = 1;
-const mostPrey = () => max(1, ...Object.values(test.prey));
+const preyOf = k => test.prey[k] * (CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
 
 /* large animals: how many there are. New ones get the home of one that was there from the start */
 const drop = r => { r.gone = 1; scene.remove(r.g); r.f.geo.dispose(); };
@@ -16,7 +16,7 @@ const HERDS = {
   croc: { n: 'Crocodilians', list: crocs, home: r => r.home, make: h => { const w = waterSpot(h[0], h[1], 90) || h; return Object.assign(put(new Dino('croc', rand(.85, 1.2)), ...w), { home: w, tgt: w, mode: 'lurk', t: rand(20), cool: 0, sink: .06 }); } },
 };
 function herdInfo() { for (const h of Object.values(HERDS)) if (!h.homes) { h.homes = [...new Set(h.list.map(h.home))]; h.was = h.list.length; } }
-function setHerd(id, n) { herdInfo(); const h = HERDS[id]; while (h.list.length > n) drop(h.list.pop()); while (h.list.length < n) h.list.push(h.make(h.homes[h.list.length % h.homes.length])); }
+function setHerd(id, n) { herdInfo(); const h = HERDS[id]; while (h.list.length > n) drop(h.list.pop()); if (bull?.gone) calmHerd(); while (h.list.length < n) h.list.push(h.make(h.homes[h.list.length % h.homes.length])); }
 function setPrey(k, v) { test.prey[k] = v; if (!v) for (const c of critters) if (c.kind === k && !c.caught) c.gone = 1; }
 
 /* rows: label, lowest, highest, step, read, write, how to show it */

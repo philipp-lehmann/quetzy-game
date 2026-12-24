@@ -65,7 +65,8 @@ Most sources were read as abstracts and excerpts, not as full papers. Check the 
 Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
-- [ ] [Large sauropods fight back](ideas/angry-sauropods.md): part done: warning and stamp on branch idea/angry-sauropods, the tail open
+- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open
+- [ ] [Large sauropods fight back](ideas/angry-sauropods.md): part done: warning and stamp built, the tail open
 - [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
@@ -75,12 +76,15 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md)
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
 - [ ] [Small streams](ideas/small-streams.md): part done: three side streams in, swelling and drying out open
-- [ ] [Rockier landscape](ideas/rockier-landscape.md): with crevasses as gullies
+- [ ] [Rockier landscape](ideas/rockier-landscape.md): first bare rock on steep slopes, then ledges and gullies
 - [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
 - [ ] [Venomous lizard](ideas/venomous-lizard.md)
 - [ ] [Ankylosaur](ideas/ankylosaur.md)
 - [ ] [Geysers](ideas/geysers.md)
 - [ ] [First escape from the nest](ideas/first-escape.md)
+- [ ] [The evolution tree as a fossil skeleton](ideas/evolution-skeleton.md)
+- [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md): after Rockier landscape
+- [ ] [Evolution by lifestyle](ideas/evolution-by-lifestyle.md): on hold: for later
 - [x] [Harder early food](ideas/early-food.md)
 - [x] [More plants: ferns and bushes](ideas/more-plants.md)
 - [x] [Pachycephalosaurs](ideas/pachycephalosaurs.md)
@@ -94,6 +98,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Swamp pits](ideas/swamp-pits.md): on hold: a crash already grounds you, a second way to be stuck adds little
 - [ ] [Small crevasses](ideas/crevasses.md): on hold: built as gullies with Rockier landscape
 - [ ] [Journey to the sea](ideas/journey-to-the-sea.md): on hold
+- [ ] [Web game first, engine later](ideas/web-first-engine-later.md): on hold: direction for later, the web game tests the gameplay first
 - [ ] [Multiplayer](ideas/multiplayer.md): on hold: plan ready, waiting for three decisions
 <!-- ideas:end -->
 
@@ -114,6 +119,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | File | Contents |
 | --- | --- |
 | `index.html` | Page, styles, title screen, HUD, panels |
+| `09-climate.js` | The climates and which generation gets which |
 | `10-core.js` | Maths, noise, valley terrain |
 | `20-render.js` | Renderer, light, ground, water, clouds |
 | `30-life.js` | Plants, thermals, weather, particles |
@@ -123,6 +129,8 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `52-pachys.js` | Pachycephalosaurs: young as prey, adults that charge |
 | `52-carcass.js` | The carcass: how it looks as it is eaten, and how it goes |
 | `52-raptors.js` | Raptors that shadow you by day |
+| `52-sauropods.js` | Alamosaurus that warn, attack and give up |
+| `53-ash.js` | The ash years: falling ash, glowing crater, rumbles |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-sites.js` | Where a female nests, and what each place is like |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
@@ -131,7 +139,9 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `56-finds.js` | Accomplishments: list, detection, pictures |
 | `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
+| `58-evolve.js` | Evolution tree |
 | `58-lives.js` | Save slots |
+| `58-valleys.js` | Moving to a new valley with each generation |
 | `60-main.js` | Sound, input, HUD, camera, saving, main loop |
 
 New animals, plants, places or events also belong in the `FINDS` list in `56-finds.js`, so they show up under Accomplishments.

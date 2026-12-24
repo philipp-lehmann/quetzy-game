@@ -15,7 +15,7 @@ const pick = a => a[floor(Math.random() * a.length)];
 
 /* Gradient noise, roughly -1..1. `per` makes it tile. */
 const PERM = new Uint8Array(512), GX = new Float32Array(256), GY = new Float32Array(256);
-{ const r = rng(6909), p = [...Array(256).keys()];
+function seedNoise(seed) { const r = rng(seed), p = [...Array(256).keys()];
   for (let i = 255; i > 0; i--) { const j = floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
   for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
   for (let i = 0; i < 256; i++) { const a = r() * TAU; GX[i] = cos(a); GY[i] = sin(a); } }
@@ -35,7 +35,12 @@ const fbm = (x, y, o, per = 256) => { let s = 0, a = .5, f = 1; for (let i = 0; 
 const HALF = 5120, N = 2048, CELL = HALF * 2 / N, NV = N + 1, PLAY = 4050;
 const CA = cos(.6), SA = sin(.6), toXZ = (u, v) => [u * CA - v * SA, u * SA + v * CA];
 const place = (name, u, v, extra) => { const [x, z] = toXZ(u, v); return { name, u, v, x, z, ...extra }; };
-const riverV = u => 420 * sin(u / 820 + .6) + 170 * sin(u / 310 + 1.3) + 60 * gn(u / 200, 7.3);
+/* Which valley: 0 is the one laid out by hand, every other number makes its own hills, river, streams and forests.
+   A trip is a reload into another valley (see travel in 58-valleys.js). Without one, the valley of the last life is laid down. */
+const TRIP = 'quetzal-trip'; let trip = null; try { trip = JSON.parse(sessionStorage.getItem(TRIP) || 'null'); sessionStorage.removeItem(TRIP); } catch (e) { }
+const RIVER = { a: 420, l: 820, p: .6, b: 170, m: 310, q: 1.3 }; let VALLEY = 0; // two long bends on top of each other: width, length, phase
+const riverV = u => RIVER.a * sin(u / RIVER.l + RIVER.p) + RIVER.b * sin(u / RIVER.m + RIVER.q) + 60 * gn(u / 200, 7.3);
+seedNoise(6909);
 const riverW = u => 25 + 11 * gn(u / 500, 3.1);
 const PLACES = {
   start: place('Heron Bend', -760, riverV(-760) + 62, { flat: [36, 1.0] }),
@@ -55,7 +60,7 @@ const FLATS = Object.values(PLACES).filter(p => p.flat);
 
 /* Side streams: ankle-deep, winding through low ground into the river. u: where they join it, side: 1 for south, -1 for
    north, len: metres from the river, spring: the bed rises to the surface at the far end. The Long Shallows feed the third one. */
-const BROOKS = [{ u: -960, side: 1, len: 640, spring: 1 }, { u: -400, side: -1, len: 860, spring: 1 }, { u: 1200, side: -1, len: 520 }].map(b => ({ ...b, v: riverV(b.u) }));
+const BROOKS = [{ u: -960, side: 1, len: 640, spring: 1 }, { u: -400, side: -1, len: 860, spring: 1 }, { u: 1200, side: -1, len: 520 }].map(b => ({ ...b, v: riverV(b.u) })), DRAIN = 520 - riverV(1200); // DRAIN: the third one always ends at the lake
 const brookU = (b, t) => b.u - .35 * t + 42 * sin(t / 95) + 12 * sin(t / 37); // t: metres from the middle of the river
 const brookAt = { d: 1e9, t: 0, b: null }; // scratch: the nearest stream
 function brookNear(u, v) {
@@ -70,13 +75,14 @@ function brookNear(u, v) {
 const F = {}; // scratch: fields of the last sample
 function world(x, z) {
   const u = x * CA + z * SA, v = -x * SA + z * CA;
-  const rv = riverV(u), sl = .5122 * cos(u / 820 + .6) + .548 * cos(u / 310 + 1.3), k = 1 / sqrt(1 + sl * sl), w = riverW(u);
+  const rv = riverV(u), sl = RIVER.a / RIVER.l * cos(u / RIVER.l + RIVER.p) + RIVER.b / RIVER.m * cos(u / RIVER.m + RIVER.q), k = 1 / sqrt(1 + sl * sl), w = riverW(u);
   const d1 = abs(v - rv) * k, d2 = abs(v - rv - 130 * sin(u / 430 + 2)) * k;
   const dr = min(d1, d2 + 14), n1 = fbm(x / 420, z / 420, 3), n2 = gn(x / 70, z / 70);
   let h = 1.5 + 9 * smooth(60, 1500, dr) + smooth(20, 260, dr) * (n1 * 7 + n2 * .7) + 1.4; if (h < .7) h = .7 + (h - .7) * .15;
   let bad = 0, volc = 0;
   // north-east: forested foothills, then mountains
-  const mt = smooth(1450, 3700, -v + n1 * 500);
+  const vd = hypot(x - PLACES.volcano.x, z - PLACES.volcano.z), near = exp(-((vd / 1500) ** 2)); // the range reaches out to the volcano
+  const mt = clamp(smooth(1450, 3700, -v + n1 * 500) + near * (.3 + .35 * n1) * smooth(700, 1900, -v));
   if (mt > 0) {
     const wx = u / 2100 + n1 * .22, wz = v / 1150 - n1 * .2; let r = 0, a = .62, f = 1, pr = 1;
     for (let i = 0; i < 6; i++) { let s = 1 - abs(gn(wx * f + i * 5, wz * f + i * 3)); s *= s; r += a * s * pr; pr = clamp(s * 1.3); a *= .43; f *= 2.13; }
@@ -93,16 +99,17 @@ function world(x, z) {
   const es = smooth(2290, 2390, ev) * .72 + smooth(2440, 2500, ev) * .28;
   if (es > 0) { h += es * (190 + 40 * n1); bad = max(bad, es * .55); }
   h += smooth(2600, 4300, v) * 240 * (.6 + n1);
-  // the volcano
-  const vd = hypot(x - PLACES.volcano.x, z - PLACES.volcano.z);
-  if (vd < 1250) {
-    const ang = atan2(z - PLACES.volcano.z, x - PLACES.volcano.x), g = gn(cos(ang) * 2.6 + vd / 900, sin(ang) * 2.6) + .5 * gn(cos(ang) * 7, sin(ang) * 7 + vd / 400);
-    volc = 1 - smooth(700, 1250, vd + g * 120);
-    let c = 690 * Math.pow(max(0, 1 - vd / 1230), 1.65) * (1 + g * .13 * smooth(80, 400, vd));
-    c -= 95 * (1 - smooth(45, 115, vd)); h = max(h * (1 - volc), 0) + c + volc * 60;
+  // the volcano: a cone with spurs and gullies that grows out of the hills around it
+  if (vd < 2300) {
+    const ang = atan2(z - PLACES.volcano.z, x - PLACES.volcano.x), g = gn(cos(ang) * 2.6 + vd / 900, sin(ang) * 2.6) + .5 * gn(cos(ang) * 7, sin(ang) * 7 + vd / 400), out = smooth(150, 900, vd);
+    const lobe = gn(cos(ang) * 1.3 + 40, sin(ang) * 1.3), D = vd * (1 - out * (.24 * lobe + .1 * n1)), t = max(0, 1 - D / 1900); // D: distance, longer on some sides than on others
+    let c = 690 * (.8 * Math.pow(max(0, 1 - D / 1230), 1.65) + .2 * t * t) * (1 + g * .13 * smooth(80, 400, vd)) + out * n2 * 6 * t;
+    c -= 95 * (1 - smooth(45, 115, vd)); const core = 1 - smooth(250, 800, D); c += 60 * core; h *= 1 - .85 * core; // the hills fade towards the top, so the crater stays clean
+    const k = 1 + 70 * smooth(20, 200, c), m = max(k - abs(h - c), 0) / k; h = max(h, c) + m * m * k / 4 * (1 - core) * smooth(0, 60, c); // a soft join instead of a crease, only on the slopes
+    volc = (1 - smooth(560, 1180, D + g * 170 + n2 * 60)) * smooth(-90, 40, c - h + 60 * core + 40);
   }
   // water: river, side channel, lakes
-  const bed = -1.25 + 1.75 * gn(x / 48, z / 48);
+  const bed = -1.25 + 1.75 * gn(x / 48, z / 48) + (CLIMATE.bars && CLIMATE.bars * smooth(-.16, .06, gn(u / 330, 21.4)));
   let c = 1 - smooth(w * .6, w + 24, d1); if (c > 0) h = lerp(h, bed - .7 * c, c);
   c = (1 - smooth(8, 34, d2)) * smooth(2600, 1900, abs(u)); if (c > 0) h = lerp(h, bed * .7 - .3, c);
   let dl = 9;
@@ -116,9 +123,10 @@ function world(x, z) {
     const { b, t } = brookAt, e = max(db - 5, 0), cut = -.21 + .05 * gn(x / 30, z / 30) + (b.spring ? 9 * smooth(b.len - 150, b.len, t) : 0) + e * .2 + e * e * .0035;
     const s = 1.6 * smooth(6, 16, db), m = s > 0 ? max(s - abs(h - cut), 0) / s : 0; h = min(h, cut) - m * m * s / 4;
   }
+  h += CLIMATE.drop; // less water: the whole land stands higher above it
   for (const p of FLATS) {
     const dx = x - p.x, dz = z - p.z, R = p.flat[0]; if (abs(dx) > R * 2 || abs(dz) > R * 2) continue;
-    const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
+    const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + CLIMATE.drop + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
     if (p === PLACES.needle) bad = max(bad, 1 - smooth(R, R + 40, q));
   }
   F.u = u; F.v = v; F.dr = min(dr, db + 22); F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
@@ -131,7 +139,35 @@ function grows(x, z, h, slope) {
   for (const p of FLATS) f *= smooth(p.flat[0] * .9, p.flat[0] * 1.5, hypot(x - p.x, z - p.z));
   let g = (.72 + n1 * .9 + f0 * .4) * (1 - bad * .93) * (1 - smooth(.6, .9, slope)) * smooth(.5, 1.7, h) * (1 - smooth(380, 520, h)) * (1 - volc * smooth(120, 260, h));
   for (const p of FLATS) if (!p.roost && p !== PLACES.isle) g *= smooth(p.flat[0] * .6, p.flat[0] * 1.1, hypot(x - p.x, z - p.z));
-  return [clamp(f), clamp(g)];
+  return [clamp(f) * CLIMATE.trees, clamp(g) * CLIMATE.ferns];
+}
+
+/* Lays out a valley by its number. Landmarks keep their places for now, except for the two beside the river */
+function layOut(seed) {
+  VALLEY = seed; if (!seed) return; seedNoise(seed); const r = rng(seed ^ 0x5f3759df), pull = (a, b) => lerp(a, b, r());
+  Object.assign(RIVER, { a: pull(260, 470), l: pull(700, 960), p: r() * TAU, b: pull(90, 185), m: pull(270, 360), q: r() * TAU });
+  for (const [k, u, dv] of [['start', -760, 62], ['dance', 420, 105]]) { const v = riverV(u) + dv, [x, z] = toXZ(u, v); Object.assign(PLACES[k], { v, x, z }); }
+  BROOKS[0].u = pull(-1020, -930); BROOKS[1].u = pull(-560, -150); BROOKS[0].len = pull(480, 760); BROOKS[1].len = pull(620, 980); for (const b of BROOKS) b.v = riverV(b.u); BROOKS[2].len = DRAIN + BROOKS[2].v;
+}
+/* What a valley must offer. Returns the first thing that is wrong, or '' */
+function flaw() {
+  const ring = (p, R, n, f) => { let s = 0; for (let i = 0; i < n; i++) s += f(p.x + cos(i / n * TAU) * R, p.z + sin(i / n * TAU) * R); return s / n; }, river = (p, d) => { for (let u = p.u - d; u <= p.u + d; u += 15) if (hypot(u - p.u, riverV(u) - p.v) < d) return true; return false; };
+  if (BROOKS[2].len < 260 || BROOKS[2].len > 900) return 'lake and river';
+  if (river(PLACES.isle, 330) || river(PLACES.needle, 170) || river(PLACES.palm, 330)) return 'river too close';
+  for (const p of [PLACES.start, PLACES.dance]) {
+    if ((!CLIMATE.bars || p === PLACES.start) && ring(p, p.flat[0] + 35, 16, (x, z) => +(world(x, z) < -.25)) < .1) return 'no water';
+    if (ring(p, 150, 16, (x, z) => +(world(x, z) > 16)) > .1) return 'walled in';
+  }
+  if (ring(PLACES.start, 110, 20, (x, z) => { const h = world(x, z); return grows(x, z, h, .1)[1]; }) < .28 * CLIMATE.ferns) return 'bare start';
+  if (ring(PLACES.needle, 75, 12, (x, z) => +(world(x, z) > 85)) > .1) return 'needle hidden';
+  if (ring(PLACES.isle, 85, 24, (x, z) => +(world(x, z) > -.4)) > 0) return 'no island';
+  return '';
+}
+
+{ // the valley of the trip, or of the life played last
+  let life = null, seed = trip?.seed || 0; try { for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (trip ? n === trip.n : (s.when || 0) >= (life?.when || 0))) life = s; } } catch (e) { }
+  if (!trip) seed = life?.seed || 0; if (seed) CLIMATE = CLIMATES[CLIMATE_ID = climateOf(life)];
+  for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }
 
 const H = new Float32Array(NV * NV), NB = 1024, bio = new Uint8Array(NB * NB * 4), nrm = new Uint8Array(N * N * 4);

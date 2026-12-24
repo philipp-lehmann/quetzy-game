@@ -64,7 +64,7 @@ function padMenu(dt, hit, did, on, lx, ly, ry) {
   const dx = (on('right') || lx > .55 ? 1 : 0) - (on('left') || lx < -.55 ? 1 : 0), dy = (on('down') || ly > .55 ? 1 : 0) - (on('up') || ly < -.55 ? 1 : 0), dir = dx + ',' + dy; pad.rep -= dt; const step = (dx || dy) && (dir !== pad.dir || pad.rep < 0); if (step) pad.rep = dir !== pad.dir ? .38 : .13; pad.dir = dir;
   if (hit('b') || (openId === 'pause' && did('pause')) || (openId === 'map' && did('map')) || (openId === 'notes' && did('notes'))) { if (mode === 'panel') closePanel(); return; }
   if (!e) { if (list.length && (step || hit('a'))) (box.querySelector('.main:not([hidden])') || list[0]).focus(); return; }
-  if (step) {
+  if (step && !treeMove(e, dx, dy)) {
     if (dx && e.type === 'range') { e.value = +e.value + dx * e.step * 2; e.dispatchEvent(new Event('input', { bubbles: true })); }
     else if (dx && e.tagName === 'SELECT') { e.selectedIndex = clamp(e.selectedIndex + dx, 0, e.options.length - 1); e.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (list.length < 2) box.scrollBy({ top: (dy || dx) * 90 }); else { const n = list[(i + (dy || dx) + list.length) % list.length]; n.focus(); n.scrollIntoView({ block: 'nearest' }); }

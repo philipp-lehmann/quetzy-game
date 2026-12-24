@@ -65,7 +65,7 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
 }
 const SWAY = { '#include <common>': '#include <common>\nattribute float aSw;uniform float uTime;uniform vec2 uWind;varying float vT;', '#include <begin_vertex>': `vec3 transformed=position;vec3 ip=instanceMatrix[3].xyz;vT=fract(sin(dot(ip.xz,vec2(12.98,78.2)))*437.5);
   float ws=length(uWind);transformed.xz+=uWind*.05*aSw*(sin(uTime*(1.1+vT)+ip.x*.3+position.y*.4)+.8);transformed.y+=.05*aSw*ws*sin(uTime*4.+position.x*2.+vT*40.)*.3;` };
-const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.8,.86,.72),vec3(1.2,1.1,.92),vT);' };
+const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' + (CLIMATE.wilt ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.12,1.,.86),' + CLIMATE.wilt.toFixed(2) + ');' : '') };
 const SOFT = 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;';
 const GLOW = 'vec3 qd=normalize(vQ-cameraPosition);reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*qSun(vQ)*(.1+.32*pow(max(dot(qd,uSun),0.),3.));\n#include <aomap_fragment>';
 const nearMat = patch(new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }), 'plant', SWAY, { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW });
@@ -91,7 +91,7 @@ function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= 
 /* Undergrowth: a fixed patch of clumps that wraps around the camera; the vertex shader finds the ground. */
 function carpet(name, geo, L, n, seed, dens, scl, mat) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const r = rng(seed), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = r() * L; a[i * 4 + 1] = r() * L; a[i * 4 + 2] = r() * TAU; a[i * 4 + 3] = r(); } g.setAttribute('aO', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
-  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind;uniform sampler2D uB;varying float vT;` + HV,
+  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform sampler2D uB;varying float vT;` + HV,
     '#include <beginnormal_vertex>': `float cs=cos(aO.z),sn=sin(aO.z);mat3 rm=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);vec3 objectNormal=rm*normal;`,
     '#include <begin_vertex>': `vec2 w=mod(aO.xy-cameraPosition.xz,${L.toFixed(1)})-${(L / 2).toFixed(1)};float wd=length(w);w+=cameraPosition.xz;float gy=qH(w);vec4 bb=texture2D(uB,w/${(HALF * 2).toFixed(1)}+.5);vT=aO.w;
       float s=${dens};s*=${scl}*(.65+.7*fract(aO.w*7.7))*(1.-smoothstep(${(L * .36).toFixed(1)},${(L * .49).toFixed(1)},wd))*smoothstep(1.2,3.,distance(cameraPosition,vec3(w.x,gy+.4,w.y)));
@@ -100,8 +100,10 @@ function carpet(name, geo, L, n, seed, dens, scl, mat) {
 }
 /* Where the taller plants stand. The same two sums in GLSL (for drawing) and in JS (for the list of finds): change both.
    They keep off the sites where a clutch is laid, and grow in loose groups, so there is always a way between them. */
-const SHORE = { x: 828, z: 212 }, NO_BUSH = [[PLACES.isle.x, PLACES.isle.z, 44], [SHORE.x, SHORE.z, 28], [PLACES.shelf.x, PLACES.shelf.z, 48]]; // SHORE: the nest site in 53-sites.js
-const GROUPS = '(.5+.5*sin(w.x*.083+2.*sin(w.y*.051))*sin(w.y*.071+2.*sin(w.x*.047)))', CLEAR = NO_BUSH.map(([x, z, R]) => `smoothstep(${R.toFixed(1)},${(R + 8).toFixed(1)},distance(w,vec2(${x.toFixed(1)},${z.toFixed(1)})))`).join('*');
+const SHORE = { x: 828, z: 212 }, NO_BUSH = [[PLACES.isle.x, PLACES.isle.z, 44], [SHORE.x, SHORE.z, 28], [PLACES.shelf.x, PLACES.shelf.z, 48]]; // SHORE: the nest site in 53-sites.js. It moves in a generated valley
+G.uShore = { value: new THREE.Vector2(SHORE.x, SHORE.z) };
+function moveShore(x, z) { SHORE.x = NO_BUSH[1][0] = x; SHORE.z = NO_BUSH[1][1] = z; G.uShore.value.set(x, z); }
+const GROUPS = '(.5+.5*sin(w.x*.083+2.*sin(w.y*.051))*sin(w.y*.071+2.*sin(w.x*.047)))', CLEAR = NO_BUSH.map(([x, z, R], i) => `smoothstep(${R.toFixed(1)},${(R + 8).toFixed(1)},distance(w,${i === 1 ? 'uShore' : `vec2(${x.toFixed(1)},${z.toFixed(1)})`}))`).join('*');
 const groupAt = (x, z) => .5 + .5 * sin(x * .083 + 2 * sin(z * .051)) * sin(z * .071 + 2 * sin(x * .047));
 const carpets = (() => {
   const r = rng(9), g = new Geo(), c = C3('#6c7b45'); for (let i = 0; i < 6; i++) g.frond(0, 0, 0, i * 2.4 + r(), 1.05 + r() * .3, .25, 1.05 - (i % 3) * .22, 1.7, 3, c.clone().offsetHSL((r() - .5) * .04, 0, (r() - .5) * .1), 3, 1);
@@ -129,9 +131,9 @@ function growNear() {
 await progress(.95, 'Warming the air');
 
 /* ───────── 6. Thermals, clouds, weather ───────── */
-const HOT = []; { const r = rng(8); while (HOT.length < 34) { const x = (r() - .5) * 7600, z = (r() - .5) * 7600, h = heightAt(x, z); if (h > 2 && h < 330 && bioAt(x, z, 0) < .35 && HOT.every(p => hypot(p[0] - x, p[1] - z) > 720)) HOT.push([x, z]); } }
+const HOT = []; { const r = rng(8); for (let i = 0; i < 9000 && HOT.length < 34; i++) { const x = (r() - .5) * 7600, z = (r() - .5) * 7600, h = heightAt(x, z); if (h > 2 && h < 330 && bioAt(x, z, 0) < .35 && HOT.every(p => hypot(p[0] - x, p[1] - z) > 720)) HOT.push([x, z]); } }
 HOT.push([PLACES.volcano.x + 150, PLACES.volcano.z + 60], [-300, -150], [-60, 330]);
-for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: 3.1 + (i * 29 % 20) / 10, age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
+for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: (3.1 + (i * 29 % 20) / 10) * CLIMATE.lift, age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
 const weather = { kind: 0, storm: 0, target: 0, next: 260, rain: 0, flash: 0, bolt: 9, ang: 3.6, spd: 4 };
 /* vertical and horizontal air motion at a point */
 const airOut = V3();
@@ -146,9 +148,9 @@ function drawClouds(dt) {
   const cp = camera.position, P = puffP.array, S = puffS.array; let n = 0;
   for (const c of cloudList) { if (c.th) { const lean = (BASE - c.th.y) * .35 / 3; c.x = c.th.x + wind.x * lean; c.z = c.th.z + wind.z * lean; c.k = damp(c.k, c.th.k, .3, dt); c.y = BASE; } else { c.x += wind.x * dt * 1.4; c.z += wind.z * dt * 1.4; if (c.x > 6500) c.x -= 13000; if (c.x < -6500) c.x += 13000; if (c.z > 6500) c.z -= 13000; if (c.z < -6500) c.z += 13000; c.k = damp(c.k, .25 + .75 * smooth(.2, .8, G.uCover.value), .2, dt) * smooth(6500, 5600, max(abs(c.x), abs(c.z))); } c.d = (c.x - cp.x) ** 2 + (c.y - cp.y) ** 2 + (c.z - cp.z) ** 2; }
   cloudList.sort((a, b) => b.d - a.d); let white = 0;
-  for (const c of cloudList) { if (c.k < .03) continue; const g = (.55 + .45 * c.k) * c.s * (1 + weather.storm * .5); for (const p of c.ps) { if (n >= NP) break; const x = c.x + p[0] * g, y = c.y + p[1] * g, z = c.z + p[2] * g, r = p[3] * g, d = hypot(x - cp.x, y - cp.y, z - cp.z); if (d < r) white = max(white, (1 - d / r) * c.k); P[n * 4] = x; P[n * 4 + 1] = y; P[n * 4 + 2] = z; P[n * 4 + 3] = r; S[n * 4] = p[4]; S[n * 4 + 1] = p[5]; S[n * 4 + 2] = smooth(.02, .5, c.k) * smooth(r * .5, r * 1.6, d) * .96; S[n * 4 + 3] = weather.storm; n++; } }
+  for (const c of cloudList) { if (c.k < .03) continue; const g = (.55 + .45 * c.k) * c.s * (1 + weather.storm * .5); for (const p of c.ps) { if (n >= NP) break; const x = c.x + p[0] * g, y = c.y + p[1] * g, z = c.z + p[2] * g, r = p[3] * g, d = hypot(x - cp.x, y - cp.y, z - cp.z); if (d < r) white = max(white, (1 - d / r) * c.k); P[n * 4] = x; P[n * 4 + 1] = y; P[n * 4 + 2] = z; P[n * 4 + 3] = r; S[n * 4] = p[4]; S[n * 4 + 1] = p[5]; S[n * 4 + 2] = smooth(.02, .5, c.k) * smooth(r * .5, r * 1.6, d) * .96; S[n * 4 + 3] = max(weather.storm, CLIMATE.grey); n++; } }
   { // the volcano breathes steam
-    const v = PLACES.volcano; for (let i = 0; i < 26 && n < NP; i++) { const t = (i / 26 + G.uTime.value * .012) % 1, y = 672 + t * 420, d = (y - 672) * .5; P[n * 4] = v.x + wind.x * d * .5 + sin(i * 9) * 20 * t; P[n * 4 + 1] = y; P[n * 4 + 2] = v.z + wind.z * d * .5 + cos(i * 7) * 20 * t; P[n * 4 + 3] = 18 + t * 125; S[n * 4] = i * .37 % 1; S[n * 4 + 1] = .7; S[n * 4 + 2] = smooth(0, .1, t) * (1 - t) * .7; S[n * 4 + 3] = .25; n++; } }
+    const v = PLACES.volcano; const N = CLIMATE.ash ? 60 : 26, big = CLIMATE.ash ? 2 : 1; for (let i = 0; i < N && n < NP; i++) { const t = (i / N + G.uTime.value * .012) % 1, y = 672 + t * 420 * big, d = (y - 672) * .5; P[n * 4] = v.x + wind.x * d * .5 + sin(i * 9) * 20 * t; P[n * 4 + 1] = y; P[n * 4 + 2] = v.z + wind.z * d * .5 + cos(i * 7) * 20 * t; P[n * 4 + 3] = 18 + t * 125 * big; S[n * 4] = i * .37 % 1; S[n * 4 + 1] = .7; S[n * 4 + 2] = smooth(0, .1, t) * (1 - t) * .7 * (CLIMATE.ash ? 1.35 : 1); S[n * 4 + 3] = CLIMATE.ash ? .95 : .25; n++; } }
   G.uWhite.value = damp(G.uWhite.value, clamp(white * 1.8), 4, dt); puffGeo.instanceCount = n; for (const a of [puffP, puffS]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }
 }
 /* sun, moon and colours by hour */
@@ -157,17 +159,17 @@ const KEYS = [ // elevation in degrees: zenith, horizon, glow, light, sky fill, 
   [-6, '#16244d', '#75506c', '#a8483a', '#c78f8c', '#5e6aa0', '#4a3c48', .1, 1.5], [-1, '#2c4680', '#d58a68', '#e8693a', '#ff8a4c', '#8088b0', '#6a5450', .7, 1.45],
   [5, '#3a69ab', '#f0bd90', '#f08a45', '#ffa562', '#8a9fc4', '#7a5f4c', 2.4, 1.2], [16, '#3a78c0', '#dcd8c8', '#d8a868', '#ffd7a4', '#9fc0e0', '#8a7454', 3.4, 1.25],
   [40, '#2b6cbc', '#bfdae2', '#a89a80', '#fff0d8', '#a8cbe8', '#8f7f5a', 3.9, 1.3], [90, '#2464b4', '#b4d4e2', '#9a9484', '#fff6e8', '#a8cdea', '#8f7f5a', 4, 1.3]].map(k => [k[0], ...k.slice(1, 7).map(C3), k[7], k[8]]);
-const sunDir = V3(), moonDir = V3(), tmpC = C3(0), grey = C3('#79838c'), greyD = C3('#4b545e'); let sunElev = 40, light = 1, lastShade = V3();
+const sunDir = V3(), moonDir = V3(), tmpC = C3(0), hazeC = C3(CLIMATE.haze[0]), dimC = C3(CLIMATE.dim[1]), grey = C3('#79838c'), greyD = C3('#4b545e'); let sunElev = 40, light = 1, lastShade = V3();
 function setHour(h) {
   const a = (h - 6) / 12 * PI; sunDir.set(cos(a), sin(a) * .87, sin(a) * .5).normalize(); moonDir.set(-sunDir.x, max(.25, -sunDir.y), -sunDir.z).normalize(); sunElev = asin(sunDir.y) * 180 / PI;
   let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] < sunElev) i++; const A = KEYS[i], B = KEYS[i + 1], t = clamp((sunElev - A[0]) / (B[0] - A[0])), st = weather.storm, day = smooth(-8, 10, sunElev);
   const mix = (u, k, g, m) => u.copy(A[k]).lerp(B[k], t).lerp(tmpC.copy(g).multiplyScalar(.12 + .88 * day), st * m);
-  mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
+  mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); G.uHor.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .92 * day), CLIMATE.haze[1] * day); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
   const moon = sunElev < -4; G.uSun.value.copy(moon ? moonDir : sunDir); if (!moon) G.uSun.value.y = max(G.uSun.value.y, .012);
-  sun.intensity = lerp(A[7], B[7], t) * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
-  G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - st);
+  sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * (.5 + .5 * day)); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
+  G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey));
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
-  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6, 9.4, h)); G.uMist.value = dawn * .0026 + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4, 3.4e-4, st) * (1 + dawn * .35);
+  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6, 9.4, h)); G.uMist.value = dawn * .0026 + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35);
 }
 
 /* ───────── 7. Particles, rain, birds ───────── */
@@ -175,8 +177,8 @@ const dust = (() => { const N1 = 240, P = new Float32Array(N1 * 3), A = new Floa
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aA', new THREE.BufferAttribute(A, 4)); g.setAttribute('aC', new THREE.BufferAttribute(C, 3));
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...G, uPx: { value: 900 } }, vertexShader: 'attribute vec4 aA;attribute vec3 aC;varying vec3 vQ,vc;varying vec2 va;uniform float uPx;void main(){vQ=position;vc=aC;va=aA.yz;vec4 p=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(aA.x*uPx/max(-p.z,.5),400.);}',
     fragmentShader: PARS + 'varying vec3 vc;varying vec2 va;void main(){vec2 p=gl_PointCoord-.5;float a=smoothstep(.5,.08,length(p)+(texture2D(uN,p*.5+va.y).r-.5)*.5)*va.x;if(a<.01)discard;gl_FragColor=vec4(qFog(vc*(uAmb*1.1+uSunC*.7*qSun(vQ)),vQ),a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; m.renderOrder = 4; scene.add(m);
-  const SAND = C3('#c9b08a'), WATER = C3('#dfeeea'), FERN = C3('#7d8a4a');
-  return { mesh: m, puff(x, y, z, n, o = {}) { for (let k = 0; k < n; k++) { const q = d[i0 = (i0 + 1) % N1], s = o.spread || .5, wet = o.water || (y < .6 && heightAt(x, z) < .15); q.t = 0; q.T = (o.life || 1) * rand(.6, 1.2); q.p.set(x + rand(-s, s), y + rand(0, .2), z + rand(-s, s)); q.v.set(rand(-1, 1) * (o.v || 1), rand(.2, 1) * (o.up || 1), rand(-1, 1) * (o.v || 1)); q.s = (o.size || .6) * rand(.6, 1.3) * (wet ? .55 : 1); q.g = wet ? 7 : -.1; q.a = o.a || (wet ? .7 : .35); q.c.copy(o.col || (wet ? WATER : bioAt(x, z, 1) > .5 ? FERN : SAND)); } },
+  const SAND = C3(CLIMATE.ash ? '#a39b95' : '#c9b08a'), WATER = C3('#dfeeea'), FERN = C3(CLIMATE.ash ? '#8d8782' : CLIMATE.drop ? '#a8935c' : '#7d8a4a');
+  return { mesh: m, puff(x, y, z, n, o = {}) { for (let k = 0; k < n; k++) { const q = d[i0 = (i0 + 1) % N1], s = o.spread || .5, wet = !o.dry && (o.water || y < .6 && heightAt(x, z) < .15); q.t = 0; q.T = (o.life || 1) * rand(.6, 1.2); q.p.set(x + rand(-s, s), y + rand(0, .2), z + rand(-s, s)); q.v.set(rand(-1, 1) * (o.v || 1), rand(.2, 1) * (o.up || 1), rand(-1, 1) * (o.v || 1)); q.s = (o.size || .6) * rand(.6, 1.3) * (wet ? .55 : 1); q.g = wet ? 7 : -.1; q.a = o.a || (wet ? .7 : .35); q.c.copy(o.col || (wet ? WATER : bioAt(x, z, 1) > .5 ? FERN : SAND)); } },
     step(dt) { d.forEach((q, i) => { q.t += dt; const t = q.t / q.T; if (t < 1) { q.v.y -= q.g * dt; q.p.addScaledVector(q.v, dt); q.v.multiplyScalar(1 - (q.g > 1 ? .5 : 1.8) * dt); } P[i * 3] = q.p.x; P[i * 3 + 1] = q.p.y; P[i * 3 + 2] = q.p.z; A[i * 4] = t < 1 ? q.s * (q.g > 1 ? 1 : 1 + t * 2.4) : 0; A[i * 4 + 1] = t < 1 ? (1 - t) * q.a : 0; A[i * 4 + 2] = i * .37; C[i * 3] = q.c.r; C[i * 3 + 1] = q.c.g; C[i * 3 + 2] = q.c.b; }); for (const k in g.attributes) g.attributes[k].needsUpdate = true; } }; })();
 const rain = (() => { const n = 5000, L = 46, p = new Float32Array(n * 6), e = new Float32Array(n * 2), r = rng(2); for (let i = 0; i < n; i++) { const x = r() * L, y = r() * L, z = r() * L; p.set([x, y, z, x, y, z], i * 6); e[i * 2 + 1] = 1; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aE', new THREE.BufferAttribute(e, 1));
   const m = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: G, vertexShader: `attribute float aE;uniform float uTime;uniform vec2 uWind;void main(){vec3 v=vec3(uWind.x*.9,-17.,uWind.y*.9);vec3 p=mod(position+v*uTime-cameraPosition,${L}.)-${L / 2}.+cameraPosition-v*aE*.035;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: 'uniform vec3 uAmb;uniform float uWet;void main(){gl_FragColor=vec4(uAmb*1.8+.05,.32*uWet);}' })); m.frustumCulled = false; m.visible = false; m.renderOrder = 5; scene.add(m); return m; })();

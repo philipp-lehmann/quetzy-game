@@ -8,7 +8,8 @@ The checklist in the main README is written from this table by `node build.mjs`.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
-| [Large sauropods fight back](angry-sauropods.md) | Part done: warning and stamp on branch idea/angry-sauropods, the tail open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
+| [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
+| [Large sauropods fight back](angry-sauropods.md) | Part done: warning and stamp built, the tail open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
 | [A better T. rex](better-t-rex.md) | Open, with the smaller tyrannosaur | Supported | It was slower than the one in the game |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
 | [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
@@ -18,12 +19,15 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Swimming in deeper water](deep-water-swimming.md) | Open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Small streams](small-streams.md) | Part done: three side streams in, swelling and drying out open | Supported | Water only works at height zero so far |
-| [Rockier landscape](rockier-landscape.md) | Open, with crevasses as gullies | Supported at the valley's edge | The valley floor was flat |
+| [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |
 | [Drought and wildfire](drought-and-wildfire.md) | Open | Dry climate supported, fire here a guess | Water level is fixed at height zero |
 | [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
 | [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
 | [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
+| [The evolution tree as a fossil skeleton](evolution-skeleton.md) | Open | Places on the skeleton supported, the steps a guess | Must stay as clear as the tree |
+| [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
+| [Evolution by lifestyle](evolution-by-lifestyle.md) | On hold: for later | Selection yes, inheriting what a parent trained no | No grinding, and you keep a choice |
 | [Harder early food](early-food.md) | Done 2026-12-24 | Cracking shells is known from birds, a guess here | The start must stay kind |
 | [More plants: ferns and bushes](more-plants.md) | Done 2026-12-24 | Ferns supported, bushes here a guess | Must not cost frame rate or hide small prey |
 | [Pachycephalosaurs](pachycephalosaurs.md) | Done 2026-12-24 | Plausible, not known from this valley | A charge you can dodge, not a second Torosaurus |
@@ -37,6 +41,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Swamp pits](swamp-pits.md) | On hold: a crash already grounds you, a second way to be stuck adds little | Supported in China, not here | Must be visible before you land |
 | [Small crevasses](crevasses.md) | On hold: built as gullies with Rockier landscape | Plausible | Too fine for the current terrain grid |
 | [Journey to the sea](journey-to-the-sea.md) | On hold | River and sea are real, the migration is fiction | Needs a new map. Not for the nightly task |
+| [Web game first, engine later](web-first-engine-later.md) | On hold: direction for later, the web game tests the gameplay first | Nothing to check | A rebuild too early means building everything twice. Not for the nightly task |
 | [Multiplayer](multiplayer.md) | On hold: plan ready, waiting for three decisions | Flocking supported for the smaller species | The game knows only one player so far. Not for the nightly task |
 
 ## Does it still fit?

@@ -75,7 +75,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
       <dt>Click or <kbd>F</kbd></dt><dd>Strike with the beak</dd>
       <dt><kbd>E</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
       <dt>Hold <kbd>Q</kbd></dt><dd>Call: attract, scare, celebrate</dd>
-      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>P</kbd></dt><dd>Map, notes, accomplishments, photo</dd>
+      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, notes, accomplishments, evolution, photo</dd>
     </dl>
     <dl id="padkeys">
       <dt><kbd>Left stick</kbd></dt><dd>Walk, gently to stalk. Bank and pitch in the air</dd>
@@ -195,10 +195,25 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 #set input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
 #bornlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}#bornlist canvas{width:100%;height:auto;display:block;margin-bottom:12px}
 #levels{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#levels button[aria-pressed=true]{--f:var(--acc);--g:var(--acc2);color:var(--on);font-weight:600}#levelmsg{min-height:1.45em}#s-dw{display:block;font-size:15px;line-height:1.35;margin-top:6px;color:var(--dim)}
-#traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:20px}
-:is(#traits,#bornlist) button{display:grid;align-content:start;text-align:left;padding:20px;line-height:1.3}
-:is(#traits,#bornlist) b{display:block;font:500 24px/1.1 var(--ui);margin-bottom:6px}
-:is(#traits,#bornlist) span{font:450 16px/1.4 var(--text)}
+:is(#tree,#end:has(.tree))>div{width:min(880px,calc(100vw - 2*clamp(10px,2.2vw,32px)))}
+/* the line's evolution: a cycle on top, five branches growing out of the animal below */
+.cycle{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px;padding:0;font:500 16px/1 var(--ui)}.cycle li{padding:9px 22px 9px 24px;background:var(--card);color:var(--dim);clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%,11px 50%)}.cycle li:first-child{padding-left:16px;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%)}.cycle .did{background:var(--card2);color:var(--ink)}.cycle .did::before{content:"✓ "}.cycle .now{background:var(--acc);color:var(--on)}
+.tree .arms{display:grid;grid-template-columns:repeat(5,1fr)}.tree .arm{display:flex;flex-direction:column-reverse}
+.tree .arm button{display:grid;grid-template-rows:auto auto auto minmax(12px,1fr);justify-items:center;gap:3px;min-height:98px;padding:0 4px;font:500 17px/1.15 var(--ui);text-align:center}
+.tree .arm button::after{content:"";border-left:2px dashed var(--dim);opacity:.6}.tree .arm .has::after{border-left:4px solid var(--acc);opacity:1}
+.tree i{position:relative;width:32px;height:32px;display:grid;place-items:center;background:var(--dim);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.tree i::after{content:"";width:28px;height:28px;background:var(--a);clip-path:inherit;grid-area:1/1}
+.tree b{font-weight:inherit}.tree small{font:450 15px/23px var(--text)}
+.tree .has i,.tree .has i::after{background:var(--acc)}.tree .has i::before{content:"✓";grid-area:1/1;z-index:1;color:var(--on);font:700 15px/1 system-ui,sans-serif}
+.tree .next i{background:var(--acc)}.tree .next i::after{width:24px;height:24px}.tree .next i::before{content:"";grid-area:1/1;z-index:1;width:12px;height:12px;background:var(--acc);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.tree .later{color:var(--dim)}.tree .later b{font-weight:400}.tree:not(.pick) .arm button,.tree.pick :is(.has,.later){cursor:default}
+.tree.pick .next small{background:var(--acc);color:var(--on);padding:0 10px}.tree.pick .next:hover i{scale:1.15}
+.tree svg{display:block;width:100%;height:34px;overflow:visible}.tree path{fill:none;stroke:var(--dim);stroke-width:2;stroke-dasharray:5 4;opacity:.6;vector-effect:non-scaling-stroke}.tree path.has{stroke:var(--acc);stroke-width:4;stroke-dasharray:none;opacity:1}
+.tree .root{display:flex;justify-content:center;align-items:center;gap:14px;background:var(--card2);width:fit-content;margin:0 auto;padding:6px 22px 6px 10px}.tree .root canvas{width:96px;height:auto}.tree .root b{display:block;font:500 22px/1.1 var(--ui);text-transform:uppercase;letter-spacing:.06em}
+.panel .tell{min-height:1.45em;margin:0 0 16px;font-weight:500}.panel .todo{margin-bottom:4px}#tree p,#end:has(.tree) p{max-width:none}
+@media(max-width:700px){.tree{display:flex;flex-direction:column-reverse}.tree svg{display:none}.tree .root{margin:0 0 14px}.tree .arms{grid-template-columns:1fr;gap:10px}.tree .arm{display:grid;grid-template-columns:repeat(3,1fr)}.tree .arm button{position:relative;font-size:16px;min-height:84px}.tree .arm button::after,.tree .arm .has::after{position:absolute;left:calc(50% + 18px);width:calc(100% - 36px);top:15px;border-left:0;border-top:2px dashed var(--dim)}.tree .arm .has::after{border-top:4px solid var(--acc);top:14px}.tree .arm button:last-child::after{display:none}.panel .tell{min-height:2.9em}.cycle{font-size:15px}.cycle li{padding-block:7px}}
+#bornlist button{display:grid;align-content:start;text-align:left;padding:20px;line-height:1.3}
+#bornlist b{display:block;font:500 24px/1.1 var(--ui);margin-bottom:6px}
+#bornlist span{font:450 16px/1.4 var(--text)}
 #bindlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 14px;margin-bottom:16px}#bindlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font:450 17px/1.25 var(--text)}#bindlist button.on{background:var(--acc);color:var(--on)}#bindlist kbd{background:var(--deep);color:var(--pale)}[data-mood=night] #bindlist kbd{background:var(--pale);color:var(--deep)}
 #lives ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
 #lives li{background:var(--card);padding:20px;display:flex;flex-direction:column;min-height:216px}#lives li.on{background:var(--card2);box-shadow:inset 5px 0 var(--acc)}#lives li.no{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
@@ -229,7 +244,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <p><b>Keep warm</b>Rain, night, deep water and height cool you down, most of all while you are small. Cold makes you slow to recover and slow to launch. In the sun, stand still and your wings open to bask. Otherwise move, find trees or a roost, or stand on the warm ground of Smoking Hill. At midday, shade and wading save water.</p>
   <p><b>Growing changes how you fly</b>A flapling is light and floats on weak lift. A full adult is heavy: faster, stronger, harder to keep up. Food makes you grow.</p>
   <p><b>Hold your spot</b>As a male you may have to face a rival before the dance. Hold W to stand tall while he rests, let go when you need breath, and answer with ← or → when he swings his head. Once he wavers, a scare call ends it. Losing costs only time.</p>
-  <p><b>Leave something behind</b>Once grown, find others at the Dancing Bar, mirror their display, then nest and keep the raiders off until the clutch hatches.</p>
+  <p><b>Leave something behind</b>Once grown, find others at the Dancing Bar, mirror their display, then nest and keep the raiders off until the clutch hatches. Your line inherits one step on the evolution tree, and you live on as a descendant in a valley nobody has seen. You can look at the tree at any time from the pause menu.</p>
 </div></div></section>
 <section class="panel" id="pause" hidden><div><h2>Paused</h2><div id="set">
   <label for="s-d">Difficulty</label><div><select id="s-d" aria-describedby="s-dw"><option value="normal">Normal</option><option value="easy">Easy</option><option value="invincible">Invincible</option></select><small id="s-dw"></small></div>
@@ -239,13 +254,14 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <label for="s-i">Invert pitch</label><input id="s-i" type="checkbox">
   <span>Controller</span><span id="s-p"></span>
   <label for="s-r">Rumble</label><input id="s-r" type="checkbox" checked>
-</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
+</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-tree">Evolution</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
 <section class="panel" id="born" hidden><div><button class="x" data-close>Close</button><h2>Who hatches?</h2><div id="levels" role="group" aria-label="Difficulty"></div><p id="levelmsg" role="status"></p><p>Choose who to be and the life begins. Both play the same. Partners need one of each.</p><div id="bornlist"></div></div></section>
-<section class="panel" id="test" hidden><div><button class="x" data-close>Close</button><h2>Test menu</h2><p>1 × is the normal value. Animals and speeds go back to normal when you reload the page. Your condition, the day and the time stay with this life.</p><div id="testlist"></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button></div></div></section>
+<section class="panel" id="test" hidden><div><button class="x" data-close>Close</button><h2>Test menu</h2><p>1 × is the normal value. Animals and speeds go back to normal when you reload the page. Your condition, the day and the time stay with this life.</p><div id="testlist"></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button><button class="quiet" id="b-green">New green valley</button><button class="quiet" id="b-dry">New drylands</button><button class="quiet" id="b-ash">New ash years</button></div></div></section>
 <section class="panel" id="finds" hidden><div><button class="x" data-close>Close</button><h2>Accomplishments <span id="findsum"></span></h2><p id="findsmsg"></p><div id="findlist"></div></div></section>
+<section class="panel" id="tree" hidden><div><button class="x" data-close>Close</button><h2>Evolution</h2><p>Each time your eggs hatch, your line inherits one more step. You choose which, then live on as one of your descendants, in a new valley.</p><div id="treebox"></div></div></section>
 <section class="panel" id="lives" hidden><div><button class="x" data-close>Close</button><h2>Saves</h2><p id="livesmsg"></p><ul></ul></div></section>
 <section class="panel" id="binds" hidden><div><button class="x" data-close>Done</button><h2>Controller buttons</h2><p>Choose an action, then press the button or pull the trigger you want for it. A row lights up when its button is pressed. In menus, A always confirms and B always goes back.</p><div id="bindlist"></div><p id="padsees" aria-live="off"></p><div class="row"><button class="quiet" id="b-rebind">Reset to defaults</button></div></div></section>
-<section class="panel" id="end" hidden><div><h2></h2><p></p><div id="traits"></div><div class="row"></div></div></section>
+<section class="panel" id="end" hidden><div><h2></h2><p></p><div></div><div class="row"></div></div></section>
 <div id="shot" hidden><span class="for-keys">Drag to orbit, scroll to zoom. <kbd>P</kbd> returns to the valley.</span><span class="for-pad">Sticks orbit, triggers zoom. <kbd>B</kbd> returns to the valley.</span></div>
 __SCRIPTS__
 </body>

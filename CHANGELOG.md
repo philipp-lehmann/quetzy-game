@@ -20,6 +20,57 @@ Newest first.
 - **Three new accomplishments,** one for each plant.
 - **Speed:** plants that have nothing to show nearby, such as reeds far from water, are no longer drawn.
 
+## 2026-12-24, the ash years
+
+- **From the fifth generation on** your line lives under falling ash. The drylands are now the fourth generation only.
+- **Look:** grey ground, dim red sun, faded plants, a dark plume over Smoking Hill and a crater that glows at night. Every minute or two the mountain rumbles.
+- **Harder:** weaker thermals, poor sight, fewer small animals and cooler days.
+- **What helps:** fewer hunters, and warm ground on Smoking Hill for the night.
+- **Rain** does not fall here. When dark clouds build, the ash falls thicker.
+- **To try it now:** Shift+T, "New ash years".
+- **Numbers to tune:** `CLIMATES` in `src/09-climate.js`, falling ash and rumbles in `src/53-ash.js`.
+
+## 2026-12-24, sauropods fight back
+
+- **Warning:** stay within about ten metres of an adult Alamosaurus and it loses patience: the head comes up, it turns to you and stamps. Step back and it calms down. Running or calling beside it makes it angry sooner.
+- **Attack:** it walks after you and rears. A ring on the ground shows where the foot will land. In the middle it kills, even a fully grown animal. At the edge it costs half your health.
+- **Hatchlings:** taking one brings the nearest adult at once, without a warning, and the others close in.
+- **Getting away:** walk out of the ring, leave, or fly. It gives up after about 15 seconds. Only one attacks at a time.
+- **Difficulty:** half the damage and a shorter chase on Easy, no damage on Invincible.
+- **Numbers to tune:** at the top of `src/52-sauropods.js`.
+
+## 2026-12-24, the drylands
+
+- **From the fourth generation on** your line lives in the drylands. Later climates will follow, so for now it stays dry.
+- **Water is far apart:** the streams are gone, the lakes have shrunk, and the river is a chain of pools with long dry stretches between them. There is always a pool near the start.
+- **Hot days, cold nights:** in the midday heat you get thirsty faster. It hardly ever rains.
+- **Hunters wait at the water:** tyrannosaurs and Torosaurus stay around the lakes that are left.
+- **What helps:** stronger thermals, more fish in the pools, more lizards. "Slow burn" on the evolution tree pays off here.
+- **You know before:** the evolution screen tells you what the next valley will be like.
+- **To try it now:** Shift+T, "New drylands". Your life moves there and its map starts empty.
+- **Numbers to tune:** `CLIMATES` in `src/09-climate.js`.
+
+## 2026-12-24, Smoking Hill joins the mountains
+
+- **The volcano** no longer stands alone like a perfect cone. The mountains reach out to it, its flanks are uneven, and the dark rock ends in a ragged edge. This is so in every valley, the first one included.
+
+## 2026-12-24, a new valley for every generation
+
+- **Generated valleys:** each generation grows up in a valley of its own, many thousands of years after the last. River, side streams, hills, mountains and forests are new. The map starts empty.
+- **Still there:** the landmarks, a safe start beside water and three places to nest. The game checks every valley before you see it.
+- **Your first life** begins in the valley you know. Later new lives get a generated one.
+- **Saves** remember their valley. Lives you saved earlier stay where they are. Changing to another valley takes a few seconds.
+- **The day count** starts again with each generation.
+- **In the code:** `layOut` and `flaw` in `src/10-core.js`, `src/58-valleys.js`.
+
+## 2026-12-24, the evolution tree
+
+- **Evolution** in the pause menu, or the L key: a tree with five branches of three steps. It shows what your line has inherited, what comes next and what each step does.
+- **How to evolve** stands above it: grow up, find a mate, nest, hatch, choose. The step you are on is marked.
+- **Choosing after hatching** happens on the same tree. Every branch is open, where before you got three at random. You can change your mind before you pick a female or a male.
+- **A complete tree** no longer leaves you stuck: after all 15 steps you simply live on.
+- **Numbers and texts:** `TRAITS` in `src/50-game.js`, the screen in `src/58-evolve.js`.
+
 ## 2026-12-24, a tyrannosaur guards its kill
 
 - **A new carcass has an owner:** a tyrannosaur feeds on it and stays close by.
