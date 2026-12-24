@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-24, shorter label
+
+- **"Saved lives" is now "Saves"** on the title screen, in the pause menu and in "How to survive".
+
+## 2026-12-24, crabs pinch
+
+- **Crabs pinch** if you grab one that is wary or fleeing: 1 health for a small one, 2 for a large one, half that on Easy. Catch it unaware and it costs nothing. A pinch never kills.
+
 ## 2026-12-24, names
 
 - **Every animal has a name,** one short syllable like a call: Miiirk, Pips, Yiik, Liuu. It stands in capital letters under Saved lives. Each heir gets its own, and lives you saved earlier have one now too.

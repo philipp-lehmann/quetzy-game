@@ -93,10 +93,12 @@ function beginStrike() {
   const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...raptors, ...crocs]) { const p = c.pos, d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); if (d < R && a < 1.25 && d / R + a * .5 < bs) { bs = d / R + a * .5; best = c; } }
   if (best) P.yaw += clamp(angDiff(P.yaw, atan2(best.pos.x - P.pos.x, best.pos.z - P.pos.z)), -.7, .7); const g = best ? best.pos.clone().setY(best.pos.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; snd.whoosh(.5);
 }
+/* A crab that has seen you has its claws up: 1 health for a small one, 2 for a large one. Never deadly */
+function pinch(c) { if (!(c.fleeing > 0 || c.aware > WARY) || P.invul > 0 || P.hp <= 3) return; hurt(c.food > 5 ? 2 : 1, 'A crab pinched you'); P.hurtT = .45; popup('It pinched you'); }
 function stepStrike(dt) {
   const s = P.strike; s.t += dt; if (s.c && s.t < .16) s.g.lerp(T0.copy(s.c.pos).setY(s.c.pos.y + .08), .5);
   if (s.t > .2 && !s.done) { s.done = 1; const c = s.c; dust.puff(s.g.x, s.g.y, s.g.z, 6, { spread: .2, v: 1.2, size: .35 });
-    if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; snd.squeal(); if (c.egg) { c.egg = 0; nest && nest.eggs++; } } else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
+    if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; snd.squeal(); if (c.egg) { c.egg = 0; nest && nest.eggs++; } } else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
   if (s.t > .52) P.strike = null;
 }
 
@@ -125,6 +127,7 @@ function act(dt) {
 }
 
 /* ───────── 12. Prey ───────── */
+const WARY = .45; // from here on the label says wary
 const critters = [], KIND = { // food, flee speed, wariness radius, burrows, scale. A pair [small, large] means the animal comes in sizes; still ones stay where they are
   mammal: { n: 'Mammal', f: 8, v: 5.2, w: 7, hide: 1, s: 1.15 }, lizard: { n: 'Lizard', f: 10, v: 5.8, w: 7, hide: 1, s: 1.25 }, turtle: { n: 'Turtle', f: 15, v: .35, w: 3, hide: 0, s: 1.15 }, fish: { n: 'Gar', f: [8, 20], v: 4.6, w: 6, hide: 0, s: [1, 2], wet: 1 }, crab: { n: 'Crab', f: [3, 8], v: 1.4, w: 4, hide: 0, s: [1, 2.2] },
   multi: { n: 'Multituberculate', f: [3, 10], v: 5, w: 6, hide: 1, s: [.75, 1.6] }, minnow: { n: 'Small fish', f: [3, 5], v: 3.6, w: 4.5, hide: 0, s: [.9, 1.5], wet: 1 }, snail: { n: 'Snail', f: 2, v: 0, w: 0, hide: 0, s: 1.35, still: 1 }, mussel: { n: 'Mussel', f: 4, v: 0, w: 0, hide: 0, s: 1.5, still: 1 }, hatchling: { n: 'Alamosaurus hatchling', f: 34, v: 3.6, w: 9, hide: 0, s: 1 } };
