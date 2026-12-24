@@ -68,7 +68,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open
 - [ ] [Adult at ten metres](ideas/earlier-adulthood.md)
 - [ ] [Dinosaurs that swim](ideas/swimming-dinosaurs.md)
-- [ ] [Turtles worth the risk](ideas/turtles-and-crocodilians.md): first more crocodilians near turtles, then cracking the shell
+- [ ] [Turtles worth the risk](ideas/turtles-and-crocodilians.md): first more crocodilians near turtles, then several pecks to open one
 - [ ] [Better walking and running for dinosaurs](ideas/dinosaur-movement.md): one group per run
 - [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
 - [ ] [Carry food](ideas/carry-food.md)

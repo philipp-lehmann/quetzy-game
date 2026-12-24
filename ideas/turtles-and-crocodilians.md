@@ -21,25 +21,24 @@ A turtle is a good meal behind a shut shell. Opening one takes time, and crocodi
 ## In the game
 
 **Opening a turtle**
-- Strike picks it up, shut. It stays in the beak like a mussel.
-- **Hold strike** to work it open: about four seconds for a young animal, two for a grown one. Let go and you keep what you have done so far.
-- It rocks in the beak, the shell creaks, and a small ring shows how far you are. Your head is down, you can't run, and the noise carries.
-- **The quick way:** take it up and drop it on rock, as with a mussel.
-- A short strike throws it down. On soft ground it walks off again.
+- **Several pecks:** the first one makes it pull in its head and legs. After that every peck cracks the shell a little more, five for a young animal, three for a grown one. The last one opens it, and you eat it with one more strike. Philipp chose pecks over holding a button (24 December 2026).
+- You see how far you are: cracks spread over the shell, and the sound changes.
+- Every peck is loud and carries. Your head is down while you do it.
+- If you stop for about eight seconds, it puts its head out and walks for the water. The cracks stay.
+- **The quick way, later:** once [Carry food](carry-food.md) is in, take it up and drop it on rock, as with a mussel.
 
 **Crocodilians where the turtles are**
 - Turtles gather at fixed basking places: a dozen sandy banks and logs, always the same ones in a valley, shown by several turtles in a row.
 - At each of them live one or two crocodilians. That makes about three times as many as now, and they are where you want to be.
-- They notice the noise of a cracking shell and creep closer. Ripples and turtles sliding into the water warn you.
+- They notice the noise of every peck and creep closer. Ripples and turtles sliding into the water warn you.
 - They catch turtles too. A place where the turtles have all gone is a warning.
-- **A threat for the grown as well:** about 25 damage instead of 13, and they no longer lose interest in you while you hold a turtle.
-- **The safe way:** catch it, carry it away from the water, open it there.
+- **A threat for the grown as well:** about 25 damage instead of 13, and they no longer lose interest in you while you work on a turtle.
+- **Your choice:** finish the turtle, or leave when the ripples come. With [Carry food](carry-food.md) you can also take it away from the water and open it there.
 
 ## Controls
 
-- On a controller strike is X, so "hold X" and "hold strike" are the same. Click or F on the keyboard, the strike button on touch.
-- This does not clash with [Carry food](carry-food.md) if one rule holds everywhere. While you catch something that can be swallowed, holding strike keeps it in the beak. A shut animal, mussel or turtle, always stays in the beak. With a shut animal in the beak, holding strike opens it.
-- E stays free for drinking, feeding and swallowing.
+- Nothing new: strike is X on a controller, click or F on the keyboard, and a button on touch. No holding.
+- Holding strike stays free for [Carry food](carry-food.md), where it keeps a catch in the beak. The same hold picks up a turtle, shut or open.
 
 ## Rules for building it
 
@@ -47,13 +46,13 @@ A turtle is a good meal behind a shut shell. Opening one takes time, and crocodi
 - Never two crocodilians attacking at once. Every attack shows ripples first.
 - Drinking must stay possible at quiet banks. Most of the shore stays free.
 - Check the numbers in all climates. In the drylands little water is left, so fewer there.
-- First slice: more crocodilians, at fixed turtle places, and their damage. Second: opening a turtle by holding strike.
-- Build the holding together with, or before, [Carry food](carry-food.md), so both use the same code.
+- First slice: more crocodilians, at fixed turtle places, and their damage. Second: opening a turtle with several pecks.
+- Does not have to wait for [Carry food](carry-food.md).
 
 ## Technical note
 
 - Crocodilians are placed in `populate` and moved in `stepCroc` in `src/50-game.js`. Turtles come from `spawnCritter`.
-- Holding, throwing and dropping a shut animal is `P.shell` in `src/54-shells.js`. Strike is only a single press so far, `beginStrike`. A held one needs its own state in `src/55-gamepad.js` and `src/60-main.js`.
+- A strike lands in `stepStrike` in `src/50-game.js`. Count hits on the turtle as `c.hits` does for a mussel in `src/54-shells.js`.
 - `P.din` already makes the crack of a mussel carry. Let crocodilians hear it.
 
 ## Sources

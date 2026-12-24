@@ -19,7 +19,7 @@ Take a catch with you in the beak, and bring it to someone.
 ## In the game
 
 - **Carry:** hold strike to keep a catch in the beak instead of swallowing it. Strike lets go of it, hold E swallows it.
-- **Shut animals** are different: mussels and turtles always stay in the beak, and holding strike opens them. See [Turtles worth the risk](turtles-and-crocodilians.md).
+- **Turtles too:** a short strike pecks at the shell, holding strike picks the turtle up, so you can carry it away or drop it on rock. See [Turtles worth the risk](turtles-and-crocodilians.md). Mussels stay in the beak after a short strike, as today.
 - **What fits:** fish, crabs, lizards and small mammals. It dangles from the beak, and large ones slow you down a little and make a launch harder.
 - **What it costs:** no strike, no call and no drinking with a full beak.
 - **A gift:** walk up to a possible mate with food and offer it. The dance is then one round shorter. A better catch impresses more, a stone does not.
