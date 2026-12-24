@@ -8,6 +8,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
+| [A valley that changes with each generation](changing-valley.md) | Part done: a generated valley for each generation, moving landmarks and the climate ladder open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
 | [More plants: ferns and bushes](more-plants.md) | Open | Ferns supported, bushes here a guess | Must not cost frame rate or hide small prey |
 | [Harder early food](early-food.md) | Part done: shells and stones in, dropping from the air open | Cracking shells is known from birds, a guess here | The start must stay kind |
 | [Large sauropods fight back](angry-sauropods.md) | Part done: warning and stamp on branch idea/angry-sauropods, the tail open | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |

@@ -1,6 +1,13 @@
 /* ───────── 11. Your life ───────── */
 const START_SPAN = 2.4, MAX_LOW = 10, MAX_HIGH = 12.5, TYPICAL = (MAX_LOW + MAX_HIGH) / 2, CRESTS = ['#e8412c', '#f08a24', '#d92f6a', '#2f9fb0', '#f2c230', '#7a4fc0'];
-const TRAITS = { wings: ['Longer wings', 'Less drag. You glide further on the same height.'], chest: ['Deeper chest', 'A third more stamina for flapping and running.'], eyes: ['Sharper eyes', 'You notice prey and predators from further away.'], legs: ['Stronger legs', 'You run faster and vault higher.'], gut: ['Slower burn', 'Hunger and thirst grow a quarter more slowly.'] };
+/* what a line can inherit: five branches, three steps each. gain says what a step does, all steps so far taken together, so keep it in line with trait() where it is used */
+const TRAITS = {
+  wings: { name: 'Wings', steps: ['Long wings', 'Longer wings', 'Longest wings'], gain: ['Less drag: you glide about a seventh further from the same height.', 'You glide about a third further from the same height.', 'You glide about half as far again from the same height.'] },
+  chest: { name: 'Chest', steps: ['Deep chest', 'Deeper chest', 'Deepest chest'], gain: ['You flap and run a third longer before you tire.', 'You flap and run two thirds longer before you tire.', 'You flap and run twice as long before you tire.'] },
+  eyes: { name: 'Eyes', steps: ['Sharp eyes', 'Sharper eyes', 'Sharpest eyes'], gain: ['You notice animals from half as far again.', 'You notice animals from twice as far.', 'You notice animals from two and a half times as far.'] },
+  legs: { name: 'Legs', steps: ['Strong legs', 'Stronger legs', 'Strongest legs'], gain: ['You run about a fifth faster and vault higher.', 'You run about a third faster and vault higher still.', 'You run half as fast again and vault highest of all.'] },
+  gut: { name: 'Hunger', steps: ['Slow burn', 'Slower burn', 'Slowest burn'], gain: ['You need about a fifth less food and water.', 'You need two fifths less food and water.', 'You need two thirds less food and water.'] },
+};
 /* how large one gets is its own: a bell curve from 10 to 12.5 m, most of them near the middle. SPAN is only the size the body model is drawn at */
 const rollMax = () => lerp(MAX_LOW, MAX_HIGH, (rand() + rand() + rand()) / 3);
 /* every animal has a name of its own, like a call: one chirped syllable, a beginning and an end. r: a source of random numbers, used: names to avoid */

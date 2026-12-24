@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-24, a new valley for every generation
+
+- **Generated valleys:** each generation grows up in a valley of its own, many thousands of years after the last. River, side streams, hills, mountains and forests are new. The map starts empty.
+- **Still there:** the landmarks, a safe start beside water and three places to nest. The game checks every valley before you see it.
+- **Your first life** begins in the valley you know. Later new lives get a generated one.
+- **Saves** remember their valley. Lives you saved earlier stay where they are. Changing to another valley takes a few seconds.
+- **The day count** starts again with each generation.
+- **In the code:** `layOut` and `flaw` in `src/10-core.js`, `src/58-valleys.js`.
+
+## 2026-12-24, the evolution tree
+
+- **Evolution** in the pause menu, or the L key: a tree with five branches of three steps. It shows what your line has inherited, what comes next and what each step does.
+- **How to evolve** stands above it: grow up, find a mate, nest, hatch, choose. The step you are on is marked.
+- **Choosing after hatching** happens on the same tree. Every branch is open, where before you got three at random. You can change your mind before you pick a female or a male.
+- **A complete tree** no longer leaves you stuck: after all 15 steps you simply live on.
+- **Numbers and texts:** `TRAITS` in `src/50-game.js`, the screen in `src/58-evolve.js`.
+
 ## 2026-12-24, a tyrannosaur guards its kill
 
 - **A new carcass has an owner:** a tyrannosaur feeds on it and stays close by.

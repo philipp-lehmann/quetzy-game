@@ -75,7 +75,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
       <dt>Click or <kbd>F</kbd></dt><dd>Strike with the beak</dd>
       <dt><kbd>E</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
       <dt>Hold <kbd>Q</kbd></dt><dd>Call: attract, scare, celebrate</dd>
-      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>P</kbd></dt><dd>Map, notes, accomplishments, photo</dd>
+      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, notes, accomplishments, evolution, photo</dd>
     </dl>
     <dl id="padkeys">
       <dt><kbd>Left stick</kbd></dt><dd>Walk, gently to stalk. Bank and pitch in the air</dd>
@@ -195,10 +195,25 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 #set input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
 #bornlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}#bornlist canvas{width:100%;height:auto;display:block;margin-bottom:12px}
 #levels{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#levels button[aria-pressed=true]{--f:var(--acc);--g:var(--acc2);color:var(--on);font-weight:600}#levelmsg{min-height:1.45em}#s-dw{display:block;font-size:15px;line-height:1.35;margin-top:6px;color:var(--dim)}
-#traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:20px}
-:is(#traits,#bornlist) button{display:grid;align-content:start;text-align:left;padding:20px;line-height:1.3}
-:is(#traits,#bornlist) b{display:block;font:500 24px/1.1 var(--ui);margin-bottom:6px}
-:is(#traits,#bornlist) span{font:450 16px/1.4 var(--text)}
+:is(#tree,#end:has(.tree))>div{width:min(880px,calc(100vw - 2*clamp(10px,2.2vw,32px)))}
+/* the line's evolution: a cycle on top, five branches growing out of the animal below */
+.cycle{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px;padding:0;font:500 16px/1 var(--ui)}.cycle li{padding:9px 22px 9px 24px;background:var(--card);color:var(--dim);clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%,11px 50%)}.cycle li:first-child{padding-left:16px;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%)}.cycle .did{background:var(--card2);color:var(--ink)}.cycle .did::before{content:"✓ "}.cycle .now{background:var(--acc);color:var(--on)}
+.tree .arms{display:grid;grid-template-columns:repeat(5,1fr)}.tree .arm{display:flex;flex-direction:column-reverse}
+.tree .arm button{display:grid;grid-template-rows:auto auto auto minmax(12px,1fr);justify-items:center;gap:3px;min-height:98px;padding:0 4px;font:500 17px/1.15 var(--ui);text-align:center}
+.tree .arm button::after{content:"";border-left:2px dashed var(--dim);opacity:.6}.tree .arm .has::after{border-left:4px solid var(--acc);opacity:1}
+.tree i{position:relative;width:32px;height:32px;display:grid;place-items:center;background:var(--dim);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.tree i::after{content:"";width:28px;height:28px;background:var(--a);clip-path:inherit;grid-area:1/1}
+.tree b{font-weight:inherit}.tree small{font:450 15px/23px var(--text)}
+.tree .has i,.tree .has i::after{background:var(--acc)}.tree .has i::before{content:"✓";grid-area:1/1;z-index:1;color:var(--on);font:700 15px/1 system-ui,sans-serif}
+.tree .next i{background:var(--acc)}.tree .next i::after{width:24px;height:24px}.tree .next i::before{content:"";grid-area:1/1;z-index:1;width:12px;height:12px;background:var(--acc);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.tree .later{color:var(--dim)}.tree .later b{font-weight:400}.tree:not(.pick) .arm button,.tree.pick :is(.has,.later){cursor:default}
+.tree.pick .next small{background:var(--acc);color:var(--on);padding:0 10px}.tree.pick .next:hover i{scale:1.15}
+.tree svg{display:block;width:100%;height:34px;overflow:visible}.tree path{fill:none;stroke:var(--dim);stroke-width:2;stroke-dasharray:5 4;opacity:.6;vector-effect:non-scaling-stroke}.tree path.has{stroke:var(--acc);stroke-width:4;stroke-dasharray:none;opacity:1}
+.tree .root{display:flex;justify-content:center;align-items:center;gap:14px;background:var(--card2);width:fit-content;margin:0 auto;padding:6px 22px 6px 10px}.tree .root canvas{width:96px;height:auto}.tree .root b{display:block;font:500 22px/1.1 var(--ui);text-transform:uppercase;letter-spacing:.06em}
+.panel .tell{min-height:1.45em;margin:0 0 16px;font-weight:500}.panel .todo{margin-bottom:4px}#tree p,#end:has(.tree) p{max-width:none}
+@media(max-width:700px){.tree{display:flex;flex-direction:column-reverse}.tree svg{display:none}.tree .root{margin:0 0 14px}.tree .arms{grid-template-columns:1fr;gap:10px}.tree .arm{display:grid;grid-template-columns:repeat(3,1fr)}.tree .arm button{position:relative;font-size:16px;min-height:84px}.tree .arm button::after,.tree .arm .has::after{position:absolute;left:calc(50% + 18px);width:calc(100% - 36px);top:15px;border-left:0;border-top:2px dashed var(--dim)}.tree .arm .has::after{border-top:4px solid var(--acc);top:14px}.tree .arm button:last-child::after{display:none}.panel .tell{min-height:2.9em}.cycle{font-size:15px}.cycle li{padding-block:7px}}
+#bornlist button{display:grid;align-content:start;text-align:left;padding:20px;line-height:1.3}
+#bornlist b{display:block;font:500 24px/1.1 var(--ui);margin-bottom:6px}
+#bornlist span{font:450 16px/1.4 var(--text)}
 #bindlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 14px;margin-bottom:16px}#bindlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font:450 17px/1.25 var(--text)}#bindlist button.on{background:var(--acc);color:var(--on)}#bindlist kbd{background:var(--deep);color:var(--pale)}[data-mood=night] #bindlist kbd{background:var(--pale);color:var(--deep)}
 #lives ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
 #lives li{background:var(--card);padding:20px;display:flex;flex-direction:column;min-height:216px}#lives li.on{background:var(--card2);box-shadow:inset 5px 0 var(--acc)}#lives li.no{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
@@ -229,7 +244,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <p><b>Keep warm</b>Rain, night, deep water and height cool you down, most of all while you are small. Cold makes you slow to recover and slow to launch. In the sun, stand still and your wings open to bask. Otherwise move, find trees or a roost, or stand on the warm ground of Smoking Hill. At midday, shade and wading save water.</p>
   <p><b>Growing changes how you fly</b>A flapling is light and floats on weak lift. A full adult is heavy: faster, stronger, harder to keep up. Food makes you grow.</p>
   <p><b>Hold your spot</b>As a male you may have to face a rival before the dance. Hold W to stand tall while he rests, let go when you need breath, and answer with ← or → when he swings his head. Once he wavers, a scare call ends it. Losing costs only time.</p>
-  <p><b>Leave something behind</b>Once grown, find others at the Dancing Bar, mirror their display, then nest and keep the raiders off until the clutch hatches.</p>
+  <p><b>Leave something behind</b>Once grown, find others at the Dancing Bar, mirror their display, then nest and keep the raiders off until the clutch hatches. Your line inherits one step on the evolution tree, and you live on as a descendant in a valley nobody has seen. You can look at the tree at any time from the pause menu.</p>
 </div></div></section>
 <section class="panel" id="pause" hidden><div><h2>Paused</h2><div id="set">
   <label for="s-d">Difficulty</label><div><select id="s-d" aria-describedby="s-dw"><option value="normal">Normal</option><option value="easy">Easy</option><option value="invincible">Invincible</option></select><small id="s-dw"></small></div>
@@ -239,13 +254,14 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <label for="s-i">Invert pitch</label><input id="s-i" type="checkbox">
   <span>Controller</span><span id="s-p"></span>
   <label for="s-r">Rumble</label><input id="s-r" type="checkbox" checked>
-</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
+</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-tree">Evolution</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
 <section class="panel" id="born" hidden><div><button class="x" data-close>Close</button><h2>Who hatches?</h2><div id="levels" role="group" aria-label="Difficulty"></div><p id="levelmsg" role="status"></p><p>Choose who to be and the life begins. Both play the same. Partners need one of each.</p><div id="bornlist"></div></div></section>
 <section class="panel" id="test" hidden><div><button class="x" data-close>Close</button><h2>Test menu</h2><p>1 × is the normal value. Animals and speeds go back to normal when you reload the page. Your condition, the day and the time stay with this life.</p><div id="testlist"></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button></div></div></section>
 <section class="panel" id="finds" hidden><div><button class="x" data-close>Close</button><h2>Accomplishments <span id="findsum"></span></h2><p id="findsmsg"></p><div id="findlist"></div></div></section>
+<section class="panel" id="tree" hidden><div><button class="x" data-close>Close</button><h2>Evolution</h2><p>Each time your eggs hatch, your line inherits one more step. You choose which, then live on as one of your descendants, in a new valley.</p><div id="treebox"></div></div></section>
 <section class="panel" id="lives" hidden><div><button class="x" data-close>Close</button><h2>Saves</h2><p id="livesmsg"></p><ul></ul></div></section>
 <section class="panel" id="binds" hidden><div><button class="x" data-close>Done</button><h2>Controller buttons</h2><p>Choose an action, then press the button or pull the trigger you want for it. A row lights up when its button is pressed. In menus, A always confirms and B always goes back.</p><div id="bindlist"></div><p id="padsees" aria-live="off"></p><div class="row"><button class="quiet" id="b-rebind">Reset to defaults</button></div></div></section>
-<section class="panel" id="end" hidden><div><h2></h2><p></p><div id="traits"></div><div class="row"></div></div></section>
+<section class="panel" id="end" hidden><div><h2></h2><p></p><div></div><div class="row"></div></div></section>
 <div id="shot" hidden><span class="for-keys">Drag to orbit, scroll to zoom. <kbd>P</kbd> returns to the valley.</span><span class="for-pad">Sticks orbit, triggers zoom. <kbd>B</kbd> returns to the valley.</span></div>
 <script>var THREE=(()=>{var Xc=Object.defineProperty;var wp=Object.getOwnPropertyDescriptor;var Ap=Object.getOwnPropertyNames;var Cp=Object.prototype.hasOwnProperty;var Rp=(s,t)=>{for(var e in t)Xc(s,e,{get:t[e],enumerable:!0})},Ip=(s,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of Ap(t))!Cp.call(s,i)&&i!==e&&Xc(s,i,{get:()=>t[i],enumerable:!(n=wp(t,i))||n.enumerable});return s};var Pp=s=>Ip(Xc({},"__esModule",{value:!0}),s);var Dy={};Rp(Dy,{ACESFilmicToneMapping:()=>kf,AddEquation:()=>ei,AddOperation:()=>Ff,AdditiveAnimationBlendMode:()=>_u,AdditiveBlending:()=>Ul,AgXToneMapping:()=>Hf,AlphaFormat:()=>uu,AlwaysCompare:()=>ip,AlwaysDepth:()=>Ga,AlwaysStencilFunc:()=>Bl,AmbientLight:()=>bc,AnimationAction:()=>Dc,AnimationClip:()=>Wi,AnimationLoader:()=>mh,AnimationMixer:()=>Lh,AnimationObjectGroup:()=>Ph,AnimationUtils:()=>gy,ArcCurve:()=>Vo,ArrayCamera:()=>Ao,ArrowHelper:()=>eu,AttachedBindMode:()=>Ol,Audio:()=>Pc,AudioAnalyser:()=>Rh,AudioContext:()=>Hr,AudioListener:()=>Ah,AudioLoader:()=>Th,AxesHelper:()=>nu,BackSide:()=>Be,BasicDepthPacking:()=>Zf,BasicShadowMap:()=>Np,BatchedMesh:()=>Fo,Bone:()=>br,BooleanKeyframeTrack:()=>Wn,Box2:()=>Hh,Box3:()=>we,Box3Helper:()=>jh,BoxGeometry:()=>Ui,BoxHelper:()=>Qh,BufferAttribute:()=>ne,BufferGeometry:()=>Wt,BufferGeometryLoader:()=>Rc,ByteType:()=>cu,Cache:()=>Fn,Camera:()=>bs,CameraHelper:()=>Kh,CanvasTexture:()=>hh,CapsuleGeometry:()=>Yo,CatmullRomCurve3:()=>Ho,CineonToneMapping:()=>zf,CircleGeometry:()=>Zo,ClampToEdgeWrapping:()=>en,Clock:()=>Ic,Color:()=>ut,ColorKeyframeTrack:()=>Br,ColorManagement:()=>Yt,CompressedArrayTexture:()=>ch,CompressedCubeTexture:()=>lh,CompressedTexture:()=>As,CompressedTextureLoader:()=>gh,ConeGeometry:()=>Jo,ConstantAlphaFactor:()=>Df,ConstantColorFactor:()=>Pf,Controls:()=>su,CubeCamera:()=>To,CubeReflectionMapping:()=>Hn,CubeRefractionMapping:()=>ii,CubeTexture:()=>Ni,CubeTextureLoader:()=>_h,CubeUVReflectionMapping:()=>Is,CubicBezierCurve:()=>Tr,CubicBezierCurve3:()=>Go,CubicInterpolant:()=>gc,CullFaceBack:()=>Dl,CullFaceFront:()=>mf,CullFaceFrontBack:()=>Up,CullFaceNone:()=>pf,Curve:()=>Ke,CurvePath:()=>qo,CustomBlending:()=>_f,CustomToneMapping:()=>Vf,CylinderGeometry:()=>Rs,Cylindrical:()=>kh,Data3DTexture:()=>mr,DataArrayTexture:()=>ys,DataTexture:()=>nn,DataTextureLoader:()=>xh,DataUtils:()=>Ym,DecrementStencilOp:()=>Jp,DecrementWrapStencilOp:()=>Kp,DefaultLoadingManager:()=>Mp,DepthFormat:()=>Ri,DepthStencilFormat:()=>Di,DepthTexture:()=>vr,DetachedBindMode:()=>Wf,DirectionalLight:()=>Sc,DirectionalLightHelper:()=>$h,DiscreteInterpolant:()=>_c,DodecahedronGeometry:()=>$o,DoubleSide:()=>gn,DstAlphaFactor:()=>wf,DstColorFactor:()=>Cf,DynamicCopyUsage:()=>dm,DynamicDrawUsage:()=>am,DynamicReadUsage:()=>lm,EdgesGeometry:()=>Ko,EllipseCurve:()=>Cs,EqualCompare:()=>jf,EqualDepth:()=>Xa,EqualStencilFunc:()=>em,EquirectangularReflectionMapping:()=>ar,EquirectangularRefractionMapping:()=>or,Euler:()=>Je,EventDispatcher:()=>sn,ExtrudeGeometry:()=>Qo,FileLoader:()=>dn,Float16BufferAttribute:()=>Yl,Float32BufferAttribute:()=>Mt,FloatType:()=>Ge,Fog:()=>Ro,FogExp2:()=>Co,FramebufferTexture:()=>oh,FrontSide:()=>Vn,Frustum:()=>Fi,GLBufferAttribute:()=>Fh,GLSL1:()=>pm,GLSL3:()=>zl,GreaterCompare:()=>tp,GreaterDepth:()=>Ya,GreaterEqualCompare:()=>np,GreaterEqualDepth:()=>qa,GreaterEqualStencilFunc:()=>rm,GreaterStencilFunc:()=>im,GridHelper:()=>Zh,Group:()=>ni,HalfFloatType:()=>Ps,HemisphereLight:()=>vc,HemisphereLightHelper:()=>Yh,IcosahedronGeometry:()=>jo,ImageBitmapLoader:()=>Eh,ImageLoader:()=>Xi,ImageUtils:()=>bo,IncrementStencilOp:()=>Zp,IncrementWrapStencilOp:()=>$p,InstancedBufferAttribute:()=>ri,InstancedBufferGeometry:()=>Cc,InstancedInterleavedBuffer:()=>Nh,InstancedMesh:()=>No,Int16BufferAttribute:()=>Xl,Int32BufferAttribute:()=>ql,Int8BufferAttribute:()=>Hl,IntType:()=>Nc,InterleavedBuffer:()=>ws,InterleavedBufferAttribute:()=>Oi,Interpolant:()=>ki,InterpolateDiscrete:()=>hr,InterpolateLinear:()=>So,InterpolateSmooth:()=>za,InvertStencilOp:()=>Qp,KeepStencilOp:()=>Si,KeyframeTrack:()=>Qe,LOD:()=>Lo,LatheGeometry:()=>Ir,Layers:()=>Ms,LessCompare:()=>Qf,LessDepth:()=>Wa,LessEqualCompare:()=>xu,LessEqualDepth:()=>Pi,LessEqualStencilFunc:()=>nm,LessStencilFunc:()=>tm,Light:()=>En,LightProbe:()=>wc,Line:()=>bn,Line3:()=>Gh,LineBasicMaterial:()=>Ae,LineCurve:()=>wr,LineCurve3:()=>Wo,LineDashedMaterial:()=>mc,LineLoop:()=>zo,LineSegments:()=>rn,LinearFilter:()=>ve,LinearInterpolant:()=>Or,LinearMipMapLinearFilter:()=>zp,LinearMipMapNearestFilter:()=>Bp,LinearMipmapLinearFilter:()=>xn,LinearMipmapNearestFilter:()=>$s,LinearSRGBColorSpace:()=>qi,LinearToneMapping:()=>Of,LinearTransfer:()=>Xr,Loader:()=>De,LoaderUtils:()=>Vr,LoadingManager:()=>zr,LoopOnce:()=>Xf,LoopPingPong:()=>Yf,LoopRepeat:()=>qf,LuminanceAlphaFormat:()=>pu,LuminanceFormat:()=>fu,MOUSE:()=>Lp,Material:()=>Ee,MaterialLoader:()=>Ac,MathUtils:()=>Pm,Matrix2:()=>Vh,Matrix3:()=>Bt,Matrix4:()=>Ut,MaxEquation:()=>Mf,Mesh:()=>pe,MeshBasicMaterial:()=>Sn,MeshDepthMaterial:()=>yr,MeshDistanceMaterial:()=>Mr,MeshLambertMaterial:()=>fc,MeshMatcapMaterial:()=>pc,MeshNormalMaterial:()=>dc,MeshPhongMaterial:()=>hc,MeshPhysicalMaterial:()=>lc,MeshStandardMaterial:()=>Fr,MeshToonMaterial:()=>uc,MinEquation:()=>yf,MirroredRepeatWrapping:()=>lr,MixOperation:()=>Nf,MultiplyBlending:()=>Fl,MultiplyOperation:()=>Gr,NearestFilter:()=>Te,NearestMipMapLinearFilter:()=>Op,NearestMipMapNearestFilter:()=>Fp,NearestMipmapLinearFilter:()=>ds,NearestMipmapNearestFilter:()=>ou,NeutralToneMapping:()=>Gf,NeverCompare:()=>Kf,NeverDepth:()=>Ha,NeverStencilFunc:()=>jp,NoBlending:()=>On,NoColorSpace:()=>Dn,NoToneMapping:()=>Bn,NormalAnimationBlendMode:()=>Vc,NormalBlending:()=>Ci,NotEqualCompare:()=>ep,NotEqualDepth:()=>Za,NotEqualStencilFunc:()=>sm,NumberKeyframeTrack:()=>Vi,Object3D:()=>Qt,ObjectLoader:()=>bh,ObjectSpaceNormalMap:()=>$f,OctahedronGeometry:()=>Ur,OneFactor:()=>bf,OneMinusConstantAlphaFactor:()=>Uf,OneMinusConstantColorFactor:()=>Lf,OneMinusDstAlphaFactor:()=>Af,OneMinusDstColorFactor:()=>Rf,OneMinusSrcAlphaFactor:()=>Va,OneMinusSrcColorFactor:()=>Tf,OrthographicCamera:()=>Ts,PCFShadowMap:()=>au,PCFSoftShadowMap:()=>gf,PMREMGenerator:()=>xr,Path:()=>Bi,PerspectiveCamera:()=>xe,Plane:()=>mn,PlaneGeometry:()=>Es,PlaneHelper:()=>tu,PointLight:()=>Mc,PointLightHelper:()=>qh,Points:()=>ko,PointsMaterial:()=>Er,PolarGridHelper:()=>Jh,PolyhedronGeometry:()=>ai,PositionalAudio:()=>Ch,PropertyBinding:()=>re,PropertyMixer:()=>Lc,QuadraticBezierCurve:()=>Ar,QuadraticBezierCurve3:()=>Cr,Quaternion:()=>Le,QuaternionKeyframeTrack:()=>Hi,QuaternionLinearInterpolant:()=>xc,RED_GREEN_RGTC2_Format:()=>yo,RED_RGTC1_Format:()=>gu,REVISION:()=>Ny,RGBADepthPacking:()=>Jf,RGBAFormat:()=>Oe,RGBAIntegerFormat:()=>kc,RGBA_ASTC_10x10_Format:()=>po,RGBA_ASTC_10x5_Format:()=>ho,RGBA_ASTC_10x6_Format:()=>uo,RGBA_ASTC_10x8_Format:()=>fo,RGBA_ASTC_12x10_Format:()=>mo,RGBA_ASTC_12x12_Format:()=>go,RGBA_ASTC_4x4_Format:()=>no,RGBA_ASTC_5x4_Format:()=>io,RGBA_ASTC_5x5_Format:()=>so,RGBA_ASTC_6x5_Format:()=>ro,RGBA_ASTC_6x6_Format:()=>ao,RGBA_ASTC_8x5_Format:()=>oo,RGBA_ASTC_8x6_Format:()=>co,RGBA_ASTC_8x8_Format:()=>lo,RGBA_BPTC_Format:()=>er,RGBA_ETC2_EAC_Format:()=>eo,RGBA_PVRTC_2BPPV1_Format:()=>Qa,RGBA_PVRTC_4BPPV1_Format:()=>Ka,RGBA_S3TC_DXT1_Format:()=>Qs,RGBA_S3TC_DXT3_Format:()=>js,RGBA_S3TC_DXT5_Format:()=>tr,RGBDepthPacking:()=>Wp,RGBFormat:()=>du,RGBIntegerFormat:()=>kp,RGB_BPTC_SIGNED_Format:()=>_o,RGB_BPTC_UNSIGNED_Format:()=>xo,RGB_ETC1_Format:()=>ja,RGB_ETC2_Format:()=>to,RGB_PVRTC_2BPPV1_Format:()=>$a,RGB_PVRTC_4BPPV1_Format:()=>Ja,RGB_S3TC_DXT1_Format:()=>Ks,RGDepthPacking:()=>Xp,RGFormat:()=>mu,RGIntegerFormat:()=>zc,RawShaderMaterial:()=>cc,Ray:()=>si,Raycaster:()=>Oh,RectAreaLight:()=>Ec,RedFormat:()=>Bc,RedIntegerFormat:()=>Wr,ReinhardToneMapping:()=>Bf,RenderTarget:()=>Eo,RepeatWrapping:()=>cr,ReplaceStencilOp:()=>Yp,ReverseSubtractEquation:()=>vf,RingGeometry:()=>tc,SIGNED_RED_GREEN_RGTC2_Format:()=>Mo,SIGNED_RED_RGTC1_Format:()=>vo,SRGBColorSpace:()=>He,SRGBTransfer:()=>se,Scene:()=>Io,ShaderChunk:()=>Gt,ShaderLib:()=>un,ShaderMaterial:()=>$e,ShadowMaterial:()=>oc,Shape:()=>kn,ShapeGeometry:()=>ec,ShapePath:()=>iu,ShapeUtils:()=>yn,ShortType:()=>lu,Skeleton:()=>Uo,SkeletonHelper:()=>Xh,SkinnedMesh:()=>Do,Source:()=>Nn,Sphere:()=>be,SphereGeometry:()=>Nr,Spherical:()=>zh,SphericalHarmonics3:()=>Tc,SplineCurve:()=>Rr,SpotLight:()=>yc,SpotLightHelper:()=>Wh,Sprite:()=>Po,SpriteMaterial:()=>Sr,SrcAlphaFactor:()=>ka,SrcAlphaSaturateFactor:()=>If,SrcColorFactor:()=>Ef,StaticCopyUsage:()=>um,StaticDrawUsage:()=>dr,StaticReadUsage:()=>cm,StereoCamera:()=>wh,StreamCopyUsage:()=>fm,StreamDrawUsage:()=>om,StreamReadUsage:()=>hm,StringKeyframeTrack:()=>Xn,SubtractEquation:()=>xf,SubtractiveBlending:()=>Nl,TOUCH:()=>Dp,TangentSpaceNormalMap:()=>oi,TetrahedronGeometry:()=>nc,Texture:()=>_e,TextureLoader:()=>vh,TextureUtils:()=>Tv,TorusGeometry:()=>ic,TorusKnotGeometry:()=>sc,Triangle:()=>_n,TriangleFanDrawMode:()=>Gp,TriangleStripDrawMode:()=>Hp,TrianglesDrawMode:()=>Vp,TubeGeometry:()=>rc,UVMapping:()=>Uc,Uint16BufferAttribute:()=>gr,Uint32BufferAttribute:()=>_r,Uint8BufferAttribute:()=>Gl,Uint8ClampedBufferAttribute:()=>Wl,Uniform:()=>Dh,UniformsGroup:()=>Uh,UniformsLib:()=>ct,UniformsUtils:()=>cp,UnsignedByteType:()=>Mn,UnsignedInt248Type:()=>Li,UnsignedInt5999Type:()=>hu,UnsignedIntType:()=>Gn,UnsignedShort4444Type:()=>Fc,UnsignedShort5551Type:()=>Oc,UnsignedShortType:()=>xs,VSMShadowMap:()=>pn,Vector2:()=>$,Vector3:()=>A,Vector4:()=>$t,VectorKeyframeTrack:()=>Gi,VideoTexture:()=>ah,WebGL3DRenderTarget:()=>Vl,WebGLArrayRenderTarget:()=>kl,WebGLCoordinateSystem:()=>vn,WebGLCubeRenderTarget:()=>wo,WebGLMultipleRenderTargets:()=>ru,WebGLRenderTarget:()=>Ze,WebGLRenderer:()=>ih,WebGLUtils:()=>pp,WebGPUCoordinateSystem:()=>fr,WireframeGeometry:()=>ac,WrapAroundEnding:()=>ur,ZeroCurvatureEnding:()=>Ti,ZeroFactor:()=>Sf,ZeroSlopeEnding:()=>wi,ZeroStencilOp:()=>qp,createCanvasElement:()=>rp});/**
  * @license
@@ -4096,7 +4112,7 @@ const pick = a => a[floor(Math.random() * a.length)];
 
 /* Gradient noise, roughly -1..1. `per` makes it tile. */
 const PERM = new Uint8Array(512), GX = new Float32Array(256), GY = new Float32Array(256);
-{ const r = rng(6909), p = [...Array(256).keys()];
+function seedNoise(seed) { const r = rng(seed), p = [...Array(256).keys()];
   for (let i = 255; i > 0; i--) { const j = floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
   for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
   for (let i = 0; i < 256; i++) { const a = r() * TAU; GX[i] = cos(a); GY[i] = sin(a); } }
@@ -4116,7 +4132,12 @@ const fbm = (x, y, o, per = 256) => { let s = 0, a = .5, f = 1; for (let i = 0; 
 const HALF = 5120, N = 2048, CELL = HALF * 2 / N, NV = N + 1, PLAY = 4050;
 const CA = cos(.6), SA = sin(.6), toXZ = (u, v) => [u * CA - v * SA, u * SA + v * CA];
 const place = (name, u, v, extra) => { const [x, z] = toXZ(u, v); return { name, u, v, x, z, ...extra }; };
-const riverV = u => 420 * sin(u / 820 + .6) + 170 * sin(u / 310 + 1.3) + 60 * gn(u / 200, 7.3);
+/* Which valley: 0 is the one laid out by hand, every other number makes its own hills, river, streams and forests.
+   A trip is a reload into another valley (see travel in 58-valleys.js). Without one, the valley of the last life is laid down. */
+const TRIP = 'quetzal-trip'; let trip = null; try { trip = JSON.parse(sessionStorage.getItem(TRIP) || 'null'); sessionStorage.removeItem(TRIP); } catch (e) { }
+const RIVER = { a: 420, l: 820, p: .6, b: 170, m: 310, q: 1.3 }; let VALLEY = 0; // two long bends on top of each other: width, length, phase
+const riverV = u => RIVER.a * sin(u / RIVER.l + RIVER.p) + RIVER.b * sin(u / RIVER.m + RIVER.q) + 60 * gn(u / 200, 7.3);
+seedNoise(6909);
 const riverW = u => 25 + 11 * gn(u / 500, 3.1);
 const PLACES = {
   start: place('Heron Bend', -760, riverV(-760) + 62, { flat: [36, 1.0] }),
@@ -4136,7 +4157,7 @@ const FLATS = Object.values(PLACES).filter(p => p.flat);
 
 /* Side streams: ankle-deep, winding through low ground into the river. u: where they join it, side: 1 for south, -1 for
    north, len: metres from the river, spring: the bed rises to the surface at the far end. The Long Shallows feed the third one. */
-const BROOKS = [{ u: -960, side: 1, len: 640, spring: 1 }, { u: -400, side: -1, len: 860, spring: 1 }, { u: 1200, side: -1, len: 520 }].map(b => ({ ...b, v: riverV(b.u) }));
+const BROOKS = [{ u: -960, side: 1, len: 640, spring: 1 }, { u: -400, side: -1, len: 860, spring: 1 }, { u: 1200, side: -1, len: 520 }].map(b => ({ ...b, v: riverV(b.u) })), DRAIN = 520 - riverV(1200); // DRAIN: the third one always ends at the lake
 const brookU = (b, t) => b.u - .35 * t + 42 * sin(t / 95) + 12 * sin(t / 37); // t: metres from the middle of the river
 const brookAt = { d: 1e9, t: 0, b: null }; // scratch: the nearest stream
 function brookNear(u, v) {
@@ -4151,7 +4172,7 @@ function brookNear(u, v) {
 const F = {}; // scratch: fields of the last sample
 function world(x, z) {
   const u = x * CA + z * SA, v = -x * SA + z * CA;
-  const rv = riverV(u), sl = .5122 * cos(u / 820 + .6) + .548 * cos(u / 310 + 1.3), k = 1 / sqrt(1 + sl * sl), w = riverW(u);
+  const rv = riverV(u), sl = RIVER.a / RIVER.l * cos(u / RIVER.l + RIVER.p) + RIVER.b / RIVER.m * cos(u / RIVER.m + RIVER.q), k = 1 / sqrt(1 + sl * sl), w = riverW(u);
   const d1 = abs(v - rv) * k, d2 = abs(v - rv - 130 * sin(u / 430 + 2)) * k;
   const dr = min(d1, d2 + 14), n1 = fbm(x / 420, z / 420, 3), n2 = gn(x / 70, z / 70);
   let h = 1.5 + 9 * smooth(60, 1500, dr) + smooth(20, 260, dr) * (n1 * 7 + n2 * .7) + 1.4; if (h < .7) h = .7 + (h - .7) * .15;
@@ -4213,6 +4234,33 @@ function grows(x, z, h, slope) {
   let g = (.72 + n1 * .9 + f0 * .4) * (1 - bad * .93) * (1 - smooth(.6, .9, slope)) * smooth(.5, 1.7, h) * (1 - smooth(380, 520, h)) * (1 - volc * smooth(120, 260, h));
   for (const p of FLATS) if (!p.roost && p !== PLACES.isle) g *= smooth(p.flat[0] * .6, p.flat[0] * 1.1, hypot(x - p.x, z - p.z));
   return [clamp(f), clamp(g)];
+}
+
+/* Lays out a valley by its number. Landmarks keep their places for now, except for the two beside the river */
+function layOut(seed) {
+  VALLEY = seed; if (!seed) return; seedNoise(seed); const r = rng(seed ^ 0x5f3759df), pull = (a, b) => lerp(a, b, r());
+  Object.assign(RIVER, { a: pull(260, 470), l: pull(700, 960), p: r() * TAU, b: pull(90, 185), m: pull(270, 360), q: r() * TAU });
+  for (const [k, u, dv] of [['start', -760, 62], ['dance', 420, 105]]) { const v = riverV(u) + dv, [x, z] = toXZ(u, v); Object.assign(PLACES[k], { v, x, z }); }
+  BROOKS[0].u = pull(-1020, -930); BROOKS[1].u = pull(-560, -150); BROOKS[0].len = pull(480, 760); BROOKS[1].len = pull(620, 980); for (const b of BROOKS) b.v = riverV(b.u); BROOKS[2].len = DRAIN + BROOKS[2].v;
+}
+/* What a valley must offer. Returns the first thing that is wrong, or '' */
+function flaw() {
+  const ring = (p, R, n, f) => { let s = 0; for (let i = 0; i < n; i++) s += f(p.x + cos(i / n * TAU) * R, p.z + sin(i / n * TAU) * R); return s / n; }, river = (p, d) => { for (let u = p.u - d; u <= p.u + d; u += 15) if (hypot(u - p.u, riverV(u) - p.v) < d) return true; return false; };
+  if (BROOKS[2].len < 260 || BROOKS[2].len > 900) return 'lake and river';
+  if (river(PLACES.isle, 330) || river(PLACES.needle, 170) || river(PLACES.palm, 330)) return 'river too close';
+  for (const p of [PLACES.start, PLACES.dance]) {
+    if (ring(p, p.flat[0] + 35, 16, (x, z) => +(world(x, z) < -.25)) < .1) return 'no water';
+    if (ring(p, 150, 16, (x, z) => +(world(x, z) > 16)) > .1) return 'walled in';
+  }
+  if (ring(PLACES.start, 110, 20, (x, z) => { const h = world(x, z); return grows(x, z, h, .1)[1]; }) < .28) return 'bare start';
+  if (ring(PLACES.needle, 75, 12, (x, z) => +(world(x, z) > 85)) > .1) return 'needle hidden';
+  if (ring(PLACES.isle, 85, 24, (x, z) => +(world(x, z) > -.4)) > 0) return 'no island';
+  return '';
+}
+
+{ // the valley of the trip, or of the life played last
+  let seed = trip?.seed || 0; if (!trip) try { let when = -1; for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (s.when || 0) > when) { when = s.when || 0; seed = s.seed || 0; } } } catch (e) { }
+  for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }
 
 const H = new Float32Array(NV * NV), NB = 1024, bio = new Uint8Array(NB * NB * 4), nrm = new Uint8Array(N * N * 4);
@@ -4578,7 +4626,7 @@ const carpets = (() => {
 await progress(.95, 'Warming the air');
 
 /* ───────── 6. Thermals, clouds, weather ───────── */
-const HOT = []; { const r = rng(8); while (HOT.length < 34) { const x = (r() - .5) * 7600, z = (r() - .5) * 7600, h = heightAt(x, z); if (h > 2 && h < 330 && bioAt(x, z, 0) < .35 && HOT.every(p => hypot(p[0] - x, p[1] - z) > 720)) HOT.push([x, z]); } }
+const HOT = []; { const r = rng(8); for (let i = 0; i < 9000 && HOT.length < 34; i++) { const x = (r() - .5) * 7600, z = (r() - .5) * 7600, h = heightAt(x, z); if (h > 2 && h < 330 && bioAt(x, z, 0) < .35 && HOT.every(p => hypot(p[0] - x, p[1] - z) > 720)) HOT.push([x, z]); } }
 HOT.push([PLACES.volcano.x + 150, PLACES.volcano.z + 60], [-300, -150], [-60, 330]);
 for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: 3.1 + (i * 29 % 20) / 10, age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
 const weather = { kind: 0, storm: 0, target: 0, next: 260, rain: 0, flash: 0, bolt: 9, ang: 3.6, spd: 4 };
@@ -4887,7 +4935,14 @@ function setLevel(id) { P.level = id; const s = readLife(slotNow); if (s) { s.p.
 
 /* ───────── 11. Your life ───────── */
 const START_SPAN = 2.4, MAX_LOW = 10, MAX_HIGH = 12.5, TYPICAL = (MAX_LOW + MAX_HIGH) / 2, CRESTS = ['#e8412c', '#f08a24', '#d92f6a', '#2f9fb0', '#f2c230', '#7a4fc0'];
-const TRAITS = { wings: ['Longer wings', 'Less drag. You glide further on the same height.'], chest: ['Deeper chest', 'A third more stamina for flapping and running.'], eyes: ['Sharper eyes', 'You notice prey and predators from further away.'], legs: ['Stronger legs', 'You run faster and vault higher.'], gut: ['Slower burn', 'Hunger and thirst grow a quarter more slowly.'] };
+/* what a line can inherit: five branches, three steps each. gain says what a step does, all steps so far taken together, so keep it in line with trait() where it is used */
+const TRAITS = {
+  wings: { name: 'Wings', steps: ['Long wings', 'Longer wings', 'Longest wings'], gain: ['Less drag: you glide about a seventh further from the same height.', 'You glide about a third further from the same height.', 'You glide about half as far again from the same height.'] },
+  chest: { name: 'Chest', steps: ['Deep chest', 'Deeper chest', 'Deepest chest'], gain: ['You flap and run a third longer before you tire.', 'You flap and run two thirds longer before you tire.', 'You flap and run twice as long before you tire.'] },
+  eyes: { name: 'Eyes', steps: ['Sharp eyes', 'Sharper eyes', 'Sharpest eyes'], gain: ['You notice animals from half as far again.', 'You notice animals from twice as far.', 'You notice animals from two and a half times as far.'] },
+  legs: { name: 'Legs', steps: ['Strong legs', 'Stronger legs', 'Strongest legs'], gain: ['You run about a fifth faster and vault higher.', 'You run about a third faster and vault higher still.', 'You run half as fast again and vault highest of all.'] },
+  gut: { name: 'Hunger', steps: ['Slow burn', 'Slower burn', 'Slowest burn'], gain: ['You need about a fifth less food and water.', 'You need two fifths less food and water.', 'You need two thirds less food and water.'] },
+};
 /* how large one gets is its own: a bell curve from 10 to 12.5 m, most of them near the middle. SPAN is only the size the body model is drawn at */
 const rollMax = () => lerp(MAX_LOW, MAX_HIGH, (rand() + rand() + rand()) / 3);
 /* every animal has a name of its own, like a call: one chirped syllable, a beginning and an end. r: a source of random numbers, used: names to avoid */
@@ -5506,11 +5561,16 @@ function stepFamily(dt) { sexT -= dt; if (sexT > 0 || !adult() || P.mate || P.mo
 /* ───────── 16c. Where to nest: a grown female picks one of three places ─────────
    T: how long the eggs take, against Egg Island. raid: time between raids, against Egg Island. most: raiders at once [early, late].
    away: seconds your mate needs to find food. A male still follows his mate to Egg Island. */
+const ceilHalf = i => (i + 1) >> 1;
 const NESTS = {
   isle: { name: 'Egg Island', x: PLACES.isle.x, z: PLACES.isle.z, R: 48, T: 1, raid: 1, most: [2, 3], away: 26, test: 'Water all around, so raiders have to swim. Food is a flight away.', lay: 'Troodontids swim over to raid the nest.' },
   shore: { name: 'West Shore', x: 828, z: 212, R: 26, T: .8, raid: .72, most: [2, 3], away: 16, test: 'Warm sand and food close by, so the eggs hatch early. Raiders come often, and crocodilians hunt along the shore.', lay: 'Raiders come often here, but the warm sand helps the eggs.' },
   shelf: { name: 'High Shelf', x: PLACES.shelf.x + 11, z: PLACES.shelf.z - 17, R: 24, T: 1.3, raid: 2.5, most: [1, 2], away: 36, test: 'Few raiders climb this high. It is cold, so the eggs take longer, and your mate has to fly far for food.', lay: 'Few raiders climb up here, but the cold slows the eggs.' },
 };
+if (VALLEY) { // the sandy shore lies elsewhere in every valley: the first dry, gentle spot beside the Long Shallows
+  const L = PLACES.lake, dry = (x, z) => { const h = heightAt(x, z), [gx, gz] = gradAt(x, z, 8); return h > .45 && h < 3.5 && hypot(gx, gz) < .12; };
+  find: for (let i = 0; i < 48; i++) for (let R = 330; R < 760; R += 12) { const a = 2.06 + (i % 2 ? 1 : -1) * ceilHalf(i) * .13, x = L.x + cos(a) * R, z = L.z + sin(a) * R; if (heightAt(x - cos(a) * 28, z - sin(a) * 28) < -.1 && dry(x, z) && dry(x - 8, z + 6) && dry(x + cos(a) * 18, z + sin(a) * 18) && bioAt(x, z, 0) < .4) { Object.assign(NESTS.shore, { x, z }); break find; } }
+}
 const nestChoice = () => P.sex === 'f' ? Object.keys(NESTS) : ['isle'];
 const siteAt = p => nestChoice().find(k => hypot(p.x - NESTS[k].x, p.z - NESTS[k].z) < NESTS[k].R);
 const siteSafe = (x, z) => Object.values(NESTS).some(s => hypot(x - s.x, z - s.z) < 90);
@@ -5750,7 +5810,7 @@ function padMenu(dt, hit, did, on, lx, ly, ry) {
   const dx = (on('right') || lx > .55 ? 1 : 0) - (on('left') || lx < -.55 ? 1 : 0), dy = (on('down') || ly > .55 ? 1 : 0) - (on('up') || ly < -.55 ? 1 : 0), dir = dx + ',' + dy; pad.rep -= dt; const step = (dx || dy) && (dir !== pad.dir || pad.rep < 0); if (step) pad.rep = dir !== pad.dir ? .38 : .13; pad.dir = dir;
   if (hit('b') || (openId === 'pause' && did('pause')) || (openId === 'map' && did('map')) || (openId === 'notes' && did('notes'))) { if (mode === 'panel') closePanel(); return; }
   if (!e) { if (list.length && (step || hit('a'))) (box.querySelector('.main:not([hidden])') || list[0]).focus(); return; }
-  if (step) {
+  if (step && !treeMove(e, dx, dy)) {
     if (dx && e.type === 'range') { e.value = +e.value + dx * e.step * 2; e.dispatchEvent(new Event('input', { bubbles: true })); }
     else if (dx && e.tagName === 'SELECT') { e.selectedIndex = clamp(e.selectedIndex + dx, 0, e.options.length - 1); e.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (list.length < 2) box.scrollBy({ top: (dy || dx) * 90 }); else { const n = list[(i + (dy || dx) + list.length) % list.length]; n.focus(); n.scrollIntoView({ block: 'nearest' }); }
@@ -6005,6 +6065,42 @@ function resetTest() { for (const k in test.prey) test.prey[k] = 1; for (const k
 $('b-untest').onclick = resetTest;
 addEventListener('keydown', e => { if (e.code !== 'KeyT' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; if (mode === 'panel' && openId === 'test') closePanel(); else if (mode === 'play' || mode === 'sleep') { drawTest(); openPanel('test'); } });
 
+/* ───────── 17a. Evolution: what a line inherits, drawn as a tree with five branches ───────── */
+const TRAIT_MAX = 3, ALL_STEPS = Object.keys(TRAITS).length * TRAIT_MAX, openTraits = () => Object.keys(TRAITS).filter(k => trait(k) < TRAIT_MAX), inherited = () => Object.keys(TRAITS).reduce((n, k) => n + trait(k), 0);
+const CYCLE = ['Grow up', 'Find a mate', 'Nest', 'Hatch', 'Choose']; let treeBack = null;
+/* where this life stands in the cycle, and what to do about it */
+function cycleNow(choose) {
+  if (choose) return [4, 'Choose what your line inherits. Any marked step is open to you.'];
+  if (nest) return [3, 'Guard your eggs until they hatch. Then you choose the next step.'];
+  if (P.mate) return [2, 'Nest with your mate and lay your eggs.'];
+  if (adult()) return [1, 'You are fully grown. Find a mate on the Dancing Bar by day.'];
+  return [0, `Eat and grow to full size. Your wingspan is ${span().toFixed(1)} m so far.`];
+}
+/* choose: called with a trait when its next step is picked. Without it the tree is only for looking */
+function drawTree(box, choose) {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, [at, todo] = cycleNow(choose); box.textContent = '';
+  const ol = el('ol', 'cycle'); CYCLE.forEach((c, i) => { const li = el('li', i < at ? 'did' : i === at ? 'now' : '', c); if (i === at) li.setAttribute('aria-current', 'step'); ol.append(li); });
+  const tree = el('div', 'tree' + (choose ? ' pick' : '')), arms = el('div', 'arms'), tell = el('p', 'tell'), keys5 = Object.keys(TRAITS); tell.setAttribute('role', 'status');
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  keys5.forEach((k, b) => {
+    const T = TRAITS[k], have = trait(k), arm = el('div', 'arm'), line = document.createElementNS(NS, 'path'); line.setAttribute('d', `M50 100L${10 + 20 * b} 0`); if (have) line.setAttribute('class', 'has'); svg.append(line); arm.setAttribute('role', 'group'); arm.setAttribute('aria-label', T.name);
+    T.steps.forEach((name, i) => {
+      const state = i < have ? 'has' : i === have ? 'next' : 'later', word = { has: 'Inherited', next: choose ? 'Choose' : 'Next', later: 'Later' }[state], n = el('button', state), text = `${name}. ${T.gain[i]}` + (state === 'later' ? ` Needs ${T.steps[i - 1].toLowerCase()} first.` : '');
+      n.append(el('i'), el('b', '', name), el('small', '', word)); n.setAttribute('aria-label', `${word}: ${text}`); n.onfocus = n.onpointerenter = () => { tell.textContent = text; }; n.onclick = () => { tell.textContent = text; if (choose && state === 'next') choose(k); }; arm.append(n);
+    }); arms.append(arm);
+  });
+  const root = el('div', 'root'), pic = shoot(flier({ hy: .35 }, myLook())), who = el('div'); pic.setAttribute('aria-hidden', 'true'); who.append(el('b', '', P.name), el('small', '', 'Generation ' + P.gen)); root.append(pic, who);
+  tree.append(arms, svg, root); tree.onkeydown = e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (d && treeMove(e.target, ...d)) e.preventDefault(); };
+  tell.textContent = inherited() ? `Your line has ${inherited()} of ${ALL_STEPS} steps.` : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), tell, tree);
+}
+/* arrows and stick: along a branch or over to the next one. Branches stand upright, and lie down on narrow screens */
+function treeMove(e, dx, dy) {
+  const arm = e?.closest?.('.arm'); if (!arm) return false; const flat = matchMedia('(max-width:700px)').matches, along = flat ? dx : -dy, over = flat ? dy : dx, arms = [...arm.parentNode.children], a = arms.indexOf(arm) + over, s = [...arm.children].indexOf(e) + along;
+  if (a < 0 || a >= arms.length || s < 0 || s >= TRAIT_MAX) return false; const n = arms[a].children[s]; n.focus(); n.scrollIntoView({ block: 'nearest' }); return true;
+}
+function openTree() { const back = mode === 'panel' ? openId : null; if (back) closePanel(); treeBack = back; if (mode === 'panel') return; drawTree($('treebox')); openPanel('tree'); }
+$('b-tree').onclick = openTree;
+
 /* ───────── 17b. Saved lives: four slots, one life each ───────── */
 const SLOTS = 4, lifeKey = n => 'quetzal-life-' + n, lifeMem = {}; let slotNow = 1, slotAsk = 0; // slot 1 keeps the key from before there were slots
 function readLife(n) { try { const s = JSON.parse(localStorage.getItem(lifeKey(n)) || 'null'); if (s?.p) return grown(s); } catch (e) { } return lifeMem[n] || null; }
@@ -6019,11 +6115,11 @@ const spanOf = p => START_SPAN + ((p.max || SPAN) - START_SPAN) * p.grow, /* liv
 const lastLife = () => allLives().filter(l => l.s).sort((a, b) => (b.s.when || 0) - (a.s.when || 0))[0];
 /* what belongs to one life must not follow you into the next */
 function partLives() { for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } P.mateQ = null; P.carc = false; P.lastGround = null; P.joy = 0; P.gut = 0; P.idle = 0; P.callT = 0; }
-function playLife(n) { snd.init(); shutLives(); slotNow = n; load(readLife(n)); begin(); }
-function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); chooseSex(look => newLife(n, look)); }
+function playLife(n) { const s = readLife(n); snd.init(); shutLives(); if (seedOf(s) !== VALLEY && travel(n, seedOf(s))) return; slotNow = n; load(s); begin(); }
+function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); const first = !best && allLives().every(l => !l.s); chooseSex(look => { newLife(n, look); if (!first) travel(n, newSeed(), 'start'); }); } // the very first life begins in the valley laid out by hand
 function shutLives() { slotAsk = 0; $('lives').hidden = true; if (openId === 'lives') openId = null; }
 function lifeFacts(s) {
-  const p = s.p, near = Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}`, `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase(); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
+  const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}`, `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase(); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
   if (s.when) { const d = new Date(s.when), t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); out.push('Saved ' + (d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) + ', ' + t); } return out;
 }
 function drawLives(focus) {
@@ -6044,6 +6140,25 @@ function titleLives() { // buttons on the title screen
   const all = allLives().filter(l => l.s), last = lastLife(); for (const l of all) keepLife(l.s.p); callPair(); if (last) slotNow = last.n;
   $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
 }
+
+/* ───────── 17d. Valleys: every generation grows up in one of its own ─────────
+   The land is worked out once while the page loads, so moving to another valley means saving, reloading and living on there. */
+const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed || 0;
+/* born: where the life starts in the new valley, 'start' or a nest site. Returns false if the browser keeps nothing: then you stay here */
+function travel(n, seed, born, news) {
+  try {
+    const s = JSON.parse(localStorage.getItem(lifeKey(n)) || 'null'); if (!s) return false; sessionStorage.setItem(TRIP, JSON.stringify({ n, seed }));
+    if (born) { Object.assign(s, { seed, born, news, map: '0'.repeat(s.map.length), seen: [], near: '' }); localStorage.setItem(lifeKey(n), JSON.stringify(s)); }
+  } catch (e) { return false; }
+  mode = 'title'; openId = null; for (const p of document.querySelectorAll('.panel')) p.hidden = true; $('title').hidden = false; $('title').classList.add('load'); $('go').hidden = true; $('loading').hidden = false; $('bar').firstElementChild.style.width = 0; $('loadmsg').textContent = born ? 'Many thousands of years pass' : 'Back to your valley'; snd.hush(); setTimeout(() => location.reload(), born ? 900 : 50); return true;
+}
+/* after a reload: straight on with the life that made the trip */
+function arrive() {
+  const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin();
+  if (s.born) { if (s.born === 'start') { P.seen.add('start'); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); } else { if (s.born === 'isle') for (const k of ['isle', 'lake']) { P.seen.add(k); find('l-' + k); } say('Generation ' + P.gen, (s.news ? s.news + '. ' : '') + 'A new valley, many thousands of years later. You are small again.', 8); } save(); }
+}
+/* where a life begins that was born on the way here */
+function bornSpot(k) { const s = NESTS[k]; return s ? [s.x - 8, s.z + 6] : [PLACES.start.x, PLACES.start.z]; }
 
 /* ───────── 18b. Dying ─────────
    kind: 'air' falls with slack wings until it lands, 'ground' gives way from the legs up, 'caught' struggles first, 'weak' sinks down slowly.
@@ -6134,9 +6249,9 @@ const stick = { x: 0, y: 0 }, view = { drag: false, moved: 0, x: 0, y: 0, id: nu
 const look = (dx, dy, k = 1) => { if (mode === 'photo') { photo.a -= dx * .005; photo.e = clamp(photo.e + dy * .004, -.4, 1.5); return; } const s = .0023 * settings.mouse * k; camYaw -= dx * s; camPitch = clamp(camPitch - dy * s * (settings.inv ? -1 : 1), -1.25, .95); if (P.mode === 'air') mouseFly = true; lookT = 2.5; };
 let lookT = 0;
 addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName) && e.code !== 'Escape') return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code) && mode !== 'title' && mode !== 'panel') e.preventDefault(); if (!e.repeat) { hits.add(e.code); keys[e.code] = true; }
-  if (e.repeat) return; if (mode === 'panel') { if (e.code === 'Escape' || (openId === 'map' && e.code === 'KeyM') || (openId === 'notes' && e.code === 'KeyJ') || (openId === 'finds' && e.code === 'KeyK')) closePanel(); return; }
+  if (e.repeat) return; if (mode === 'panel') { if (e.code === 'Escape' || (openId === 'map' && e.code === 'KeyM') || (openId === 'notes' && e.code === 'KeyJ') || (openId === 'finds' && e.code === 'KeyK') || (openId === 'tree' && e.code === 'KeyL')) closePanel(); return; }
   if (mode === 'photo') { if (e.code === 'KeyP' || e.code === 'Escape') endPhoto(); return; } if (mode !== 'play' && mode !== 'sleep') return;
-  if (e.code === 'KeyM') openPanel('map'); else if (e.code === 'KeyJ') openPanel('notes'); else if (e.code === 'KeyK') openFinds(); else if (e.code === 'Escape') openPanel('pause'); else if (e.code === 'KeyP') startPhoto(); else if (e.code === 'KeyF') beginStrike(); });
+  if (e.code === 'KeyM') openPanel('map'); else if (e.code === 'KeyJ') openPanel('notes'); else if (e.code === 'KeyK') openFinds(); else if (e.code === 'KeyL') openTree(); else if (e.code === 'Escape') openPanel('pause'); else if (e.code === 'KeyP') startPhoto(); else if (e.code === 'KeyF') beginStrike(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 canvas.addEventListener('pointerdown', e => { canvas.focus(); snd.init(); if (mode === 'title') return; view.drag = true; view.moved = 0; view.x = e.clientX; view.y = e.clientY; view.touch = e.pointerType === 'touch'; view.id = e.pointerId; if (view.touch) document.body.classList.add('touch'); if (document.pointerLockElement === canvas) { if (mode === 'play' && e.button === 0) beginStrike(); return; } if (view.touch || mode !== 'play' || noLock) { canvas.setPointerCapture?.(e.pointerId); return; } try { const r = canvas.requestPointerLock(); r?.catch?.(lockFail); } catch (_) { lockFail(); } });
@@ -6165,7 +6280,7 @@ let openId = null, modeWas = 'play';
 const moodOf = h => h < 5 || h >= 20 ? 'night' : h < 8.5 ? 'dawn' : h < 12 ? 'garden' : h < 16.5 ? 'lagoon' : 'desert';
 function setMood(h = P.hour) { const m = moodOf(h), b = document.body; if (b.dataset.mood === m) return; b.dataset.mood = m; lineOf.clear(); }
 function openPanel(id) { if (mode === 'panel') return; setMood(); modeWas = mode; mode = 'panel'; openId = id; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); if (id === 'notes') drawNotes(); if (id === 'finds') drawFinds(); if (id === 'lives') { slotAsk = 0; port.n = 0; drawLives(); } if (id === 'pause') { $('s-d').value = P.level; $('s-dw').textContent = ease().what; } if (id === 'how') howTo(); $(id).hidden = false; if (id === 'map') drawMap(); $(id).querySelector('button')?.focus(); snd.hush(); }
-function closePanel() { if (!openId || openId === 'end') return; const was = openId; $(openId).hidden = true; openId = null; mode = modeWas; if (was === 'binds') { pad.cap = null; openPanel('pause'); return; } if (was === 'finds') { artJob++; const b = findsBack; findsBack = null; if (b === 'pause' && mode !== 'title') { openPanel('pause'); return; } } if (was === 'lives') { if (mode === 'title') titleLives(); else { openPanel('pause'); return; } } if (mode !== 'title') { snd.wake(); canvas.focus(); } }
+function closePanel() { if (!openId || openId === 'end') return; const was = openId; $(openId).hidden = true; openId = null; mode = modeWas; if (was === 'binds') { pad.cap = null; openPanel('pause'); return; } if (was === 'finds') { artJob++; const b = findsBack; findsBack = null; if (b === 'pause' && mode !== 'title') { openPanel('pause'); return; } } if (was === 'tree') { const b = treeBack; treeBack = null; if (b === 'pause') { openPanel('pause'); return; } } if (was === 'lives') { if (mode === 'title') titleLives(); else { openPanel('pause'); return; } } if (mode !== 'title') { snd.wake(); canvas.focus(); } }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = closePanel;
 $('b-map').onclick = () => openPanel('map'); $('b-notes').onclick = () => openPanel('notes'); for (const b of document.querySelectorAll('[data-finds]')) b.onclick = openFinds; $('b-pause').onclick = () => openPanel('pause'); $('b-how').onclick = () => openPanel('how'); $('b-how2').onclick = () => { const m = modeWas; closePanel(); openPanel('how'); modeWas = m; }; $('b-binds').onclick = () => { closePanel(); openPanel('binds'); drawBinds(); }; $('b-rebind').onclick = () => { settings.pad = null; keep(); drawBinds(); }; $('b-quit').onclick = () => { save(); $('pause').hidden = true; openId = null; toTitle(); };
 $('s-d').onchange = e => setLevel(e.target.value); $('s-q').onchange = e => { settings.q = e.target.value; quality(settings.q === 'auto' ? autoQ : +settings.q); keep(); }; $('s-v').oninput = e => { settings.vol = +e.target.value; snd.vol(settings.vol); keep(); }; $('s-m').oninput = e => { settings.mouse = +e.target.value; keep(); }; $('s-i').onchange = e => { settings.inv = e.target.checked; keep(); }; $('s-r').onchange = e => { settings.rumble = e.target.checked; keep(); if (settings.rumble) rumble(.5, .5, 200); };
@@ -6250,13 +6365,14 @@ function sleep(safe) { mode = 'sleep'; P.sleepT = P.hour > 17.5 || P.hour < 5.5 
 function wake(msg) { mode = 'play'; note('rest'); if (msg) say(msg, '', 3); hits.clear(); P.invul = 2; save(); }
 function stepSleep(dt) { const h0 = P.hour; P.hp = min(100, P.hp + dt * (P.safe ? 5 : 2)); P.stam = 100; let d = angDiff(P.hour / 24 * TAU, P.sleepT / 24 * TAU); if (d < 0) d += TAU; d = d / TAU * 24; const st = min(d, dt * 1.35); P.hour += st; P.slept = st; P.rest = min(100, P.rest + st * (P.safe ? 12.5 : 8)); if (P.hour >= 24) { P.hour -= 24; P.day++; } if (d < .05) { wake(P.hour < 9 ? 'Day ' + P.day : 'Rested'); } else if (tap('KeyE') && st > 0) wake(''); }
 const lifeLine = () => `You lived ${P.day} ${P.day === 1 ? 'day' : 'days'} and reached a wingspan of ${span().toFixed(1)} m. Highest flight: ${round(P.stats.top)} m. Longest glide: ${(P.stats.far / 1000).toFixed(1)} km.`;
-function endPanel(h, p, traits, btns) { mode = 'panel'; openId = 'end'; const e = $('end').firstElementChild; e.children[0].textContent = h; e.children[1].textContent = p; e.children[2].textContent = ''; e.children[3].textContent = ''; for (const t of traits) { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'); n.textContent = TRAITS[t][0]; s.textContent = TRAITS[t][1]; b.append(n, s); b.onclick = () => t && heir(t); e.children[2].append(b); } for (const [l, f, c] of btns) { const b = document.createElement('button'); b.className = c; b.textContent = l; b.onclick = f; e.children[3].append(b); } if (document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } $('end').hidden = false; snd.hush(); }
+function endPanel(h, p, pick, btns) { mode = 'panel'; openId = 'end'; const e = $('end').firstElementChild; e.children[0].textContent = h; e.children[1].textContent = p; e.children[2].textContent = ''; e.children[3].textContent = ''; if (pick) drawTree(e.children[2], pick); for (const [l, f, c] of btns) { const b = document.createElement('button'); b.className = c; b.textContent = l; b.onclick = f; e.children[3].append(b); } if (document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } $('end').hidden = false; slideKey = ''; $('end').scrollTop = 0; ($('end').querySelector('.next') || $('end').querySelector('button'))?.focus({ preventScroll: true }); snd.hush(); }
 const shut = () => { $('end').hidden = true; openId = null; };
 function die() { if (mode === 'dying') return; mode = 'dying'; P.hp = 0; snd.cry(1, .8); if (dance) endDance(); startDeath(); }
-function endLife() { const s = readLife(slotNow); endPanel(P.cause || 'You died', lifeLine(), [], [...(s ? [['Go back to your last rest', () => { shut(); load(s); begin(); }, 'main']] : []), ['Begin a new life in this slot', () => { const n = slotNow; shut(); toTitle(); startLife(n); }, s ? 'quiet' : 'main'], ['Leave to title', () => { shut(); toTitle(); }, 'quiet']]); }
-function heir(t) { endPanel('Whose life do you live?', 'Passed on: ' + TRAITS[t][0].toLowerCase() + '. Pick the one to follow.', [], [['A daughter', () => nextGen(t, 'f'), 'main'], ['A son', () => nextGen(t, 'm'), 'main']]); }
-function hatch(n) { P.flags.hatched = 1; snd.chime(1); const t = Object.keys(TRAITS).filter(k => trait(k) < 3).sort(() => Math.random() - .5).slice(0, 3); setTimeout(() => endPanel(`${n} of 6 hatched`, `They can fly within days. ${lifeLine()} Choose what the next one inherits, then live its life.`, t, []), 900); }
-function nextGen(t, sex = pick(['m', 'f'])) { const o = { gen: P.gen + 1, name: freeName(), max: rollMax(), level: P.level, traits: { ...P.traits, [t]: trait(t) + 1 }, day: P.day + 14, crest: Math.random() < .7 ? P.crest : pick(CRESTS), sex, body: pick(SEX[sex].bodies), goal: 5, flags: { drank: 1, hunted: 1, launched: 1, roosted: 1 }, pos: V3(NESTS[bornAt].x - 8, 0, NESTS[bornAt].z + 6) }, seen = P.seen; shut(); for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } freshLife(o); P.seen = seen; embody(); begin(); save(); say('Generation ' + P.gen, TRAITS[t][0] + '. You are small again.', 6); }
+function endLife() { const s = readLife(slotNow); endPanel(P.cause || 'You died', lifeLine(), null, [...(s ? [['Go back to your last rest', () => { shut(); load(s); begin(); }, 'main']] : []), ['Begin a new life in this slot', () => { const n = slotNow; shut(); toTitle(); startLife(n); }, s ? 'quiet' : 'main'], ['Leave to title', () => { shut(); toTitle(); }, 'quiet']]); }
+function heir(t, n) { endPanel('Who do you live as?', (t ? `Passed on: ${TRAITS[t].steps[trait(t)].toLowerCase()}. ${TRAITS[t].gain[trait(t)]} ` : '') + 'Your line lives on. Many thousands of years later, one of them hatches in a new valley.', null, [['A female', () => nextGen(t, 'f'), 'main'], ['A male', () => nextGen(t, 'm'), 'main'], ...(t ? [['Choose again', () => inherit(n), 'quiet']] : [])]); }
+function inherit(n) { if (openTraits().length) endPanel(`${n} of 6 hatched`, lifeLine(), t => heir(t, n), []); else heir(null, n); } // null: the tree is complete
+function hatch(n) { P.flags.hatched = 1; snd.chime(1); setTimeout(() => inherit(n), 900); }
+function nextGen(t, sex = pick(['m', 'f'])) { const o = { gen: P.gen + 1, name: freeName(), max: rollMax(), level: P.level, traits: t ? { ...P.traits, [t]: trait(t) + 1 } : { ...P.traits }, day: 1, crest: Math.random() < .7 ? P.crest : pick(CRESTS), sex, body: pick(SEX[sex].bodies), goal: 5, flags: { drank: 1, hunted: 1, launched: 1, roosted: 1 }, pos: V3(NESTS[bornAt].x - 8, 0, NESTS[bornAt].z + 6) }, seen = P.seen; shut(); for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } freshLife(o); P.seen = seen; embody(); begin(); save(); const news = t ? TRAITS[t].steps[trait(t) - 1] : ''; if (travel(slotNow, newSeed(), bornAt, news)) return; say('Generation ' + P.gen, (t ? TRAITS[t].steps[trait(t) - 1] + '. ' : '') + 'You are small again.', 6); }
 let best = 0; const BEST = 'quetzal-best-1'; try { best = +localStorage.getItem(BEST) || 0; } catch (e) { }
 /* the look of the largest is kept with its wingspan, so it outlives the save it came from */
 const BESTLOOK = 'quetzal-best-look-1'; let bestLook = null; try { bestLook = JSON.parse(localStorage.getItem(BESTLOOK) || 'null'); } catch (e) { }
@@ -6264,8 +6380,8 @@ function keepBest(s = span(), look = myLook()) { const up = s >= best + .02; if 
 /* the record from a saved life. An heir from before sizes varied had a parent of 10.5 m */
 function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) keepBest(SPAN, null); else keepBest(spanOf(p), lookOf(p)); }
 
-function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); writeLife(slotNow, { v: 3, when: Date.now(), at: P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], p: JSON.parse(JSON.stringify({ grow, max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
-function load(s) { partLives(); freshLife(s.p); P.pos.set(s.at[0], 0, s.at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
+function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 3, seed: VALLEY, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow, max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
+function load(s) { partLives(); freshLife(s.p); const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
 function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; clearRaiders(); clearRaptors(); calmPachys(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
 function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
@@ -6312,7 +6428,7 @@ function frame(now) { requestAnimationFrame(frame); const ms = now - last; last 
 
 await progress(.99, 'First light'); populate(); toTitle(); setHour(P.hour); { const mobile = matchMedia('(pointer:coarse)').matches; autoQ = mobile ? 0 : 2; quality(settings.q === 'auto' ? autoQ : +settings.q); }
 addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') { save(); openPanel('pause'); } } });
-for (let i = 0; i < 40; i++) { stepAir(.5); drawClouds(.5); } $('loading').hidden = true; $('go').hidden = false; $('title').classList.remove('load'); tick(.016); draw(.016);
+for (let i = 0; i < 40; i++) { stepAir(.5); drawClouds(.5); } $('loading').hidden = true; $('go').hidden = false; $('title').classList.remove('load'); arrive(); tick(.016); draw(.016);
 requestAnimationFrame(t => { last = t; frame(t); });
 
 })();
