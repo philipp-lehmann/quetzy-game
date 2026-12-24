@@ -66,7 +66,6 @@ Each idea has its own page with a science check. The order is the building order
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open
-- [ ] [Large sauropods fight back](ideas/angry-sauropods.md): part done: warning and stamp built, the tail open
 - [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
@@ -85,6 +84,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [The evolution tree as a fossil skeleton](ideas/evolution-skeleton.md)
 - [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md): after Rockier landscape
 - [ ] [Evolution by lifestyle](ideas/evolution-by-lifestyle.md): on hold: for later
+- [x] [Large sauropods fight back](ideas/angry-sauropods.md)
 - [x] [Harder early food](ideas/early-food.md)
 - [x] [More plants: ferns and bushes](ideas/more-plants.md)
 - [x] [Pachycephalosaurs](ideas/pachycephalosaurs.md)

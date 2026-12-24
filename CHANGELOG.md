@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, mind the tail
+
+- **Behind an angry Alamosaurus** the tail swings out and sweeps low over the ground. It hurts, throws you a few metres and can finish off a weakened animal.
+- **You see it coming:** a fan on the ground shows how far it reaches. Run out of it, or launch and let it pass under you.
+- **Never from a calm animal:** the warning still comes first, unless you took a hatchling.
+- **Difficulty:** half the damage on Easy, none on Invincible.
+- **A guess:** tails as weapons are proposed for distant relatives, not for Alamosaurus.
+- **Numbers to tune:** `TAIL` in `src/52-sauropods.js`.
+
 ## 2026-12-24, mussels from the air
 
 - **Take a mussel up with you:** launching no longer makes you drop it.

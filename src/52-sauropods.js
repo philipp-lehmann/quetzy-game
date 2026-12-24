@@ -1,11 +1,22 @@
 /* ───────── Sauropods that fight back ─────────
    An adult Alamosaurus that loses patience warns first: the head comes up, it turns to you and stamps. Stay, and it comes for you.
-   Taking a hatchling skips the warning. Only one attacks at a time. Slow and wide: what kills is the foot, and its shadow shows where. */
+   Taking a hatchling skips the warning. Only one attacks at a time. Slow and wide: what kills is the foot, and its shadow shows where.
+   Behind it the tail sweeps low over the ground. That throws you over. A fan on the ground shows how far it reaches. */
 const GIANT = { near: 10, patience: 4, warn: 2.8, leave: 13, time: 15, far: 40, speed: 4.2, reach: 7.5, wind: 1.5, rest: 2, full: 130, edge: 50, r0: 1.6, r1: 3.2, calm: 25, see: 60 }; // metres, seconds and damage
+const TAIL = { reach: 13, behind: 2.1, half: .95, wind: 1.8, sweep: .5, hurt: 38, push: 11, clear: 1.2 }; // behind, half: angles in radians. clear: metres above the ground at which it passes under you
 let bull = null, herdCalm = 0; // the one that is after you, and the pause after it
 const footMark = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#1c1014', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); footMark.add(new THREE.Mesh(new THREE.RingGeometry(.93, 1.07, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#f6dfae', transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))); footMark.renderOrder = 2; footMark.children[0].renderOrder = 3; footMark.visible = false; scene.add(footMark);
+/* the fan behind it lies on the ground, so its corners follow the terrain */
+const fanGeo = n => { const g = new THREE.BufferGeometry(), ix = []; for (let j = 0; j < n; j++) for (let i = 0; i < 24; i++) { const o = j * 25 + i; ix.push(o, o + 1, o + 25, o + 1, o + 26, o + 25); } g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((n + 1) * 75), 3)); g.setIndex(ix); return g; };
+const fanMat = () => new THREE.MeshBasicMaterial({ color: '#f6dfae', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+const tailMark = [6, 1].map(n => { const m = new THREE.Mesh(fanGeo(n), fanMat()); m.frustumCulled = false; m.visible = false; m.renderOrder = 3; scene.add(m); return m; });
+function layFan(r, R) { tailMark.forEach((m, q) => { const a = m.geometry.attributes.position, n = q ? 1 : 6; for (let j = 0; j <= n; j++) for (let i = 0; i <= 24; i++) { const l = q ? R - .22 + j * .22 : lerp(2.8 * r.k, R - .22, j / n), b = r.yaw + PI + (i / 12 - 1) * TAIL.half, x = r.pos.x + sin(b) * l, z = r.pos.z + cos(b) * l; a.setXYZ(j * 25 + i, x, max(heightAt(x, z), 0) + .1, z); } a.needsUpdate = true; m.visible = true; }); }
+const hideFan = () => { for (const m of tailMark) m.visible = false; };
+/* thrown aside: slides you along the ground for a moment */
+const shove = { x: 0, z: 0 };
+function stepShove(dt) { const l = hypot(shove.x, shove.z); if (l < .3 || P.mode !== 'ground') { shove.x = shove.z = 0; return; } const x = P.pos.x + shove.x * dt, z = P.pos.z + shove.z * dt; if (heightAt(x, z) - heightAt(P.pos.x, P.pos.z) < l * dt * 1.2) { P.pos.x = x; P.pos.z = z; } const k = exp(-2.6 * dt); shove.x *= k; shove.z *= k; }
 const grownAlamo = r => r.k > .7, giants = () => alamos.filter(grownAlamo).sort((a, b) => hypot(a.pos.x - P.pos.x, a.pos.z - P.pos.z) - hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z));
-function calmHerd(rest = 0) { for (const r of alamos) { r.mood = ''; r.temper = 0; r.drawn = 0; r.rear = 0; } bull = null; herdCalm = rest; footMark.visible = false; }
+function calmHerd(rest = 0) { for (const r of alamos) { r.mood = ''; r.temper = 0; r.drawn = 0; r.rear = 0; } bull = null; herdCalm = rest; footMark.visible = false; hideFan(); }
 /* something annoys the nearest one: a call beside it, a peck at its leg */
 function irk(R, much) { const r = giants()[0]; if (r && !bull && herdCalm <= 0 && P.mode === 'ground' && hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < R) r.temper = (r.temper || 0) + much; }
 function enrage(r) { bull = r; r.mood = 'angry'; r.left = GIANT.time * ease().sight; r.wait = 1; r.up = 0; r.from = hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z); snd.growl(1); rumble(.4, .5, 400); hint('alamoc', 'It comes for you. Get out from under its feet, or fly.', 8); }
@@ -14,7 +25,7 @@ function robbed() { const [r, ...rest] = giants().filter(o => hypot(o.pos.x - P.
 /* moves an annoyed adult. False while it minds its own business */
 function alamoMood(r, dt, d) {
   r.pd = d; if (!grownAlamo(r)) return false; const p = r.pos, ground = P.mode === 'ground' && P.hp > 0, a = atan2(P.pos.x - p.x, P.pos.z - p.z), off = angDiff(r.yaw, a);
-  if (r.mood && r !== bull) r.mood = ''; r.rear = r.mood === 'stamp' ? r.rear : damp(r.rear || 0, 0, 14, dt);
+  if (r.mood && r !== bull) r.mood = ''; r.rear = r.mood === 'stamp' ? r.rear : damp(r.rear || 0, 0, 14, dt); if (r.mood !== 'tail' && (r.swipe || r.low)) { r.swipe = abs(r.swipe) < .01 ? 0 : damp(r.swipe, 0, 2.5, dt); r.low = r.low < .01 ? 0 : damp(r.low, 0, 2.5, dt); }
   if (!r.mood) {
     if (r.drawn > 0) { r.drawn -= dt; if (d > 17) { r.walk(dt, P.pos.x, P.pos.z, 2.2, .4); r.np = damp(r.np, .4, 2, dt); return true; } }
     const bold = ground && mode === 'play' && !dance && herdCalm <= 0 && d < GIANT.near; r.temper = bold ? (r.temper || 0) + dt * (P.noise > 1 ? 2.5 : 1) : max(0, (r.temper || 0) - dt * .7);
@@ -26,9 +37,11 @@ function alamoMood(r, dt, d) {
     if (!ground || d > GIANT.leave) { calmHerd(3); return true; } if (r.left < 0) enrage(r); return true;
   }
   if (P.hp <= 0) { calmHerd(GIANT.calm); return true; } r.aloft = ground ? 0 : (r.aloft || 0) + dt;
+  if (r.mood === 'tail') { tailSweep(r, dt, a, d, ground); return true; }
   if (r.mood === 'angry') {
     r.np = damp(r.np, .1, 3, dt); r.wait -= dt; if (d > 5) r.walk(dt, P.pos.x, P.pos.z, GIANT.speed, .7); else { r.v = damp(r.v, 0, 3, dt); r.yaw += clamp(off, -.7, .7) * dt; }
     if (r.left < 0 || d > max(GIANT.far, r.from + 12) || r.aloft > 3) { calmHerd(GIANT.calm); popup('It lets you go'); find('e-chased'); return true; }
+    if (ground && d < TAIL.reach * r.k && abs(off) > TAIL.behind && r.wait <= 0) { r.mood = 'tail'; r.up = 0; r.side = angDiff(r.yaw + PI, a) > 0 ? 1 : -1; layFan(r, TAIL.reach * r.k + .4 * kOf()); snd.growl(.7); hint('alamot', 'The tail. Run out of the fan, or launch', 6); return true; }
     if (ground && d < GIANT.reach && abs(off) < .95 && r.wait <= 0) { r.mood = 'stamp'; r.up = 0; r.hit = [P.pos.x, P.pos.z]; r.puff = 0; const [x, z] = r.hit, [gx, gz] = gradAt(x, z, 2); footMark.position.set(x, heightAt(x, z) + .06, z); footMark.quaternion.setFromUnitVectors(T0.set(0, 1, 0), T1.set(-gx, 1, -gz).normalize()); footMark.visible = true; snd.growl(.7); hint('alamos', 'Get out of the ring', 6); }
     return true;
   }
@@ -38,4 +51,14 @@ function alamoMood(r, dt, d) {
   if (u < 1) return true;
   footMark.visible = false; r.mood = 'angry'; r.wait = GIANT.rest; r.rear = 0; snd.thud(1); snd.step(1); rumble(1, .6, 350); shake = max(shake, .7); dust.puff(x, heightAt(x, z) + .1, z, 26, { spread: 1.4, v: 4, up: 1.8, size: 1.4 });
   const k = kOf(), l = hypot(P.pos.x - x, P.pos.z - z); if (P.pos.y - max(heightAt(x, z), 0) < 2.2 + me.hs * k && l < GIANT.r1 + .4 * k) { hurt(l < GIANT.r0 + .4 * k ? GIANT.full : GIANT.edge, 'An Alamosaurus stamped on you'); P.gs = 0; } return true;
+}
+/* the tail: it swings out to one side, then low across everything behind the animal */
+function tailSweep(r, dt, a, d, ground) {
+  const from = r.side * (TAIL.half + .2), was = r.swipe || 0; r.up += dt; r.v = damp(r.v, 0, 5, dt); r.np = damp(r.np, .3, 3, dt);
+  if (r.up < TAIL.wind) { const u = r.up / TAIL.wind; r.swipe = from * smooth(0, .8, u); r.low = smooth(.2, .9, u); const l = lerp(.35, 1, light); tailMark[0].material.opacity = (.1 + .25 * u) * l; tailMark[1].material.opacity = (.35 + .5 * u) * l; return; }
+  const u = clamp((r.up - TAIL.wind) / TAIL.sweep); if (!r.swept) { r.swept = 1; hideFan(); snd.whoosh(1); rumble(.5, .5, 300); } r.low = 1; r.swipe = lerp(from, -from, smooth(0, 1, u));
+  const b = r.yaw + PI - r.swipe, l = TAIL.reach * r.k * .85; if (Math.random() < dt * 40) { const x = r.pos.x + sin(b) * l, z = r.pos.z + cos(b) * l; dust.puff(x, heightAt(x, z) + .1, z, 3, { spread: .6, v: 2, up: 1, size: 1 }); }
+  const at = -angDiff(r.yaw + PI, a), k = kOf(); if (!r.caught && ground && d < TAIL.reach * r.k + .4 * k && (at - was) * (at - r.swipe) <= 0 && P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < TAIL.clear + STAND * k) {
+    r.caught = 1; const s = r.side, x = cos(a) * s * .8 + sin(a) * .6, z = -sin(a) * s * .8 + cos(a) * .6; Object.assign(shove, { x: x * TAIL.push, z: z * TAIL.push }); hurt(TAIL.hurt, 'An Alamosaurus struck you with its tail'); P.gs = 0; P.busy = max(P.busy || 0, .8); snd.thud(.9); shake = max(shake, .6); popup('The tail throws you over'); dust.puff(P.pos.x, P.pos.y, P.pos.z, 14, { spread: .6, v: 2.5, up: 1.2, size: .9 }); }
+  if (u >= 1) { r.mood = 'angry'; r.wait = GIANT.rest; r.swept = r.caught = 0; }
 }
