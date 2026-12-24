@@ -33,6 +33,7 @@ const FINDS = {
     ['kin', 'Quetzalcoatlus', 'Others of your kind gather on the Dancing Bar.', group([flier({}, { body: '#4f5b6c', crest: '#d92f6a' }), 0, 0, 0], [flier({}, { sex: 'f', body: '#7b6551', crest: '#d92f6a' }, .95), -1.5, 0, -1.7, .4])],
     ['rex', 'Tyrannosaurus', 'Walks the open country. Watch it from the air.', animal('rex')],
     ['toro', 'Torosaurus', 'Grazes in small herds, frill up.', animal('toro')],
+    ['pachy', 'Pachycephalosaur', 'Small groups at the edge of the woods. The young have flat heads.', group([animal('pachy'), 0, 0, 0], [animal('pachyY', { np: -.4 }, .34), .9, 0, 1.3, .6])],
     ['alamo', 'Alamosaurus', 'The longest necks in the valley, always on the move.', animal('alamo')],
     ['hatchling', 'Alamosaurus hatchling', 'Follows the herd, close to the big feet.', group([animal('alamo', { np: .5 }, .062), 0, 0, 0], [animal('alamo', { np: -.3 }, .05), .35, 0, 1.15, .5])],
     ['sauro', 'Saurornitholestes', 'Something small keeps behind you in the ferns.', animal('sauro')],
@@ -87,7 +88,7 @@ function keepFinds() { try { localStorage.setItem(EVER, JSON.stringify([...everF
 /* finds of a saved life; lives from before this page are filled in from their notes and progress */
 function lifeFinds(s) {
   const o = new Set(s?.finds || []); if (!s) return o; const p = s.p, n = new Set(s.notes || []), f = p.flags || {}, on = (id, yes) => yes && o.add(id);
-  for (const id of ['kin', 'rex', 'toro', 'alamo', 'troo', 'sauro', 'croc']) on(id, n.has(id)); for (const k of s.seen || []) on('l-' + k, FIND['l-' + k]); on('e-catch', f.hunted); on('e-flight', f.launched); on('e-roost', f.roosted && p.gen < 2); on('e-warm', p.stats?.top >= 250); on('e-mate', p.mate || p.gen > 1); on('e-clutch', f.hatched || p.gen > 1); on('e-full', p.grow >= 1 || p.gen > 1); on('e-summit', n.has('summit')); return o;
+  for (const id of ['kin', 'rex', 'toro', 'alamo', 'troo', 'sauro', 'croc', 'pachy']) on(id, n.has(id)); for (const k of s.seen || []) on('l-' + k, FIND['l-' + k]); on('e-catch', f.hunted); on('e-flight', f.launched); on('e-roost', f.roosted && p.gen < 2); on('e-warm', p.stats?.top >= 250); on('e-mate', p.mate || p.gen > 1); on('e-clutch', f.hatched || p.gen > 1); on('e-full', p.grow >= 1 || p.gen > 1); on('e-summit', n.has('summit')); return o;
 }
 function takeFinds(s) { finds.clear(); for (const id of lifeFinds(s)) finds.add(id); }
 function gatherFinds() { const n = everFound.size; for (const l of allLives()) if (l.s) for (const id of lifeFinds(l.s)) everFound.add(id); if (everFound.size > n) keepFinds(); }
@@ -98,7 +99,7 @@ function inSight(p, R, up = .5) { T0.set(p.x, p.y + up, p.z); const c = camera.p
 function checkFinds(dt) {
   const e = $('found'); foundT -= dt; if (foundT <= 0) { if (foundQ.length) { e.lastElementChild.textContent = foundQ.shift(); e.classList.add('on'); foundT = 3.4; } else e.classList.remove('on'); } else if (foundT < .5) e.classList.remove('on');
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
-  see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
+  see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('pachy', pachys, 110, 1); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); } }
   if (P.mode === 'ground' && P.hp > 0 && inBrook(P.pos.x, P.pos.z)) { find('l-brook'); note('brook'); }
   for (const k of P.seen || []) find('l-' + k); if (P.flags.hunted) find('e-catch'); if (P.mode === 'air' && P.agl > 25) find('e-flight'); if (P.mode === 'air' && P.agl > 250) find('e-warm'); if (P.bask) find('e-bask'); if (P.safe && mode === 'sleep') find('e-roost'); if (weather.storm > .6) find('e-storm'); if (notes.has('summit')) find('e-summit'); if (P.mate) find('e-mate'); if (P.flags.hatched) find('e-clutch'); if (adult()) find('e-full');

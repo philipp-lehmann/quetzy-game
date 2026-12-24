@@ -80,6 +80,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Ankylosaur](ideas/ankylosaur.md)
 - [ ] [Geysers](ideas/geysers.md)
 - [ ] [First escape from the nest](ideas/first-escape.md)
+- [x] [Pachycephalosaurs](ideas/pachycephalosaurs.md)
 - [x] [Calls](ideas/calls.md)
 - [x] [Stamina, tiredness and warmth](ideas/body-needs.md)
 - [ ] [More predators](ideas/more-predators.md): part done: crocodilians and raptors in, smaller tyrannosaur moved to A better T. rex
@@ -116,6 +117,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `40-creatures.js` | Animal bodies and poses |
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
 | `51-rival.js` | A rival male before the dance |
+| `52-pachys.js` | Pachycephalosaurs: young as prey, adults that charge |
 | `52-raptors.js` | Raptors that shadow you by day |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-sites.js` | Where a female nests, and what each place is like |

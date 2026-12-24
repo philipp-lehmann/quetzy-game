@@ -25,6 +25,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
 | [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
+| [Pachycephalosaurs](pachycephalosaurs.md) | Done 2026-12-24 | Plausible, not known from this valley | A charge you can dodge, not a second Torosaurus |
 | [Calls](calls.md) | Done 2026-12-23 | Guesswork with good hints | No fossil shows how a pterosaur sounded |
 | [Stamina, tiredness and warmth](body-needs.md) | Done 2026-12-23 | Birds yes, pterosaurs a guess | The first day must stay easy |
 | [More predators](more-predators.md) | Part done: crocodilians and raptors in, smaller tyrannosaur moved to A better T. rex | Well supported | No Deinosuchus: it lived millions of years earlier |

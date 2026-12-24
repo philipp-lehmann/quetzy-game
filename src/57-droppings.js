@@ -12,7 +12,7 @@ const dungMesh = (() => {
 })();
 /* who leaves what: kind, size, seconds between two, how far behind the animal, name, contents */
 const DROPS = {
-  rex: ['meat', 1.15, 110, 1.6, 'Tyrannosaurus', 'Full of bone splinters.'], sauro: ['meat', .3, 90, .6, 'Saurornitholestes', 'Small and dark, with bits of bone.'], toro: ['plant', .75, 100, 2.4, 'Torosaurus', 'Chopped plants.'], alamo: ['plant', 1.5, 120, 4.5, 'Alamosaurus', 'Coarse plants, hardly chewed.'], kin: ['white', 1.2, 130, .8, 'Quetzalcoatlus', 'A pale splash, like your own.'],
+  rex: ['meat', 1.15, 110, 1.6, 'Tyrannosaurus', 'Full of bone splinters.'], sauro: ['meat', .3, 90, .6, 'Saurornitholestes', 'Small and dark, with bits of bone.'], toro: ['plant', .75, 100, 2.4, 'Torosaurus', 'Chopped plants.'], pachy: ['plant', .42, 100, 1.3, 'Pachycephalosaur', 'Bits of leaf and a few seeds.'], alamo: ['plant', 1.5, 120, 4.5, 'Alamosaurus', 'Coarse plants, hardly chewed.'], kin: ['white', 1.2, 130, .8, 'Quetzalcoatlus', 'A pale splash, like your own.'],
 };
 function addDung(who, x, z, yaw, src = null, age = 0, k = 1) {
   const [kind, size, , back] = DROPS[who]; x -= sin(yaw) * back * k; z -= cos(yaw) * back * k; if (heightAt(x, z) < .12) return null;
@@ -21,14 +21,14 @@ function addDung(who, x, z, yaw, src = null, age = 0, k = 1) {
 }
 DROPS.me = DROPS.kin;
 function seedDung() { // some older ones where the herds and hunters have been
-  for (const [who, list, R] of [['rex', rexes, 260], ['toro', toros, 60], ['alamo', alamos, 90]]) for (const r of list) for (let i = 0; i < (who === 'rex' ? 5 : 2); i++) { const [x, z] = openSpot(r.pos.x, r.pos.z, R); addDung(who, x, z, atan2(r.pos.x - x, r.pos.z - z), r, rand(3, 26), r.k || 1); }
+  for (const [who, list, R] of [['rex', rexes, 260], ['toro', toros, 60], ['alamo', alamos, 90], ['pachy', pachys, 45]]) for (const r of list) for (let i = 0; i < (who === 'rex' ? 5 : 2); i++) { const [x, z] = openSpot(r.pos.x, r.pos.z, R); addDung(who, x, z, atan2(r.pos.x - x, r.pos.z - z), r, rand(3, 26), r.k || 1); }
 }
 let dungH = null, dungT = 0;
 function stepDung(dt) {
   if (!dung.length && dungH === null) seedDung(); const dh = dungH === null ? 0 : (P.hour - dungH + 24) % 24; dungH = P.hour; const hrs = dh < 23 ? dh : 0;
   for (let i = dung.length - 1; i >= 0; i--) { const d = dung[i]; d.age += hrs; if (d.age > 40) { dungNew[d.kind] = 1; dung.splice(i, 1); } }
   const go = (who, r, ok) => { r.gut = (r.gut ?? rand(10, DROPS[who][2])) - dt; if (r.gut < 0 && ok) { r.gut = DROPS[who][2] * rand(.7, 1.6); if (addDung(who, r.pos.x, r.pos.z, r.yaw, r, 0, r.k || 1) && r.pos.distanceTo(P.pos) < 35) snd.plop(.5); } };
-  for (const r of rexes) go('rex', r, r.mode !== 'charge'); for (const r of toros) go('toro', r, r.mode !== 'charge'); for (const r of alamos) go('alamo', r, 1); for (const r of raptors) go('sauro', r, 1); for (const q of peers) go('kin', q, q.mode === 'ground');
+  for (const r of rexes) go('rex', r, r.mode !== 'charge'); for (const r of toros) go('toro', r, r.mode !== 'charge'); for (const r of alamos) go('alamo', r, 1); for (const r of pachys) go('pachy', r, r.mode === 'graze'); for (const r of raptors) go('sauro', r, 1); for (const q of peers) go('kin', q, q.mode === 'ground');
   // your own: after a good meal, once you stand still for a moment. Launching does it too
   P.idle = P.mode === 'ground' && !P.swim && P.gs < .3 && !P.hold && !P.strike && !P.catch && !dance && !P.crouch && mode === 'play' ? (P.idle || 0) + dt : 0; if (P.gut > 20 && P.idle > 2.5) relieve();
   dungT -= dt; if (dungT < 0) { dungT = 4; for (const k in dungNew) dungNew[k] = 1; }

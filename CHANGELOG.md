@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-24, pachycephalosaurs
+
+- **Two small groups** of dome-headed plant eaters live in the valley, three adults each and up to two young.
+- **The young are prey:** 12 to 28 food. A fresh flapling cannot swallow one yet, and large ones need a big wingspan.
+- **The adults charge:** come too close and one lowers its head and scrapes the ground, then runs at you in a straight line. A hit costs 44 health when you are small, 32 when full grown, half on Easy, and leaves a limp.
+- **Getting away:** step aside, put a tree in between, wade out or launch. A scare call sometimes stops it. Stalking lets you come closer. Take a young one and the nearest adult comes for you.
+- **Science:** none are known from this valley. One is known from older rocks nearby. The new field note says what is a guess.
+- **New** entry under Accomplishments, and droppings.
+- **Fixed:** Alamosaurus hatchlings left far behind stayed standing in the landscape. They are now removed.
+- **Numbers to tune:** `PACHY` in `src/52-pachys.js`.
+
 ## 2026-12-24, shorter label
 
 - **"Saved lives" is now "Saves"** on the title screen, in the pause menu and in "How to survive".
