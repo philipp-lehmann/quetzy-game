@@ -65,7 +65,7 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
 }
 const SWAY = { '#include <common>': '#include <common>\nattribute float aSw;uniform float uTime;uniform vec2 uWind;varying float vT;', '#include <begin_vertex>': `vec3 transformed=position;vec3 ip=instanceMatrix[3].xyz;vT=fract(sin(dot(ip.xz,vec2(12.98,78.2)))*437.5);
   float ws=length(uWind);transformed.xz+=uWind*.05*aSw*(sin(uTime*(1.1+vT)+ip.x*.3+position.y*.4)+.8);transformed.y+=.05*aSw*ws*sin(uTime*4.+position.x*2.+vT*40.)*.3;` };
-const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' };
+const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' + (CLIMATE.wilt ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.12,1.,.86),' + CLIMATE.wilt.toFixed(2) + ');' : '') };
 const SOFT = 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;';
 const GLOW = 'vec3 qd=normalize(vQ-cameraPosition);reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*qSun(vQ)*(.1+.32*pow(max(dot(qd,uSun),0.),3.));\n#include <aomap_fragment>';
 const nearMat = patch(new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }), 'plant', SWAY, { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW });
@@ -143,8 +143,8 @@ function setHour(h) {
   const mix = (u, k, g, m) => u.copy(A[k]).lerp(B[k], t).lerp(tmpC.copy(g).multiplyScalar(.12 + .88 * day), st * m);
   mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); G.uHor.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .92 * day), CLIMATE.haze[1] * day); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
   const moon = sunElev < -4; G.uSun.value.copy(moon ? moonDir : sunDir); if (!moon) G.uSun.value.y = max(G.uSun.value.y, .012);
-  sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * day); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
-  G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - st);
+  sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * (.5 + .5 * day)); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
+  G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey));
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
   const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6, 9.4, h)); G.uMist.value = dawn * .0026 + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35);
 }

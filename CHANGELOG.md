@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-24, the ash years
+
+- **From the fifth generation on** your line lives under falling ash. The drylands are now the fourth generation only.
+- **Look:** grey ground, dim red sun, faded plants, a dark plume over Smoking Hill and a crater that glows at night. Every minute or two the mountain rumbles.
+- **Harder:** weaker thermals, poor sight, fewer small animals and cooler days.
+- **What helps:** fewer hunters, and warm ground on Smoking Hill for the night.
+- **Rain** does not fall here. When dark clouds build, the ash falls thicker.
+- **To try it now:** Shift+T, "New ash years".
+- **Numbers to tune:** `CLIMATES` in `src/09-climate.js`, falling ash and rumbles in `src/53-ash.js`.
+
 ## 2026-12-24, the drylands
 
 - **From the fourth generation on** your line lives in the drylands. Later climates will follow, so for now it stays dry.

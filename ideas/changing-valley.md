@@ -2,7 +2,7 @@
 
 You leave a nest, and your young grow up in a different valley. Landscape and climate move on with every life, so the evolution tree becomes an answer to something.
 
-**Status:** part done. Since 24 December 2026 every generation gets a generated valley of its own. The drylands are in, from the fourth generation on. Still open: the other climates, landmarks and lakes that move, the choice between valleys and the finale.
+**Status:** part done. Since 24 December 2026 every generation gets a generated valley of its own. The drylands (generation 4) and the ash years (generation 5 and later) are in. Still open: the other climates, landmarks and lakes that move, the choice between valleys and the finale.
 
 **Decided, 24 December 2026:**
 - Valleys are generated, not drawn, so every line plays out differently.
@@ -17,7 +17,7 @@ You leave a nest, and your young grow up in a different valley. Landscape and cl
 - Number 0 is the valley laid out by hand. The very first life begins there. Older saves stay there too.
 - Landmarks and lakes keep their places for now, except Heron Bend, the Dancing Bar and the West Shore.
 - The page reloads to move to another valley, about four seconds.
-- The climate comes from `CLIMATES` and `LADDER` in `src/09-climate.js`. Climates that are missing borrow another: generations 1 to 3 are green, 4 and later are dry.
+- The climate comes from `CLIMATES` and `LADDER` in `src/09-climate.js`. Climates that are missing borrow another: generations 1 to 3 are green, 4 is dry, 5 and later are ash.
 - In the drylands the water sinks by 1.1 m (the whole land is raised instead) and the river bed rises into bars, so about half the river holds water. Measured over 60 valleys, the longest dry stretch is about 650 m on average.
 
 ## Science check
@@ -57,7 +57,7 @@ One step per generation, each harder than the one before.
 
 1. Done: a generated valley for each generation.
 2. Landmarks and lakes move too.
-3. The climate ladder. Done: Drylands. Next: Wetlands, Ferns, Ash.
+3. The climate ladder. Done: Drylands, Ash. Next: Wetlands, Ferns.
 4. A choice between two or three valleys after hatching, each with a hint.
 5. Apocalypse.
 

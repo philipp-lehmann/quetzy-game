@@ -209,7 +209,7 @@ const clouds = new THREE.Mesh(puffGeo, new THREE.ShaderMaterial({ transparent: t
     float a=aS.x*6.28,s=sin(a),c=cos(a);vec2 p=position.xy;vQ=aP.xyz+(vR*p.x+vU*p.y*.86)*aP.w;gl_Position=projectionMatrix*viewMatrix*vec4(vQ,1.);}`,
   fragmentShader: PARS + `varying vec3 vR,vU;varying vec2 vv;varying vec4 vS;void main(){float r=dot(vv,vv);if(r>1.)discard;vec2 nu=vv*.2+vS.x*vec2(7.3,3.1)+uTime*.0012;float n=texture2D(uN,nu).r*.65+texture2D(uN,nu*2.7).r*.35;
     float a=smoothstep(.02,.5,(1.-r)*1.25-(1.-n)*.8+.1)*vS.z;if(a<.01)discard;vec3 nn=normalize(vR*vv.x+vU*vv.y+cross(vR,vU)*sqrt(1.-r)+(n-.5)*.9);vec3 d=normalize(vQ-cameraPosition);
-    float l=clamp(dot(nn,uSun)*.5+.5,0.,1.);l=l*l*mix(.4,1.,vS.y);float ft=pow(max(dot(d,uSun),0.),7.);vec3 c=uAmb*mix(1.1,1.9,vS.y)*(1.-.5*vS.w)+uSunC*(.12+l*.95+ft*.6*(1.-a*.7))*(1.-.7*vS.w);
+    float l=clamp(dot(nn,uSun)*.5+.5,0.,1.);l=l*l*mix(.4,1.,vS.y);float ft=pow(max(dot(d,uSun),0.),7.);vec3 c=uAmb*mix(1.1,1.9,vS.y)*(1.-.5*vS.w)+uSunC*(.12+l*.95+ft*.6*(1.-a*.7))*(1.-.7*vS.w);${CLIMATE.ash ? 'c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(.62,.53,.48),vS.w);' : ''}
     gl_FragColor=vec4(qFog(c,vQ),a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
