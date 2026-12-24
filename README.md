@@ -65,7 +65,7 @@ Most sources were read as abstracts and excerpts, not as full papers. Check the 
 Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
-- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and the drylands in, four climates, moving landmarks and the finale open
+- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open
 - [ ] [More plants: ferns and bushes](ideas/more-plants.md)
 - [ ] [Harder early food](ideas/early-food.md): part done: shells and stones in, dropping from the air open
 - [ ] [Large sauropods fight back](ideas/angry-sauropods.md): part done: warning and stamp built, the tail open
@@ -126,6 +126,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `52-carcass.js` | The carcass: how it looks as it is eaten, and how it goes |
 | `52-raptors.js` | Raptors that shadow you by day |
 | `52-sauropods.js` | Alamosaurus that warn, attack and give up |
+| `53-ash.js` | The ash years: falling ash, glowing crater, rumbles |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-sites.js` | Where a female nests, and what each place is like |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
