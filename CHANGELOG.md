@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-24, tidying up
+
+- **Streams no longer flicker:** seen from the air, the side streams lost their water for moments, in about one of four camera positions. Now it stays.
+- **No more holes:** snouts, toes and other limbs were open at the tip, so you could look through them. They are closed now.
+- **Speed checked:** about 5 ms per frame on an M2 Pro at the highest quality, the same as before the new valleys. No growing memory use in nine minutes of play.
+- **In the code:** a few names that nothing used are gone.
+
 ## 2026-12-24, mussels from the air
 
 - **Take a mussel up with you:** launching no longer makes you drop it.

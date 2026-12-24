@@ -178,7 +178,7 @@ const heightAt = (x, z) => {
 };
 /* standing water of a side stream: too shallow for crocodilians, and no longer a stream where it meets deep water */
 const inBrook = (x, z) => { if (brookNear(x * CA + z * SA, -x * SA + z * CA) > 11) return false; const h = heightAt(x, z); return h < .02 && h > -.33; };
-const groundAt = (x, z) => heightAt(x, z), gradAt = (x, z, e = 6) => [(heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)];
+const gradAt = (x, z, e = 6) => [(heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)];
 const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) * CELL - HALF; return brookNear(x * CA + z * SA, -x * SA + z * CA) < 18; };
 { // coarse mean height, for a cheap ambient occlusion
   const M = 128, st = N / M, A = new Float32Array((M + 1) ** 2);

@@ -288,7 +288,7 @@ function stepRaiders(dt) {
 }
 
 /* ── calls ── Nobody knows how a pterosaur sounded. The low closed-beak boom follows birds and crocodilians, the clatter follows storks. */
-const CALLS = { attract: ['↑', 'Attract'], scare: ['←', 'Scare'], cheer: ['→', 'Celebrate'] }, echoes = []; let calling = null;
+const echoes = []; let calling = null;
 function stepCalls(dt) {
   P.callT = max(0, (P.callT || 0) - dt); P.joy = max(0, (P.joy || 0) - dt); if (P.call) { P.call.t += dt; if (P.call.t > P.call.T) P.call = null; }
   for (let i = echoes.length - 1; i >= 0; i--) { const e = echoes[i]; e.t -= dt; if (!e.heard && e.t < 9) { e.heard = 1; const d = e.q.pos.distanceTo(P.pos); snd.boom(clamp(1.1 - d / 1000, .15, .9), 1.05); e.q.show = 2.4; popup(`An answer from the ${['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][round(((atan2(e.q.pos.x - P.pos.x, -(e.q.pos.z - P.pos.z)) / TAU + 1) % 1) * 8) % 8]}, ${round(d / 10) * 10} m`); } if (e.t < 0) echoes.splice(i, 1); }

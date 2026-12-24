@@ -179,8 +179,8 @@ function selectNodes() {
   scene.add(new THREE.Mesh(g, patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'far', {}, {})));
 }
 
-/* Water: one plane; depth comes from the height map, reflections from the sky function and a short march over the hills. */
-const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000).rotateX(-PI / 2), patch(new THREE.MeshLambertMaterial({ transparent: true }), 'water', {}, {
+/* Water: one plane, in a grid because the depth of a single huge square is too coarse for shallow streams; how deep it is comes from the height map, reflections from the sky function and a short march over the hills. */
+const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rotateX(-PI / 2), patch(new THREE.MeshLambertMaterial({ transparent: true }), 'water', {}, {
   '#include <map_fragment>': /* glsl */`
   vec2 uvw=vQ.xz/QW+.5; float dep=max(abs(uvw.x-.5),abs(uvw.y-.5))>.499?1.5:-(texture2D(uNm,uvw).a-.5)*12.; if(dep<-.12)discard;
   float gd=length(vQ-cameraPosition); vec2 fl=vec2(uTime*.011,uTime*.007);

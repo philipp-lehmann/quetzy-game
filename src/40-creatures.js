@@ -2,12 +2,12 @@
 const skinMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'skin', { '#include <common>': '#include <common>\nattribute vec2 aS;varying vec2 vS;', '#include <begin_vertex>': 'vec3 transformed=position;vS=aS;' },
   { '#include <common>': '#include <common>\nvarying vec2 vS;', '#include <color_fragment>': '#include <color_fragment>\nfloat q1=texture2D(uN,vS*vec2(.9,1.)).g,q2=texture2D(uN,vS*vec2(4.3,5.)).g;diffuseColor.rgb*=.72+.34*smoothstep(.3,.7,q1)+.22*q2;',
     '#include <aomap_fragment>': 'float rim=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.);reflectedLight.indirectDiffuse*=.72+.28*smoothstep(-.9,.6,(vec4(normal,0.)*viewMatrix).y);reflectedLight.indirectDiffuse+=rim*(uAmb*.3+uSunC*.2*qSun(vQ))*(.3+diffuseColor.rgb);\n#include <aomap_fragment>' });
-const T0 = V3(), T1 = V3(), T2 = V3(), T3 = V3(), SD = V3(), UP = V3(), PV = V3();
+const T0 = V3(), T1 = V3(), T2 = V3(), T3 = V3(), SD = V3(), UP = V3();
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 class Flesh {
   constructor(defs, col) { // defs: [rings, segments]
     this.d = []; let nv = 0; const ix = [];
-    defs.forEach(([n, m], t) => { this.d.push({ n, m, o: nv }); for (let j = 0; j < n - 1; j++) for (let i = 0; i < m; i++) { const a = nv + j * (m + 1) + i, c = a + m + 1; ix.push(a, a + 1, c, a + 1, c + 1, c); } nv += n * (m + 1); });
+    defs.forEach(([n, m], t) => { this.d.push({ n, m, o: nv }); for (let j = 0; j < n - 1; j++) for (let i = 0; i < m; i++) { const a = nv + j * (m + 1) + i, c = a + m + 1; ix.push(a, a + 1, c, a + 1, c + 1, c); } for (let i = 1, e = nv + (n - 1) * (m + 1); i < m - 1; i++) ix.push(nv, nv + i + 1, nv + i, e, e + i, e + i + 1); /* both ends closed */ nv += n * (m + 1); });
     this.P = new Float32Array(nv * 3); this.Q = new Float32Array(nv * 3); const C = new Float32Array(nv * 3), S = new Float32Array(nv * 2), k = C3(0);
     defs.forEach(([n, m], t) => { const o = this.d[t].o; for (let j = 0; j < n; j++) for (let i = 0; i <= m; i++) { const q = o + j * (m + 1) + i, th = i / m * TAU; col(t, j / (n - 1), sin(th), cos(th), k); C.set([k.r, k.g, k.b], q * 3); S[q * 2] = j / n * 4 + t * .37; S[q * 2 + 1] = i / m * 1.0; } });
     const g = this.geo = new THREE.BufferGeometry(); this.pa = new THREE.BufferAttribute(this.P, 3).setUsage(THREE.DynamicDrawUsage); this.na = new THREE.BufferAttribute(this.Q, 3).setUsage(THREE.DynamicDrawUsage);
@@ -123,7 +123,7 @@ class Quetz {
       if (R > .01) { const src = hd ? D[13] : D[12]; if (!hd) { T2.copy(src); T2.y += (i - 2.5) * -.16; T2.normalize(); } else T2.copy(src); nl(T0, T0, T2, R); }
       if (hd) { D[14].copy(T0); break; } np = J[27 + i].copy(np).addScaledVector(T0, NECK);
     }
-    const ns = 1; // spine tube, tail to skull
+    // spine tube, tail to skull
     this.sp ||= [V3(), V3(), Hp, V3(), S, nb, J[27], J[28], J[29], J[30], J[31], J[32]]; const b = T1.subVectors(S, Hp).normalize(); this.sp[0].copy(Hp).addScaledVector(b, -.5); this.sp[1].copy(Hp).addScaledVector(b, -.24); this.sp[3].addVectors(Hp, S).multiplyScalar(.5).addScaledVector(T2.set(0, -bz, by), .05);
     const hip = this.fem ? 1.28 : 1; this.f.tube(0, this.sp, [.01, .1 * hip, .2 * hip, .29, .3, .19, .13 + th, .105 + th * 1.3, .1 + th * 1.2, .1 + th * .6, .1, .1], [.01, .12, .24, .33, .34, .22, .15 + th, .12 + th * 1.3, .11 + th * 1.2, .11 + th * .6, .115, .13]);
     for (let w = 0; w < 2; w++) { const E = w * 9 + 2; this.f.tube(1 + w, [J[E], J[E + 1], J[E + 2], J[E + 3]], [.17, .1, .07, .055], [.2, .1, .075, .055]); this.f.tube(3 + w, [J[E + 3], J[E + 4], J[E + 5], J[E + 6]], [.055, .042, .03, .008], [.06, .045, .03, .008]); J[36].copy(J[E + 7]).add(T0.set(w ? -.07 : .07, .2, .02)); { const ft = J[22 + w * 3]; J[37].subVectors(ft, J[21 + w * 3]).setLength(.07).add(ft); this.f.tube(5 + w, [J[36], J[E + 7], J[20 + w * 3], J[21 + w * 3], ft, J[37]], [.02, .15, .1, .05, .07, .004], [.03, .2, .11, .055, .025, .004]); }
