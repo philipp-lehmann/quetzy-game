@@ -90,6 +90,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
 - [ ] [Rockier landscape](ideas/rockier-landscape.md): first bare rock on steep slopes, then ledges and gullies
 - [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md): after Rockier landscape
+- [ ] [Hard: a fourth difficulty level](ideas/harder-mode.md)
 - [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
 - [ ] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)

@@ -20,6 +20,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |
 | [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
+| [Hard: a fourth difficulty level](harder-mode.md) | Open | Nothing to check | Harder through choices, not through waiting |
 | [Test menu: place animals nearby](spawn-nearby.md) | Open | Nothing to check | Placed animals are never saved |
 | [Hide the display](hide-hud.md) | Open | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Open | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
