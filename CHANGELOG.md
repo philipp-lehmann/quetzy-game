@@ -52,6 +52,17 @@ Newest first.
 - **It stays there** when you load a saved life. Saves from before this change still show it on Egg Island.
 - **In the code:** leg values that the new walk no longer needs are gone.
 
+## 2026-12-25, a better T. rex
+
+- **Tyrannosaurs hunt from cover:** they creep closer while your head is down and freeze while you look. Look at one in the open for about 3 seconds and it gives up.
+- **They smell you:** watch the wind arrow. If the wind blows from you to them, they come looking.
+- **They nap and drink.** You can walk past a sleeping one, but don't run.
+- **A slower charge from closer:** 7.5 m/s instead of 8.8.
+- **A young one** roams the valley: half the size, faster, and quick to give up.
+- **Signs instead of an arrow:** small fliers leave the trees, it goes quiet, and you hear the steps. The red arrow comes with the charge. On Easy it still shows the hunt.
+- **A guess:** the nose and the speed are supported, the way it hunts is not.
+- **Numbers to tune:** `REX` in `src/52-rex.js`.
+
 ## 2026-12-25, a nicer nesting spot
 
 - **A real nest:** a bowl with a raised rim, lined with fern leaves, and spotted eggs half covered in it. It follows the slope, and no plant grows through it.

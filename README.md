@@ -79,7 +79,7 @@ Each idea has its own page with a science check. The order is the building order
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open
-- [ ] [A better T. rex](ideas/better-t-rex.md): waits on branch `idea/better-t-rex` to be tried
+- [ ] [A better T. rex](ideas/better-t-rex.md): part done: ambush, smell, naps and a young one in, a hunt on the herd and rivals open
 - [ ] [A colony on the river bank](ideas/bird-colony.md): part done: the colony and its eggs are in, catching birds in flight and small pterosaurs open
 - [x] [Ankylosaur](ideas/ankylosaur.md)
 - [ ] [Animals that don't cut through each other](ideas/solid-animals.md)
@@ -159,6 +159,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `52-pachys.js` | Pachycephalosaurs: young as prey, adults that charge |
 | `52-carcass.js` | The carcass: how it looks as it is eaten, and how it goes |
 | `52-raptors.js` | Raptors that shadow you by day |
+| `52-rex.js` | Tyrannosaurs: smell, ambush, naps, the young one |
 | `52-sauropods.js` | Alamosaurus that warn, attack and give up |
 | `53-ash.js` | The ash years: falling ash, glowing crater, rumbles |
 | `53-family.js` | Male and female, sharing the nest watch |

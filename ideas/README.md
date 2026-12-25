@@ -9,7 +9,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
 | [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
-| [A better T. rex](better-t-rex.md) | Waits on branch `idea/better-t-rex` to be tried | Supported | It was slower than the one in the game |
+| [A better T. rex](better-t-rex.md) | Part done: ambush, smell, naps and a young one in, a hunt on the herd and rivals open | Supported | It was slower than the one in the game |
 | [A colony on the river bank](bird-colony.md) | Part done: the colony and its eggs are in, catching birds in flight and small pterosaurs open | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
 | [Ankylosaur](ankylosaur.md) | Done 2026-12-25, as a nodosaur | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Animals that don't cut through each other](solid-animals.md) | Open | Nothing to check | Nobody may get stuck, and bites and rams must still land |
