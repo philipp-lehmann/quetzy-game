@@ -28,6 +28,7 @@ Nothing to check. The animals and the valley stay the same.
 | Hunters | as today | notice you from farther away, chase longer, give up later |
 | Raptors and troodontids | as today | come more often, and a bluff works less often |
 | Nest raids | as today | closer together |
+| Other Quetzalcoatlus | [territories](territories.md), once built | angry sooner, chase farther |
 | Limp and strained wing | as today | last longer |
 
 - **Choosing:** the same buttons at the start of a life and in the pause menu. Suggested name: "Hard". Suggested line: "Less to eat, bolder hunters. Every mistake counts."
