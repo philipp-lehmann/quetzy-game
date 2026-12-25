@@ -5,7 +5,8 @@ Newest first.
 ## 2026-12-25, nights for the plant-eaters
 
 - **Sauropods gather at night,** and their hatchlings hide in the grass and at the trunks nearby.
-- **Torosaurus and pachycephalosaurs** lie in a ring around their young. Each Torosaurus herd has one more young one.
+- **A sleeping pose:** belly on the ground, legs folded, tail and neck curled in, chin down. The giants lie down too.
+- **Torosaurus and pachycephalosaurs** huddle flank to flank, with their young between them. Each Torosaurus herd has one more young one.
 - **Nodosaurs live in pairs** and sleep side by side.
 - **Other Quetzalcoatlus** land in the evening and sleep on the ground.
 - **One of each herd keeps watch.** Stalk past behind its back and the rest sleep on. Run, and they all wake.

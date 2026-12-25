@@ -4959,11 +4959,11 @@ const SPEC = {
     legs: [{ x: .52, y: 3.05, z: -.35, l: [1.2, 1.25, .75], r: [.5, .74, .24, .16, .19], fz: .25 }], arms: [.42, 2.65, 1.75, .55], stride: 1, head: [3.55, 4.25], bite: 4.6,
     col: cshade(C3('#54453d'), C3('#b39a80'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#2b211f'), smooth(.35, .85, sin(u * 44 + a * 1.2)) * smooth(.0, .6, a) * .8); }),
     skull: () => { const t = C3('#5a4238'), b = C3('#a88f76'), c = (u, a, s, k) => k.copy(b).lerp(t, smooth(-.5, .1, a)).lerp(C3('#7e3526'), smooth(.6, .95, a) * smooth(.15, .4, u) * (1 - smooth(.6, .8, u)) * .6); const teeth = []; for (let i = 0; i < 9; i++) for (const s of [-1, 1]) teeth.push([[s * (.235 - i * .012), -.12, .42 + i * .095, .022], [s * (.235 - i * .012), -.195 - (i % 3) * .02, .43 + i * .095, .004]]); return [bake([{ pts: [[0, .02, -.35, .24, .3], [0, .08, 0, .36, .38], [0, .1, .3, .36, .37], [0, .06, .75, .25, .3], [0, .02, 1.2, .2, .25], [0, -.04, 1.42, .06, .08]], n: 18, m: 12, col: c }, { at: [.24, .38, .3], r: [.07, .1, .2], col: C3('#6b2f22') }, { at: [-.24, .38, .3], r: [.07, .1, .2], col: C3('#6b2f22') }, ...eye(.29, .27, .34, .055, '#e0a020'), ...spikes(teeth, C3('#efe6cf'), 5)]), bake([{ pts: [[0, 0, 0, .28, .14], [0, -.05, .4, .24, .13], [0, -.03, .9, .16, .1], [0, 0, 1.28, .04, .05]], n: 12, m: 10, col: b }])]; }, jaw: [0, -.17, .1] },
-  toro: { len: 7.5, gait: [.74, .5, 1], heel: .6, sp: [tubeRow(-3.3, 1.35, .02, .02), tubeRow(-2.3, 1.65, .18, .22), tubeRow(-1.4, 1.95, .5, .6), tubeRow(-.3, 2.05, .82, .9), tubeRow(.9, 1.95, .8, .86), tubeRow(1.7, 1.85, .5, .56), tubeRow(2.15, 1.85, .34, .4)], tail: 3, neck: 5, piv: [1.5, 1.85],
+  toro: { len: 7.5, curl: [1.1, .35], gait: [.74, .5, 1], heel: .6, sp: [tubeRow(-3.3, 1.35, .02, .02), tubeRow(-2.3, 1.65, .18, .22), tubeRow(-1.4, 1.95, .5, .6), tubeRow(-.3, 2.05, .82, .9), tubeRow(.9, 1.95, .8, .86), tubeRow(1.7, 1.85, .5, .56), tubeRow(2.15, 1.85, .34, .4)], tail: 3, neck: 5, piv: [1.5, 1.85],
     legs: [{ x: .52, y: 1.75, z: -1.2, l: [.82, .72, .3], r: [.36, .46, .2, .15, .19], fz: .05 }, { x: .52, y: 1.35, z: 1.05, l: [.62, .58, .18], r: [.28, .32, .16, .13, .16], fz: .05, fore: 1 }], stride: .8, head: [2.15, 1.85], bite: 3.6,
     col: cshade(C3('#7a6547'), C3('#c4b08a'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#4c3f35'), smooth(.4, .9, sin(u * 30 + s * 2)) * smooth(.2, .8, a) * .6); }),
     skull: () => { const t = C3('#84694a'), h = C3('#e8dcc0'), hd = C3('#6b5a48'); const horn = p => ({ pts: p, m: 7, n: 9, col: (u, a, s, k) => k.copy(h).lerp(hd, smooth(.55, 1, u)) }); return [bake([{ pts: [[0, 0, -.2, .3, .3], [0, 0, .2, .34, .36], [0, -.08, .7, .24, .3], [0, -.16, 1.1, .12, .2], [0, -.26, 1.3, .03, .06]], n: 14, m: 10, col: (u, a, s, k) => k.copy(t).lerp(hd, smooth(.75, .9, u)) }, { at: [0, .75, -.62], rot: [-.62, 0, 0], r: [1.0, 1.12, .1], m: 18, n: 12, col: (x, y, z, k) => { const e = min(hypot(abs(x) - .45, y - .25), 1); k.copy(t).lerp(C3('#e0cb9e'), .65).lerp(C3('#d0502f'), 1 - smooth(.3, .42, e)).lerp(C3('#241c28'), 1 - smooth(.14, .22, e)).lerp(C3('#5d3f45'), smooth(.78, .95, hypot(x, y))); } }, horn([[.24, .28, .3, .11], [.36, .62, .62, .075], [.4, .78, 1.12, .01]]), horn([[-.24, .28, .3, .11], [-.36, .62, .62, .075], [-.4, .78, 1.12, .01]]), horn([[0, .14, .86, .08], [0, .36, .98, .015]]), ...eye(.31, .14, .36, .045, '#8a5a20')]), null]; } },
-  alamo: { len: 26, gait: [.8, .77, 0], heel: .3, sp: [tubeRow(-13, 2.2, .03, .03), tubeRow(-9.5, 3.0, .2, .22), tubeRow(-6, 4.0, .45, .52), tubeRow(-3.2, 4.8, 1.0, 1.15), tubeRow(-.6, 5.0, 1.55, 1.75), tubeRow(2, 5.3, 1.5, 1.7), tubeRow(3.8, 6.2, .85, 1.05), tubeRow(5.4, 7.7, .52, .64), tubeRow(7.0, 9.3, .4, .48), tubeRow(8.6, 10.6, .33, .38), tubeRow(9.9, 11.3, .28, .3)], tail: 4, neck: 6, piv: [3, 5.8],
+  alamo: { len: 26, curl: [1.3, 1.9], gait: [.8, .77, 0], heel: .3, sp: [tubeRow(-13, 2.2, .03, .03), tubeRow(-9.5, 3.0, .2, .22), tubeRow(-6, 4.0, .45, .52), tubeRow(-3.2, 4.8, 1.0, 1.15), tubeRow(-.6, 5.0, 1.55, 1.75), tubeRow(2, 5.3, 1.5, 1.7), tubeRow(3.8, 6.2, .85, 1.05), tubeRow(5.4, 7.7, .52, .64), tubeRow(7.0, 9.3, .4, .48), tubeRow(8.6, 10.6, .33, .38), tubeRow(9.9, 11.3, .28, .3)], tail: 4, neck: 6, piv: [3, 5.8],
     legs: [{ x: .95, y: 4.3, z: -2.7, l: [2.1, 1.75, .5], r: [.72, .85, .44, .36, .46], fz: 0 }, { x: 1.0, y: 4.4, z: 2.1, l: [2.1, 1.85, .5], r: [.6, .7, .4, .33, .4], fz: 0, fore: 1 }], stride: 1.5, head: [9.9, 11.3], bite: 6,
     col: cshade(C3('#6f6a68'), C3('#bdb09c'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#474350'), smooth(.45, .95, sin(u * 40 + a * 2)) * smooth(.1, .7, a) * .6).lerp(C3('#a5563f'), smooth(.93, 1, u) * smooth(0, .8, a) * .7); }),
     skull: () => { const t = C3('#7a6e68'), b = C3('#c4b8a4'); return [bake([{ pts: [[0, 0, -.3, .22, .24], [0, .05, .1, .25, .28], [0, -.03, .55, .2, .2], [0, -.1, .95, .17, .13], [0, -.13, 1.1, .05, .05]], n: 14, m: 10, col: (u, a, s, k) => k.copy(b).lerp(t, smooth(-.3, .3, a)) }, ...eye(.22, .1, .2, .04, '#6b4a20')]), null]; } },
@@ -5019,6 +5019,7 @@ class Dino {
       if (i >= c.neck) { const n = c.sp.length - c.neck, f = (i - c.neck + 1) / n, a = this.np * (.45 + .55 * f), b = this.ny * f + this.turn * f * .12, dz = z - c.piv[0], dy = q.y - c.piv[1]; y = c.piv[1] + dy * cos(a) + dz * sin(a) + bob * lerp(1, .25, f); const zz = dz * cos(a) - dy * sin(a); z = c.piv[0] + zz * cos(b); x = zz * sin(b) + sway * (1 - f); } // the head stays calm
       if (this.bip) y += max(0, z - c.legs[0].z) * c.biped * this.bip; // running on two legs, the front comes up
       P[i].set(x, y - sink * (i < c.tail ? 1 - .5 * (c.tail - i) / c.tail : 1), z); });
+    const Z = this.doze || 0, bed = Z ? this.lieDown(Z) : null;
     this.f.tube(0, P, this.rx, this.ry);
     if (this.plates) for (const [n, m] of this.plates) { const a = P[n - 1], b = P[min(n + 1, P.length - 1)], q = c.sp[n - 1], e = c.sp[min(n + 1, P.length - 1)], X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z; m.position.copy(P[n]); m.rotation.set(atan2(e.y - q.y, e.z - q.z) - atan2(Y, hypot(X, Z)), atan2(X, Z), 0); }
     let t = 1; const [j0, j1, j2, j3, j4, j5] = this.J;
@@ -5029,12 +5030,31 @@ class Dino {
       const up = this.bip && l.fore ? this.bip : 0, rise = up ? up * (l.z - c.legs[0].z) * c.biped : 0; if (up) { gx *= 1 - up; gz = lerp(gz, -.12 * l.y - .1 * l.y * sin(ph * TAU), up); gy = lerp(gy, l.y * .5 + rise, up); } // and the hands are tucked in
       const f = l.r[4], b = clamp(gz / (.5 * l.y), -1, 1), a = l.fore ? .1 : (c.heel ?? 1) * clamp(.42 + .42 * b + (q >= 0 ? .35 * sin(q * PI) : 0), -.2, .9); // the foot rolls from flat to the toes as the leg goes back
       j0.set(s * l.x + sway, l.y + bob + rise - sink + s * h * am * two * cos(wv) * -.012, l.z); j3.set(s * l.x * (l.sp || .82) + gx, gy + f * .5, l.z + l.fz + gz); j2.set(j3.x, j3.y + l.l[2] * sqrt(1 - a * a), j3.z - l.l[2] * a); knee(j0, j2, l.l[0], l.l[1], 0, .1, l.fore ? -1 : 1, j1); j4.set(j3.x, max(j3.y - f * .3 - f * 1.5 * sin(curl), .02 + gy * .3), j3.z + f * 1.5 * cos(curl));
-      this.f.tube(t++, [j0, j1, j2, j3, j4], [R[0], R[2] * 1.15, R[3], R[4] * .9, R[4] * .5], [R[1], R[2] * 1.3, R[3], R[4], R[4] * .25]);
+      if (Z) this.foldLeg(Z, l, s, bed);
+      this.f.tube(t++, [j0, j1, j2, j3, j4], [R[0], R[2] * 1.15, R[3], R[4] * .9, R[4] * .5], [R[1], R[2] * 1.3, R[3], R[4], R[4] * .25], ...(Z && l.fore ? [cos(PI * Z), sin(PI * Z)] : [])); // a folded foreleg turns its dark side up
     }
-    if (c.arms) { const [x, y0, z, L2, fe] = c.arms, y = y0 - sink; for (const s of [-1, 1]) { j0.set(s * x + sway, y + bob, z); j1.set(s * (x + L2 * .35), y - L2 * .55 + bob, z + L2 * (.1 + sin(this.tm + s) * .05)); j2.set(s * (x + L2 * .2), y - L2 * .7 + bob, z + L2 * .75); this.f.tube(t++, [j0, j1, j2], fe ? [.03, .025, .012] : [L2 * .22, L2 * .15, L2 * .05], fe > 1 ? [.045, .08, .006] : fe ? [.05, .09, .04] : [L2 * .24, L2 * .15, L2 * .05]); } }
+    if (c.arms) { const [x, y0, z, L2, fe] = c.arms, y = y0 - sink - (bed ? bed.drop * Z * .82 : 0); for (const s of [-1, 1]) { j0.set(s * x + sway, y + bob, z); j1.set(s * (x + L2 * .35), y - L2 * .55 + bob, z + L2 * (.1 + sin(this.tm + s) * .05)); j2.set(s * (x + L2 * .2), y - L2 * .7 + bob, z + L2 * .75); this.f.tube(t++, [j0, j1, j2], fe ? [.03, .025, .012] : [L2 * .22, L2 * .15, L2 * .05], fe > 1 ? [.045, .08, .006] : fe ? [.05, .09, .04] : [L2 * .24, L2 * .15, L2 * .05]); } }
     this.f.done();
-    const n = P.length, a = P[n - 2], b = P[n - 1]; T0.subVectors(b, a).normalize(); const pitch = (c.pitch !== undefined ? c.pitch : c === SPEC.alamo ? -.5 : c === SPEC.toro ? -.32 : -.28) + this.np * .6, yw = atan2(T0.x, T0.z) + this.ny * .2; T0.set(sin(yw) * cos(pitch), sin(pitch), cos(yw) * cos(pitch)); T1.set(cos(yw), 0, -sin(yw)); T2.crossVectors(T0, T1); this.head.matrix.set(T1.x, T2.x, T0.x, b.x, T1.y, T2.y, T0.y, b.y, T1.z, T2.z, T0.z, b.z, 0, 0, 0, 1); if (this.jaw) this.jaw.rotation.x = .04 + this.jawA * .55;
+    const n = P.length, a = P[n - 2], b = P[n - 1]; T0.subVectors(b, a).normalize(); const pitch = (c.pitch !== undefined ? c.pitch : c === SPEC.alamo ? -.5 : c === SPEC.toro ? -.32 : -.28) * (1 - Z) + this.np * .6 * (1 - Z), yw = atan2(T0.x, T0.z) + this.ny * .2; T0.set(sin(yw) * cos(pitch), sin(pitch), cos(yw) * cos(pitch)); T1.set(cos(yw), 0, -sin(yw)); T2.crossVectors(T0, T1); this.head.matrix.set(T1.x, T2.x, T0.x, b.x, T1.y, T2.y, T0.y, b.y, T1.z, T2.z, T0.z, b.z, 0, 0, 0, 1); if (this.jaw) this.jaw.rotation.x = .04 + this.jawA * .55;
     this.f.geo.boundingSphere ||= new THREE.Sphere(V3(0, c.sp[c.tail].y, 0), c.len * .7);
+  }
+  /* asleep: the belly rests on the ground, the tail curls round to one side and the neck to the same side, until the chin lies down.
+     curl in SPEC: how far tail and neck come round, in radians. Returns how far the body has sunk */
+  lieDown(Z) {
+    const c = this.c, P = this.P, S = c.sp, n = S.length, side = this.side2 || 1, [ct, cn] = c.curl || [1.1, .9]; if (!c.lie) { c.geo[0].computeBoundingBox(); c.lie = { drop: min(...S.slice(c.tail, c.neck).map(q => q.y - q.ry)), chin: max(-c.geo[0].boundingBox.min.y, S[n - 1].ry * .8) }; }
+    const { drop, chin } = c.lie, breath = .012 * c.legs[0].y * sin(this.tm * 1.1), e = smooth(0, 1, Z), go = (i, x, y, z) => P[i].set(lerp(P[i].x, x, e), lerp(P[i].y, y, e), lerp(P[i].z, z, e));
+    for (let i = c.tail; i < c.neck; i++) go(i, 0, S[i].y - drop + breath, S[i].z);
+    let x = 0, y = S[c.tail].y - drop, z = S[c.tail].z; for (let i = c.tail - 1, a = 0; i >= 0; i--) { const f = (c.tail - i) / c.tail, Y = lerp(S[c.tail].y - drop, S[i].ry + .02, smooth(0, .75, f)), L = hypot(S[i + 1].z - S[i].z, S[i + 1].y - S[i].y), l = sqrt(max(L * L * .2, L * L - (Y - y) ** 2)); a += ct / c.tail; x += sin(a) * l * side; z -= cos(a) * l; y = Y; go(i, x, y, z); }
+    const m = n - c.neck; x = 0; y = S[c.neck - 1].y - drop; z = S[c.neck - 1].z; const y0 = y; for (let i = c.neck, a = 0; i < n; i++) { const f = (i - c.neck + 1) / m, Y = lerp(y0, chin, smooth(0, m > 3 ? .7 : 1, f)), L = hypot(S[i].z - S[i - 1].z, S[i].y - S[i - 1].y), l = sqrt(max(L * L * .2, L * L - (Y - y) ** 2)); a += cn / m; x += sin(a) * l * side; z += cos(a) * l; y = Y; go(i, x, y, z); }
+    return c.lie;
+  }
+  /* a folded leg beside the belly: the hind knee points forward, the elbow back */
+  foldLeg(Z, l, s, bed) {
+    const [j0, j1, j2, j3, j4] = this.J, S = this.c.sp, e = smooth(0, 1, Z), f = l.r[4]; let w = 0; for (let i = 1; i < S.length; i++) if (S[i].z >= l.z) { w = lerp(S[i - 1].rx, S[i].rx, (l.z - S[i - 1].z) / (S[i].z - S[i - 1].z)); break; }
+    const at = (j, x, y, z) => j.set(lerp(j.x, x, e), lerp(j.y, y, e), lerp(j.z, z, e)), X = s * (w * .92 + f * .7), far = l.l[1] * (l.fore ? .3 : -.12);
+    const h = [l.x * s, max(l.y - bed.drop, l.r[3]), l.z]; h[0] = s * max(l.x, w * .62); const foot = [X, f * .5, l.z + far + l.fz]; T3.set(X, f * .5 + l.l[2] * .45, foot[2] - l.l[2] * .85);
+    const a0 = V3(...h), k = V3(); knee(a0, T3, l.l[0], l.l[1], s * .35, .12, l.fore ? -1 : 1, k); k.y = max(k.y, l.r[2]); const ax = T3.x, ay = T3.y, az = T3.z;
+    at(j0, ...h); at(j1, k.x, k.y, k.z); at(j2, ax, ay, az); at(j3, ...foot); at(j4, X, .02 + f * .15, foot[2] + f * 1.5);
   }
   // stand on the ground at pos, tilted to the slope for four-legged animals
   step(dt) {
@@ -5583,7 +5603,7 @@ const pachySkull = young => () => {
     young ? { at: [0, .105, -.05], r: [.12, .05, .15], col: t, m: 12, n: 8 } : { at: [0, .14, -.03], r: [.14, .155, .185], m: 16, n: 12, col: (x, y, z, k) => k.copy(t).lerp(red, smooth(.0, .6, y) * .85).lerp(horn, smooth(.75, 1, y) * .6) },
     ...eye(.122, .045, .07, .032, '#d9952a'), ...spikes(knobs, horn, 6)]), null];
 };
-SPEC.pachy = { len: 4.5, gait: [.64, .42, 1], pitch: -.3, graze: -1.6, sp: [tubeRow(-2.4, 1.24, .015, .02), tubeRow(-1.65, 1.3, .08, .1), tubeRow(-.95, 1.35, .2, .23), tubeRow(-.3, 1.36, .4, .42), tubeRow(.3, 1.38, .4, .43), tubeRow(.76, 1.46, .27, .31), tubeRow(1, 1.63, .17, .2), tubeRow(1.16, 1.83, .14, .165), tubeRow(1.27, 1.98, .12, .14)], tail: 3, neck: 5, piv: [.8, 1.47],
+SPEC.pachy = { len: 4.5, curl: [1.4, 1.5], gait: [.64, .42, 1], pitch: -.3, graze: -1.6, sp: [tubeRow(-2.4, 1.24, .015, .02), tubeRow(-1.65, 1.3, .08, .1), tubeRow(-.95, 1.35, .2, .23), tubeRow(-.3, 1.36, .4, .42), tubeRow(.3, 1.38, .4, .43), tubeRow(.76, 1.46, .27, .31), tubeRow(1, 1.63, .17, .2), tubeRow(1.16, 1.83, .14, .165), tubeRow(1.27, 1.98, .12, .14)], tail: 3, neck: 5, piv: [.8, 1.47],
   legs: [{ x: .25, y: 1.24, z: -.12, l: [.5, .56, .3], r: [.2, .31, .1, .065, .085], fz: .14 }], arms: [.24, 1.24, .7, .3], stride: .62, head: [1.27, 1.98], bite: 1.8,
   col: cshade(C3('#6b5b3c'), C3('#d2bf95'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#3b3226'), smooth(.35, .85, sin(u * 52 + s)) * smooth(0, .7, a) * .7).lerp(C3('#8f4a30'), smooth(.8, .97, u) * smooth(-.1, .6, a) * .6); }), skull: pachySkull(false) };
 SPEC.pachyY = { ...SPEC.pachy, skull: pachySkull(true), col: cshade(C3('#8d7748'), C3('#e2d2a8'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#54432a'), smooth(.3, .8, sin(u * 60 + s)) * smooth(-.1, .6, a) * .7); }) };
@@ -6488,7 +6508,7 @@ addEventListener('keydown', () => using('keys')); addEventListener('pointerdown'
    To add an entry, put it in FINDS with an id that is never reused: name, how to get it, and a picture.
    Entries that are not simply "in view" also need a line in checkFinds, or a call to find(id).
    finds holds this life (saved with it), everFound holds every life in this browser. */
-const animal = (kind, o = {}, k = 1) => () => { const d = new Dino(kind, k); Object.assign(d, { tm: 1.3, wph: .1, afloat: 1, np: o.np ?? .1, ny: 0, jawA: o.jaw || 0, bip: o.bip || 0, sit: o.sit || 0 }); d.pose(.016); return [d.g, () => { scene.remove(d.g); d.f.geo.dispose(); }]; };
+const animal = (kind, o = {}, k = 1) => () => { const d = new Dino(kind, k); Object.assign(d, { tm: 1.3, wph: .1, afloat: 1, np: o.np ?? .1, ny: 0, jawA: o.jaw || 0, bip: o.bip || 0, doze: o.doze || 0 }); d.pose(.016); return [d.g, () => { scene.remove(d.g); d.f.geo.dispose(); }]; };
 const flier = (o = {}, look = {}, k = 1) => () => { const q = new Quetz(look); Object.assign(q, { tm: 1.3 }, o); q.pose(.016); q.g.scale.setScalar(k); if (look.tilt) q.g.rotation.set(...look.tilt); return [q.g, () => q.dispose()]; };
 const critter = kind => () => [new THREE.Mesh(small[kind], skinMat)];
 const shoalArt = () => { const g = new THREE.Group(); for (const [x, y, z, r] of [[0, 0, 0, 0], [.12, .09, .2, .1], [-.1, -.07, .24, -.08], [.06, -.1, -.26, .12], [-.12, .08, -.2, -.1]]) { const m = new THREE.Mesh(small.minnow, skinMat); m.position.set(x, y, z); m.rotation.y = r; g.add(m); } return [g]; };
@@ -7172,12 +7192,12 @@ const mosaArt = o => () => { const r = new Mosasaur([[0, 0]]); r.pos.set(0, 0, 0
 
 /* ───────── Nights of the plant-eaters ─────────
    At dusk every herd gathers at its bed and lies down until dawn. One adult stays on its feet and keeps watch, and they take turns.
-   Sauropods lie in a loose round, and their hatchlings hide in the grass and woods nearby. Torosaurus and pachycephalosaurs lie in a ring, heads out, with the young in the middle.
+   The giants lie in a wide round, and sauropod hatchlings hide in the grass and woods nearby. All the others huddle flank to flank, with the young in the gaps between them.
    Nodosaurs sleep side by side. Other Quetzalcoatlus land and sleep on the ground.
    Creep, and you can pass between them. Walk or run close by, and the one on watch wakes the rest.
    gather, sleep, land: hours from and to. land: when the other Quetzalcoatlus come down. hears: metres at which a sleeper wakes while you stand or stalk, walk, run. watch: the same for the one on watch, straight ahead of it. Behind its back it notices far less. up: seconds they stay awake. turn: hours a watch lasts.
-   round: metres from the middle. pace: speed on the way to bed. den: metres from the herd where hatchlings hide. find: metres from which you see a hidden one. */
-const NIGHT = { gather: [18.9, 5.6], land: [17.7, 5.6], sleep: [19.9, 5.2], hears: [1, 8, 19], watch: [6, 15, 30], up: [11, 18], turn: .8, round: { alamo: 21, salta: 6, opi: 8.5, trio: 4.5, toro: 6.2, pachy: 3.6 }, pace: { alamo: 2, salta: 1.7, opi: 1.9, trio: 1.6, toro: 2, pachy: 1.8, nodo: 1.3 }, den: [16, 55], find: 5 };
+   round: metres from the middle for the giants. flank: metres from one sleeper to the next in a huddle. pace: speed on the way to bed. den: metres from the herd where hatchlings hide. find: metres from which you see a hidden one. */
+const NIGHT = { gather: [18.9, 5.6], land: [17.7, 5.6], sleep: [19.9, 5.2], hears: [1, 8, 19], watch: [4.8, 14, 30], up: [11, 18], turn: .8, round: 20, flank: { salta: 3.7, opi: 4.6, trio: 2.2, toro: 3.1, pachy: 1.6 }, pace: { alamo: 2, salta: 1.7, opi: 1.9, trio: 1.6, toro: 2, pachy: 1.8, nodo: 1.3 }, den: [16, 55], find: 5 };
 const between = ([a, b]) => P.hour > a || P.hour < b, dusk = () => between(NIGHT.gather), homeward = () => between(NIGHT.land), bedtime = () => between(NIGHT.sleep);
 /* how you move: 0 standing or stalking, 1 walking, 2 running */
 const gaitNow = () => P.gs > 3.4 * (.66 + .34 * kOf()) ? 2 : P.gs > 1.2 && !(P.stalk > .5) ? 1 : 0;
@@ -7198,44 +7218,49 @@ function listen(r, list, dt, watch) {
   if (watch) for (const o of list) o.woke = max(o.woke || 0, rand(...NIGHT.up)); else r.woke = max(r.woke, rand(...NIGHT.up));
 }
 /* up on its feet again. Every step that is not spent in bed goes through here */
-function rise(r, dt) { r.asleep = r.abed = 0; if (r.sit) { r.sit = damp(r.sit, 0, 1.8, dt); if (r.sit < .01) r.sit = 0; } }
-/* walks to its place in the bed and lies down there. lie: how far it goes down, low: how it holds its neck */
-function toBed(r, x, z, face, dt, { watch = false, pace = 1.4, lie = 1, low = -.55, near = 1.2 } = {}) {
-  const p = r.pos, l = hypot(x - p.x, z - p.z); if (l > (r.abed ? near + 2.5 : near)) { r.asleep = r.abed = 0; r.sit = damp(r.sit || 0, 0, 1.8, dt); if (r.sit > .35) r.v = 0; else r.walk(dt, x, z, l > 8 ? pace : max(.7, pace * .55), .9); r.np = damp(r.np, 0, 1.2, dt); r.ny = damp(r.ny, 0, 2, dt); return; }
-  const up = watch || r.woke > 0; r.abed = 1; r.v = damp(r.v, 0, 4, dt); r.asleep = !up && bedtime() ? 1 : 0; const e = angDiff(r.yaw, face); if (!(r.sit > .25) && abs(e) > .06) r.yaw += clamp(e, -.55, .55) * dt;
-  r.sit = damp(r.sit || 0, r.asleep && abs(e) < .5 ? lie : 0, r.asleep ? .8 : 1.8, dt); const to = r.woke > 0 && r.near < 60 ? clamp(angDiff(r.yaw, atan2(P.pos.x - p.x, P.pos.z - p.z)), -.9, .9) : sin(r.tm * .23) * .8;
-  r.np = damp(r.np, r.asleep ? low + .025 * sin(r.tm * .9) : .16, 1, dt); r.ny = damp(r.ny, r.asleep ? .35 * (r.side2 ||= pick([-1, 1])) : to, 1, dt);
+function rise(r, dt) { r.asleep = r.abed = r.late = 0; if (r.doze) { r.doze = damp(r.doze, 0, 1.8, dt); if (r.doze < .01) r.doze = 0; } }
+/* walks to its place in the bed, shuffles the last metre and lies down there. lie: how far it goes down */
+function toBed(r, x, z, face, dt, { watch = false, pace = 1.4, lie = 1 } = {}) {
+  const p = r.pos, l = hypot(x - p.x, z - p.z), near = 1.1 + .5 * r.k + max(0, (r.late || 0) - 9) * .15; r.late = r.abed ? r.late : l < 7 ? (r.late || 0) + dt : 0; /* somebody lies in the way: then it settles where it is */ if (l > (r.abed ? near + 1.4 : near)) { r.asleep = r.abed = 0; r.doze = damp(r.doze || 0, 0, 1.8, dt); if (r.doze > .3) r.v = 0; else r.walk(dt, x, z, l > 8 ? pace : max(.6, pace * .5), .9); r.np = damp(r.np, 0, 1.2, dt); r.ny = damp(r.ny, 0, 2, dt); return; }
+  const up = watch || r.woke > 0, e = angDiff(r.yaw, face), low = r.doze > .15; r.abed = 1; r.v = damp(r.v, 0, 4, dt); if (!low) { if (l > .1 && !(r.late > 9)) { const q = min(l, .55 * dt) / l; p.x += (x - p.x) * q; p.z += (z - p.z) * q; } if (abs(e) > .04) r.yaw += clamp(e, -.6, .6) * dt; }
+  r.asleep = !up && bedtime() ? 1 : 0; r.doze = damp(r.doze || 0, r.asleep && (low || abs(e) < .35 && (l < .5 || r.late > 9)) ? lie : 0, r.asleep ? .7 : 1.8, dt); if (r.doze < .004) r.doze = 0;
+  const to = r.woke > 0 && r.near < 60 ? clamp(angDiff(r.yaw, atan2(P.pos.x - p.x, P.pos.z - p.z)), -.9, .9) : sin(r.tm * .23) * .8; r.np = damp(r.np, r.asleep ? 0 : .16, 1, dt); r.ny = damp(r.ny, r.asleep ? 0 : to, 1, dt);
 }
-/* a place in the round: beside each other all the way round, or with heads out */
-const placeIn = (i, n, c, R, out) => { const a = i / max(1, n) * TAU + .4; return [c[0] + sin(a) * R, c[1] + cos(a) * R, out ? a : a + PI / 2]; };
+/* a place in the round, one behind the other */
+const placeIn = (i, n, c, R) => { const a = i / max(1, n) * TAU + .4; return [c[0] + sin(a) * R, c[1] + cos(a) * R, a + PI / 2]; };
+/* a place in the huddle: flank to flank, all heads roughly one way, the young in the gaps. More than five start a second row */
+const askew = [.12, -.2, .26, -.08, .18], ahead = [.1, -.35, .3, -.15, .4];
+function huddle(i, n, c, w, kid) {
+  const row = floor(i / (kid ? max(1, min(n, 5) - 1) : 5)), wide = kid ? max(1, min(n, 5) - 1) : min(5, n - row * 5), x = (i % (kid ? wide : 5) - (wide - 1) / 2) * w, z = (kid ? -.35 * w * (1 + row) : -row * w * 2.4) + ahead[i % 5] * w * .5, a = .6; return [c[0] + x * cos(a) + z * sin(a), c[1] - x * sin(a) + z * cos(a), a + askew[(i + (kid ? 2 : 0)) % 5]];
+}
 /* one evening for a member of a herd. False: it has something better to do */
-function nightOf(r, dt, { id, list, young = [], bed, out, lie, low }) {
-  if (!dusk()) { rise(r, dt); return false; } const kid = young.includes(r), w = kid ? null : watcher(list), n = kid ? young.length : list.length, i = (kid ? young : list).indexOf(r), size = max(.6, r.k), R = kid ? (n > 1 ? .9 : 0) : NIGHT.round[id] * (n > 5 ? n / 5 : 1); listen(r, [...list, ...young], dt, r === w);
-  if (r.woke > 0 && r.near < 24 && !kid) { rise(r, dt); return false; } const [x, z, face] = placeIn(i, n, bed, R, out || kid); toBed(r, x, z, face, dt, { watch: r === w, pace: NIGHT.pace[id] * (l0(r, x, z) > 40 ? 1.5 : 1), lie, low, near: 1 + .6 * size }); return true;
+function nightOf(r, dt, { id, list, young = [], bed }) {
+  if (!dusk()) { rise(r, dt); return false; } const kid = young.includes(r), w = kid ? null : watcher(list), i = (kid ? young : list).indexOf(r), wide = NIGHT.flank[id]; listen(r, [...list, ...young], dt, r === w); r.side2 = 1;
+  if (r.woke > 0 && r.near < 24 && !kid) { rise(r, dt); return false; } const [x, z, face] = wide ? huddle(i, list.length, bed, wide, kid) : placeIn(i, list.length, bed, NIGHT.round * max(1, list.length / 5)); toBed(r, x, z, face, dt, { watch: r === w, pace: NIGHT.pace[id] * (l0(r, x, z) > 40 ? 1.5 : 1) }); return true;
 }
 const l0 = (r, x, z) => hypot(r.pos.x - x, r.pos.z - z);
 
 /* Torosaurus: the grown ones around the young */
 function toroNight(r, dt) {
   if (r.mode === 'charge') { rise(r, dt); return false; } if (!dusk()) { rise(r, dt); return false; } const all = toros.filter(o => o.home[0] === r.home[0] && o.home[1] === r.home[1]);
-  return nightOf(r, dt, { id: 'toro', list: all.filter(o => o.k > .7), young: all.filter(o => o.k <= .7), bed: bedNear('toro' + r.home, ...r.home, 45, 9), out: 1, lie: 1, low: -.3 });
+  return nightOf(r, dt, { id: 'toro', list: all.filter(o => o.k > .7), young: all.filter(o => o.k <= .7), bed: bedNear('toro' + r.home, ...r.home, 45, 9) });
 }
 const pachyBed = g => bedNear('pachy' + g.home, ...g.home, 40, 6);
-function pachyNight(r, dt) { return nightOf(r, dt, { id: 'pachy', list: pachys.filter(o => o.herd === r.herd), bed: dusk() && pachyBed(r.herd), out: 1, lie: .95, low: -.7 }); }
-/* sauropods: the largest doze with bent legs, the smaller ones lie down */
-function alamoNight(r, dt) { const h = r.herd; return nightOf(r, dt, { id: 'alamo', list: alamos.filter(o => o.herd === h), bed: [h.x, h.z], lie: r.k > .7 ? .5 : .9, low: -.62 }); }
+function pachyNight(r, dt) { return nightOf(r, dt, { id: 'pachy', list: pachys.filter(o => o.herd === r.herd), bed: dusk() && pachyBed(r.herd) }); }
+/* the giants lie one behind the other in a wide round */
+function alamoNight(r, dt) { const h = r.herd; return nightOf(r, dt, { id: 'alamo', list: alamos.filter(o => o.herd === h), bed: [h.x, h.z] }); }
 /* the herd walks to its bed and stays. True while it does */
 function herdNight(h, dt) { if (!dusk()) return false; const [x, z] = bedNear('alamo', h.x, h.z, 80, 24), l = hypot(x - h.x, z - h.z); if (l > .5) { h.x += (x - h.x) / l * min(l, 2.2 * dt); h.z += (z - h.z) / l * min(l, 2.2 * dt); } return true; }
-function titanGroupNight(g, dt) { if (!dusk() || g.guard > 0 || g.bolt > 0) return false; const b = bedNear(g.id, g.x, g.z, 45, NIGHT.round[g.id] + 3), l = hypot(b[0] - g.x, b[1] - g.z); if (l > .3) { g.x += (b[0] - g.x) / l * min(l, 1.6 * dt); g.z += (b[1] - g.z) / l * min(l, 1.6 * dt); } g.to = [g.x, g.z]; return true; }
+function titanGroupNight(g, dt) { if (!dusk() || g.guard > 0 || g.bolt > 0) return false; const b = bedNear(g.id, g.x, g.z, 45, NIGHT.flank[g.id] * 2.5), l = hypot(b[0] - g.x, b[1] - g.z); if (l > .3) { g.x += (b[0] - g.x) / l * min(l, 1.6 * dt); g.z += (b[1] - g.z) / l * min(l, 1.6 * dt); } g.to = [g.x, g.z]; return true; }
 function titanNight(r, dt) {
   const g = r.group, all = titans[g.id]; if (g.guard > 0 || g.bolt > 0 || r.tree) { rise(r, dt); return false; } if (!dusk()) { rise(r, dt); return false; } r.bip = damp(r.bip, 0, 3, dt); r.rear = damp(r.rear || 0, 0, 5, dt);
-  return nightOf(r, dt, { id: g.id, list: all.filter(o => !o.young), young: all.filter(o => o.young), bed: [g.x, g.z], out: g.id === 'salta', lie: g.id === 'opi' ? .75 : .95, low: g.id === 'opi' ? -.55 : -.6 });
+  return nightOf(r, dt, { id: g.id, list: all.filter(o => !o.young), young: all.filter(o => o.young), bed: [g.x, g.z] });
 }
 /* Nodosaurs live in pairs. The second one keeps to the side of the first */
 const partnerOf = r => { const l = nodos.filter(o => o.home[0] === r.home[0] && o.home[1] === r.home[1]), i = l.indexOf(r); return l[i % 2 ? i - 1 : i + 1]; }, leads = r => { const o = partnerOf(r); return !o || nodos.indexOf(r) < nodos.indexOf(o); };
 function nodoNight(r, dt) {
   if (r.mode !== 'graze') { rise(r, dt); return false; } if (!dusk()) { rise(r, dt); return false; } const o = partnerOf(r), first = leads(r), b = bedNear('nodo' + r.home, ...r.home, 40, 5); listen(r, o ? [r, o] : [r], dt, false);
-  if (r.woke > 0 && r.near < 20) { rise(r, dt); return false; } r.rear = damp(r.rear || 0, 0, 5, dt); toBed(r, b[0] + (o ? first ? -1.9 : 1.9 : 0), b[1], first ? 0 : PI, dt, { pace: NIGHT.pace.nodo * (l0(r, ...b) > 40 ? 1.4 : 1), low: -.45 }); return true;
+  if (r.woke > 0 && r.near < 20) { rise(r, dt); return false; } r.rear = damp(r.rear || 0, 0, 5, dt); toBed(r, b[0] + (o ? first ? -1.9 : 1.9 : 0), b[1], first ? 0 : PI, dt, { pace: NIGHT.pace.nodo * (l0(r, ...b) > 40 ? 1.4 : 1) }); return true;
 }
 /* by day the second one walks beside the first, a little behind */
 function nodoBeside(r, dt) {
@@ -7250,12 +7275,12 @@ function denFor(c) {
 function hatchlingNight(c, v, dt) { // null: it is day, or it has been found
   if (!dusk()) { c.den = null; c.hid = 0; if (c.dino) rise(c.dino, dt); return null; } if (!(c.den ||= denFor(c))) return null; const x = c.den[0] - c.pos.x, z = c.den[1] - c.pos.z, l = hypot(x, z), d = hypot(P.pos.x - c.pos.x, P.pos.z - c.pos.z);
   if (l > (c.hid ? 2.5 : .7)) { c.hid = 0; rise(c.dino, dt); c.t = max(c.t, 1); if (c.detour > 0) { c.detour -= dt; return .9; } c.yaw += clamp(angDiff(c.yaw, atan2(x, z)), -1, 1) * 3 * dt; return min(1.7, .4 + l * .5); }
-  c.hid = 1; c.t = max(c.t, 1); c.dino.sit = damp(c.dino.sit || 0, 1, 1.5, dt); if (d > 1.6 + 1.2 * kOf() || gaitNow() === 0) c.aware = min(c.aware, .3); return 0;
+  c.hid = 1; c.t = max(c.t, 1); c.dino.doze = damp(c.dino.doze || 0, 1, 1.5, dt); if (d > 1.6 + 1.2 * kOf() || gaitNow() === 0) c.aware = min(c.aware, .3); return 0;
 }
 /* the young pachycephalosaurs go to the middle of the ring */
 function youngNight(c, v, dt) {
-  if (!dusk() || c.fleeing > 0) { if (c.dino) rise(c.dino, dt); return v; } const b = pachyBed(c.herd), i = critters.filter(o => o.herd === c.herd && o.kind === 'pachy').indexOf(c), tx = b[0] + (i % 2 ? .75 : -.75), tz = b[1] + (i > 1 ? .8 : 0), x = tx - c.pos.x, z = tz - c.pos.z, l = hypot(x, z);
-  if (l > (c.hid ? 1.4 : .5)) { c.hid = 0; rise(c.dino, dt); c.t = max(c.t, 1); c.yaw += clamp(angDiff(c.yaw, atan2(x, z)), -1, 1) * 3 * dt; return min(2, .3 + l * .6); } c.hid = 1; c.t = max(c.t, 1); c.dino.sit = damp(c.dino.sit || 0, bedtime() ? 1 : 0, 1.2, dt); return 0;
+  if (!dusk() || c.fleeing > 0) { if (c.dino) rise(c.dino, dt); return v; } const n = pachys.filter(o => o.herd === c.herd).length, i = critters.filter(o => o.herd === c.herd && o.kind === 'pachy').indexOf(c), [tx, tz, face] = huddle(max(0, i), n, pachyBed(c.herd), NIGHT.flank.pachy, true), x = tx - c.pos.x, z = tz - c.pos.z, l = hypot(x, z);
+  if (l > (c.hid ? 1.4 : .5)) { c.hid = 0; rise(c.dino, dt); c.t = max(c.t, 1); c.yaw += clamp(angDiff(c.yaw, atan2(x, z)), -1, 1) * 3 * dt; return min(2, .3 + l * .6); } c.hid = 1; c.t = max(c.t, 1); c.yaw += clamp(angDiff(c.yaw, face), -1, 1) * dt; c.dino.doze = damp(c.dino.doze || 0, bedtime() ? 1 : 0, 1.2, dt); return 0;
 }
 /* the landing place that is closest at dusk */
 const nearBed = p => ['dance', 'palm', 'lake', 'needle'].map(k => [k, hypot(PLACES[k].x - p.x, PLACES[k].z - p.z)]).sort((a, b) => a[1] - b[1])[0][0];
@@ -7271,9 +7296,9 @@ function stepNights(dt) {
   if (mode !== 'play' || P.mode !== 'ground' || !bedtime()) { slept = 0; return; } let n = 0, m = 0; for (const l of [toros, alamos, pachys, nodos, ...Object.values(titans)]) for (const r of l) if (abs(r.pos.x - P.pos.x) < 12 && abs(r.pos.z - P.pos.z) < 12 && r.abed) { if (r.asleep) n++; if (r.woke > 0) m++; }
   if (n) { note('beds'); hint('beds', 'They are asleep. Stalk, and they will not hear you.', 90); } slept = n > 1 && !m ? slept + dt : 0; if (slept > 6) find('e-beds');
 }
-NOTES.beds = ['Asleep in a ring', 'How dinosaurs slept is hardly known. Two small meat-eaters from China were found curled up like birds. Whether giants lay down, and whether herds set a watch, no fossil shows. Elephants mostly doze on their feet, musk oxen close up around their calves. The nights here are borrowed from them.', 'mei'];
+NOTES.beds = ['Asleep in a huddle', 'How dinosaurs slept is hardly known. Two small meat-eaters from China were found curled up like birds. Whether giants lay down, and whether herds set a watch, no fossil shows. Elephants mostly doze on their feet, cattle fold their legs and lie close together. The nights here are borrowed from cattle.', 'mei'];
 LINK.mei = ['Wikipedia on Mei, a dinosaur found asleep', 'https://en.wikipedia.org/wiki/Mei_long'];
-FINDS.Events.push(FIND['e-beds'] = ['e-beds', 'On tiptoe', 'Stay among sleeping plant-eaters at night without waking one.', animal('toro', { sit: 1, np: -.3 })]);
+FINDS.Events.push(FIND['e-beds'] = ['e-beds', 'On tiptoe', 'Stay among sleeping plant-eaters at night without waking one.', animal('toro', { doze: 1 })]);
 
 /* ───────── The nodosaur ─────────
    An armoured plant eater that wants to be left alone. It never chases: it stamps, turns its shoulder spikes to you, and shoves if you stay.
@@ -7300,7 +7325,7 @@ const NODO = { stamp: [9, 13, 17], shove: 5.2, shelter: 17, first: 1.5, each: 1.
   };
   const skull = () => [bake([{ pts: [[0, 0, -.2, .22, .2], [0, .01, .04, .255, .22], [0, -.02, .26, .2, .17], [0, -.06, .46, .13, .12], [0, -.1, .6, .115, .085], [0, -.13, .68, .05, .03]], n: 18, m: 12, col: (u, a, s, k) => k.copy(belly).lerp(hide, smooth(-.4, .1, a)).lerp(dark, smooth(.74, .84, u)) },
     ...[-1, 1].flatMap(s => [{ at: [s * .19, -.06, .08], r: [.06, .1, .13], m: 8, n: 6, col: bone }, { at: [s * .15, .15, .06], r: [.08, .05, .11], rot: [0, 0, -s * .5], m: 8, n: 5, col: bone }]), { at: [0, .185, .02], r: [.1, .04, .15], m: 8, n: 5, col: bone }, { at: [0, .13, .27], r: [.09, .04, .1], rot: [.35, 0, 0], m: 8, n: 5, col: bone }, ...eye(.205, .06, .2, .032, '#6b4a1e')]), null];
-  SPEC.nodo = { len: 6.2, gait: [.8, .7, 0], heel: .35, pitch: -.35, graze: -.62, sp, tail: 3, neck: 7, piv: [1.2, 1.2], legs: [{ x: .62, y: 1.05, z: -.95, l: [.52, .46, .16], r: [.3, .36, .17, .14, .17], fz: .02, sp: .95 }, { x: .62, y: .95, z: .98, l: [.46, .42, .12], r: [.25, .28, .15, .13, .17], fz: .02, fore: 1, sp: 1 }], stride: .75, head: [2.05, 1], bite: 1,
+  SPEC.nodo = { len: 6.2, curl: [.9, .5], gait: [.8, .7, 0], heel: .35, pitch: -.35, graze: -.62, sp, tail: 3, neck: 7, piv: [1.2, 1.2], legs: [{ x: .62, y: 1.05, z: -.95, l: [.52, .46, .16], r: [.3, .36, .17, .14, .17], fz: .02, sp: .95 }, { x: .62, y: .95, z: .98, l: [.46, .42, .12], r: [.25, .28, .15, .13, .17], fz: .02, fore: 1, sp: 1 }], stride: .75, head: [2.05, 1], bite: 1,
     col: cshade(hide, belly, (t, u, a, s, k) => { if (t === 0) k.lerp(dark, smooth(.3, .9, sin(u * 38 + s * 3)) * smooth(0, .7, a) * .5).lerp(rust, smooth(.78, .92, u) * smooth(-.1, .5, a) * .45); }), skull, plates };
 }
 const nodos = [];
@@ -7368,10 +7393,10 @@ const TITANS = { n: { salta: 7, opi: 4, trio: 3 }, home: 130, ring: { salta: 11,
     for (let z = -1.7, r = 0; z < 1.5; z += .3, r++) for (let i = -3; i <= 3; i++) { const a = (i + (r % 2 ? .5 : 0)) * .42; if (abs(a) > 1.4) continue; const big = (r + i * 2 + 60) % 5 === 0; stud(z, a, big ? .13 : .065, big ? .17 : .06); }
     for (let z = -3.2; z < -1.8; z += .32) for (const a of [-.5, .5]) stud(z, a, .05, .07); return by.map((p, n) => p.length && [n, bake(p)]).filter(Boolean);
   };
-  SPEC.salta = { len: 8, gait: [.8, .74, 0], heel: .3, pitch: -.5, sp, tail: 3, neck: 6, piv: [1.05, 1.8], legs: [{ x: .56, y: 1.45, z: -1, l: [.72, .58, .18], r: [.36, .42, .22, .18, .23], fz: 0 }, { x: .58, y: 1.42, z: .85, l: [.68, .58, .18], r: [.3, .34, .2, .17, .21], fz: 0, fore: 1 }], stride: .7, head: [2.85, 3.1], bite: 2,
+  SPEC.salta = { len: 8, curl: [1.2, 1.3], gait: [.8, .74, 0], heel: .3, pitch: -.5, sp, tail: 3, neck: 6, piv: [1.05, 1.8], legs: [{ x: .56, y: 1.45, z: -1, l: [.72, .58, .18], r: [.36, .42, .22, .18, .23], fz: 0 }, { x: .58, y: 1.42, z: .85, l: [.68, .58, .18], r: [.3, .34, .2, .17, .21], fz: 0, fore: 1 }], stride: .7, head: [2.85, 3.1], bite: 2,
     col: cshade(moss, cream, (t, u, a, s, k) => { if (t === 0) k.lerp(bark, smooth(.4, .9, sin(u * 34 + a * 3)) * smooth(-.1, .7, a) * .5).lerp(rust, smooth(.72, .98, u) * smooth(-.1, .7, a) * .65); }), skull: head(moss, cream, bark, .66), plates };
   const sand = C3('#a98a62'), pale = C3('#e0d2b0'), dusk = C3('#4a4c5a'), stripe = C3('#5a4030');
-  SPEC.opi = { len: 12, gait: [.8, .76, 0], heel: .3, pitch: -.5, biped: .62, sp: [[-6.4, 2.45, .05, .05], [-4.6, 2.5, .17, .19], [-2.8, 2.55, .36, .4], [-1.5, 2.65, .8, .86], [-.2, 2.7, 1.06, 1.1], [1.1, 2.9, .94, 1.02], [1.95, 3.45, .54, .62], [2.9, 4.4, .35, .42], [3.8, 5.4, .28, .32], [4.5, 6.15, .22, .25]].map(q => tubeRow(...q)), tail: 3, neck: 6, piv: [1.5, 3],
+  SPEC.opi = { len: 12, curl: [1.2, 1.7], gait: [.8, .76, 0], heel: .3, pitch: -.5, biped: .62, sp: [[-6.4, 2.45, .05, .05], [-4.6, 2.5, .17, .19], [-2.8, 2.55, .36, .4], [-1.5, 2.65, .8, .86], [-.2, 2.7, 1.06, 1.1], [1.1, 2.9, .94, 1.02], [1.95, 3.45, .54, .62], [2.9, 4.4, .35, .42], [3.8, 5.4, .28, .32], [4.5, 6.15, .22, .25]].map(q => tubeRow(...q)), tail: 3, neck: 6, piv: [1.5, 3],
     legs: [{ x: .58, y: 2.3, z: -1.35, l: [1.12, .94, .27], r: [.46, .54, .28, .23, .3], fz: 0 }, { x: .62, y: 2.35, z: 1.15, l: [1.14, .98, .27], r: [.37, .43, .25, .21, .26], fz: 0, fore: 1 }], stride: 1, head: [4.5, 6.15], bite: 3,
     col: cshade(sand, pale, (t, u, a, s, k) => { if (t === 0) k.lerp(stripe, smooth(.45, .8, sin(u * 58)) * smooth(-.35, .35, a) * (1 - smooth(.62, .74, u)) * .7).lerp(dusk, smooth(.68, .9, u) * smooth(-.6, .1, a) * .8); else k.lerp(stripe, smooth(.4, .95, u) * .45); }), skull: head(dusk, pale, stripe, .74) };
 }
