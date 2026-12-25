@@ -2,7 +2,7 @@
 
 Three levels, so the valley can be a challenge, a relaxed life or a place to just fly.
 
-**Status:** done on 24 December 2026. All factors are in one table in `src/49-difficulty.js`. Levels chosen by Philipp on 24 December 2026.
+**Status:** done on 24 December 2026. All factors are in one table in `src/49-difficulty.js`. Levels chosen by Philipp on 24 December 2026. A harder level is planned in [Hard](harder-mode.md).
 
 ## How it was before
 
