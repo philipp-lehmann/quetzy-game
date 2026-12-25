@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, dinosaurs that swim
+
+- **Troodontids and raptors no longer run on water.** They wade in, and where it gets deep they swim: body low, neck up, legs kicking, a small wake behind them.
+- **A third of their running speed,** so deep water is a real way to escape. Nobody bites while swimming.
+- **Raiders cross the lake to Egg Island** where you can see them, and a thief with an egg swims off slowly enough to be caught.
+- **Alamosaurus** walks on the river bed instead of floating over the deep part.
+- **A guess:** tracks show other meat-eating dinosaurs swimming, not these two.
+- **Number to tune:** `SWIM` in `src/40-creatures.js`.
+
 ## 2026-12-25, grown up at ten metres
 
 - **An adult from a wingspan of 10 m:** others bow to you, you can pair and nest, and you go on growing to your own full size.

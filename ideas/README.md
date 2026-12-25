@@ -9,7 +9,6 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
 | [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
-| [Dinosaurs that swim](swimming-dinosaurs.md) | Open | Swim tracks of other theropods, troodontids a guess | Raids on Egg Island must stay fair |
 | [Turtles worth the risk](turtles-and-crocodilians.md) | Open: first more crocodilians near turtles, then several pecks to open one | Crocodile relatives ate turtles, the rest a guess | Drinking must stay possible, the start kind |
 | [A nicer nesting spot](nicer-nest.md) | Open: first the nest itself, then the surroundings | Buried eggs on a lake shore known from a relative, the rest a guess | You must still see raiders coming |
 | [Better walking and running for dinosaurs](dinosaur-movement.md) | Open, one group per run | Tail and speed from models, details a guess | Feet must not slide |
@@ -32,6 +31,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [The evolution tree as a fossil skeleton](evolution-skeleton.md) | Open | Places on the skeleton supported, the steps a guess | Must stay as clear as the tree |
 | [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
 | [Evolution by lifestyle](evolution-by-lifestyle.md) | On hold: for later | Selection yes, inheriting what a parent trained no | No grinding, and you keep a choice |
+| [Dinosaurs that swim](swimming-dinosaurs.md) | Done 2026-12-25 | Swim tracks of other theropods, troodontids a guess | Raids on Egg Island must stay fair |
 | [Adult at ten metres](earlier-adulthood.md) | Done 2026-12-25 | Maturity before full size supported in a relative | The find for full size still needs full size |
 | [Large sauropods fight back](angry-sauropods.md) | Done 2026-12-24 | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
 | [Harder early food](early-food.md) | Done 2026-12-24 | Cracking shells is known from birds, a guess here | The start must stay kind |

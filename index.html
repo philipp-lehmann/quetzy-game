@@ -4910,11 +4910,12 @@ const SPEC = {
     legs: [{ x: .24, y: .3, z: -.5, l: [.26, .26, .08], r: [.09, .1, .055, .04, .055], fz: .06, ph: 0, sp: 1.75 }, { x: .23, y: .29, z: .62, l: [.2, .2, .06], r: [.07, .08, .045, .035, .05], fz: .04, ph: .5, fore: 1, sp: 1.75 }], stride: .5, head: [1.3, .36], bite: 1.6,
     col: cshade(C3('#4a4a33'), C3('#a99f78'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#26281c'), smooth(.3, .8, sin(u * 46)) * smooth(-.1, .5, a) * .75).lerp(C3('#6b6a48'), smooth(.8, 1, a) * smooth(.2, .9, sin(u * 120)) * .6); }),
     skull: () => { const t = C3('#4d4d36'), b = C3('#b0a680'), teeth = []; for (let i = 0; i < 8; i++) for (const s of [-1, 1]) teeth.push([[s * (.125 - i * .008), -.03, .2 + i * .075, .011], [s * (.128 - i * .008), -.085, .2 + i * .075, .003]]); return [bake([{ pts: [[0, 0, -.18, .16, .12], [0, .02, 0, .18, .11], [0, .01, .2, .14, .075], [0, -.005, .5, .1, .05], [0, 0, .78, .09, .055], [0, -.01, .88, .03, .03]], n: 20, m: 10, col: (u, a, s, k) => k.copy(b).lerp(t, smooth(-.5, 0, a)).lerp(C3('#2b2c1f'), smooth(.4, .9, sin(u * 40)) * smooth(0, .6, a) * .4) }, { at: [0, .055, .8], r: [.05, .03, .05], col: C3('#3c3c2a') }, ...eye(.085, .115, .08, .032, '#c9a52a'), ...spikes(teeth, C3('#efe6cf'), 4)]), bake([{ pts: [[0, 0, -.05, .16, .05], [0, -.01, .25, .12, .04], [0, 0, .6, .085, .032], [0, 0, .84, .03, .02]], n: 12, m: 8, col: b }])]; }, jaw: [0, -.06, -.02] },
-  troo: { len: 2.2, sp: [tubeRow(-1.25, .82, .1, .012), tubeRow(-.8, .8, .07, .04), tubeRow(-.35, .8, .07, .08), tubeRow(0, .8, .12, .16), tubeRow(.32, .84, .12, .16), tubeRow(.5, .98, .06, .08), tubeRow(.6, 1.16, .05, .06), tubeRow(.68, 1.28, .05, .055)], tail: 3, neck: 4, piv: [.36, .88],
+  troo: { len: 2.2, swim: 1, sp: [tubeRow(-1.25, .82, .1, .012), tubeRow(-.8, .8, .07, .04), tubeRow(-.35, .8, .07, .08), tubeRow(0, .8, .12, .16), tubeRow(.32, .84, .12, .16), tubeRow(.5, .98, .06, .08), tubeRow(.6, 1.16, .05, .06), tubeRow(.68, 1.28, .05, .055)], tail: 3, neck: 4, piv: [.36, .88],
     legs: [{ x: .1, y: .74, z: -.02, l: [.3, .36, .24], r: [.08, .11, .035, .022, .03], fz: .06, ph: 0 }], arms: [.1, .78, .34, .24, 1], stride: .42, head: [.68, 1.28], bite: 1.5,
     col: cshade(C3('#3f4a5a'), C3('#d8cbb0'), (t, u, a, s, k) => { if (t === 0 && u < .45) k.lerp(C3('#c4703a'), smooth(.3, .8, sin(u * 40)) * .8); }),
     skull: () => [bake([{ pts: [[0, 0, -.06, .04, .05], [0, .01, .02, .055, .06], [0, 0, .12, .035, .04], [0, -.015, .25, .008, .012]], n: 10, m: 8, col: (u, a, s, k) => k.copy(C3('#46505e')).lerp(C3('#e0d3b8'), smooth(.1, -.4, a)) }, ...eye(.045, .02, .06, .022, '#f0c040')]), null] },
 };
+const SWIM = .34; // speed in deep water, against running
 class Dino {
   constructor(kind, k = 1) {
     const c = this.c = SPEC[kind]; this.kind = kind; this.k = k; const L = this.L = c.legs.length; this.g = new THREE.Group(); this.g.rotation.order = 'YXZ'; this.g.scale.setScalar(k);
@@ -4923,15 +4924,16 @@ class Dino {
     this.P = c.sp.map(() => V3()); this.J = Array.from({ length: 6 }, () => V3()); this.pos = V3(); this.yaw = rand(TAU); this.v = 0; this.wph = rand(); this.tm = rand(20); this.np = 0; this.ny = 0; this.jawA = 0; this.dead = 0; this.vis = true; this.far = 0; this.rx = c.sp.map(q => q.rx); this.ry = c.sp.map(q => q.ry);
   }
   pose(dt) {
-    const c = this.c, P = this.P, k = this.k, sp = this.v / k; this.tm += dt; const T = 1.5 * sqrt(c.stride) / (.6 + .3 * sp / c.stride), duty = lerp(.68, .5, smooth(1, 5 * c.stride, sp)), am = smooth(.02, .4, sp), amp = sp * T * duty * am; this.wph += dt / T * am;
-    const wv = this.wph * TAU, bob = am * sin(wv * 2) * .03 * c.stride, wv2 = this.tm * .6, D = this.dead;
-    c.sp.forEach((q, i) => { let x = 0, y = q.y + bob, z = q.z; if (i < c.tail) { const f = (c.tail - i) / c.tail; x = sin(wv - (c.tail - i) * .7) * f * f * .09 * c.len * (.15 * am + .1) + sin(wv2 - i) * f * .012 * c.len; y += sin(wv * 2 - i) * f * .015 * c.len * am - D * f * q.y * .6; if (this.swipe || this.low) { const b = c.sp[c.tail].z, l = b - q.z, a = (this.swipe || 0) * (.5 + .5 * f); x += sin(a) * l; z = b - cos(a) * l; y = lerp(y, .8 + (1 - f) * 3.4, (this.low || 0) * f); } } // swipe, low: the tail as a weapon
+    const c = this.c, P = this.P, k = this.k, sp = this.v / k; this.tm += dt; const w = this.sw || 0, T = 1.5 * sqrt(c.stride) / (.6 + .3 * sp / c.stride), duty = lerp(.68, .5, smooth(1, 5 * c.stride, sp)), am = smooth(.02, .4, sp), amp = sp * T * duty * am; this.wph += dt / T * am;
+    const wv = this.wph * TAU, bob = am * sin(wv * 2) * .03 * c.stride * (1 - w * .5), wv2 = this.tm * .6, D = this.dead;
+    c.sp.forEach((q, i) => { let x = 0, y = q.y + bob, z = q.z; if (i < c.tail) { const f = (c.tail - i) / c.tail; x = sin(wv - (c.tail - i) * .7) * f * f * .09 * c.len * (.15 * am + .1) + sin(wv2 - i) * f * .012 * c.len; y += sin(wv * 2 - i) * f * .015 * c.len * am - D * f * q.y * .6; if (w) { x *= 1 + w * 2.2; y -= w * f * .13; } if (this.swipe || this.low) { const b = c.sp[c.tail].z, l = b - q.z, a = (this.swipe || 0) * (.5 + .5 * f); x += sin(a) * l; z = b - cos(a) * l; y = lerp(y, .8 + (1 - f) * 3.4, (this.low || 0) * f); } } // swipe, low: the tail as a weapon
       if (i >= c.neck) { const n = c.sp.length - c.neck, f = (i - c.neck + 1) / n, a = this.np * (.45 + .55 * f), b = this.ny * f, dz = z - c.piv[0], dy = q.y - c.piv[1]; y = c.piv[1] + dy * cos(a) + dz * sin(a) + bob * 1.4; const zz = dz * cos(a) - dy * sin(a); z = c.piv[0] + zz * cos(b); x = zz * sin(b); }
       P[i].set(x, y, z); });
     this.f.tube(0, P, this.rx, this.ry);
     let t = 1; const [j0, j1, j2, j3, j4, j5] = this.J;
     for (const l of c.legs) for (let s = -1, w = 0; w < 2; w++, s = 1) {
       const R = this.slim < 1 ? l.r.map(v => v * this.slim) : l.r; j0.set(s * l.x, l.y + bob, l.z); let ph = this.wph + l.ph + w * .5; ph -= floor(ph); let gz, gy = 0; if (ph < duty) gz = (.5 - ph / duty) * amp; else { const q = (ph - duty) / (1 - duty), e = q * q * (3 - 2 * q); gz = (e - .5) * amp; gy = sin(q * PI) * .24 * c.stride * am; }
+      if (w) { gz = lerp(gz, cos(ph * TAU) * l.y * .5, w); gy = lerp(gy, l.y * (.32 + .2 * sin(ph * TAU)), w); } // kicking below the water
       if (D) { gz = l.fore ? .5 : -.4; gy = l.y * .1 * D; }
       const f = l.r[4]; j3.set(s * l.x * (l.sp || .82), gy + f * .5, l.z + l.fz + gz); j2.set(j3.x, j3.y + l.l[2] * (.96 - gy * .2), j3.z - l.l[2] * (l.fore ? .1 : .45) - gy * .5); knee(j0, j2, l.l[0], l.l[1], 0, .1, l.fore ? -1 : 1, j1); j4.set(j3.x, max(j3.y - f * .3, .02), j3.z + f * 1.5);
       this.f.tube(t++, [j0, j1, j2, j3, j4], [R[0], R[2] * 1.15, R[3], R[4] * .9, R[4] * .5], [R[1], R[2] * 1.3, R[3], R[4], R[4] * .25]);
@@ -4943,12 +4945,20 @@ class Dino {
   }
   // stand on the ground at pos, tilted to the slope for four-legged animals
   step(dt) {
-    const p = this.pos, d = hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z); this.d = d; p.y = max(heightAt(p.x, p.z), -(this.c.float ? this.c.float + (this.sink || 0) : this.c.legs[0].y * .4) * this.k); const f = 1.6 * this.k * this.c.stride, sx = sin(this.yaw), cz = cos(this.yaw), h1 = heightAt(p.x + sx * f, p.z + cz * f), h0 = heightAt(p.x - sx * f, p.z - cz * f);
-    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
+    const p = this.pos, d = hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z); this.d = d; const h = heightAt(p.x, p.z), F = this.floats(); p.y = max(h, -F); if (this.c.swim) this.paddle(dt, -h / F); const f = 1.6 * this.k * this.c.stride, sx = sin(this.yaw), cz = cos(this.yaw), h1 = heightAt(p.x + sx * f, p.z + cz * f), h0 = heightAt(p.x - sx * f, p.z - cz * f);
+    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25) * (1 - (this.sw || 0)), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
     const vis = d < 2400 && !this.gone; this.g.visible = vis; if (!vis) return; this.acc = (this.acc || 0) + dt; box.min.set(p.x - this.c.len * this.k, p.y - 2, p.z - this.c.len * this.k); box.max.set(p.x + this.c.len * this.k, p.y + this.c.len * this.k, p.z + this.c.len * this.k);
     if ((frustum.intersectsBox(box) || !this.posed) && (this.dead < 1 || !this.posed || d < 40) && this.acc >= (d < 160 ? 0 : d < 500 ? .05 : .15)) { this.pose(this.acc); this.acc = 0; this.posed = 1; } else if (this.acc > .3) { this.wph += this.acc * .5; this.acc = 0; }
   }
-  walk(dt, tx, tz, speed, turn = 1) { const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
+  // how deep it stands: a crocodilian floats, a swimmer lies with its back at the surface, the large ones wade to the hip
+  floats() { const c = this.c; return (c.float ? c.float + (this.sink || 0) : c.swim ? c.sp[c.tail].y * .95 : c.legs[0].y * .85) * this.k; }
+  // wet: 1 where its feet leave the ground. It slows down on the way there and swims from there on
+  paddle(dt, wet) {
+    this.drag = lerp(1, SWIM, smooth(.25, 1, wet)); this.sw = damp(this.sw || 0, wet > .98 ? 1 : 0, 6, dt); if (this.sw < .01) this.sw = 0; if (this.sw < .5 || this.d > 110 || this.gone || this.dead) return;
+    const p = this.pos, L = this.c.len * .3 * this.k, x = sin(this.yaw), z = cos(this.yaw); p.y += sin(this.tm * 3.2) * .025 * this.sw; if (Math.random() < dt * (4 + this.v * 3)) dust.puff(p.x - x * L, .02, p.z - z * L, 1, { water: 1, spread: .25, v: .5, up: .7, size: .32, a: .5 });
+    if (this.d < 32 && Math.random() < dt * 1.3) snd.splash(.1 * (1 - this.d / 32));
+  }
+  walk(dt, tx, tz, speed, turn = 1) { speed *= this.drag ?? 1; const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
   headWorld(o) { return o.setFromMatrixPosition(this.head.matrixWorld); }
 }
 /* small animals, fixed shape */
@@ -5268,9 +5278,9 @@ function layEggs() { const f = fwd(P.yaw, V3()), x = P.pos.x + f.x * 2.5, z = P.
 const clearRaiders = () => { while (raiders.length) { const r = raiders.pop(); scene.remove(r.g); r.f.geo.dispose(); } };
 function stepRaiders(dt) {
   const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length < 3 * test.hunt.troo && Math.random() < dt * .03 * test.hunt.troo / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = put(new Dino('troo', rand(.95, 1.15)), x, z); Object.assign(r, { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
-  for (let i = raiders.length - 1; i >= 0; i--) { const r = raiders[i], d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.flee > 0) { r.flee -= dt; const o = nest || P.pos, a = atan2(r.pos.x - o.x, r.pos.z - o.z); r.walk(dt, r.pos.x + sin(a) * 20, r.pos.z + cos(a) * 20, 8, 5); if ((nest ? hypot(r.pos.x - nest.x, r.pos.z - nest.z) > 64 : d > 90) || (r.flee <= 0 && r.hp <= 0)) { scene.remove(r.g); raiders.splice(i, 1); continue; } }
+  for (let i = raiders.length - 1; i >= 0; i--) { const r = raiders[i], d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.flee > 0 || nest && r.egg) { r.flee -= dt; const o = nest || P.pos, a = atan2(r.pos.x - o.x, r.pos.z - o.z); r.walk(dt, r.pos.x + sin(a) * 20, r.pos.z + cos(a) * 20, 8, 5); if ((nest ? hypot(r.pos.x - nest.x, r.pos.z - nest.z) > (NESTS[nest.site].from || 58) + 6 : d > 90) || (r.flee <= 0 && r.hp <= 0)) { scene.remove(r.g); raiders.splice(i, 1); continue; } }
     else if (nest && !r.egg) { note('troo'); const l = r.walk(dt, nest.x, nest.z, 4.6, 4); if (l < 1.7) { r.v = 0; r.np = -.7; r.grab = (r.grab || 0) + dt; if (r.grab > 2.4) { r.egg = 1; nest.eggs--; r.flee = 20; popup('An egg is gone'); snd.squeal(); } } else r.np = 0; }
-    else if (!nest) { if (r.t > 0) { r.a += dt * .5; r.walk(dt, P.pos.x + cos(r.a) * 15, P.pos.z + sin(r.a) * 15, 4, 4); } else { const l = r.walk(dt, P.pos.x, P.pos.z, 7, 5); if (l < 1.6 + kOf()) { hurt(7, 'Troodontids pulled you down'); r.flee = 1.6; r.t = rand(3, 7); } } if (P.mode === 'air' && d > 60 || light > .5) r.flee = 20; }
+    else if (!nest) { if (r.t > 0) { r.a += dt * .5; r.walk(dt, P.pos.x + cos(r.a) * 15, P.pos.z + sin(r.a) * 15, 4, 4); } else { const l = r.walk(dt, P.pos.x, P.pos.z, 7, 5); if (l < 1.6 + kOf()) if (P.swim || r.sw > .5) r.t = rand(2, 5); else { hurt(7, 'Troodontids pulled you down'); r.flee = 1.6; r.t = rand(3, 7); } } if (P.mode === 'air' && d > 60 || light > .5) r.flee = 20; }
     r.step(dt); }
 }
 
@@ -5335,7 +5345,7 @@ const NOTES = {
   rex: ['Tyrannosaurus, probably', 'Remains from these rocks are assigned to it with a question mark. How it hunted here is guesswork.', 'leh'],
   toro: ['Torosaurus', 'A bone bed in the middle of the formation held one juvenile and two adults. The eyespots on the frill are invented.', 'hl'],
   pachy: ['Dome heads', 'No pachycephalosaur is known from this valley. A dog-sized one, Texacephale, comes from older rocks next door, and the 4.5 m Pachycephalosaurus lived at about this time further north, so a visit is plausible, not proven. About one in five domes shows injuries, which fits ramming each other. That they charged at a pterosaur is a guess. The young have flat heads because some researchers think the dome grew with age.', 'tex', 'dome', 'grow'],
-  troo: ['Troodontids', 'Known here only from scraps that nobody could name. The night-time packs and the nest raids are the game speaking, not the fossils.', 'wk'],
+  troo: ['Troodontids', 'Known here only from scraps that nobody could name. The night-time packs and the nest raids are the game speaking, not the fossils. So is the swimming, though tracks show that other meat-eating dinosaurs swam.', 'wk'],
   sauro: ['Saurornitholestes, probably', 'A feathered raptor up to 2 m long, listed from this valley with a question mark. In Alberta one left a tooth in the leg bone of a pterosaur with a 6 m span, perhaps while scavenging. No feathers are known from this animal itself: they are borrowed from close relatives. How it shadows you is invented.', 'wt', 'wk', 'tu'],
   kin: ['How big was it?', 'The first bones, found in 1971, came from one huge wing. Current estimates of the span sit around 10 to 12 m.', 'uc', 'wh'],
   nest: ['Eggs and flaplings', 'Pterosaur embryos show wing bones that hardened early, so hatchlings may have flown almost at once. A 2023 study argues the opposite for giant kinds: their young had short wings and needed care. That both parents took turns is a guess, and so are the places to nest: nobody has found a nest of this animal.', 'ud', 'yan'],
@@ -5520,7 +5530,7 @@ function stepPachys(dt) {
 /* ───────── Raptors ─────────
    Saurornitholestes: one small feathered hunter that shadows you through ferns and forest by day.
    Teeth from these beds are assigned to it with a question mark, and a lone hunter is the safer guess than a pack. */
-SPEC.sauro = { len: 2, sp: [tubeRow(-1.2, .66, .15, .01), tubeRow(-.95, .64, .13, .018), tubeRow(-.6, .63, .05, .045), tubeRow(-.28, .64, .085, .1), tubeRow(.02, .64, .13, .165), tubeRow(.3, .69, .125, .155), tubeRow(.45, .82, .075, .1), tubeRow(.54, .95, .06, .075), tubeRow(.62, 1.03, .058, .065)], tail: 4, neck: 5, piv: [.32, .71],
+SPEC.sauro = { len: 2, swim: 1, sp: [tubeRow(-1.2, .66, .15, .01), tubeRow(-.95, .64, .13, .018), tubeRow(-.6, .63, .05, .045), tubeRow(-.28, .64, .085, .1), tubeRow(.02, .64, .13, .165), tubeRow(.3, .69, .125, .155), tubeRow(.45, .82, .075, .1), tubeRow(.54, .95, .06, .075), tubeRow(.62, 1.03, .058, .065)], tail: 4, neck: 5, piv: [.32, .71],
   legs: [{ x: .085, y: .61, z: -.01, l: [.27, .3, .18], r: [.07, .095, .035, .022, .034], fz: .05, ph: 0 }], arms: [.1, .67, .3, .3, 2], stride: .36, head: [.62, 1.03], bite: 1.3,
   col: cshade(C3('#7a4a2c'), C3('#e3d2ad'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#2a1d1a'), smooth(.35, .75, sin(u * 62)) * smooth(-.1, .5, a) * (1 - smooth(.5, .68, u)) * .85).lerp(C3('#3c5560'), smooth(.7, .82, u) * smooth(.35, .8, a) * .8); else if (t < 3) k.lerp(C3('#4a3a30'), smooth(.42, .6, u)); else k.lerp(C3('#2a1d1a'), smooth(.4, .9, u) * .8); }),
   skull: () => { const t = C3('#6d4128'), b = C3('#e6d6b4'), d = C3('#2a1d1a'), teeth = []; for (let i = 0; i < 5; i++) for (const s of [-1, 1]) teeth.push([[s * (.034 - i * .003), -.02, .12 + i * .03, .005], [s * (.034 - i * .003), -.04, .118 + i * .03, .001]]);
@@ -5546,7 +5556,7 @@ function stepRaptors(dt) {
     else if (r.mode === 'rush') {
       if (r.wind > 0) { r.wind -= dt; r.gape = 1; r.v = damp(r.v, 0, 8, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 7 * dt; r.np = damp(r.np, .25, 10, dt); }
       else { r.np = damp(r.np, -.1, 6, dt); r.gape = d < 5 ? .9 : .2; r.walk(dt, P.pos.x, P.pos.z, 8.4, 4.5); if (Math.random() < dt * 9) dust.puff(p.x, p.y + .05, p.z, 1, { size: .4, spread: .2 }); }
-      if (d < 1.1 + .85 * kOf() && r.wind <= 0) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; if (r.bites > 2) r.hp = 1; }
+      if (d < 1.1 + .85 * kOf() && r.wind <= 0 && !(r.sw > .5)) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; if (r.bites > 2) r.hp = 1; }
       else if ((r.left -= dt) < 0 || !ground || !level || wade) { r.mode = 'shadow'; r.cool = 8; }
     } else { // shadow: keep behind you, freeze when looked at, wait for an opening
       r.stare = seen && d < 28 ? r.stare + dt : max(0, r.stare - dt * 2); r.open = cover < .25 || !ground || wade ? r.open + dt : 0;
@@ -5558,7 +5568,7 @@ function stepRaptors(dt) {
       else if (young && weak && ground && level && !wade && r.cool <= 0 && d < 24 && P.invul <= 0) { r.mode = 'rush'; r.wind = .45; r.left = 5.5; snd.rasp(1); rumble(.2, .4, 180); note('sauro'); hint('raptor', 'A raptor rushes in. Turn and click to strike, or hold Q to scare it.', 1); }
     }
     trunksNear(p.x, p.z, 2, (x, y, z, s, R) => { const ex = p.x - x, ez = p.z - z, l = hypot(ex, ez), q = R + .35; if (l < q && l > .01) { p.x += ex / l * (q - l); p.z += ez / l * (q - l); } });
-    const h0 = heightAt(px, pz), h1 = heightAt(p.x, p.z), run = hypot(p.x - px, p.z - pz); if ((h1 < -.3 && h1 < h0) || (run > .001 && (h1 - h0) / run > 1.2)) { p.x = px; p.z = pz; r.yaw += r.side * 2.5 * dt; if (r.mode === 'leave' || r.flee > 0) r.stuck = (r.stuck || 0) + dt; if (r.stuck > 3 && !seen) { r.t = -1; r.stuck = 0; } }
+    const h0 = heightAt(px, pz), h1 = heightAt(p.x, p.z), run = hypot(p.x - px, p.z - pz); if ((h1 < -.3 && h1 < h0 && r.mode !== 'leave' && !(r.flee > 0)) || /* it hunts from the bank, but swims to get away */ (run > .001 && (h1 - h0) / run > 1.2)) { p.x = px; p.z = pz; r.yaw += r.side * 2.5 * dt; if (r.mode === 'leave' || r.flee > 0) r.stuck = (r.stuck || 0) + dt; if (r.stuck > 3 && !seen) { r.t = -1; r.stuck = 0; } }
     r.step(dt);
   }
 }
@@ -5703,7 +5713,7 @@ function stepFamily(dt) { sexT -= dt; if (sexT > 0 || !adult() || P.mate || P.mo
    away: seconds your mate needs to find food. A male still follows his mate to Egg Island. */
 const ceilHalf = i => (i + 1) >> 1;
 const NESTS = {
-  isle: { name: 'Egg Island', x: PLACES.isle.x, z: PLACES.isle.z, R: 48, T: 1, raid: 1, most: [2, 3], away: 26, test: 'Water all around, so raiders have to swim. Food is a flight away.', lay: 'Troodontids swim over to raid the nest.' },
+  isle: { name: 'Egg Island', x: PLACES.isle.x, z: PLACES.isle.z, R: 48, T: 1, raid: 1, most: [2, 3], away: 26, from: 84, test: 'Water all around, so raiders have to swim. Food is a flight away.', lay: 'Troodontids swim over to raid the nest.' },
   shore: { name: 'West Shore', x: SHORE.x, z: SHORE.z, R: 26, T: .8, raid: .72, most: [2, 3], away: 16, test: 'Warm sand and food close by, so the eggs hatch early. Raiders come often, and crocodilians hunt along the shore.', lay: 'Raiders come often here, but the warm sand helps the eggs.' },
   shelf: { name: 'High Shelf', x: PLACES.shelf.x + 11, z: PLACES.shelf.z - 17, R: 24, T: 1.3, raid: 2.5, most: [1, 2], away: 36, test: 'Few raiders climb this high. It is cold, so the eggs take longer, and your mate has to fly far for food.', lay: 'Few raiders climb up here, but the cold slows the eggs.' },
 };
@@ -5731,10 +5741,10 @@ function mateTo(x, z) {
   if (q.mode === 'ground') { q.mode = 'air'; q.up = 4.5; q.vy = 7; q.v = 9; q.anchor = null; }
   if (d > 420 && !(q.pos.distanceTo(P.pos) < 900 && frustum.containsPoint(q.pos))) { const a = camYaw + PI + rand(-.4, .4), X = P.pos.x + sin(a) * 240, Z = P.pos.z + cos(a) * 240; q.pos.set(X, max(heightAt(X, Z), heightAt(x, z), 0) + 45, Z); q.yaw = a + PI; q.up = 0; q.vy = 0; q.v = 17; }
 }
-/* a raider sets out about 58 m away, on ground it can walk or swim from: never from the foot of a cliff */
+/* a raider sets out about 58 m away, or as far as the site says, on ground it can walk or swim from: never from the foot of a cliff, and out of your sight if it can */
 function raidFrom() {
-  const s = NESTS[nest.site], h0 = heightAt(nest.x, nest.z); let best = null, low = 1e9;
-  for (let i = 0; i < 14; i++) { const a = rand(TAU), R = 58 - (i > 6 ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
+  const s = NESTS[nest.site], from = s.from || 58, h0 = heightAt(nest.x, nest.z); let best = null, low = 1e9;
+  for (let i = 0; i < 14; i++) { const a = rand(TAU), R = from - (i > 6 && !s.from ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7 && !(frustum.containsPoint(T0.set(x, .5, z)) && hypot(x - camera.position.x, z - camera.position.z) < 120)) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
 }
 /* compass and map: every place you may choose, until there is a nest */
 const siteMarks = () => P.mate && !nest && P.sex === 'f' && adult() ? Object.values(NESTS) : [];

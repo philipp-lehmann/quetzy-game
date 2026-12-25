@@ -3,7 +3,7 @@
    away: seconds your mate needs to find food. A male still follows his mate to Egg Island. */
 const ceilHalf = i => (i + 1) >> 1;
 const NESTS = {
-  isle: { name: 'Egg Island', x: PLACES.isle.x, z: PLACES.isle.z, R: 48, T: 1, raid: 1, most: [2, 3], away: 26, test: 'Water all around, so raiders have to swim. Food is a flight away.', lay: 'Troodontids swim over to raid the nest.' },
+  isle: { name: 'Egg Island', x: PLACES.isle.x, z: PLACES.isle.z, R: 48, T: 1, raid: 1, most: [2, 3], away: 26, from: 84, test: 'Water all around, so raiders have to swim. Food is a flight away.', lay: 'Troodontids swim over to raid the nest.' },
   shore: { name: 'West Shore', x: SHORE.x, z: SHORE.z, R: 26, T: .8, raid: .72, most: [2, 3], away: 16, test: 'Warm sand and food close by, so the eggs hatch early. Raiders come often, and crocodilians hunt along the shore.', lay: 'Raiders come often here, but the warm sand helps the eggs.' },
   shelf: { name: 'High Shelf', x: PLACES.shelf.x + 11, z: PLACES.shelf.z - 17, R: 24, T: 1.3, raid: 2.5, most: [1, 2], away: 36, test: 'Few raiders climb this high. It is cold, so the eggs take longer, and your mate has to fly far for food.', lay: 'Few raiders climb up here, but the cold slows the eggs.' },
 };
@@ -31,10 +31,10 @@ function mateTo(x, z) {
   if (q.mode === 'ground') { q.mode = 'air'; q.up = 4.5; q.vy = 7; q.v = 9; q.anchor = null; }
   if (d > 420 && !(q.pos.distanceTo(P.pos) < 900 && frustum.containsPoint(q.pos))) { const a = camYaw + PI + rand(-.4, .4), X = P.pos.x + sin(a) * 240, Z = P.pos.z + cos(a) * 240; q.pos.set(X, max(heightAt(X, Z), heightAt(x, z), 0) + 45, Z); q.yaw = a + PI; q.up = 0; q.vy = 0; q.v = 17; }
 }
-/* a raider sets out about 58 m away, on ground it can walk or swim from: never from the foot of a cliff */
+/* a raider sets out about 58 m away, or as far as the site says, on ground it can walk or swim from: never from the foot of a cliff, and out of your sight if it can */
 function raidFrom() {
-  const s = NESTS[nest.site], h0 = heightAt(nest.x, nest.z); let best = null, low = 1e9;
-  for (let i = 0; i < 14; i++) { const a = rand(TAU), R = 58 - (i > 6 ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
+  const s = NESTS[nest.site], from = s.from || 58, h0 = heightAt(nest.x, nest.z); let best = null, low = 1e9;
+  for (let i = 0; i < 14; i++) { const a = rand(TAU), R = from - (i > 6 && !s.from ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7 && !(frustum.containsPoint(T0.set(x, .5, z)) && hypot(x - camera.position.x, z - camera.position.z) < 120)) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
 }
 /* compass and map: every place you may choose, until there is a nest */
 const siteMarks = () => P.mate && !nest && P.sex === 'f' && adult() ? Object.values(NESTS) : [];

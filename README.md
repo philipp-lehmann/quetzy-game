@@ -66,7 +66,6 @@ Each idea has its own page with a science check. The order is the building order
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open
-- [ ] [Dinosaurs that swim](ideas/swimming-dinosaurs.md)
 - [ ] [Turtles worth the risk](ideas/turtles-and-crocodilians.md): first more crocodilians near turtles, then several pecks to open one
 - [ ] [A nicer nesting spot](ideas/nicer-nest.md): first the nest itself, then the surroundings
 - [ ] [Better walking and running for dinosaurs](ideas/dinosaur-movement.md): one group per run
@@ -89,6 +88,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [The evolution tree as a fossil skeleton](ideas/evolution-skeleton.md)
 - [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md): after Rockier landscape
 - [ ] [Evolution by lifestyle](ideas/evolution-by-lifestyle.md): on hold: for later
+- [x] [Dinosaurs that swim](ideas/swimming-dinosaurs.md)
 - [x] [Adult at ten metres](ideas/earlier-adulthood.md)
 - [x] [Large sauropods fight back](ideas/angry-sauropods.md)
 - [x] [Harder early food](ideas/early-food.md)
