@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, a slow thief
+
+- **New animal, the monstersaur:** a venomous lizard walks to your eggs, once per nest, early in the morning or from late afternoon on. It comes in place of a troodontid raid.
+- **It is tough.** It takes three pecks, or one peck and a threat call. A guarding mate can turn it away too.
+- **Stay behind its head.** It opens its mouth for about a second, then bites. The venom drains your stamina for 40 seconds, with a purple bar, and never kills.
+- **In the Mauve Badlands** three of them lie in the sun.
+- **New accomplishments:** Monstersaur, and one for turning it away from your eggs.
+- **Numbers to tune:** `MONSTER` in `src/58-lizard.js`.
+
 ## 2026-12-25, a herd on the move
 
 - **New animal, Kritosaurus:** 56 duckbills of all ages walk up and down the river valley. They come past Heron Bend on the first or second day of a life.

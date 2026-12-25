@@ -13,6 +13,10 @@ A slow, tough relative of the Gila monster that comes for your eggs at dusk. It 
 - **Guess:** eating pterosaur eggs. Living Gila monsters find and eat buried eggs [4].
 - **Avoid:** venomous snakes. The group that holds vipers and cobras spread after the dinosaurs were gone [5]. A large harmless snake that eats eggs is possible: a 3.5 m one lay in a dinosaur nest in India [6]. In Texas it would be invented.
 
+## Built, 2026-12-25
+
+In `src/58-lizard.js`. It comes only between 4:30 and 8:00 or between 15:30 and 22:00. Three lie in the sun in the Mauve Badlands. Left alone at the nest it eats two eggs, then goes. Whoever pecks it from the front still gets bitten, from behind or the side not. The venom never takes stamina below 26, so launching and resting always stay possible. Not built: a hunt for other small animals.
+
 ## In the game
 
 - **When:** at dusk and in the evening, once per nest. It replaces one troodontid raid and is never added on top. There were too many raiders before.

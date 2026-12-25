@@ -30,7 +30,7 @@ function lizardRaid() {
 }
 /* a peck lands, from you or from your mate */
 function peckLizard(r, by) {
-  r.hits++; r.gape = 0; r.warn = 0; snd.thud(.25); snd.rasp(.5); if (r.hits >= MONSTER.hits) turnLizard(r, by); else { r.shy = 1.1; if (by === 'you') popup(r.hits === 1 ? 'Its hide is tough. Keep at it' : 'One more'); }
+  r.hits++; r.gape = 0; if (by === 'mate' || r.hits >= MONSTER.hits || abs(angDiff(r.yaw, atan2(P.pos.x - r.pos.x, P.pos.z - r.pos.z))) > MONSTER.front) r.warn = 0; /* from the front it still bites */ snd.thud(.25); snd.rasp(.5); if (r.hits >= MONSTER.hits) turnLizard(r, by); else { r.shy = 1.1; if (by === 'you') popup(r.hits === 1 ? 'Its hide is tough. Keep at it' : 'One more'); }
 }
 function turnLizard(r, by) { if (r.mode === 'leave') return; r.mode = 'leave'; r.t = 40; r.gape = 0; r.away = 0; if (by === 'you') { popup('It has had enough'); if (r.raid) find('e-lizard'); } }
 function scareLizards(R) { for (const r of lizards) if (r.mode !== 'leave' && hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < R) { if (r.hits > 0) { r.hits += 2; if (r.hits >= MONSTER.hits) turnLizard(r, 'you'); } else { r.shy = 2.5; popup('It only hisses back'); snd.hiss(.5); } } }
@@ -56,7 +56,7 @@ function stepLizard(r, dt) {
   }
   if (r.mode !== 'bask') r.ny = damp(r.ny, sin(r.wph * TAU) * .12, 5, dt);
   const run = hypot(p.x - px, p.z - pz), rise = heightAt(p.x, p.z) - heightAt(px, pz); if (run > .001 && rise / run > 1.4) { p.x = px; p.z = pz; r.yaw += 1.6 * dt; }
-  r.sit = damp(r.sit || 0, r.mode === 'bask' && r.v < .1 ? .7 : 0, 3, dt); r.step(dt); return true;
+  r.sit = damp(r.sit || 0, r.mode === 'bask' && r.v < .1 ? 1 : 0, 3, dt); r.step(dt); return true;
 }
 function stepLizards(dt) {
   for (let i = lizards.length - 1; i >= 0; i--) if (!stepLizard(lizards[i], dt)) dropLizard(lizards.splice(i, 1)[0]);
