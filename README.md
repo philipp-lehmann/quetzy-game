@@ -182,7 +182,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
 | `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
-| `src/58-fish.js` | Bowfins in the mud, the big one and the fight with it |
+| `58-fish.js` | Bowfins in the mud, the big one and the fight with it |
 | `58-mosasaur.js` | The river mosasaur: its deep water, the wake, the bite |
 | `58-nights.js` | Nights of the plant-eaters: beds, the watch, hiding hatchlings |
 | `58-nodosaur.js` | The nodosaur: armour, stamping, shoving, shelter from tyrannosaurs |
