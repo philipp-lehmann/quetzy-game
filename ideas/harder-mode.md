@@ -6,6 +6,8 @@ A level above Normal: food is scarcer, hunters are bolder, and mistakes cost mor
 
 ## How it works today
 
+- **Changed on 25 December 2026:** Normal now has about half the small prey, and a place you hunt in runs low for some minutes (`FORAGE` in `src/54-forage.js`). A player who keeps moving still stays full, so Hard is still worth building. The numbers below are from before that. Hard can use a smaller share and a longer wait in the same table.
+
 - There are three levels: Normal, Easy and Invincible. Normal is the hardest. All factors are in one table in `src/49-difficulty.js`, with Normal as 1. So this is a new level on top, not a change to an existing one.
 - **Why it is easy, measured on Normal in the first valley:** standing still, a hatchling uses 6 food a minute, a grown animal 10. Within 120 m lie 80 to 100 food, enough for 8 to 17 minutes without going anywhere.
 - **Eaten prey is replaced nearby.** New small animals keep appearing around you, up to about 32, so a good spot never runs out.

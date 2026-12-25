@@ -168,6 +168,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-sites.js` | Where a female nests, and what each place is like |
 | `54-birds.js` | The bird colony: finding a sandbar, rising and settling, eggs |
+| `54-forage.js` | How much small prey there is, and places that run low |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
 | `54-shells.js` | Snails, mussels and stones, and cracking shells |
 | `55-gamepad.js` | Controller input, menu navigation, rumble |

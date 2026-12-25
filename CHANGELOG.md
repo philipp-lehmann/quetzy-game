@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, food in balance again
+
+- **About half as much small prey around you** once you have had your first meals. The new animals had pushed it up to 240 to 340 food within 120 m. Now it is roughly 95 to 180, below what it was before them.
+- **A place runs low when you hunt there.** After about 30 food nothing new comes for a while, and half is back after four minutes. Move on and you find enough.
+- **A fresh hatchling finds as much as before,** until it has grown a little.
+- **Geckos, frogs and salamanders** give a little less.
+- **Unchanged:** hunger, herds, eggs and carcasses. Dry and ash valleys lose less than the others.
+- **Numbers to tune:** `FORAGE` in `src/54-forage.js`.
+
 ## 2026-12-25, the river mosasaur
 
 - **Something long lives in the deep water,** well away from where a life begins. Its back rolls at the surface now and then. None live there when the valley is dry.

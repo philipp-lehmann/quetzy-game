@@ -5264,7 +5264,7 @@ function spawnCritter() {
   const h = heightAt(x, z), brook = inShallows(x, z); let kind; if (d < 45 && camera.position.distanceTo(P.pos) < 40 && abs(angDiff(camYaw, a)) < .7 && h > 0) return;
   const u = Math.random(), few = (k, n) => critters.filter(c => c.kind === k).length < n;
   if (h < -.5 && h > -1) kind = 'fish'; else if (h < -.12 && h >= -.5) kind = u < .35 ? 'mussel' : u < .8 || brook ? 'minnow' : 'fish'; else if (h > -.05 && h < .45) kind = u < .3 ? 'snail' : u < .85 ? 'crab' : 'turtle'; else if (h > .45 && h < 300) kind = bioAt(x, z, 1) > .35 ? (u < .5 ? 'multi' : u < .78 ? 'mammal' : 'lizard') : u < .6 ? 'lizard' : u < .9 ? 'multi' : 'mammal'; else return;
-  if (!few(kind, ({ mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4) * preyOf(kind)) || Math.random() > preyOf(kind) / mostPrey()) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
+  if (!few(kind, ({ mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4) * preyOf(kind)) || Math.random() > preyOf(kind) / mostPrey() || Math.random() < emptied(x, z)) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
   const shoal = {}; for (let i = 0, n = 4 + (Math.random() * 4 | 0); i < n; i++) { const X = x + rand(-1.2, 1.2), Z = z + rand(-1.2, 1.2); if (heightAt(X, Z) < -.1) addCritter(kind, X, Z, shoal); }
 }
 /* q: 0 for the smallest of its kind, 1 for the largest. A young hunter meets more small ones */
@@ -5293,7 +5293,7 @@ function stepCritters(dt) {
 }
 function stepCatch(dt) { // prey in the beak, head up, down it goes
   const c = P.catch; c.t += dt; me.tipWorld(T0); const m = c.c.m || c.c.dino.g; m.position.copy(T0).lerp(T1.copy(me.head.position).applyMatrix4(me.g.matrixWorld), clamp((c.t - .75) * 2.6)); m.rotation.set(1.2, P.yaw + 1.4, sin(c.t * 24) * .25 * (1 - smooth(.5, .9, c.t))); if (c.c.dino) c.c.dino.pos.copy(m.position);
-  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; eat(f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
+  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; foraged(c.c, f); eat(f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
 }
 
 /* ───────── 13. The big animals ───────── */
@@ -6127,6 +6127,21 @@ const eggsOut = () => critters.reduce((n, c) => n + (c.kind === 'egg'), 0);
 /* a bird as a picture for the accomplishments */
 const birdArt = (fold, beat = 0) => () => { const g = birdGeo(1); g.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array([fold, beat, beat ? 1 : 0]), 3)); const m = new THREE.InstancedMesh(g, birdMat, 1); m.setMatrixAt(0, new THREE.Matrix4()); return [m, () => { g.dispose(); m.dispose(); }]; };
 
+/* ───────── How much there is to eat ─────────
+   A place feeds you once, then it needs time. So you move on instead of standing in one good spot.
+   prey: share of small animals once you have grown a little. floor: the least of it in a hard climate, so that dry and ash valleys stay possible. young: size (0 to 1) up to which the valley is as full as it can be, for the first meals of a hatchling.
+   spot: metres around a catch where fewer new ones come. empty: food taken there until none come. back: seconds until half of it is there again. Herds, eggs, pachycephalosaurs and carcasses have their own rules. */
+const FORAGE = { prey: .38, floor: .3, young: [.02, .12], spot: 75, empty: 30, back: 240, own: ['hatchling', 'pachy'] };
+const taken = [];
+const leanOf = (k, c) => FORAGE.own.includes(k) ? c : lerp(c, max(min(c, FORAGE.floor), c * FORAGE.prey), smooth(...FORAGE.young, P.grow));
+function foraged(c, f) { if (KIND[c.kind].f && c.kind !== 'egg' && !c.dino) taken.push({ x: c.pos.x, z: c.pos.z, f }); if (taken.length > 40) taken.shift(); }
+/* 0: untouched, 1: nothing new comes here for now */
+function emptied(x, z) { let s = 0; for (const t of taken) s += t.f * (1 - smooth(FORAGE.spot * .6, FORAGE.spot, hypot(t.x - x, t.z - z))); return clamp(s / FORAGE.empty) * smooth(...FORAGE.young, P.grow); }
+function stepForage(dt) {
+  const k = .5 ** (dt / FORAGE.back); for (let i = taken.length - 1; i >= 0; i--) if ((taken[i].f *= k) < .4) taken.splice(i, 1);
+  if (P.mode === 'ground' && mode === 'play' && P.food < 55 && emptied(P.pos.x, P.pos.z) > .75) hint('empty', 'Little is left here. Try another place, it fills up again.', 240);
+}
+
 /* ───────── Rest and warmth ─────────
    Two slow needs next to stamina. Rest lasts two whole days before you feel it. Warmth drifts towards what the
    weather, the sun and your own movement allow: 50 is comfortable. Neither can kill you. */
@@ -6730,7 +6745,7 @@ function stepSolid(dt) {
 const test = { prey: {}, hunt: { sauro: 1, troo: 1, mosa: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1 };
 const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Sauropod hatchlings', gecko: 'Geckos', frog: 'Frogs', newt: 'Salamanders' };
 for (const k in SMALL) test.prey[k] = 1;
-const preyOf = k => test.prey[k] * (CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
+const preyOf = k => test.prey[k] * leanOf(k, CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
 
 /* large animals: how many there are. New ones get the home of one that was there from the start */
 const drop = r => { r.gone = 1; scene.remove(r.g); r.f.geo.dispose(); };
@@ -7333,9 +7348,9 @@ const TINY = { gecko: { n: 5, night: 9, high: 6, reach: [1.35, 4.9], dash: 1.5, 
     newt: bake([{ pts: [[0, .03, -.36, .003, .012], [0, .035, -.24, .012, .034], [0, .035, -.1, .03, .03], [0, .036, .04, .042, .03], [0, .036, .12, .034, .024], [0, .036, .18, .046, .024], [0, .034, .245, .012, .01]], n: 20, m: 9, col: (u, a, s, k) => k.copy(orange).lerp(black, smooth(-.45, -.05, a)).lerp(orange, smooth(.6, .9, sin(u * 40 + s * 9)) * smooth(-.1, .3, a) * .6) }, ...eye(.034, .05, .195, .008, '#d9c98a'), ...spikes([[[.035, .03, .09, .012], [.09, .02, .1, .009], [.11, 0, .12, .006]], [[-.035, .03, .09, .012], [-.09, .02, .1, .009], [-.11, 0, .12, .006]], [[.03, .03, -.07, .013], [.09, .02, -.08, .009], [.11, 0, -.06, .006]], [[-.03, .03, -.07, .013], [-.09, .02, -.08, .009], [-.11, 0, -.06, .006]]], black, 5)]),
   });
 }
-KIND.gecko = { n: 'Gecko', f: [5, 9], v: 1.5, w: 5, hide: 0, s: [1.25, 1.8], own: stepGecko };
-KIND.frog = { n: 'Frog', f: [2, 5], v: 0, w: 5.5, hide: 0, s: [1, 1.7], own: stepFrog };
-KIND.newt = { n: 'Salamander', f: [3, 6], v: 1.1, w: 3.5, hide: 0, s: [1.1, 1.7], own: stepNewt };
+KIND.gecko = { n: 'Gecko', f: [3, 7], v: 1.5, w: 5, hide: 0, s: [1.25, 1.8], own: stepGecko };
+KIND.frog = { n: 'Frog', f: [2, 4], v: 0, w: 5.5, hide: 0, s: [1, 1.7], own: stepFrog };
+KIND.newt = { n: 'Salamander', f: [2, 5], v: 1.1, w: 3.5, hide: 0, s: [1.1, 1.7], own: stepNewt };
 /* trunks as they are drawn in 30-life.js: height, middle, radius. One list for each kind of tree that has a trunk to climb */
 const TRUNKS = [[[0, 0, 0, .6], [3, 0, 0, .46], [12, .1, 0, .36]], [[0, 0, 0, .72], [1.5, 0, 0, .55], [6.5, .1, 0, .45]], [[0, 0, 0, .31], [3, .15, 0, .22], [7, .5, .1, .19]], [[0, 0, 0, .28], [2.3, 0, 0, .2]]];
 const geckoX = V3(), geckoY = V3(), geckoZ = V3(), geckoQ = new THREE.Matrix4();
@@ -7360,7 +7375,7 @@ function stepGecko(c, d, dt) {
 const geckoOut = (c, i) => c.tree.m[i] * cos(c.a) + c.tree.m[i + 8] * sin(c.a); // which way it faces, seen from above
 function addGecko() {
   const found = []; trunksNear(P.pos.x, P.pos.z, 48, (x, y, z, s, R, k, a, q) => { const d = hypot(x - P.pos.x, z - P.pos.z); if (k > 3 || d < 9 || critters.some(c => c.tree && hypot(c.tree.m[12] - x, c.tree.m[14] - z) < 1)) return; found.push([a, q, s, k]); });
-  if (!found.length) return null; const [a, q, s, k] = pick(found), m = Array.from(a.slice(q, q + 16)), sideways = (m[0] * m[10] - m[2] * m[8]) > 0 ? 1 : -1, top = min(TINY.gecko.high, TRUNKS[k].at(-1)[0] * s), c = addCritter('gecko', m[12], m[14]);
+  if (!found.length) return null; const [a, q, s, k] = pick(found); if (Math.random() < emptied(a[q + 12], a[q + 14])) return null; const m = Array.from(a.slice(q, q + 16)), sideways = (m[0] * m[10] - m[2] * m[8]) > 0 ? 1 : -1, top = min(TINY.gecko.high, TRUNKS[k].at(-1)[0] * s), c = addCritter('gecko', m[12], m[14]);
   Object.assign(c, { tree: { m, s, k, r: TRUNKS[k][1][3] * s, top, turn: sideways }, a: rand(TAU), h: rand(.25, min(top, 3.5)), up: pick([1, -1]) }); seatGecko(c); return c;
 }
 
@@ -7372,7 +7387,7 @@ function brookEdge(R0, R1) {
   }
   return null;
 }
-function addFrog() { const q = brookEdge(12, 58); if (!q) return; const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n && ofKind('frog').length < TINY.frog.n * preyOf('frog'); i++) { const x = q[0] + (i ? rand(-1.6, 1.6) : 0), z = q[1] + (i ? rand(-1.6, 1.6) : 0), h = heightAt(x, z); if (h < -.03 || h > .4) continue; const c = addCritter('frog', x, z); c.yaw = q[2] + rand(-.6, .6); c.home = q[2]; } }
+function addFrog() { const q = brookEdge(12, 58); if (!q || Math.random() < emptied(q[0], q[1])) return; const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n && ofKind('frog').length < TINY.frog.n * preyOf('frog'); i++) { const x = q[0] + (i ? rand(-1.6, 1.6) : 0), z = q[1] + (i ? rand(-1.6, 1.6) : 0), h = heightAt(x, z); if (h < -.03 || h > .4) continue; const c = addCritter('frog', x, z); c.yaw = q[2] + rand(-.6, .6); c.home = q[2]; } }
 function stepFrog(c, d, dt) {
   const p = c.pos, m = c.m; c.t -= dt; if (c.jump) {
     const J = c.jump; J.t += dt; const u = min(1, J.t / TINY.frog.jump); p.set(lerp(J.x, J.X, u), lerp(J.y, J.Y, u) + sin(u * PI) * J.h, lerp(J.z, J.Z, u)); m.position.copy(p); m.rotation.set(-.7 * cos(u * PI), c.yaw, 0); m.scale.set(c.s, c.s, c.s * (1 + .35 * sin(u * PI)));
@@ -7388,7 +7403,7 @@ function hop(c, yaw, away) {
   const Y = heightAt(X, Z); if (!away && (Y < .02 || Y > .4)) return; c.yaw = yaw; c.jump = { t: 0, x: p.x, y: p.y, z: p.z, X, Y: max(Y, -.1), Z, h: .2 + L * .28 }; if (c.pos.distanceTo(P.pos) < 14) snd.rustle(.08);
 }
 /* in the last few centimetres of water, where you can see it: a few slow steps, then still */
-function addNewt() { const q = brookEdge(10, 40); if (!q) return; for (let l = 0; l < 3; l += .1) { const x = q[0] + sin(q[2]) * l, z = q[1] + cos(q[2]) * l; if (heightAt(x, z) < -.03) return addCritter('newt', x, z); } }
+function addNewt() { const q = brookEdge(10, 40); if (!q || Math.random() < emptied(q[0], q[1])) return; for (let l = 0; l < 3; l += .1) { const x = q[0] + sin(q[2]) * l, z = q[1] + cos(q[2]) * l; if (heightAt(x, z) < -.03) return addCritter('newt', x, z); } }
 function stepNewt(c, d, dt) {
   const p = c.pos, m = c.m; c.t -= dt; c.ph += dt * (c.fleeing > 0 ? 15 : 5); if (jumpy(c, d, dt) && !(c.fleeing > 0)) { c.fleeing = rand(1, 1.8); c.aware = .3; c.yaw = atan2(p.x - P.pos.x, p.z - P.pos.z) + rand(-.7, .7); }
   let v = 0; if (c.fleeing > 0) { c.fleeing -= dt; v = KIND.newt.v; } else { c.fleeing = 0; if (c.t < 0) { c.t = rand(2, 7); c.go = Math.random() < .5; c.yaw += rand(-1.2, 1.2); } v = c.go && c.t > 1 ? .16 : 0; }
@@ -7660,7 +7675,7 @@ function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) kee
 
 function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 3, seed: VALLEY, climate: CLIMATE_ID, home: bornAt, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow: min(1, grow + P.due), max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { partLives(); freshLife(s.p); bornAt = [s.born, s.home].find(k => NESTS[k]) || 'isle'; const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
-function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); calmMosas(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
+function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); calmMosas(); taken.length = 0; if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
 function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }
@@ -7680,6 +7695,7 @@ function world1(dt) { // everything that lives without you
   stepTitans(dt);
   stepTiny(dt);
   stepMosas(dt);
+  stepForage(dt);
   stepDucks(dt);
   stepLizards(dt);
   stepSolid(dt);

@@ -17,9 +17,9 @@ const TINY = { gecko: { n: 5, night: 9, high: 6, reach: [1.35, 4.9], dash: 1.5, 
     newt: bake([{ pts: [[0, .03, -.36, .003, .012], [0, .035, -.24, .012, .034], [0, .035, -.1, .03, .03], [0, .036, .04, .042, .03], [0, .036, .12, .034, .024], [0, .036, .18, .046, .024], [0, .034, .245, .012, .01]], n: 20, m: 9, col: (u, a, s, k) => k.copy(orange).lerp(black, smooth(-.45, -.05, a)).lerp(orange, smooth(.6, .9, sin(u * 40 + s * 9)) * smooth(-.1, .3, a) * .6) }, ...eye(.034, .05, .195, .008, '#d9c98a'), ...spikes([[[.035, .03, .09, .012], [.09, .02, .1, .009], [.11, 0, .12, .006]], [[-.035, .03, .09, .012], [-.09, .02, .1, .009], [-.11, 0, .12, .006]], [[.03, .03, -.07, .013], [.09, .02, -.08, .009], [.11, 0, -.06, .006]], [[-.03, .03, -.07, .013], [-.09, .02, -.08, .009], [-.11, 0, -.06, .006]]], black, 5)]),
   });
 }
-KIND.gecko = { n: 'Gecko', f: [5, 9], v: 1.5, w: 5, hide: 0, s: [1.25, 1.8], own: stepGecko };
-KIND.frog = { n: 'Frog', f: [2, 5], v: 0, w: 5.5, hide: 0, s: [1, 1.7], own: stepFrog };
-KIND.newt = { n: 'Salamander', f: [3, 6], v: 1.1, w: 3.5, hide: 0, s: [1.1, 1.7], own: stepNewt };
+KIND.gecko = { n: 'Gecko', f: [3, 7], v: 1.5, w: 5, hide: 0, s: [1.25, 1.8], own: stepGecko };
+KIND.frog = { n: 'Frog', f: [2, 4], v: 0, w: 5.5, hide: 0, s: [1, 1.7], own: stepFrog };
+KIND.newt = { n: 'Salamander', f: [2, 5], v: 1.1, w: 3.5, hide: 0, s: [1.1, 1.7], own: stepNewt };
 /* trunks as they are drawn in 30-life.js: height, middle, radius. One list for each kind of tree that has a trunk to climb */
 const TRUNKS = [[[0, 0, 0, .6], [3, 0, 0, .46], [12, .1, 0, .36]], [[0, 0, 0, .72], [1.5, 0, 0, .55], [6.5, .1, 0, .45]], [[0, 0, 0, .31], [3, .15, 0, .22], [7, .5, .1, .19]], [[0, 0, 0, .28], [2.3, 0, 0, .2]]];
 const geckoX = V3(), geckoY = V3(), geckoZ = V3(), geckoQ = new THREE.Matrix4();
@@ -44,7 +44,7 @@ function stepGecko(c, d, dt) {
 const geckoOut = (c, i) => c.tree.m[i] * cos(c.a) + c.tree.m[i + 8] * sin(c.a); // which way it faces, seen from above
 function addGecko() {
   const found = []; trunksNear(P.pos.x, P.pos.z, 48, (x, y, z, s, R, k, a, q) => { const d = hypot(x - P.pos.x, z - P.pos.z); if (k > 3 || d < 9 || critters.some(c => c.tree && hypot(c.tree.m[12] - x, c.tree.m[14] - z) < 1)) return; found.push([a, q, s, k]); });
-  if (!found.length) return null; const [a, q, s, k] = pick(found), m = Array.from(a.slice(q, q + 16)), sideways = (m[0] * m[10] - m[2] * m[8]) > 0 ? 1 : -1, top = min(TINY.gecko.high, TRUNKS[k].at(-1)[0] * s), c = addCritter('gecko', m[12], m[14]);
+  if (!found.length) return null; const [a, q, s, k] = pick(found); if (Math.random() < emptied(a[q + 12], a[q + 14])) return null; const m = Array.from(a.slice(q, q + 16)), sideways = (m[0] * m[10] - m[2] * m[8]) > 0 ? 1 : -1, top = min(TINY.gecko.high, TRUNKS[k].at(-1)[0] * s), c = addCritter('gecko', m[12], m[14]);
   Object.assign(c, { tree: { m, s, k, r: TRUNKS[k][1][3] * s, top, turn: sideways }, a: rand(TAU), h: rand(.25, min(top, 3.5)), up: pick([1, -1]) }); seatGecko(c); return c;
 }
 
@@ -56,7 +56,7 @@ function brookEdge(R0, R1) {
   }
   return null;
 }
-function addFrog() { const q = brookEdge(12, 58); if (!q) return; const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n && ofKind('frog').length < TINY.frog.n * preyOf('frog'); i++) { const x = q[0] + (i ? rand(-1.6, 1.6) : 0), z = q[1] + (i ? rand(-1.6, 1.6) : 0), h = heightAt(x, z); if (h < -.03 || h > .4) continue; const c = addCritter('frog', x, z); c.yaw = q[2] + rand(-.6, .6); c.home = q[2]; } }
+function addFrog() { const q = brookEdge(12, 58); if (!q || Math.random() < emptied(q[0], q[1])) return; const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n && ofKind('frog').length < TINY.frog.n * preyOf('frog'); i++) { const x = q[0] + (i ? rand(-1.6, 1.6) : 0), z = q[1] + (i ? rand(-1.6, 1.6) : 0), h = heightAt(x, z); if (h < -.03 || h > .4) continue; const c = addCritter('frog', x, z); c.yaw = q[2] + rand(-.6, .6); c.home = q[2]; } }
 function stepFrog(c, d, dt) {
   const p = c.pos, m = c.m; c.t -= dt; if (c.jump) {
     const J = c.jump; J.t += dt; const u = min(1, J.t / TINY.frog.jump); p.set(lerp(J.x, J.X, u), lerp(J.y, J.Y, u) + sin(u * PI) * J.h, lerp(J.z, J.Z, u)); m.position.copy(p); m.rotation.set(-.7 * cos(u * PI), c.yaw, 0); m.scale.set(c.s, c.s, c.s * (1 + .35 * sin(u * PI)));
@@ -72,7 +72,7 @@ function hop(c, yaw, away) {
   const Y = heightAt(X, Z); if (!away && (Y < .02 || Y > .4)) return; c.yaw = yaw; c.jump = { t: 0, x: p.x, y: p.y, z: p.z, X, Y: max(Y, -.1), Z, h: .2 + L * .28 }; if (c.pos.distanceTo(P.pos) < 14) snd.rustle(.08);
 }
 /* in the last few centimetres of water, where you can see it: a few slow steps, then still */
-function addNewt() { const q = brookEdge(10, 40); if (!q) return; for (let l = 0; l < 3; l += .1) { const x = q[0] + sin(q[2]) * l, z = q[1] + cos(q[2]) * l; if (heightAt(x, z) < -.03) return addCritter('newt', x, z); } }
+function addNewt() { const q = brookEdge(10, 40); if (!q || Math.random() < emptied(q[0], q[1])) return; for (let l = 0; l < 3; l += .1) { const x = q[0] + sin(q[2]) * l, z = q[1] + cos(q[2]) * l; if (heightAt(x, z) < -.03) return addCritter('newt', x, z); } }
 function stepNewt(c, d, dt) {
   const p = c.pos, m = c.m; c.t -= dt; c.ph += dt * (c.fleeing > 0 ? 15 : 5); if (jumpy(c, d, dt) && !(c.fleeing > 0)) { c.fleeing = rand(1, 1.8); c.aware = .3; c.yaw = atan2(p.x - P.pos.x, p.z - P.pos.z) + rand(-.7, .7); }
   let v = 0; if (c.fleeing > 0) { c.fleeing -= dt; v = KIND.newt.v; } else { c.fleeing = 0; if (c.t < 0) { c.t = rand(2, 7); c.go = Math.random() < .5; c.yaw += rand(-1.2, 1.2); } v = c.go && c.t > 1 ? .16 : 0; }
