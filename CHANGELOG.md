@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-25, the river mosasaur
+
+- **Something long lives in the deep water,** well away from where a life begins. Its back rolls at the surface now and then. None live there when the valley is dry.
+- **Swim there and a wake comes towards you.** Reach water you can stand in or launch, and it turns away. If it catches you, it pulls you under and strains your wing, but one bite does not kill a healthy animal.
+- **New accomplishments:** River mosasaur, and Out of its reach. A field note says where mosasaurs in rivers are known from. A row in the test menu sets how often it hunts.
+- **Numbers to tune:** `MOSA` in `src/58-mosasaur.js`.
+
 ## 2026-12-25, geckos, frogs and salamanders
 
 - **Geckos** climb up and down the trunks. Come close too fast and they slip round to the far side, then look round it again. You can only pick those your neck reaches. More of them after dark.

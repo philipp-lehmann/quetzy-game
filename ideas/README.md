@@ -19,7 +19,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Geckos on the trees](tree-geckos.md) | Done 2026-12-25 | Climbing geckos supported elsewhere, not here | You must be able to see them on the bark |
 | [Frogs and newts in the small streams](stream-amphibians.md) | Part done: frogs, their calls and salamanders in, turning stones and drying pools open | Frogs and salamanders supported close by, a little earlier | Early food must not become too easy again |
 | [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
-| [A river mosasaur in the deep pools](river-reptile.md) | Open: on a branch, after the deep pools | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
+| [A river mosasaur in the deep pools](river-reptile.md) | First part done on `idea/new-animals`: wake, bite and escape in, hunting other animals open | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |
 | [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |

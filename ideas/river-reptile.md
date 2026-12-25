@@ -2,9 +2,20 @@
 
 Something long and dark lives in the deepest water. Wading is safe, swimming across is not.
 
-**Status:** open. Asked for by Philipp on 25 December 2026 as "mosasaur or elasmosaur as a threat in bigger streams". New animal and new mechanic: build it on the branch `idea/river-mosasaur`.
+**Status:** first part done on 25 December 2026, on the branch `idea/new-animals`. Asked for by Philipp on the same day as "mosasaur or elasmosaur as a threat in bigger streams".
 
-## How it works today
+## What is built
+
+- One mosasaur, about 5 m long, in the nearest large stretch of deep water, a second in the wetlands, none in the drylands. At least 600 m from where a life begins and 160 m from every nest place.
+- Its back rolls at the surface now and then. Swim there and a wake comes towards you, about 7 to 10 seconds ahead of the bite.
+- The bite costs a full-grown animal about 40 of 100 health and a flapling about 64, strains the wing for a while, and never kills one that came in healthy. Then it leaves you alone for over a minute.
+- Launch or reach water you can stand in and it turns away. It never comes there, and crocodilians hold back while it hunts.
+- Field note with the source, two accomplishments, a row in the test menu. Numbers: `MOSA` in `src/58-mosasaur.js`.
+- The ground was not deepened: the valleys already have stretches deeper than 1.9 m that are large enough, so saved positions stay where they are.
+
+**Still open:** hunting gar, turtles and drinking animals, leftovers on the bank, visibly darker water, the largest fish in the same pool.
+
+## How it worked before
 
 - Crocodilians lie in shallow water near the bank and lunge at you there. Nothing hunts in open water.
 - The deepest spot is about 3.4 m, and only 8% of the water is deeper than 2.2 m. That is too shallow to hide a large animal, so the deep pools of [Swimming in deeper water](deep-water-swimming.md) have to come first.
