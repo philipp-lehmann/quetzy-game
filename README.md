@@ -66,7 +66,7 @@ Each idea has its own page with a science check. The order is the building order
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open
-- [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
+- [ ] [A better T. rex](ideas/better-t-rex.md): waits on branch `idea/better-t-rex` to be tried
 - [ ] [Carry food](ideas/carry-food.md)
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
