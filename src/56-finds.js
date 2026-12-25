@@ -70,6 +70,7 @@ const FINDS = {
     ['e-drop', 'From up high', 'Drop a mussel from the air onto rock or a flat stone.', () => [Object.assign(new THREE.Mesh(small.mussel, skinMat), {})]],
     ['e-crack', 'Cracked it', 'Get a mussel open.', () => [Object.assign(new THREE.Mesh(small.open, skinMat), {})]],
     ['e-flight', 'First flight', 'Launch and climb above the trees.', flier({ air: 1, fph: .4, famp: .3 }, { tilt: [-.25, -.35, -.62] })],
+    ['e-roll', 'Barrel roll', 'Tumble all the way round and fly on.', flier({ air: 1, fph: .4, famp: .3 }, { tilt: [-.2, -.5, 2.35] })],
     ['e-warm', 'Warm air', 'Climb to 250 m.', sketch(g => { g.fillStyle = '#f8f1e3'; cloudPath(g); g.strokeStyle = '#f0b03f'; g.lineWidth = 13; g.lineCap = g.lineJoin = 'round'; for (const [x, y] of [[176, 262], [232, 292], [288, 262]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, 204); g.moveTo(x - 17, 222); g.lineTo(x, 203); g.lineTo(x + 17, 222); g.stroke(); } })],
     ['e-bask', 'Basking', 'Stand still in the sun on a cool morning.', flier({ spread: 1 })],
     ['e-roost', 'Safe night', 'Sleep at a roost.', flier({ sleep: 1 })],

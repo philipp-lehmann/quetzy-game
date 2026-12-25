@@ -6,6 +6,7 @@ Newest first.
 
 - **You grow smoothly after a meal** instead of in one jump: a few seconds after a snail, up to 30 after a feast. The total stays the same.
 - Saving in between keeps the growth still to come.
+- **New accomplishment, Barrel roll:** tumble all the way round and fly on without crashing.
 
 ## 2026-12-25, rest anywhere, step back, quieter wind
 

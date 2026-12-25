@@ -15,7 +15,7 @@ const NAME = [['M', 'P', 'Y', 'L', 'T', 'Tw', 'Ch', 'Fl', 'W', 'Pl', 'Kr', 'Skr'
 const WORDS = 'Lips Tips Chips Flips Trips Yips Likes Mikes Tikes Trikes Meek Leek Week Cheek Chirp'.split(' '); // already mean something
 function newName(r = Math.random, used = []) { let n; do n = NAME.map(l => l[floor(r() * l.length)]).join(''); while (used.includes(n) || WORDS.includes(n)); return n; }
 const P = {}; let me = null; // P is the saved life, me is its body
-const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, due: 0, dueT: 0, dueV: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, shell: null, din: 0, sleepT: 0, tired: 0, brake: 0, tumble: null, rollV: 0, deep: 0, steep: 0, over: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, name: newName(), crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
+const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, due: 0, dueT: 0, dueV: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, shell: null, din: 0, sleepT: 0, tired: 0, brake: 0, tumble: null, rollV: 0, deep: 0, steep: 0, over: 0, rolled: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, name: newName(), crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
 const trait = k => P.traits[k] || 0, span = () => spanOf(P), kOf = () => span() / SPAN, GROWN = 9.95, adult = () => P.grow >= 1 || span() >= GROWN; // GROWN: wingspan in metres from which others take you seriously, shown as 10.0. You go on growing after that
 const settings = { q: 'auto', vol: .7, mouse: 1, inv: false, rumble: true, pad: null };
 let mode = 'title', camYaw = 0, camPitch = -.12, mouseFly = false, shake = 0, noLock = false;
@@ -35,10 +35,10 @@ const BRAKE = { high: 3, least: 20, drag: 7, hold: .8, cost: 2, after: 4, push: 
    second, and on for as long as you keep leaning in. roll, level: how fast you lean and how fast you come back by yourself. */
 const LEAN = { easy: .85, creep: .22, least: .98, most: 1.4, warn: .16, grace: .35, spin: 4.4, roll: 1.35, level: .75 };
 const leanLimit = (V, m, S) => clamp(Math.acos(clamp(.63 * m * 9.81 / (1.01 * S * V * V))), LEAN.least, LEAN.most); // lift needed in a turn grows with 1 / cos
-function startTumble() { P.tumble = { side: Math.sign(P.bank) || 1, t: 0 }; P.deep = P.steep = 0; P.brake = P.boost = 0; snd.whoosh(1); snd.cry(.5); rumble(.6, .5, 350); shake = max(shake, .35); }
+function startTumble() { P.rolled = 0; P.tumble = { side: Math.sign(P.bank) || 1, t: 0 }; P.deep = P.steep = 0; P.brake = P.boost = 0; snd.whoosh(1); snd.cry(.5); rumble(.6, .5, 350); shake = max(shake, .35); }
 function stepTumble(dt, kx, gam) { // slack wings, nose into the fall, until the roll is done or you steer against it
   const u = P.tumble, into = -kx * u.side; u.t += dt; P.rollV = u.side * LEAN.spin; P.bank += P.rollV * dt; P.pitch = damp(P.pitch, clamp(gam, -1.2, .1), 3, dt);
-  const turn = abs(P.bank) % TAU, up = cos(P.bank) > .5; if (u.t > .5 && up && (into < -.3 || (turn > 5.6 || turn < .3) && into < .3)) { P.bank = angDiff(0, P.bank); P.rollV *= .25; P.tumble = null; }
+  const turn = abs(P.bank) % TAU, up = cos(P.bank) > .5; if (u.t > .5 && up && (into < -.3 || (turn > 5.6 || turn < .3) && into < .3)) { if (abs(P.bank) > 5.6) P.rolled = 2; P.bank = angDiff(0, P.bank); P.rollV *= .25; P.tumble = null; } // rolled: all the way round. Two more seconds in the air make it a barrel roll
 }
 const vA = V3(), dA = V3(), Lu = V3(), Lr = V3(), acc = V3();
 function fly(dt) {
@@ -56,7 +56,7 @@ function fly(dt) {
   const clear = 1.18 * sqrt(m * 9.81 / (.735 * S)); P.regain = P.braked > 0 && P.flap > .1 && !P.tired ? P.flap * clamp((1 - V / clear) * 4) : 0; // clear: airspeed that carries you
   if (P.brake > .6) { P.flags.flared = 1; if (!P.flags.broke) { P.flags.broke = 1; hint('broke', 'Hold Space to fly on', 25); } } else if (!P.flags.flared && agl < top && P.vel.y < -1 && P.flap < .1 && P.stats.far > 60) hint('flare', 'Hold S to brake', 25);
   const stall = .3 + .12 * P.brake + .1 * P.flap; let al = P.pitch - gam; if (al > stall) pitC = min(pitC, gam + stall * .8); if (P.brake) pitC = lerp(pitC, .5, P.brake); if (P.regain) pitC = min(pitC, .25);
-  const q = 1.55 - .45 * k; if (P.tumble) stepTumble(dt, kx, gam); else {
+  const q = 1.55 - .45 * k; if (P.tumble) stepTumble(dt, kx, gam); else { if (P.rolled > 0) { P.rolled -= dt; if (P.rolled <= 0) find('e-roll'); }
     P.pitch += clamp((pitC - P.pitch) * 3.2, -1.5 * q, 1.5 * q) * dt;
     const free = !mouseFly && P.boost <= 0 && P.brake < .1 && !P.regain, lim = leanLimit(V, m, S), hard = free && abs(kx) > .93 && P.bank * -kx > LEAN.easy * .9; P.deep = hard ? P.deep + LEAN.creep * dt : max(0, P.deep - dt); bankC -= Math.sign(kx) * P.deep;
     const r = (abs(kx) > .1 || mouseFly ? LEAN.roll : LEAN.level) * q; P.rollV = damp(P.rollV, clamp((bankC - P.bank) * 2.6, -r, r), 7, dt); P.bank += P.rollV * dt;
@@ -80,7 +80,7 @@ function touchDown(k) {
   if (P.launchT > 0) { const g = P.swim ? SWIM.ride * k : max(heightAt(P.pos.x, P.pos.z), 0) + me.hs * k * .8; P.pos.y = max(P.pos.y, g); P.vel.y = max(P.vel.y, 1.5); return; }
   const h = heightAt(P.pos.x, P.pos.z), wet = h < -1.35 * k, [gx, gz] = wet ? [0, 0] : gradAt(P.pos.x, P.pos.z, 3), l = 1 / hypot(gx, 1, gz), vn = -(P.vel.x * -gx + P.vel.y - P.vel.z * gz) * l, hv = hypot(P.vel.x, P.vel.z), slope = hypot(gx, gz);
   if (slope > 1.1 && !wet) { P.vel.x += -gx * l * (vn + 4) * 1.2; P.vel.z += -gz * l * (vn + 4) * 1.2; P.vel.y = max(P.vel.y, 1) + (vn + 1) * l; P.pos.y = h + me.hs * k * .85; if (vn > 5) hurt((vn - 5) * 5, 'You flew into a cliff', 'crash'); return; }
-  P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.braked = P.regain = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const lim = wet ? 7 : 4.4, hl = 15.5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
+  P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.braked = P.regain = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.rolled = 0; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const lim = wet ? 7 : 4.4, hl = 15.5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
   const dmg = max(0, vn - lim) * 9 + max(0, hv - hl) * (wet ? 1 : 3); if (dmg > 3) { hurt(dmg, 'You hit the ground too hard', 'crash'); say(hv > hl ? 'Too fast' : 'Too hard', hv > hl ? 'Hold S near the ground to flare and lose speed.' : 'Pull up before you touch.', 3); P.busy = .8; } else if (!P.flags.landed) { P.flags.landed = 1; note('walk'); }
 }
 /* ── on foot ── */
