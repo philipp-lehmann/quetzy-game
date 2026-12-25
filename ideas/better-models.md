@@ -4,6 +4,8 @@ Make the animals look closer to real ones, at close range and in photo mode.
 
 **Status:** open. One animal per night, in this order: Quetzalcoatlus, T. rex, troodontid, Torosaurus, Alamosaurus, crocodilian, small prey, trees seen from afar.
 
+First see how the trial of [a picture-book look](picture-book-look.md) turns out: if Philipp chooses it, fine skin and scales are not needed.
+
 ## What looks weak now
 
 - **All:** bodies are smooth tubes. Joints, muscles, toes and skin folds are missing, and skin is blurry colour without scales or fuzz.

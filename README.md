@@ -80,15 +80,23 @@ Each idea has its own page with a science check. The order is the building order
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open
 - [ ] [A better T. rex](ideas/better-t-rex.md): waits on branch `idea/better-t-rex` to be tried
+- [ ] [Animals that don't cut through each other](ideas/solid-animals.md)
+- [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
+- [ ] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)
+- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): on a branch, small hunters first, T. rex last
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
+- [ ] [A picture-book look](ideas/picture-book-look.md): trial on a branch, pictures first
 - [ ] [Better animal models](ideas/better-models.md): Quetzalcoatlus now, the other animals later, between larger builds
 - [ ] [Individuals](ideas/individuals.md)
+- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): on a branch, after solid animals
 - [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females in, the mate's choice open
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
+- [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): on a branch, after the deep pools
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
 - [ ] [Small streams](ideas/small-streams.md): part done: three side streams in, swelling and drying out open
+- [ ] [A colony on the river bank](ideas/bird-colony.md)
 - [ ] [Rockier landscape](ideas/rockier-landscape.md): first bare rock on steep slopes, then ledges and gullies
 - [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
 - [ ] [Venomous lizard](ideas/venomous-lizard.md)

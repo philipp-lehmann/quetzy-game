@@ -2,7 +2,7 @@
 
 A small relative nests on the high ledges. Its eggs are food, but it defends them in the air and goes for your wings.
 
-**Status:** open. Asked for by Philipp on 24 December 2026.
+**Status:** open. Asked for by Philipp on 24 December 2026. A peaceful colony on the river bank has [a page of its own](bird-colony.md) and comes first.
 
 ## Science check
 
