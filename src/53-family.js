@@ -19,9 +19,12 @@ const NEST_T = 150, GUARD_T = 80;
 function mateToNest() { mateTo(nest.x + 3.2, nest.z + 2.2); }
 function matesNear() { const q = P.mateQ; return q && q.mode === 'ground' && hypot(q.pos.x - nest.x, q.pos.z - nest.z) < 34; }
 function sendMate() { const q = P.mateQ; nest.role = 'hunt'; nest.away = NESTS[nest.site].away; nest.back = 0; nest.called = 0; nest.swaps = (nest.swaps || 0) + 1; q.mode = 'air'; q.up = 4.5; q.vy = 7; q.v = 9; q.t = 999; q.dest = q.anchor = null; q.th = [...thermals].sort((a, b) => hypot(a.x - nest.x, a.z - nest.z) - hypot(b.x - nest.x, b.z - nest.z))[0]; snd.boom(.6, 1.15); say('Your mate goes hunting', 'You guard now. It comes back with food.', 4); find('e-swap'); }
-function driveOff(r) { r.hp = 0; r.flee = 30; if (r.egg) { r.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } snd.squeal(); }
+function driveOff(r) {
+  if (r.kind === 'mon') { peckLizard(r, 'mate'); return; }
+  r.hp = 0; r.flee = 30; if (r.egg) { r.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } snd.squeal(); }
 function stepNest(dt) {
   if (!nest) return; const q = P.mateQ; nest.t += dt; nest.next -= dt * test.hunt.troo;
+  if (nest.next < 0 && lizardRaid()) nest.next = 24 * ease().raid * NESTS[nest.site].raid; // the lizard takes the place of one of them
   // raids: far apart, two at a time, a third only towards the end
   if (nest.next < 0 && nest.t < nest.T - 10 && raiders.filter(r => !(r.flee > 0)).length < NESTS[nest.site].most[nest.t > nest.T * .65 && nest.role === 'guard' ? 1 : 0]) { nest.next = lerp(21, 14, nest.t / nest.T) * rand(.85, 1.2) * ease().raid * NESTS[nest.site].raid; const r = new Dino('troo', rand(.95, 1.15)); put(r, ...raidFrom()); Object.assign(r, { hp: 1, flee: 0, t: 0 }); raiders.push(r); if (!P.flags.raid) { P.flags.raid = 1; snd.squeal(); } }
   if (q) {
@@ -36,6 +39,7 @@ function stepNest(dt) {
 function guardNest(q, dt) {
   if (!nest || q !== P.mateQ || nest.role !== 'guard' || !matesNear()) return false; const m = q.m, p = q.pos; q.hit = max(0, (q.hit || 0) - dt); q.cd = max(0, (q.cd || 0) - dt);
   let foe = null, fd = 30; for (const r of raiders) if (!(r.flee > 0) || r.egg) { const d = hypot(r.pos.x - nest.x, r.pos.z - nest.z); if (d < fd) { fd = d; foe = r; } }
+  { const r = lizardRaider(); if (r) { const d = hypot(r.pos.x - nest.x, r.pos.z - nest.z); if (d < min(fd, 16)) { fd = d; foe = r; } } }
   let tx, tz, look; if (foe) { const a = atan2(foe.pos.x - nest.x, foe.pos.z - nest.z), R = clamp(fd - 2.4, 2.4, 13); tx = nest.x + sin(a) * R; tz = nest.z + cos(a) * R; look = foe.pos; } else { const a = m.tm * .12; tx = nest.x + sin(a) * 3; tz = nest.z + cos(a) * 3; look = null; }
   const l = hypot(tx - p.x, tz - p.z), go = l > (foe ? .7 : 1.6), a = go ? atan2(tx - p.x, tz - p.z) : look ? atan2(look.x - p.x, look.z - p.z) : q.yaw; q.yaw += clamp(angDiff(q.yaw, a), -1, 1) * (foe ? 5 : 1.4) * dt; q.gv = go ? min(l * 1.6, foe ? lerp(3.4, 6.4, nest.fed) : 1.3) * (abs(angDiff(q.yaw, a)) < 1 ? 1 : .25) : 0;
   if (foe) { const d = hypot(foe.pos.x - p.x, foe.pos.z - p.z); if (d < 4.2 && q.cd <= 0) { q.cd = lerp(3.4, 1.5, nest.fed); q.hit = .4; q.yaw = atan2(foe.pos.x - p.x, foe.pos.z - p.z); snd.clatter(.5 * clamp(1 - p.distanceTo(P.pos) / 130)); if (Math.random() < lerp(.5, .95, nest.fed)) driveOff(foe); } }

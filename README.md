@@ -84,7 +84,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Ankylosaur](ideas/ankylosaur.md)
 - [x] [Animals that don't cut through each other](ideas/solid-animals.md)
 - [ ] [A large herd of duckbills](ideas/duckbill-herd.md): part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open
-- [ ] [Venomous lizard](ideas/venomous-lizard.md)
+- [ ] [Venomous lizard](ideas/venomous-lizard.md): waits on branch `idea/venomous-lizard` to be tried
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
 - [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): on a branch, after the deep pools
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open

@@ -4,7 +4,7 @@
    hard: how fast an overlap is worked off, per second. creep: metres per second an animal can be pushed while it stands, on top of its own speed.
    you: your own radius at a wingspan of 10.5 m. */
 const SOLID = { hard: 7, creep: .9, you: .45 };
-const bodies = {}, hunterKinds = { troo: 1, sauro: 1 };
+const bodies = {}, hunterKinds = { troo: 1, sauro: 1, mon: 1 };
 function bodyOf(kind) { // circles: metres ahead of the middle, and their radius. R: how far they reach from the middle. m: weight, for who gives way
   if (bodies[kind]) return bodies[kind];
   const c = SPEC[kind], wide = max(...c.sp.map(q => q.rx)), in1 = c.sp.filter(q => q.rx > wide * .5), r = wide * .95, a = in1[0].z + r * .4, b = in1[in1.length - 1].z - r * .2, n = max(2, Math.ceil((b - a) / (r * 1.1)) + 1);
