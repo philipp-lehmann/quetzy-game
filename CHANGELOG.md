@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-25, rest anywhere, quieter wind
+
+- **Rest whenever you want:** stand still and press E, day or night, with a nest, or afloat once you have drunk enough. A hunter can still wake you.
+- **Fixed:** the three pale rays behind a swimming quetz are gone.
+- **Swimming wings:** they stroke slowly, one after the other, and scull a little while you float.
+- **The wind** is less than half as loud, in the air and on the ground.
+
 ## 2026-12-25, wetlands and a first drought
 
 - **Generation 1 lives in wetlands:** the water stands 0.6 m higher, ankle-deep pools cover much of the valley floor, palms grow along the shores, and mist lies over it at dawn and dusk.

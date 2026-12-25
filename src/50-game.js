@@ -134,10 +134,10 @@ function findAction() {
   if (P.mate && !nest && adult()) { const s = siteAct(); if (s) return s; }
   if (adult() && !P.mate) for (const q of peers) if (q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13 && q.coy <= 0 && (q.site === 'dance' || q.came) && suitor(q)) return ['Bow to the other', 'tap', () => startDance(q)];
   if (carcass.meat > 0 && hypot(carcass.d.pos.x - P.pos.x, carcass.d.pos.z - P.pos.z) < 3.4 + 3 * k) return ['Tear at the carcass', 'hold', 'feed'];
-  if (hA < -.04) return P.water < 97 ? ['Drink', 'hold', 'drink'] : P.depth > -.1 && !P.swim ? ['Probe the mud for shellfish', 'hold', 'probe'] : null;
-  if (roostAt(P.pos) && !hunted() && !nest) return [P.hour > 17.5 || P.hour < 5.5 ? 'Roost until dawn' : 'Rest and preen', 'tap', () => sleep(true)];
+  if (hA < -.04 && P.water < 97) return ['Drink', 'hold', 'drink']; if (hA < -.04 && P.depth > -.1 && !P.swim) return ['Probe the mud for shellfish', 'hold', 'probe'];
+  const roost = roostAt(P.pos) && !nest; if (roost && !hunted()) return [P.hour > 17.5 || P.hour < 5.5 ? 'Roost until dawn' : 'Rest and preen', 'tap', () => sleep(true)];
   if (P.gs < 2 && !hunted()) { const d = dungAt(); if (d) return ['Look at the droppings', 'tap', () => readDung(d)]; }
-  const night = P.hour > 19.5 || P.hour < 4.8; if ((night || P.rest < SLEEPY) && !hunted() && P.gs < .2) return [night ? 'Sleep here, in the open' : 'Nap here, in the open', 'tap', () => sleep(false)]; return null;
+  const night = P.hour > 19.5 || P.hour < 4.8; if (P.gs > .2) return null; return [night ? 'Sleep here, in the open' : P.rest < SLEEPY ? 'Nap here, in the open' : 'Rest here', 'tap', () => sleep(!!roost), !night && P.rest >= SLEEPY && !(P.still > 3)]; // always possible. The last one: works, but is not offered yet
 }
 const roostAt = p => Object.values(PLACES).find(q => (q.roost || q === PLACES.isle) && hypot(p.x - q.x, p.z - q.z) < q.flat[0] + 4);
 const hunted = () => rexes.some(r => r.mode === 'charge' || r.mode === 'warn' || (r.mode === 'stalk' && r.d < 90)) || raptors.some(r => r.mode === 'rush') || pachys.some(r => r.mode !== 'graze') || bull?.mood && bull.mood !== 'warn' || (nest && raiders.length);

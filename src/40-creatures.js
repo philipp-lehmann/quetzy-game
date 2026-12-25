@@ -103,10 +103,11 @@ class Quetz {
       if (sw0) for (let i = 0; i < 6; i++) { const st = sin(pad0 + (w ? PI : 0)) * this.wamp * (1 - pu), e = [-.02, -.1, -.2, .1, .06, .02][i] - (i < 3 ? .1 * max(0, st) + .55 * pu : -.1 * pu), a = [-.55, .7, .15, -1.2, -1.4, -1.5][i] + (i < 3 ? [.1, .16, .2][i] * st : 0); nl(D[o + i], D[o + i], T0.set(s * cos(e) * cos(a), sin(e), cos(e) * sin(a)), sw0); }
       // air: spread, with the outer wing lagging through the stroke
       const f = this.famp, ph = this.fph, up = max(0, cos(ph)) * f, tk = this.tuck, bk = this.brake, asy = s * this.bank;
-      let x = sh.x, y = sh.y, z = sh.z;
+      let x = sh.x, y = sh.y, z = sh.z; const row = lerp(this.tm * 1.3, pad0, smooth(.1, .5, this.wamp)) + (w ? PI : 0), rw = sw0 * lerp(.35, 1, this.wamp) * (1 - pu); // swimming: a slow stroke from shoulder to tip, one wing after the other. It lifts on the way forward and presses back. Afloat it only sculls
       for (let i = 0; i < 6; i++) {
         let el2 = [.2, .12, .05, .0, -.02, -.04][i] + this.load * [.0, .015, .03, .07, .13, .2][i] * .8 + bk * .16 + f * [.5, .66, .74, .78, .78, .78][i] * sin(ph - [0, .22, .45, .75, .95, 1.15][i]) + asy * .05 * i - tk * .06;
         let sw = lerp([-.15, .42, .2, -.28, -.5, -.72][i], [-.75, .98, .12, -1.22, -1.38, -1.5][i], tk) + up * [-.12, .34, -.1, -.5, -.6, -.65][i] - asy * .05 + bk * [.0, .12, .12, .1, .1, .1][i];
+        if (rw) { const r = row - i * .28; el2 += rw * ([.06, .1, .12, .13, .13, .13][i] * cos(r) + .02); sw += rw * [.1, .16, .18, .16, .14, .12][i] * sin(r); }
         if (lp) { el2 += lp * [.25, .4, .6, .85, 1, 1.05][i]; sw -= lp * [.1, .1, .15, .2, .2, .2][i]; }
         if (dw) { el2 = lerp(el2, [-.34, -.2, -.03, -.01, 0, 0][i], dw); sw = lerp(sw, (s * this.side > 0 ? [-.35, .5, .15, -.55, -.8, -1] : [-.75, .85, -.2, -1.25, -1.4, -1.5])[i], dw); }
         T0.set(s * cos(el2) * cos(sw), sin(el2), cos(el2) * sin(sw)); nl(T1, D[o + i], T0, Aw); x += T1.x * LEN[i]; y += T1.y * LEN[i]; z += T1.z * LEN[i]; J[E + 1 + i].set(x, y, z);

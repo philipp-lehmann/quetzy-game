@@ -190,8 +190,8 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
   vec2 rp=(texture2D(uN,vQ.xz*.06+fl).ba-.5)+(texture2D(uN,vQ.xz*.15-fl*1.7).ba-.5)*.8+(texture2D(uN,vQ.xz*.013+fl*.4).ba-.5)*1.1;
   rp+=(texture2D(uN,vQ.xz*.9+fract(uTime*vec2(3.1,2.3))).ba-.5)*uWet*.9;
   float wk=0.; if(uWs.x>.01){vec2 r=vQ.xz-uWk.xy; float z=uWs.z, L=length(r); if(L<40.*z+6.){float a=-dot(r,uWk.zw), b=abs(r.x*uWk.w-r.y*uWk.z), sp=smoothstep(.2,1.8,uWs.y), wd=z*(.14+.05*max(a,0.)/z), q=(b-z*.45-a*.34)/wd;
-    float arm=exp(-q*q)*step(0.,a+z*.6)*exp(-max(a,0.)/(9.*z))*sp, ring=sin(L/z*4.5-uTime*4.)*exp(-L/(2.2*z))*(1.-.6*sp); vec2 od=r/max(L,.01); rp+=uWs.x*(od*ring*.5+vec2(uWk.w,-uWk.z)*sign(r.x*uWk.w-r.y*uWk.z)*-q*arm*.9);
-    wk=uWs.x*(arm+exp(-b*b/(z*z*.16))*smoothstep(0.,1.5*z,a)*exp(-max(a,0.)/(4.*z))*.7*sp)*smoothstep(.36,.62,texture2D(uN,vQ.xz*.3/sqrt(z)+fl).g);}}
+    float arm=exp(-q*q)*step(0.,a+z*.6)*exp(-max(a,0.)/(3.5*z))*sp, ring=sin(L/z*4.5-uTime*4.)*exp(-L/(2.2*z))*(1.-.6*sp); vec2 od=r/max(L,.01); rp+=uWs.x*(od*ring*.5+vec2(uWk.w,-uWk.z)*sign(r.x*uWk.w-r.y*uWk.z)*-q*arm*.45);
+    wk=uWs.x*exp(-b*b/(z*z*.5))*smoothstep(-.2*z,.6*z,a)*exp(-max(a,0.)/(.7*z))*.3*sp*smoothstep(.36,.62,texture2D(uN,vQ.xz*.3/sqrt(z)+fl).g);}}
   vec3 wN=normalize(vec3(rp*(.2+.03*length(uWind))/(1.+gd*.012),1.).xzy); vec3 wF=normalize(vec3(wN.x*.35,1.,wN.z*.35)); vec3 wV=normalize(cameraPosition-vQ);
   float fr=.02+.98*pow(1.-max(dot(wN,wV),0.),5.); float dp=max(dep,0.); float al=1.-exp(-dp*${f1(CLIMATE.murk)});
   diffuseColor.rgb=mix(${cl('#6f8d68')},${cl('#1c4f50')},1.-exp(-dp*.95));`,
