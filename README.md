@@ -66,7 +66,6 @@ Each idea has its own page with a science check. The order is the building order
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open
-- [ ] [A nicer nesting spot](ideas/nicer-nest.md): first the nest itself, then the surroundings
 - [ ] [A better T. rex](ideas/better-t-rex.md): with the smaller tyrannosaur
 - [ ] [Carry food](ideas/carry-food.md)
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
@@ -88,6 +87,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Evolution by lifestyle](ideas/evolution-by-lifestyle.md): on hold: for later
 - [x] [Better walking and running for dinosaurs](ideas/dinosaur-movement.md)
 - [x] [Turtles worth the risk](ideas/turtles-and-crocodilians.md)
+- [x] [A nicer nesting spot](ideas/nicer-nest.md)
 - [x] [Dinosaurs that swim](ideas/swimming-dinosaurs.md)
 - [x] [Adult at ten metres](ideas/earlier-adulthood.md)
 - [x] [Large sauropods fight back](ideas/angry-sauropods.md)

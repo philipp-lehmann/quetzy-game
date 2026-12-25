@@ -4644,16 +4644,17 @@ function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= 
 /* Undergrowth: a fixed patch of clumps that wraps around the camera; the vertex shader finds the ground. */
 function carpet(name, geo, L, n, seed, dens, scl, mat) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const r = rng(seed), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = r() * L; a[i * 4 + 1] = r() * L; a[i * 4 + 2] = r() * TAU; a[i * 4 + 3] = r(); } g.setAttribute('aO', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
-  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform sampler2D uB;varying float vT;` + HV,
+  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform vec3 uNest;uniform sampler2D uB;varying float vT;` + HV,
     '#include <beginnormal_vertex>': `float cs=cos(aO.z),sn=sin(aO.z);mat3 rm=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);vec3 objectNormal=rm*normal;`,
     '#include <begin_vertex>': `vec2 w=mod(aO.xy-cameraPosition.xz,${L.toFixed(1)})-${(L / 2).toFixed(1)};float wd=length(w);w+=cameraPosition.xz;float gy=qH(w);vec4 bb=texture2D(uB,w/${(HALF * 2).toFixed(1)}+.5);vT=aO.w;
-      float s=${dens};s*=${scl}*(.65+.7*fract(aO.w*7.7))*(1.-smoothstep(${(L * .36).toFixed(1)},${(L * .49).toFixed(1)},wd))*smoothstep(1.2,3.,distance(cameraPosition,vec3(w.x,gy+.4,w.y)));
+      float s=${dens};s*=smoothstep(uNest.z,uNest.z+.9,distance(w,uNest.xy));s*=${scl}*(.65+.7*fract(aO.w*7.7))*(1.-smoothstep(${(L * .36).toFixed(1)},${(L * .49).toFixed(1)},wd))*smoothstep(1.2,3.,distance(cameraPosition,vec3(w.x,gy+.4,w.y)));
       vec3 transformed=rm*position*s;transformed.xz+=uWind*.028*aSw*s*(sin(uTime*2.1+w.x*.35+w.y*.2)+.7);transformed+=vec3(w.x,gy-.04,w.y);if(s<.05)transformed=vec3(0.,-99.,0.);` },
     { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW })); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; scene.add(m); return m;
 }
 /* Where the taller plants stand. The same two sums in GLSL (for drawing) and in JS (for the list of finds): change both.
    They keep off the sites where a clutch is laid, and grow in loose groups, so there is always a way between them. */
 const SHORE = { x: 828, z: 212 }, NO_BUSH = [[PLACES.isle.x, PLACES.isle.z, 44], [SHORE.x, SHORE.z, 28], [PLACES.shelf.x, PLACES.shelf.z, 48]]; // SHORE: the nest site in 53-sites.js. It moves in a generated valley
+G.uNest = { value: new THREE.Vector3(0, 0, -9) }; // x, z, radius: no undergrowth in a nest
 G.uShore = { value: new THREE.Vector2(SHORE.x, SHORE.z) };
 function moveShore(x, z) { SHORE.x = NO_BUSH[1][0] = x; SHORE.z = NO_BUSH[1][1] = z; G.uShore.value.set(x, z); }
 const GROUPS = '(.5+.5*sin(w.x*.083+2.*sin(w.y*.051))*sin(w.y*.071+2.*sin(w.x*.047)))', CLEAR = NO_BUSH.map(([x, z, R], i) => `smoothstep(${R.toFixed(1)},${(R + 8).toFixed(1)},distance(w,${i === 1 ? 'uShore' : `vec2(${x.toFixed(1)},${z.toFixed(1)})`}))`).join('*');
@@ -5254,7 +5255,7 @@ function populate() {
   const herd = { x: 300, z: 60, i: 0, way: [[300, 60], [620, 320], [950, 620], [600, 420], [-60, 200], [-350, -150]] }; for (let i = 0; i < 6; i++) { const r = put(new Dino('alamo', i === 5 ? .5 : rand(.85, 1.02)), herd.x + rand(-55, 55), herd.z + rand(-55, 55)); Object.assign(r, { herd, off: [cos(i * 1.05) * (26 + i * 4), sin(i * 1.05) * (26 + i * 4)], t: rand(20), mode: 'walk' }); alamos.push(r); }
   for (const [i, [sex, body, crest]] of [['m', 0, '#f08a24'], ['f', 0, '#d92f6a'], ['f', 1, '#f2c230'], ['m', 1, '#2f9fb0'], ['m', 3, '#d92f6a'], ['f', 2, '#e8412c']].entries()) { const m = new Quetz({ sex, crest, body: SEX[sex].bodies[body] }), k = rollMax() / SPAN, s = i < 2 ? 'dance' : 'air'; const q = { m, k, sex, pos: V3(), yaw: rand(TAU), bank: 0, vy: 0, v: 0, mode: 'ground', site: 'dance', t: rand(40, 90), coy: 0, call: rand(20), spot: null }; if (s === 'dance') { const p = PLACES.dance; q.pos.set(p.x + (i ? 24 : -18), 0, p.z + (i ? 8 : -12)); } else { q.mode = 'air'; q.th = thermals[(3 + i * 4) % thermals.length]; q.pos.set(q.th.x, 220 + i * 40, q.th.z); m.air = 1; q.t = 45 + i * 12; } peers.push(q); }
   for (const [x, z, R] of [[-1080, -960, 190], [PLACES.palm.x, PLACES.palm.z, 290], [PLACES.lake.x - 330, PLACES.lake.z + 60, 260], [PLACES.lake.x + 260, PLACES.lake.z + 260, 260], [330, 760, 130], [LAKES[4].x, LAKES[4].z, 330], [LAKES[5].x, LAKES[5].z, 270]]) { const w = waterSpot(x, z, R); if (!w || hypot(w[0] - PLACES.start.x, w[1] - PLACES.start.z) < 170) continue; const r = put(new Dino('croc', rand(.85, 1.2)), ...w); Object.assign(r, { home: w, tgt: w, mode: 'lurk', t: rand(20), cool: 0, sink: .06 }); crocs.push(r); }
-  addBasks(); newCarcass(); addPachys();
+  addBasks(); dressSites(); newCarcass(); addPachys();
 }
 const SITES = { dance: () => [PLACES.dance.x + rand(-38, 38), PLACES.dance.z + rand(-38, 38)], palm: () => openSpot(PLACES.palm.x + 330, PLACES.palm.z - 40, 90, .5, 8), lake: () => openSpot(PLACES.lake.x - 520, PLACES.lake.z + 60, 110, .5, 8), needle: () => [PLACES.needle.x + rand(-10, 10), PLACES.needle.z + rand(-10, 10)], isle: () => [PLACES.isle.x + 16, PLACES.isle.z + 8] };
 function stepRex(r, dt) {
@@ -5312,8 +5313,8 @@ function stepDance(dt) {
 }
 function endDance() { dance = null; P.dy = P.dp = 0; $('dance').hidden = $('duel').hidden = true; }
 /* the nest */
-const nestG = new THREE.Group(); { const r = rng(3), e = C3('#e9dcc2'), parts = [{ at: [0, -.12, 0], r: [2.1, .42, 2.1], col: C3('#c2a678'), m: 18, n: 8 }]; nestG.add(new THREE.Mesh(bake(parts), skinMat)); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(bake([{ at: [0, .1, 0], r: [.16, .16, .24], col: e }]), skinMat); m.position.set(cos(i * 1.05) * .55, .2, sin(i * 1.05) * .55); m.rotation.y = r() * 6; m.castShadow = true; nestG.add(m); } nestG.visible = false; scene.add(nestG); }
-function layEggs() { const f = fwd(P.yaw, V3()), x = P.pos.x + f.x * 2.5, z = P.pos.z + f.z * 2.5; const k = siteAt(P.pos) || 'isle', s = NESTS[k]; bornAt = k; scraped = ''; nest = { x, z, site: k, eggs: 6, t: 0, T: NEST_T * s.T, next: 16, role: 'coming', fed: 1 }; if (P.mateQ && !matesNear()) mateToNest(); nestG.position.set(x, heightAt(x, z), z); nestG.visible = true; nestG.children.forEach(c => c.visible = true); note('nest'); say('Six eggs', s.lay + ' You and your mate take turns: one guards, one hunts.', 7); }
+const nestG = new THREE.Group(); nestG.visible = false; scene.add(nestG); // filled in 53-nest.js: the bowl, then the eggs
+function layEggs() { const f = fwd(P.yaw, V3()), x = P.pos.x + f.x * 2.5, z = P.pos.z + f.z * 2.5; const k = siteAt(P.pos) || 'isle', s = NESTS[k]; bornAt = k; scraped = ''; nest = { x, z, site: k, eggs: 6, t: 0, T: NEST_T * s.T, next: 16, role: 'coming', fed: 1 }; if (P.mateQ && !matesNear()) mateToNest(); nestG.children.forEach(c => c.visible = true); seatNest(); note('nest'); say('Six eggs', s.lay + ' You and your mate take turns: one guards, one hunts.', 7); }
 const clearRaiders = () => { while (raiders.length) { const r = raiders.pop(); scene.remove(r.g); r.f.geo.dispose(); } };
 function stepRaiders(dt) {
   const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length < 3 * test.hunt.troo && Math.random() < dt * .03 * test.hunt.troo / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = put(new Dino('troo', rand(.95, 1.15)), x, z); Object.assign(r, { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
@@ -5731,7 +5732,7 @@ function stepNest(dt) {
     else if (nest.role === 'guard') { nest.fed = max(0, nest.fed - dt / GUARD_T); if (nest.fed < .3 && !nest.called) { nest.called = 1; snd.boom(.8, 1.15); q.show = 2; say('Your mate is hungry', 'Go to the nest and swap, so it can hunt.', 5); } }
     else if (nest.role === 'hunt') { nest.away -= dt; if (nest.away < 0 && !nest.back) { nest.back = 1; mateToNest(); } if (nest.back && matesNear()) { nest.role = 'guard'; nest.fed = 1; nest.back = 0; if (hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 60) { eat(28); say('Your mate is back', 'It brought food for you and takes over the watch.', 5); } else popup('Your mate is back at the nest'); snd.clatter(.5); } }
   }
-  nestG.children.forEach((c, i) => { if (i) c.visible = i <= nest.eggs; }); if (nest.eggs <= 0 && !raiders.some(r => r.egg)) { nest = null; nestG.visible = false; say('The nest is empty', 'Lay again when you are ready.', 6); clearRaiders(); return; }
+  stepNestLook(dt); nestG.children.forEach((c, i) => { if (i) c.visible = i <= nest.eggs; }); if (nest.eggs <= 0 && !raiders.some(r => r.egg)) { nest = null; nestG.visible = false; say('The nest is empty', 'Lay again when you are ready.', 6); clearRaiders(); return; }
   if (nest.t > nest.T) { const n = nest.eggs; nest = null; nestG.visible = false; clearRaiders(); hatch(n); }
 }
 /* the mate on watch: meets each raider between it and the eggs. A hungry one is slow and misses more */
@@ -5748,6 +5749,68 @@ function nestWords() { const s = Math.ceil(nest.T - nest.t), w = nest.role === '
 /* a word to say why nobody bows: two of the same sex */
 let sexT = 0;
 function stepFamily(dt) { sexT -= dt; if (sexT > 0 || !adult() || P.mate || P.mode !== 'ground' || dance) return; sexT = .5; const by = peers.filter(q => q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13); if (by.length && !by.some(suitor)) { popup(P.sex === 'm' ? 'Another male. Look for a low crest' : 'Another female. Look for a tall crest'); sexT = 25; } }
+
+/* ───────── 16b. What the nest and its three places look like ─────────
+   Looks only: raids, hatching and food live in 53-family.js and 53-sites.js. nestG holds the bowl first, then the six eggs. The bowl is
+   a group of its own, so that hiding eggs never hides a twig. Nobody has found a nest of this animal: rim and bedding are borrowed from birds. */
+const NESTLOOK = { rim: 1.18, high: .36, foot: 2.15, bare: 2.7, stages: 4, step: .19 }; // metres: where the rim is, how high, where the mound ends, how far no fern or reed grows. stages: loads of twigs that arrive during the watch, one each `step` of the time
+const EARTH = { isle: ['#8d7350', '#6b553b'], shore: ['#d2b684', '#b2925f'], shelf: ['#a37f6b', '#7d5a4d'] };
+const nestLook = (() => {
+  const r = rng(12), T = NESTLOOK, grey = c => CLIMATE.ash ? c.lerp(C3('#a29b96'), .55) : c;
+  // a grid of points: f(u, v) gives [x, y, z], col(u, v, k) the colour. back: also seen from behind
+  const sheet = (nu, nv, f, col, back) => {
+    const P = [], C = [], S = [], X = [], k = C3(0); for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { P.push(...f(i / nu, j / nv)); col(i / nu, j / nv, k); C.push(k.r, k.g, k.b); S.push(i / nu * 4, j / nv); } for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; X.push(a, a + 1, b, b, a + 1, b + 1); }
+    if (back) { const n = P.length / 3; P.push(...P); C.push(...C.map(c => c * .82)); S.push(...S); for (let i = 0, m = X.length; i < m; i += 3) X.push(X[i] + n, X[i + 2] + n, X[i + 1] + n); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(S, 2)); g.setIndex(X); g.computeVertexNormals(); return g;
+  };
+  const wob = a => .06 * sin(a * 3 + 1) + .05 * sin(a * 5 + 2.6), up = (R, a) => { const q = R / T.rim, h = T.high * (1 + .9 * wob(a + 1)); return R < T.rim ? .03 + (h - .03) * smooth(.45, 1, q) : h * (1 - smooth(1, T.foot / T.rim, q)) - .22 * smooth(1.3, T.foot / T.rim, q); };
+  const mound = ([a, b]) => { const A = grey(C3(a)), B = grey(C3(b)); return sheet(56, 18, (u, v) => { const t = u * TAU, R = v * T.foot, w = R * (1 + wob(t) * smooth(.2, .6, v)); return [sin(t) * w, up(R, t) + .025 * sin(t * 13 + v * 21) * smooth(.3, .6, v), cos(t) * w]; }, (u, v, k) => k.copy(A).lerp(B, clamp(.75 * smooth(.5, .1, v) + .35 * smooth(.35, .9, sin(u * 90 + v * 17)) * smooth(.2, .5, v)))); };
+  const egg = i => bake([{ at: [0, 0, 0], r: [.165, .16, .235], m: 26, n: 18, col: (x, y, z, k) => k.set('#ece2cc').lerp(C3('#a98d6b'), .6 * smooth(.86, .97, sin(x * 9 + i * 5) * sin(y * 8 + z * 5 + i) + .35 * sin(z * 23 + x * 17))).lerp(C3('#b59b78'), .45 * smooth(-.2, -.8, y)) }]);
+  const wood = [C3('#7c6a57'), C3('#93806a'), C3('#5f4f41')], leaf = [C3('#8d8a4a'), C3('#a3915a'), C3('#76803f')];
+  const pick3 = l => l[floor(r() * l.length)];
+  const twigs = (n, lift) => bake(Array.from({ length: n }, () => { const a = r() * TAU, w = .3 + r() * .3, R = T.rim * (.9 + r() * .24), d = (r() - .5) * .3, t = .012 + r() * .016; return { pts: [-1, -.3, .35, 1].map((s, j) => [sin(a + s * w) * (R + s * d), up(R + s * d, a + s * w) + .03 + lift + (j % 2 ? .03 : 0), cos(a + s * w) * (R + s * d), t * (1 - .5 * abs(s))]), n: 7, m: 5, col: pick3(wood) }; }));
+  const fronds = (n, fresh) => { const g = new Geo(); for (let i = 0; i < n; i++) { const a = i * 2.4 + r() * .6, R = fresh ? .75 + r() * .2 : .2 + r() * .2, c = pick3(leaf).clone(); if (fresh) c.lerp(C3('#6d8a40'), .6); g.frond(cos(a) * R, up(R, PI / 2 - a) + .05, sin(a) * R, a + (r() - .5) * .9, fresh ? .95 + r() * .3 : .72 + r() * .2, .17, .34, .62, 3, c.offsetHSL(0, 0, (r() - .5) * .08), 4, 0); } const m = new THREE.InstancedMesh(g.build(), nearMat, 1); m.setMatrixAt(0, new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; };
+  const solid = g => { const m = new THREE.Mesh(g, skinMat); m.castShadow = m.receiveShadow = true; return m; };
+  const mounds = Object.fromEntries(Object.entries(EARTH).map(([k, c]) => [k, mound(c)])), bowl = new THREE.Group(), base = solid(mounds.isle), loads = [];
+  bowl.add(base, fronds(15), solid(twigs(12, 0))); for (let i = 0; i < T.stages; i++) { const g = new THREE.Group(); g.add(solid(twigs(9, .015 + i * .022)), fronds(4, 1)); loads.push(g); bowl.add(g); }
+  nestG.add(bowl); for (let i = 0; i < 6; i++) { const m = solid(egg(i)), a = i * 1.05, R = i % 2 ? .5 : .36; m.position.set(cos(a) * R, .11, sin(a) * R); m.rotation.set((r() - .5) * .5, r() * TAU, (r() - .5) * .5); nestG.add(m); }
+  /* the empty nest you hatched from: broken shells in a flattened bowl */
+  const old = new THREE.Group(), oldBase = solid(mounds.isle); oldBase.scale.y = .7; old.add(oldBase, fronds(9), solid(twigs(7, -.08))); const half = sheet(18, 8, (u, v) => { const t = u * TAU, e = v * (1.35 + .22 * sin(t * 7) + .12 * sin(t * 11)); return [sin(t) * sin(e) * .165, -.16 * cos(e), cos(t) * sin(e) * .235]; }, (u, v, k) => k.set('#ece2cc').lerp(C3('#c9b28e'), .5 * smooth(.7, .95, sin(u * 40 + v * 9))), 1);
+  for (let i = 0; i < 9; i++) { const m = solid(half), a = i * 2.1, R = .25 + i * .11; m.position.set(cos(a) * R, .14 + .08 * smooth(.6, 1.1, R), sin(a) * R); m.rotation.set((r() - .5) * 1.7, r() * TAU, (r() - .5) * 1.7); m.scale.setScalar(.7 + r() * .3); old.add(m); }
+  old.visible = false; scene.add(old); return { base, loads, old, oldBase, mounds };
+})();
+/* onto the ground, tilted with it, and nothing grows through it */
+function seat(g, x, z) { const [gx, gz] = gradAt(x, z, 3); g.position.set(x, heightAt(x, z), z); g.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-gx, 1, -gz).normalize()); g.visible = true; G.uNest.value.set(x, z, NESTLOOK.bare); }
+function seatNest() { nestLook.old.visible = false; nestLook.base.geometry = nestLook.mounds[nest.site]; seat(nestG, nest.x, nest.z); nest.twigs = 0; nestLook.loads.forEach(l => { l.visible = false; }); }
+/* the heir begins beside the nest it came from */
+function seatOld() { G.uNest.value.set(0, 0, -9); nestLook.old.visible = false; if (!(P.gen > 1)) return; const s = NESTS[bornAt]; nestLook.oldBase.geometry = nestLook.mounds[bornAt]; seat(nestLook.old, s.x, s.z); }
+function stepNestLook(dt) {
+  const near = hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 45, n = min(NESTLOOK.stages, floor(nest.t / nest.T / NESTLOOK.step)); if (n > nest.twigs) { nest.twigs = n; nestLook.loads.forEach((l, i) => { l.visible = i < n; }); if (near) snd.rustle(.35); }
+  if (near && light > .3 && Math.random() < dt * 1.6) dust.puff(nest.x, heightAt(nest.x, nest.z) + rand(.4, 1.3), nest.z, 1, { dry: 1, spread: 1.6, v: .12, up: .12, size: .035, a: .8, life: 3.5, col: C3('#fff0c4') }); // motes in the light
+}
+
+/* a low flowering herb. Flowers were common by then, this one is invented */
+function flowers() {
+  const r = rng(6), g = new Geo(), leaf = C3('#6f8a45'), stem = C3('#7d8f52'); for (let i = 0; i < 9; i++) { const a = i * 2.4, s = .11 + r() * .05; g.card([cos(a) * .13, .05 + r() * .05, sin(a) * .13], [cos(a) * s, .03, sin(a) * s], [-sin(a) * s * .8, .02, cos(a) * s * .8], 0, leaf.clone().offsetHSL(0, 0, (r() - .5) * .1), [0, -.3, 0], .1); }
+  for (let i = 0; i < 9; i++) { const a = i * 2.4 + .8, d = .06 + r() * .24, x = cos(a) * d, z = sin(a) * d, h = .16 + r() * .16; g.trunk([[x * .5, 0, z * .5, .008, 0], [x, h, z, .006, .3]], 3, stem, stem); g.blob(x, h, z, .042, .022, .042, 0, C3('#e9d9a8'), C3(CLIMATE.ash ? '#cfc9bd' : '#fbf3d6'), r, .2); g.blob(x, h + .017, z, .016, .014, .016, 0, C3('#d99a2f'), C3('#e8b23c'), r, .1); } return g.build();
+}
+/* ── the three places ── Around the middle everything stays lower than a raider's hip. Only a palm or two stands taller, thin and alone. */
+function dressSites() {
+  const r = rng((VALLEY || 0) + 5), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), low = [[], [], []], R = (a, b) => a + r() * (b - a), hue = C3(0);
+  const plant = (type, x, z, s, yaw = r() * TAU, lean = 0, dy = -.15) => { const k = TYPES.indexOf(type), c = cells[floor((z + HALF) / CS) * NC + floor((x + HALF) / CS)]; q.setFromEuler(e.set(0, yaw, lean, 'YXZ')); m.compose(V3(x, heightAt(x, z) + dy, z), q, V3(s, s, s)); const a = new Float32Array(c[k].length + 16); a.set(c[k]); a.set(m.elements, c[k].length); c[k] = a; };
+  const bush = (i, x, z, s) => { q.setFromEuler(e.set(0, r() * TAU, 0)); low[i].push(m.clone().compose(V3(x, heightAt(x, z) - .05, z), q, V3(s, s, s))); };
+  const ring = (S, a, d) => [S.x + sin(a) * d, S.z + cos(a) * d], shoreAt = (S, a, top = 95) => { for (let d = 14; d < top; d += 1.5) if (heightAt(...ring(S, a, d)) < .35) return d; return 0; }, fits = (x, z, lo = .5) => heightAt(x, z) > lo;
+  const stones = (x, z, n, s) => { for (let i = 0; i < n; i++) { const X = x + R(-1.5, 1.5), Z = z + R(-1.5, 1.5); if (fits(X, Z, .1)) plant('rock', X, Z, s * R(.5, 1.1), undefined, 0, -.1 * s); } };
+  { const S = NESTS.isle, a0 = r() * TAU; for (const [a, d, s, l] of [[a0, 17, .62, .2], [a0 + .13, 19.5, .48, -.12]]) { const p = ring(S, a, d); if (fits(...p)) plant('palm', ...p, s, a, l); }
+    for (let i = 0; i < 3; i++) { const a = a0 + 1.4 + i * 1.9 + R(-.3, .3), d = shoreAt(S, a); if (d) { plant('log', ...ring(S, a, d - 1), R(.42, .62), a + R(-.5, .5), 0, -.05); stones(...ring(S, a + .06, d - 2.5), 4, .34); } }
+    for (let i = 0; i < 46; i++) { const a = i * 2.4, p = ring(S, a, R(31, 46)); if (fits(...p, .8) && sin(a * 3 + a0) > -.35) bush(0, ...p, R(.55, 1.05)); } for (let i = 0; i < 4; i++) stones(...ring(S, r() * TAU, R(8, 24)), 3, .36); plant('log', ...ring(S, a0 + 2.6, 11), .42, a0 + 1, 0, -.05); for (let i = 0; i < 70; i++) { const a = i * 2.4, d = R(5, 40), p = ring(S, a, d); if (fits(...p, .9) && sin(a * 2 + d * .18) > .1) bush(2, ...p, R(.8, 1.4)); } }
+  { const S = NESTS.shore; for (let i = 0; i < 5; i++) { const a = i * 1.26 + R(-.3, .3), d = shoreAt(S, a, 45) || R(12, 24), p = ring(S, a, d - 1); if (fits(...p, .1)) plant('log', ...p, R(.26, .48), r() * TAU, 0, -.05); }
+    for (let i = 0; i < 7; i++) stones(...ring(S, i * .9 + r(), R(7, 24)), 4, i % 3 ? .26 : .42); for (let i = 0; i < 44; i++) { const p = ring(S, i * 2.4, R(5, 32)); if (fits(...p, .45)) bush(2, ...p, R(.7, 1.15)); } plant('log', ...ring(S, 2.2 + r(), 9.5), .4, r() * TAU, 0, -.04); for (let i = 0; i < 24; i++) { const p = ring(S, i * 2.4, R(22, 36)); if (fits(...p, .55)) bush(0, ...p, R(.45, .8)); } }
+  { const S = NESTS.shelf, wind = r() * TAU; for (let i = 0; i < 15; i++) { const a = wind + (i / 14 - .5) * 1.9, d = 11.5 + sin(i * 2.3) * 1.4, p = ring(S, a, d), s = R(.5, .85); plant('rock', ...p, s, undefined, R(-.3, .3), -.2 * s); if (i % 2) stones(...p, 3, .3); }
+    for (let i = 0; i < 9; i++) stones(...ring(S, r() * TAU, R(9, 34)), 3, .45); for (let i = 0; i < 60; i++) bush(1, ...ring(S, i * 2.4, R(5, 40)), R(1, 1.8)); for (let i = 0; i < 26; i++) bush(2, ...ring(S, i * 2.4 + 1, R(5, 30)), R(.6, 1.1)); const p = ring(S, wind + 2.6, 13); plant('log', ...p, .3, r() * TAU, 0, -.02); }
+  low.forEach((l, i) => { if (!l.length) return; const src = i < 2 ? carpets[3 + i].geometry : flowers(), g = new THREE.BufferGeometry(); g.setIndex(src.index); for (const k in src.attributes) if (k !== 'aO') g.setAttribute(k, src.attributes[k]); const w = new THREE.InstancedMesh(g, nearMat, l.length); l.forEach((a, j) => w.setMatrixAt(j, a)); w.castShadow = w.receiveShadow = true; w.computeBoundingSphere(); scene.add(w); });
+  treeLod.x = 1e9;
+}
 
 /* ───────── 16c. Where to nest: a grown female picks one of three places ─────────
    T: how long the eggs take, against Egg Island. raid: time between raids, against Egg Island. most: raiders at once [early, late].
@@ -6212,8 +6275,8 @@ const FINDS = {
     ['e-mate', 'A pair', 'Win a mate.', group([flier({ stoop: .1 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.6, 2.59], [flier({}, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.6, -.55])],
     ['e-rival', 'Held the spot', 'As a male, outlast a rival before the dance.', group([flier({ spread: .85, hp: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 2, PI], [flier({ spread: .8, hp: .5, jawA: .7 }, { body: '#59606e', crest: '#2f9fb0' }), 0, 0, -2.6, 0])],
     ['e-scrape', 'Good ground', 'As a female, test a place for your nest.', group([flier({ stoop: .8 }, { sex: 'f', body: '#7b6551' }), 0, 0, 0, .5])],
-    ['e-swap', 'Shared watch', 'Swap with your mate at the nest.', group([() => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.traverse(m => { m.visible = true; }); return [g]; }, 0, 0, 0], [flier({ hp: -.3 }, { sex: 'f', body: '#7b6551' }), -1.2, 0, -2.6, .5])],
-    ['e-clutch', 'Clutch hatched', 'Guard your eggs until they hatch.', () => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.traverse(m => { m.visible = true; }); return [g]; }],
+    ['e-swap', 'Shared watch', 'Swap with your mate at the nest.', group([() => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse(m => { m.visible = true; }); return [g]; }, 0, 0, 0], [flier({ hp: -.3 }, { sex: 'f', body: '#7b6551' }), -1.2, 0, -2.6, .5])],
+    ['e-clutch', 'Clutch hatched', 'Guard your eggs until they hatch.', () => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, -.6); g.traverse(m => { m.visible = true; }); return [g]; }],
     ['e-full', 'Full size', 'Grow until you are fully grown.', group([flier({}), 0, 0, 0], [flier({}, {}, .4), .4, 0, 2.6])],
   ],
 };
@@ -6703,7 +6766,7 @@ function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) kee
 
 function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 3, seed: VALLEY, climate: CLIMATE_ID, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow, max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { partLives(); freshLife(s.p); const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
-function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
+function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
 function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }

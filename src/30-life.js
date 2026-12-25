@@ -91,16 +91,17 @@ function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= 
 /* Undergrowth: a fixed patch of clumps that wraps around the camera; the vertex shader finds the ground. */
 function carpet(name, geo, L, n, seed, dens, scl, mat) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const r = rng(seed), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = r() * L; a[i * 4 + 1] = r() * L; a[i * 4 + 2] = r() * TAU; a[i * 4 + 3] = r(); } g.setAttribute('aO', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
-  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform sampler2D uB;varying float vT;` + HV,
+  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform vec3 uNest;uniform sampler2D uB;varying float vT;` + HV,
     '#include <beginnormal_vertex>': `float cs=cos(aO.z),sn=sin(aO.z);mat3 rm=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);vec3 objectNormal=rm*normal;`,
     '#include <begin_vertex>': `vec2 w=mod(aO.xy-cameraPosition.xz,${L.toFixed(1)})-${(L / 2).toFixed(1)};float wd=length(w);w+=cameraPosition.xz;float gy=qH(w);vec4 bb=texture2D(uB,w/${(HALF * 2).toFixed(1)}+.5);vT=aO.w;
-      float s=${dens};s*=${scl}*(.65+.7*fract(aO.w*7.7))*(1.-smoothstep(${(L * .36).toFixed(1)},${(L * .49).toFixed(1)},wd))*smoothstep(1.2,3.,distance(cameraPosition,vec3(w.x,gy+.4,w.y)));
+      float s=${dens};s*=smoothstep(uNest.z,uNest.z+.9,distance(w,uNest.xy));s*=${scl}*(.65+.7*fract(aO.w*7.7))*(1.-smoothstep(${(L * .36).toFixed(1)},${(L * .49).toFixed(1)},wd))*smoothstep(1.2,3.,distance(cameraPosition,vec3(w.x,gy+.4,w.y)));
       vec3 transformed=rm*position*s;transformed.xz+=uWind*.028*aSw*s*(sin(uTime*2.1+w.x*.35+w.y*.2)+.7);transformed+=vec3(w.x,gy-.04,w.y);if(s<.05)transformed=vec3(0.,-99.,0.);` },
     { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW })); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; scene.add(m); return m;
 }
 /* Where the taller plants stand. The same two sums in GLSL (for drawing) and in JS (for the list of finds): change both.
    They keep off the sites where a clutch is laid, and grow in loose groups, so there is always a way between them. */
 const SHORE = { x: 828, z: 212 }, NO_BUSH = [[PLACES.isle.x, PLACES.isle.z, 44], [SHORE.x, SHORE.z, 28], [PLACES.shelf.x, PLACES.shelf.z, 48]]; // SHORE: the nest site in 53-sites.js. It moves in a generated valley
+G.uNest = { value: new THREE.Vector3(0, 0, -9) }; // x, z, radius: no undergrowth in a nest
 G.uShore = { value: new THREE.Vector2(SHORE.x, SHORE.z) };
 function moveShore(x, z) { SHORE.x = NO_BUSH[1][0] = x; SHORE.z = NO_BUSH[1][1] = z; G.uShore.value.set(x, z); }
 const GROUPS = '(.5+.5*sin(w.x*.083+2.*sin(w.y*.051))*sin(w.y*.071+2.*sin(w.x*.047)))', CLEAR = NO_BUSH.map(([x, z, R], i) => `smoothstep(${R.toFixed(1)},${(R + 8).toFixed(1)},distance(w,${i === 1 ? 'uShore' : `vec2(${x.toFixed(1)},${z.toFixed(1)})`}))`).join('*');

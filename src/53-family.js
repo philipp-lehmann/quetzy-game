@@ -29,7 +29,7 @@ function stepNest(dt) {
     else if (nest.role === 'guard') { nest.fed = max(0, nest.fed - dt / GUARD_T); if (nest.fed < .3 && !nest.called) { nest.called = 1; snd.boom(.8, 1.15); q.show = 2; say('Your mate is hungry', 'Go to the nest and swap, so it can hunt.', 5); } }
     else if (nest.role === 'hunt') { nest.away -= dt; if (nest.away < 0 && !nest.back) { nest.back = 1; mateToNest(); } if (nest.back && matesNear()) { nest.role = 'guard'; nest.fed = 1; nest.back = 0; if (hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 60) { eat(28); say('Your mate is back', 'It brought food for you and takes over the watch.', 5); } else popup('Your mate is back at the nest'); snd.clatter(.5); } }
   }
-  nestG.children.forEach((c, i) => { if (i) c.visible = i <= nest.eggs; }); if (nest.eggs <= 0 && !raiders.some(r => r.egg)) { nest = null; nestG.visible = false; say('The nest is empty', 'Lay again when you are ready.', 6); clearRaiders(); return; }
+  stepNestLook(dt); nestG.children.forEach((c, i) => { if (i) c.visible = i <= nest.eggs; }); if (nest.eggs <= 0 && !raiders.some(r => r.egg)) { nest = null; nestG.visible = false; say('The nest is empty', 'Lay again when you are ready.', 6); clearRaiders(); return; }
   if (nest.t > nest.T) { const n = nest.eggs; nest = null; nestG.visible = false; clearRaiders(); hatch(n); }
 }
 /* the mate on watch: meets each raider between it and the eggs. A hungry one is slow and misses more */

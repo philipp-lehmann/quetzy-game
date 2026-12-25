@@ -2,9 +2,19 @@
 
 The place where you raise your young should look like a home, not like a pale disc on open ground.
 
-**Status:** open. Asked for by Philipp on 24 December 2026: it feels barren at the moment.
+**Status:** done on 25 December 2026, except for the small extras listed below. Asked for by Philipp on 24 December 2026: it felt barren.
 
-## How it looks today
+## What was built
+
+- **The nest:** a bowl with a raised rim in the colour of the ground, fern leaves inside and six spotted eggs, half covered. It follows the slope and nothing grows through it. Four loads of twigs and fresh leaves arrive on the rim during the watch.
+- **Egg Island:** two leaning palms, bleached logs, stones, low bushes at the edge and small white flowers. **West Shore:** driftwood, smooth stones and flowers in the sand. **High Shelf:** a row of broken rock as a windbreak and tufts of dry scrub.
+- **The heir** starts beside the old nest, with broken shells in it. Dust shines in the light by day.
+- **Checked:** all three places at dawn, by day and at dusk, a dry and an ashy valley, and raids. Guarded nests lose as many eggs as before. About 5 percent more triangles near a nest.
+- **Numbers to tune:** `NESTLOOK` in `src/53-nest.js`.
+
+**Left for later:** your mate carrying the twigs in sight, others of your kind visiting, footprints and snails. After loading a saved life, the old nest always lies on Egg Island, because the save does not hold where you were born.
+
+## How it looked before
 
 - The nest is a flat, light disc with six eggs on it. It has no rim, no bedding and no shadow of its own. Ferns and reeds grow straight through it, and on a slope it lies flat instead of following the ground.
 - The nest is all there is. No log, stone, bush or shade within sight, only the same ferns or reeds as everywhere.

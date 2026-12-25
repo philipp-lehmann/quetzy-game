@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-25, a nicer nesting spot
+
+- **A real nest:** a bowl with a raised rim, lined with fern leaves, and spotted eggs half covered in it. It follows the slope, and no plant grows through it.
+- **It grows with the watch:** twigs and fresh leaves pile up on the rim until the eggs hatch.
+- **Three places, three looks:** leaning palms and flowers on Egg Island, driftwood on the West Shore, a windbreak of broken rock on the High Shelf. Everything close to the nest stays low, so you still see raiders coming.
+- **The next generation** starts beside its old nest, with the broken shells in it.
+- **Looks only:** hatching, raids and food are unchanged.
+- **A guess:** nobody has found a nest of this animal.
+- **Numbers to tune:** `NESTLOOK` in `src/53-nest.js`.
+
 ## 2026-12-25, feet on the ground
 
 - **Fixed:** since the swimming dinosaurs, one leg of every pair paddled in the air on land as well, and backwards.
