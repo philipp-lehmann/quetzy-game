@@ -3,8 +3,8 @@
    A big one patrols the wading depth of lakes and river, its long fin in the air. Strike it and it fights: pull against the way it swims until it is tired. It can slap you, tow a light animal along and call crocodilians by its splashing, but never kills.
    mud, lake: metres of water they live in. n: how many at once. clear: metres from where a life begins. slips: how often a bowfin gets away the first time. bubbles, air: seconds between two of them. dig: seconds of a dash before it digs in.
    rest: seconds until another big one comes after a meal. strong: metres of wingspan needed for each unit of food. tire: seconds of pulling the right way, for the smallest and the largest. slip: seconds of doing nothing until it is gone.
-   turn: seconds between two turns. think: seconds to react to a turn. cost: stamina per second, standing still gives 13 back. slap: health. tow: metres per second for a flapling. shoal: small fish in one strike, and how close together they have to be. */
-const FISHES = { bowfin: { n: 4, mud: [.14, .5], clear: 60, slips: .55, bubbles: [1.2, 3.2], air: [12, 26], dig: [.9, 1.7] }, big: { lake: [.5, 1.15], clear: 170, rest: 240, strong: 1 / 3.4 }, fight: { tire: [2.6, 4.4], slip: 2.4, turn: [.9, 1.7], think: .45, cost: 20, slap: 2, tow: .8 }, shoal: [3, .8] };
+   turn: seconds between two turns. think: seconds to react to a turn. cost: stamina per second, standing still gives 13 back. slap: health. tow: metres per second for a flapling. shoal: small fish within this many metres of a strike burst apart (near), this many seconds after it began (at), at this speed (v), for so many seconds (gone). */
+const FISHES = { bowfin: { n: 4, mud: [.14, .5], clear: 60, slips: .55, bubbles: [1.2, 3.2], air: [12, 26], dig: [.9, 1.7] }, big: { lake: [.5, 1.15], clear: 170, rest: 240, strong: 1 / 3.4 }, fight: { tire: [2.6, 4.4], slip: 2.4, turn: [.9, 1.7], think: .45, cost: 20, slap: 2, tow: .8 }, shoal: { near: 4, at: .12, v: 5.2, gone: [2.2, 3.4] } };
 {
   const olive = C3('#5b5a35'), dark = C3('#2c2d1e'), belly = C3('#c9c39a'), fin = C3('#4c5230'), net = (u, a, s, k) => k.copy(belly).lerp(olive, smooth(-.5, .05, a)).lerp(dark, smooth(.25, .8, sin(u * 44 + s * 6) * cos(a * 5 + u * 9)) * smooth(-.2, .3, a) * .8);
   const make = (h, jaw) => bake([{ pts: [[0, 0, -.5, .004, .03], [0, 0, -.45, .008, .075], [0, 0, -.38, .012, .062], [0, 0, -.3, .028, .05], [0, 0, -.1, .055 * h, .068 * h], [0, 0, .12, .063 * h, .073 * h], [0, .002, .27, .055 * h, .06 * h], [0, 0, .38, .044 * jaw, .042 * jaw], [0, -.004, .45, .022 * jaw, .02 * jaw], [0, -.004, .465, .004]], n: 30, m: 12, col: net },
@@ -12,7 +12,6 @@ const FISHES = { bowfin: { n: 4, mud: [.14, .5], clear: 60, slips: .55, bubbles:
     ...[-1, 1].flatMap(s => [{ at: [s * .062 * h, -.03, .2], r: [.035, .006, .045], rot: [0, s * .5, s * -.5], col: fin, m: 8, n: 5 }, { at: [s * .035, -.05, -.12], r: [.022, .005, .03], rot: [0, s * .5, s * -.6], col: fin, m: 8, n: 5 }]), { at: [.011, .03, -.42], r: [.004, .014, .014], col: dark, m: 8, n: 6 }, { at: [-.011, .03, -.42], r: [.004, .014, .014], col: dark, m: 8, n: 6 }, ...eye(.036 * jaw, .018, .385, .009, '#c9a04a')]);
   Object.assign(small, { bowfin: make(.85, .95), melv: make(1.12, 1.25) });
 }
-KIND.minnow.f = [2, 4]; // but several at once
 KIND.bowfin = { n: 'Bowfin', f: [7, 13], v: 3.2, w: 3.4, hide: 0, s: [.9, 1.35], wet: 1, own: stepBowfin };
 KIND.melv = { n: 'Big bowfin', f: [18, 34], v: 4.4, w: 4.5, hide: 0, s: [1.7, 2.6], wet: 1, own: stepBig };
 const tooStrong = c => c.kind === 'melv' && c.food * FISHES.big.strong > span();
@@ -78,13 +77,18 @@ function holdFish() { // the beak has it behind the head, the rest thrashes
 }
 
 /* ── where they come from ── */
-let fishT = 0, bigRest = 20;
+let fishT = 0, bigRest = 20, burst = 0;
 function fishSpot(range, clear, R0, R1) { for (let i = 0; i < 30; i++) { const a = rand(TAU), d = rand(R0, R1), x = P.pos.x + sin(a) * d, z = P.pos.z + cos(a) * d; if (waterAt(x, z, range) && hypot(x - PLACES.start.x, z - PLACES.start.z) > clear && Math.random() >= emptied(x, z)) return [x, z]; } return null; }
 function addBowfin() { const q = fishSpot(FISHES.bowfin.mud, FISHES.bowfin.clear, 14, 58); return q && addCritter('bowfin', ...q); }
 function addBig() { const q = fishSpot(FISHES.big.lake, FISHES.big.clear, 26, 75); return q && !inBrook(...q) ? addCritter('melv', ...q) : null; }
+/* the beak hits the water: every small fish around it shoots away from there. You get the one you aimed at, or none */
+function scatter(x, z, aim) {
+  let n = 0; for (const o of critters) { if (o.kind !== 'minnow' || o === aim || o.caught || o.gone) continue; const X = o.pos.x - x, Z = o.pos.z - z; if (hypot(X, Z) > FISHES.shoal.near) continue; n++; o.yaw = atan2(X, Z) + rand(-.5, .5); o.fleeing = rand(...FISHES.shoal.gone); o.aware = 1; o.v = FISHES.shoal.v; if (Math.random() < .5) rings(o, 1); }
+  if (n) snd.splash(.12);
+}
 function stepFish(dt) {
   stepFight(dt); if (P.agl > 90) return; bigRest -= dt;
-  if (P.catch && P.catch.c.kind === 'minnow' && !P.catch.more) { const c = P.catch.c, [n, r] = FISHES.shoal; P.catch.more = 1; for (const o of critters.filter(o => o.shoal === c.shoal && o !== c && !o.gone && hypot(o.pos.x - c.pos.x, o.pos.z - c.pos.z) < r).slice(0, n - 1)) { c.food += o.food; o.gone = 1; } } // a beak full
+  if (!P.strike) burst = 0; else if (!burst && P.strike.t > FISHES.shoal.at) { burst = 1; scatter(P.strike.g.x, P.strike.g.z, P.strike.c); }
   if ((fishT -= dt) > 0) return; fishT = .7;
   if (ofKind('bowfin').length < FISHES.bowfin.n * preyOf('bowfin')) addBowfin(); if (bigRest < 0 && preyOf('melv') > 0 && !ofKind('melv').length && Math.random() < .25) addBig();
   const feared = [...ofKind('melv'), ...crocs.filter(r => r.mode === 'creep' || r.mode === 'lunge')]; for (const r of feared) for (const o of critters) if (o.kind === 'minnow' && !o.fleeing && hypot(o.pos.x - r.pos.x, o.pos.z - r.pos.z) < 3) o.aware = 1.1; // small fish scatter in front of them

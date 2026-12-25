@@ -2,13 +2,13 @@
 
 Several kinds of fish instead of one, from tiny swarms to big ones that fight back.
 
-**Status:** done on 25 December 2026, on `idea/new-animals`. Shoals and gar came first, now the bowfin in the mud, the big bowfin, its fight, and several small fish in one strike. Left out: glints on the water and better fishing at dawn and dusk.
+**Status:** done on 25 December 2026, on `idea/new-animals`. Shoals and gar came first, now the bowfin in the mud, the big bowfin, its fight, and shoals that burst apart when you strike. Left out: glints on the water and better fishing at dawn and dusk.
 
 ## How it works today
 
 - Small fish swim in shoals close to the bank and scatter together. The gar swims alone and comes in sizes. A very large one is too big for a young animal.
 - Water animals have the flag `wet` in `KIND`. Sizes are a pair of values for food and scale.
-- A strike into a shoal takes up to three small fish at once.
+- A strike makes the whole shoal burst apart. You get one small fish at most. Taking up to three at once was tried and was too easy.
 - **Bowfin:** lies in the mud of the shallows and in side streams. You see bubbles, and now and then the fish itself when it gulps air. About every second one wriggles free the first time and digs in again close by.
 - **Big bowfin:** patrols the wading depth of lakes and river with its long fin in the air, one at a time, away from where a life begins. After you ate one, the next takes four minutes.
 - **The fight:** only the direction counts, so one hand is enough on touch. The line at the bottom says which way it pulls, you pull the other way for three to six seconds. E lets go. Holding E as well was dropped, because it needs a second hand.

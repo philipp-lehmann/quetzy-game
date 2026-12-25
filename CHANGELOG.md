@@ -6,7 +6,7 @@ Newest first.
 
 - **Bowfins lie in the mud** of the shallows and small streams. Look for bubbles, stalk up and strike. They are slippery and may get away once.
 - **A big bowfin patrols deeper water** with its long fin in the air. Strike it and it fights: pull against the way it swims until it is tired. It can slap you and tow a light animal along, and its splashing draws crocodilians. Small animals are told that it is too strong.
-- **One strike into a shoal** takes up to three small fish. Each gives a little less.
+- **A shoal bursts apart when you strike.** You get the one you aimed at, or none, and the rest need a while to gather again.
 - **New accomplishments and field notes** for both, and two rows in the test menu.
 - **Numbers to tune:** `FISHES` in `src/58-fish.js`.
 
