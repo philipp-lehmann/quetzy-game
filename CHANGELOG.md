@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-25, turtles worth the risk
+
+- **Turtles bask in rows** at a dozen banks, always the same ones in a valley. Look for an old log at the water.
+- **Opening one takes several pecks:** the first makes it pull in its head, then the shell cracks a little more each time. Five pecks for a young animal, three for a grown one, and one more strike to eat it.
+- **Crocodilians live there too,** about three times as many as before. They hear every peck and creep closer. Ripples come first, and only one comes at a time.
+- **They are a threat to the grown as well:** about 25 damage instead of 13.
+- **A better meal:** 20 food instead of 15. The start, the nests and most banks stay quiet.
+- **A guess:** nothing shows that Quetzalcoatlus ate turtles.
+- **Numbers to tune:** `BASK` and `PECK` in `src/54-turtles.js`.
+
 ## 2026-12-25, dinosaurs that swim
 
 - **Troodontids and raptors no longer run on water.** They wade in, and where it gets deep they swim: body low, neck up, legs kicking, a small wake behind them.
@@ -19,6 +29,15 @@ Newest first.
 - **Mussels in the beak:** in flight a carried mussel no longer hovers behind the beak.
 - **A cracked mussel waits for you** while its golden ring is there, also when you are far away.
 - **Partly a guess:** a small relative was mature at about half its size. For Quetzalcoatlus nobody knows.
+
+## 2026-12-24, swimming
+
+- **You float in deep water:** low and flat, wings half folded, paddling with a wake behind you. Hold Shift to hurry.
+- **The river carries you** downstream, never faster than a rested animal can paddle. Lakes stand still.
+- **Launching from water:** hold Space and push along the surface until the wings carry. Speed, a headwind and a light body save pushes.
+- **Tiredness never drowns you:** the head sinks and you get slower, but you can always paddle ashore.
+- **Partly a guess:** launching from water is modelled for a small relative, how this animal floated is not known.
+- **Numbers to tune:** `SWIM` in `src/54-swim.js`.
 
 ## 2026-12-24, tidying up
 

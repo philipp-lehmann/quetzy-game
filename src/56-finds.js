@@ -41,7 +41,7 @@ const FINDS = {
     ['croc', 'Crocodilian', 'Lies in the river and lakes, or basks on the bank.', animal('croc')],
     ['fish', 'Gar', 'Hangs still in shallow water.', critter('fish')],
     ['minnow', 'Small fish', 'Swims in shoals close to the bank.', shoalArt],
-    ['turtle', 'Turtle', 'Slow, at the edge of the water.', critter('turtle')],
+    ['turtle', 'Turtle', 'In rows on certain banks. Crocodilians know them too.', critter('turtle')],
     ['crab', 'Crab', 'On wet sand by the river.', critter('crab')],
     ['lizard', 'Lizard', 'In open, dry places.', critter('lizard')],
     ['mammal', 'Small mammal', 'Hides among the ferns.', critter('mammal')],

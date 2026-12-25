@@ -2,9 +2,9 @@
 
 A turtle is a good meal behind a shut shell. Opening one takes time, and crocodilians live where the turtles do.
 
-**Status:** open. Asked for by Philipp on 24 December 2026.
+**Status:** done 2026-12-25. Asked for by Philipp on 24 December 2026.
 
-## How it works today
+## How it was before
 
 - A turtle gives 15 food, more than almost anything else a young animal can catch. It hardly moves, and one strike swallows it, shell and all.
 - Turtles appear at random at the edge of any water around you, two at most.
@@ -35,6 +35,16 @@ A turtle is a good meal behind a shut shell. Opening one takes time, and crocodi
 - **A threat for the grown as well:** about 25 damage instead of 13, and they no longer lose interest in you while you work on a turtle.
 - **Your choice:** finish the turtle, or leave when the ripples come. With [Carry food](carry-food.md) you can also take it away from the water and open it there.
 
+## As built
+
+- **Turtle places:** 12 in a valley, 6 in the drylands, with 3 to 5 turtles in a row and an old log beside them. All the numbers are in `BASK` and `PECK` in `src/54-turtles.js`.
+- **Crocodilians:** about 20 instead of 7 or fewer. About a quarter of the shore has one within 100 m, before it was a twentieth. The nearest to Heron Bend is over 250 m away, and none live by the nests, the roosts or the dance.
+- **One turtle takes** about 7 seconds for a young animal and 5 for a grown one, and gives 20 food instead of 15. In a test of 18 tries, 16 ended with a meal before the crocodilian arrived. Staying for a second one is the risk.
+- **Ripples come first,** at least 2.5 seconds before a lunge, and only one crocodilian comes at a time.
+- **A shut turtle** pulls its head out after 8 seconds and slips into the water. Those that slid away climb out again after 45 seconds, an eaten one is replaced after 150.
+- **Drinking:** a hatchling stood 15 seconds at each of 41 flat stones on the banks, and none was attacked.
+- **Left out:** crocodilians that catch turtles themselves.
+
 ## Controls
 
 - Nothing new: strike is X on a controller, click or F on the keyboard, and a button on touch. No holding.
@@ -46,7 +56,6 @@ A turtle is a good meal behind a shut shell. Opening one takes time, and crocodi
 - Never two crocodilians attacking at once. Every attack shows ripples first.
 - Drinking must stay possible at quiet banks. Most of the shore stays free.
 - Check the numbers in all climates. In the drylands little water is left, so fewer there.
-- First slice: more crocodilians, at fixed turtle places, and their damage. Second: opening a turtle with several pecks.
 - Does not have to wait for [Carry food](carry-food.md).
 
 ## Technical note
