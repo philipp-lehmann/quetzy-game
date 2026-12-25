@@ -171,6 +171,7 @@ function endPhoto() { mode = modeWas; $('hud').classList.remove('off'); $('shot'
 let last = 0, saveT = 0, revT = 0, glideX = 0, glideZ = 0;
 function world1(dt) { // everything that lives without you
   G.uTime.value += dt; stepAir(dt); setHour(P.hour); for (const r of rexes) stepRex(r, dt); for (const r of toros) stepToro(r, dt); for (const r of crocs) stepCroc(r, dt); alamos.forEach((r, i) => stepAlamo(r, dt, i)); for (const q of peers) stepPeer(q, dt); stepRaiders(dt); stepRaptors(dt); stepPachys(dt); stepCarcass(dt);
+  stepSolid(dt);
 }
 function tick(dt) {
   if (mode === 'title') { stepTitle(dt); world1(dt); }

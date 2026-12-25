@@ -82,8 +82,8 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [A better T. rex](ideas/better-t-rex.md): waits on branch `idea/better-t-rex` to be tried
 - [ ] [A colony on the river bank](ideas/bird-colony.md): waits on branch `idea/bird-colony` to be tried
 - [ ] [Ankylosaur](ideas/ankylosaur.md): waits on branch `idea/ankylosaur` to be tried
-- [ ] [Animals that don't cut through each other](ideas/solid-animals.md)
-- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): on a branch, after solid animals
+- [x] [Animals that don't cut through each other](ideas/solid-animals.md)
+- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): waits on branch `idea/duckbill-herd` to be tried
 - [ ] [Venomous lizard](ideas/venomous-lizard.md)
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
 - [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): on a branch, after the deep pools
@@ -167,6 +167,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `54-shells.js` | Snails, mussels and stones, and cracking shells |
 | `55-gamepad.js` | Controller input, menu navigation, rumble |
 | `56-finds.js` | Accomplishments: list, detection, pictures |
+| `57-solid.js` | Large animals keep out of each other, and you out of them |
 | `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
 | `58-evolve.js` | Evolution tree |

@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-25, solid animals
+
+- **Large animals no longer walk through each other.** They step aside softly, and the lighter one gives way.
+- **You slide along a body** instead of standing in the middle of it.
+
 ## 2026-12-25, growing takes a moment
 
 - **You grow smoothly after a meal** instead of in one jump: a few seconds after a snail, up to 30 after a feast. The total stays the same.
