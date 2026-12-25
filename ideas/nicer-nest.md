@@ -12,7 +12,7 @@ The place where you raise your young should look like a home, not like a pale di
 - **Checked:** all three places at dawn, by day and at dusk, a dry and an ashy valley, and raids. Guarded nests lose as many eggs as before. About 5 percent more triangles near a nest.
 - **Numbers to tune:** `NESTLOOK` in `src/53-nest.js`.
 
-**Left for later:** your mate carrying the twigs in sight, others of your kind visiting, footprints and snails. After loading a saved life, the old nest always lies on Egg Island, because the save does not hold where you were born.
+**Left for later:** your mate carrying the twigs in sight, others of your kind visiting, footprints and snails.
 
 ## How it looked before
 

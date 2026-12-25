@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, home is where you hatched
+
+- **Fixed:** the old nest now lies beside you wherever you were born. After the move to a new valley it always lay on Egg Island.
+- **It stays there** when you load a saved life. Saves from before this change still show it on Egg Island.
+- **In the code:** leg values that the new walk no longer needs are gone.
+
 ## 2026-12-25, a nicer nesting spot
 
 - **A real nest:** a bowl with a raised rim, lined with fern leaves, and spotted eggs half covered in it. It follows the slope, and no plant grows through it.
