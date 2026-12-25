@@ -72,6 +72,7 @@ function brookNear(u, v) {
   return brookAt.d;
 }
 
+const ISLETS = [[.5, 138, 21], [2.7, 146, 17], [4.6, 134, 24]]; // small islands around Egg Island in high water: direction, distance, size
 const F = {}; // scratch: fields of the last sample
 function world(x, z) {
   const u = x * CA + z * SA, v = -x * SA + z * CA;
@@ -118,6 +119,14 @@ function world(x, z) {
     const q = hypot(dx, dz) / L.r * (1 + .34 * gn(x / 230, z / 230) + .06 * n2); if (q < dl) dl = q;
     if (q < 1.7) { const s = smooth(.96, 1.7, q); h = lerp(q < .96 ? -.02 - 2.5 * Math.pow(1 - q / .96, .8) * 1.1 : (q - .96) * 5, h, s); }
   }
+  let pool = 0;
+  if (CLIMATE.rise) { // more water: the land sinks before the streams are cut, so those stay ankle-deep
+    h -= CLIMATE.rise;
+    const near = (1 - smooth(500, 1150, dr)) * (1 - bad) * (1 - mt) * smooth(95, 210, hypot(x - PLACES.start.x, z - PLACES.start.z)) * smooth(115, 200, hypot(x - PLACES.dance.x, z - PLACES.dance.z));
+    if (near > 0) { const s = smooth(-CLIMATE.pools, .16 - CLIMATE.pools, gn(x / 230 + 31, z / 230) + .45 * gn(x / 90, z / 90 + 17)) * near, d = lerp(h, -.2 + .1 * n2, s); if (d < h) { h = d; pool = s; } }
+    for (const [a, d, r] of ISLETS) { const q = hypot(x - PLACES.isle.x - cos(a) * d, z - PLACES.isle.z - sin(a) * d) / r; if (q < 1.7) h = max(h, 1.35 - 1.5 * q * q); }
+    if (!VALLEY) h = lerp(.8 + n2 * .1, h, smooth(20, 34, hypot(x - 828, z - 212))); // a low sandbank keeps the West Shore of the first valley dry
+  }
   const db = brookNear(u, v);
   if (db < 120) { // cut the stream into the ground, with gentle banks
     const { b, t } = brookAt, e = max(db - 5, 0), cut = -.21 + .05 * gn(x / 30, z / 30) + (b.spring ? 9 * smooth(b.len - 150, b.len, t) : 0) + e * .2 + e * e * .0035;
@@ -129,11 +138,11 @@ function world(x, z) {
     const q = hypot(dx, dz) + 6 * n2, tall = p.roost; h = lerp(p.flat[1] + CLIMATE.drop + n2 * .25, h, tall ? smooth(R, R + (p === PLACES.needle ? 26 : 38), q) : smooth(R * .7, R * 1.5, q));
     if (p === PLACES.needle) bad = max(bad, 1 - smooth(R, R + 40, q));
   }
-  F.u = u; F.v = v; F.dr = min(dr, db + 22); F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; return h;
+  F.u = u; F.v = v; F.dr = min(dr, db + 22); F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; F.pool = pool; return h;
 }
 /* What grows: called after world() */
 function grows(x, z, h, slope) {
-  const { u, v, dr, dl, bad, volc, n1 } = F, f0 = fbm(x / 300 + 90, z / 300, 2), dt = hypot((u - 500) / 1700, (v + 1300) / 560);
+  h += CLIMATE.rise; const { u, v, dr, dl, bad, volc, n1 } = F, f0 = fbm(x / 300 + 90, z / 300, 2), dt = hypot((u - 500) / 1700, (v + 1300) / 560);
   let f = -.12 + f0 * 1.9 + .95 * (1 - smooth(.5, 1.15, dt)) + .5 * smooth(30, 60, dr) * (1 - smooth(110, 300, dr)) + .42 * smooth(1000, 1700, -v) + .55 * (1 - smooth(1.15, 1.6, dl)) * smooth(1, 1.12, dl);
   f *= (1 - bad * .97) * (1 - smooth(.55, .85, slope)) * (1 - smooth(330, 470, h)) * smooth(1.3, 2.6, h) * (1 - volc * smooth(150, 330, h));
   for (const p of FLATS) f *= smooth(p.flat[0] * .9, p.flat[0] * 1.5, hypot(x - p.x, z - p.z));
@@ -149,6 +158,12 @@ function layOut(seed) {
   for (const [k, u, dv] of [['start', -760, 62], ['dance', 420, 105]]) { const v = riverV(u) + dv, [x, z] = toXZ(u, v); Object.assign(PLACES[k], { v, x, z }); }
   BROOKS[0].u = pull(-1020, -930); BROOKS[1].u = pull(-560, -150); BROOKS[0].len = pull(480, 760); BROOKS[1].len = pull(620, 980); for (const b of BROOKS) b.v = riverV(b.u); BROOKS[2].len = DRAIN + BROOKS[2].v;
 }
+/* The sandy nest site beside the Long Shallows: the first dry, gentle spot. In dry times it may lie lower and farther from the water */
+function findShore(at, wood) {
+  const L = PLACES.lake, t = CLIMATE.drop / 1.1, D = lerp(28, 75, t), low = lerp(.45, .25, t), dry = (x, z) => { const h = at(x, z); return h > low && h < 3.5 && hypot((at(x + 8, z) - at(x - 8, z)) / 16, (at(x, z + 8) - at(x, z - 8)) / 16) < .12; };
+  for (let i = 0; i < 48; i++) for (let R = Math.round(lerp(330, 190, t)); R < 760; R += 12) { const a = 2.06 + (i % 2 ? 1 : -1) * ((i + 1) >> 1) * .13, x = L.x + cos(a) * R, z = L.z + sin(a) * R; if (at(x - cos(a) * D, z - sin(a) * D) < -.1 && dry(x, z) && dry(x - 8, z + 6) && dry(x + cos(a) * 18, z + sin(a) * 18) && wood(x, z) < .4 && (!CLIMATE.rise || [0, 1, 2, 3, 4, 5, 6, 7].every(q => at(x + cos(q * .785) * 7, z + sin(q * .785) * 7) > .2 && at(x + cos(q * .785) * 13, z + sin(q * .785) * 13) > .1))) return [x, z]; }
+  return null;
+}
 /* What a valley must offer. Returns the first thing that is wrong, or '' */
 function flaw() {
   const ring = (p, R, n, f) => { let s = 0; for (let i = 0; i < n; i++) s += f(p.x + cos(i / n * TAU) * R, p.z + sin(i / n * TAU) * R); return s / n; }, river = (p, d) => { for (let u = p.u - d; u <= p.u + d; u += 15) if (hypot(u - p.u, riverV(u) - p.v) < d) return true; return false; };
@@ -161,23 +176,30 @@ function flaw() {
   if (ring(PLACES.start, 110, 20, (x, z) => { const h = world(x, z); return grows(x, z, h, .1)[1]; }) < .28 * CLIMATE.ferns) return 'bare start';
   if (ring(PLACES.needle, 75, 12, (x, z) => +(world(x, z) > 85)) > .1) return 'needle hidden';
   if (ring(PLACES.isle, 85, 24, (x, z) => +(world(x, z) > -.4)) > 0) return 'no island';
+  if (CLIMATE.rise) { // dry ground to walk and launch on
+    if (ring(PLACES.start, 28, 16, (x, z) => +(world(x, z) > .3)) < .9 || ring(PLACES.start, 90, 24, (x, z) => +(world(x, z) > .15)) < .45) return 'wet start';
+    if (ring(PLACES.dance, 60, 24, (x, z) => +(world(x, z) > .3)) < .9) return 'wet bar';
+    if (!findShore(world, (x, z) => { const h = world(x, z); return grows(x, z, h, .05)[0]; })) return 'no shore';
+  }
   return '';
 }
 
 { // the valley of the trip, or of the life played last
   let life = null, seed = trip?.seed || 0; try { for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (trip ? n === trip.n : (s.when || 0) >= (life?.when || 0))) life = s; } } catch (e) { }
-  if (!trip) seed = life?.seed || 0; if (seed) CLIMATE = CLIMATES[CLIMATE_ID = climateOf(life)];
+  if (!trip) seed = life?.seed || 0; CLIMATE = CLIMATES[CLIMATE_ID = life ? climateOf(life) : LADDER[0]]; // nobody yet: the valley of the very first life
   for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }
 
-const H = new Float32Array(NV * NV), NB = 1024, bio = new Uint8Array(NB * NB * 4), nrm = new Uint8Array(N * N * 4);
-for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); if (j % 64 === 0) await progress(.05 + .5 * j / NV, 'Laying down the valley'); }
+const H = new Float32Array(NV * NV), NB = 1024, bio = new Uint8Array(NB * NB * 4), nrm = new Uint8Array(N * N * 4), POOL = new Uint8Array(NV * NV);
+for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) { H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); POOL[j * NV + i] = F.pool > .5; } if (j % 64 === 0) await progress(.05 + .5 * j / NV, 'Laying down the valley'); }
 const heightAt = (x, z) => {
   const fx = clamp((x + HALF) / CELL, 0, N - .001), fz = clamp((z + HALF) / CELL, 0, N - .001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * NV + i;
   return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NV] * (1 - u) + H[k + NV + 1] * u) * v;
 };
 /* standing water of a side stream: too shallow for crocodilians, and no longer a stream where it meets deep water */
 const inBrook = (x, z) => { if (brookNear(x * CA + z * SA, -x * SA + z * CA) > 11) return false; const h = heightAt(x, z); return h < .02 && h > -.33; };
+/* the same for the pools of the wetlands: nothing large hunts in ankle-deep water */
+const inShallows = (x, z) => inBrook(x, z) || !!POOL[clamp(floor((z + HALF) / CELL + .5), 0, N) * NV + clamp(floor((x + HALF) / CELL + .5), 0, N)] && heightAt(x, z) < .02;
 const gradAt = (x, z, e = 6) => [(heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)];
 const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) * CELL - HALF; return brookNear(x * CA + z * SA, -x * SA + z * CA) < 18; };
 { // coarse mean height, for a cheap ambient occlusion

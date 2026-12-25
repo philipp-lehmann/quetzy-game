@@ -19,4 +19,4 @@ function tryClimate(id) { closePanel(); save(); travel(slotNow, newSeed(), 'star
 /* where a life begins that was born on the way here */
 function bornSpot(k) { const s = NESTS[k]; return s ? [s.x - 8, s.z + 6] : [PLACES.start.x, PLACES.start.z]; }
 $('b-green').onclick = () => tryClimate('green'); $('b-dry').onclick = () => tryClimate('dry');
-$('b-ash').onclick = () => tryClimate('ash');
+$('b-wet').onclick = () => tryClimate('wet'); $('b-drought').onclick = () => tryClimate('drought'); $('b-ash').onclick = () => tryClimate('ash');

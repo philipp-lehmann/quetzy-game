@@ -54,6 +54,19 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 | ![Accomplishments page](docs/screenshots/accomplishments.jpg) | ![Map with the parts flown over filled in](docs/screenshots/map.jpg) |
 | ![Field notes with links to studies](docs/screenshots/field-notes.jpg) | ![Pause menu at night](docs/screenshots/night.jpg) |
 
+### Each generation, another climate
+
+Every generation grows up in a new valley: other hills, another river, another climate. For comparison, these pictures all show the same valley from the same spot.
+
+| | |
+| --- | --- |
+| ![Wetlands from the air: pools and green ground on both sides of the river](docs/screenshots/climate-wet.jpg) | ![The wetlands in morning mist](docs/screenshots/climate-mist.jpg) |
+| **1. Wetlands.** Water and small prey everywhere, weak warm air over water. | **1. Wetlands at dawn.** Mist lies over the shallows. |
+| ![Green valley with one clear river](docs/screenshots/climate-green.jpg) | ![First drought: paler ground and a narrower river](docs/screenshots/climate-drought.jpg) |
+| **2. Green valley.** Everything in balance. | **3. First drought.** The streams are dry, the river still flows. |
+| ![Drylands: sandy ground and pools left in the river bed](docs/screenshots/climate-dry.jpg) | ![Ash years: grey ground under a dim sky](docs/screenshots/climate-ash.jpg) |
+| **4. Drylands.** Water is far apart, days are hot and nights cold, warm air is strong. | **5 and later. Ash years.** Dim light, little food, weak lift. |
+
 ## How true is it?
 
 The valley is modelled on the Javelina Formation in Big Bend, where Quetzalcoatlus was found. Where fossils give an answer, the game follows it: hunting on foot, no rodents, no Deinosuchus. Where researchers disagree, it picks a side and says so, as with launching from all fours. Where nobody knows, it guesses. Calls, courtship, colours and the shared nest watch are guesses.
@@ -65,7 +78,7 @@ Most sources were read as abstracts and excerpts, not as full papers. Check the 
 Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
-- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open
+- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open
 - [ ] [A better T. rex](ideas/better-t-rex.md): waits on branch `idea/better-t-rex` to be tried
 - [ ] [Carry food](ideas/carry-food.md)
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)

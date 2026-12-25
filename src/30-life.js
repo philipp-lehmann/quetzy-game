@@ -48,15 +48,20 @@ const TREES = (() => {
   { const mk = s => { const g = new Geo(); g.trunk([[0, -.2, 0, .5], [.2, 0, 0, .4]], 3, greyB, greyB); const b = new Geo(); b.trunk([[0, 0, 0, .5], [0, 5, .1, .4], [.3, 10, 0, .26]], s, greyB, greyB2); const a = b.build(); a.rotateZ(-PI / 2 + .04); a.translate(-5, .35, 0); return a; }; out.log = [mk(7), mk(3), .5]; }
   return out;
 })();
+const SHORE = { x: 828, z: 212 }; // the nest site in 53-sites.js. It moves in a generated valley
+if (VALLEY) { const s = findShore(heightAt, (x, z) => bioAt(x, z, 0)); if (s) [SHORE.x, SHORE.z] = s; }
+/* Groves of palms along the water in the wetlands, dense on the islets. None where a clutch is laid */
+const grove = (x, z) => { const d = hypot(x - PLACES.isle.x, z - PLACES.isle.z); if (d < 75 || hypot(x - SHORE.x, z - SHORE.z) < 40) return 0; return (d < 175 ? .8 : .55 * smooth(-.15, .5, gn(x / 75, z / 75))) * smooth(4.5, 1.5, heightAt(x, z)); };
 const TYPES = Object.keys(TREES), CS = 256, NC = HALF * 2 / CS;
 const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let treeCount = 0;
 { const r = rng(31), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = V3(), p = V3(), ST = 13;
   for (let z = -HALF + 20; z < HALF - 20; z += ST) {
     for (let x = -HALF + 20; x < HALF - 20; x += ST) {
       const X = x + r() * ST * .9, Z = z + r() * ST * .9, f = bioAt(X, Z, 0), g = bioAt(X, Z, 1), bad = bioAt(X, Z, 3), t = r(); let k = -1, sc = 1;
-      if (t < f * .62) { const h = heightAt(X, Z); if (h < 1.2) continue; world(X, Z); const n = gn(X / 210, Z / 210) + r() * .7 - .35; k = F.dl < 2 ? (r() < .75 ? 2 : 3) : h > 90 ? (r() < .85 ? 0 : 3) : n > .12 ? 0 : r() < .18 ? 3 : 1; sc = .62 + r() * .62; }
+      if (t < f * .62) { const h = heightAt(X, Z); if (h < 1.2 - CLIMATE.rise) continue; world(X, Z); const n = gn(X / 210, Z / 210) + r() * .7 - .35; k = F.dl < 2 || CLIMATE.palms && h < 9 && r() < CLIMATE.palms ? (r() < .75 ? 2 : 3) : h > 90 ? (r() < .85 ? 0 : 3) : n > .12 ? 0 : r() < .18 ? 3 : 1; sc = .62 + r() * .62; }
+      else if (CLIMATE.palms && (g > .12 || hypot(X - PLACES.isle.x, Z - PLACES.isle.z) < 175) && t < CLIMATE.palms * grove(X, Z)) { k = r() < .8 ? 2 : 3; sc = .6 + r() * .55; } // groves along the water
       else if (t < .012 && g > .2) { k = r() < .5 ? 3 : 1; sc = .6 + r() * .5; } else if (t < .02 && bad > .4 && r() < .5) { k = r() < .93 ? 4 : 5; sc = .4 + r() * r() * 2.4; } else if (t > .9965 && g > .1) { k = 4; sc = .4 + r() * .8; } else if (t > .9955 && f > .2) k = 5;
-      if (k < 0) continue; const y = heightAt(X, Z); if (k !== 4 && y < .9) continue;
+      if (k < 0) continue; const y = heightAt(X, Z); if (k !== 4 && y < .9 - CLIMATE.rise) continue;
       e.set((r() - .5) * .1, r() * TAU, (r() - .5) * .1); q.setFromEuler(e); m.compose(p.set(X, y - .15, Z), q, s.set(sc, sc * (.88 + r() * .24), sc));
       cells[floor((Z + HALF) / CS) * NC + floor((X + HALF) / CS)][k].push(...m.elements); treeCount++;
     } if (floor(z / ST) % 100 === 0) await progress(.84 + .1 * (z + HALF) / HALF / 2);
@@ -100,10 +105,9 @@ function carpet(name, geo, L, n, seed, dens, scl, mat) {
 }
 /* Where the taller plants stand. The same two sums in GLSL (for drawing) and in JS (for the list of finds): change both.
    They keep off the sites where a clutch is laid, and grow in loose groups, so there is always a way between them. */
-const SHORE = { x: 828, z: 212 }, NO_BUSH = [[PLACES.isle.x, PLACES.isle.z, 44], [SHORE.x, SHORE.z, 28], [PLACES.shelf.x, PLACES.shelf.z, 48]]; // SHORE: the nest site in 53-sites.js. It moves in a generated valley
+const NO_BUSH = [[PLACES.isle.x, PLACES.isle.z, 44], [SHORE.x, SHORE.z, 28], [PLACES.shelf.x, PLACES.shelf.z, 48]];
 G.uNest = { value: new THREE.Vector3(0, 0, -9) }; // x, z, radius: no undergrowth in a nest
 G.uShore = { value: new THREE.Vector2(SHORE.x, SHORE.z) };
-function moveShore(x, z) { SHORE.x = NO_BUSH[1][0] = x; SHORE.z = NO_BUSH[1][1] = z; G.uShore.value.set(x, z); }
 const GROUPS = '(.5+.5*sin(w.x*.083+2.*sin(w.y*.051))*sin(w.y*.071+2.*sin(w.x*.047)))', CLEAR = NO_BUSH.map(([x, z, R], i) => `smoothstep(${R.toFixed(1)},${(R + 8).toFixed(1)},distance(w,${i === 1 ? 'uShore' : `vec2(${x.toFixed(1)},${z.toFixed(1)})`}))`).join('*');
 const groupAt = (x, z) => .5 + .5 * sin(x * .083 + 2 * sin(z * .051)) * sin(z * .071 + 2 * sin(x * .047));
 const carpets = (() => {
@@ -115,11 +119,11 @@ const carpets = (() => {
   for (let i = 0; i < 14; i++) { const a = i * 2.4, u = (i + .5) / 14, d = .8 * sqrt(1 - u * u * .9), y = .3 + u * .72, s = .4 + r() * .14, t = r() * TAU, q = (r() - .5) * 1.5; bush.card([cos(a) * d, y, sin(a) * d], [cos(t) * s, 0, sin(t) * s], [-sin(t) * sin(q) * s, cos(q) * s, cos(t) * sin(q) * s], 0, tint(bc, .07).multiplyScalar(.5 + .55 * u), [0, .2, 0], .6 * u); }
   const scrub = new Geo(), sc = C3('#a39a68'); for (let i = 0; i < 8; i++) { const a = i * 2.4 + r() * .4, e = .45 + (i % 3) * .38, L = .3 + r() * .12, x = cos(a) * cos(e) * L, y = sin(e) * L, z = sin(a) * cos(e) * L, q = L * .62; scrub.card([x, y + .02, z], [x, y, z], i % 2 ? [-sin(a) * q, 0, cos(a) * q] : [-cos(a) * sin(e) * q, cos(e) * q, -sin(a) * sin(e) * q], 1, tint(sc, .1), [0, -.2, 0], .3); }
   const mk = () => new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide });
-  return [carpet('fern', g.build(), 140, 11000, 1, 'step(aO.w*.92+.06,bb.g*.95-.25*step(gy,1.6))', '.95+bb.r*.5', mk()),
+  return [carpet('fern', g.build(), 140, 11000, 1, 'step(aO.w*.92+.06,bb.g*.95-.25*step(gy,' + (1.6 - CLIMATE.rise).toFixed(2) + '))', '.95+bb.r*.5', mk()),
     carpet('reed', h.build(), 140, 9000, 2, 'step(-.75,gy)*step(gy,.75)*step(.5,bb.g*.0+h21(floor(w/7.))*.62+.38*aO.w)', '1.25', mk()),
     // tall fern in the shade of the woods, leafy bush at their edge and in the meadows, dry scrub towards the badlands. Sparse, so prey stays visible
-    carpet('tallfern', tall.build(), 140, 2600, 3, `step(aO.w,.8*smoothstep(.38,.75,bb.r)*smoothstep(.25,.6,${GROUPS})*step(1.6,gy)*${CLEAR})`, '1.1', mk()),
-    carpet('bush', bush.build(), 140, 900, 4, `step(aO.w,(.8*smoothstep(.1,.3,bb.r)*(1.-smoothstep(.45,.7,bb.r))+.34*smoothstep(.5,.8,bb.g))*smoothstep(.55,.78,${GROUPS})*step(1.7,gy)*${CLEAR})`, '1.15', mk()),
+    carpet('tallfern', tall.build(), 140, 2600, 3, `step(aO.w,.8*smoothstep(.38,.75,bb.r)*smoothstep(.25,.6,${GROUPS})*step(${(1.6 - CLIMATE.rise).toFixed(2)},gy)*${CLEAR})`, '1.1', mk()),
+    carpet('bush', bush.build(), 140, 900, 4, `step(aO.w,(.8*smoothstep(.1,.3,bb.r)*(1.-smoothstep(.45,.7,bb.r))+.34*smoothstep(.5,.8,bb.g))*smoothstep(.55,.78,${GROUPS})*step(${(1.7 - CLIMATE.rise).toFixed(2)},gy)*${CLEAR})`, '1.15', mk()),
     carpet('scrub', scrub.build(), 140, 1300, 5, `step(aO.w,.6*smoothstep(.2,.7,bb.a)*smoothstep(.3,.7,${GROUPS})*step(2.,gy)*step(gy,190.)*${CLEAR})`, '1.35', mk())];
 })();
 /* Which of the carpets have anything to show here. The rest are not drawn at all: reeds need a shore, scrub needs dry ground. Looser than the sums above, so nothing pops up late. */
@@ -134,7 +138,8 @@ await progress(.95, 'Warming the air');
 /* ───────── 6. Thermals, clouds, weather ───────── */
 const HOT = []; { const r = rng(8); for (let i = 0; i < 9000 && HOT.length < 34; i++) { const x = (r() - .5) * 7600, z = (r() - .5) * 7600, h = heightAt(x, z); if (h > 2 && h < 330 && bioAt(x, z, 0) < .35 && HOT.every(p => hypot(p[0] - x, p[1] - z) > 720)) HOT.push([x, z]); } }
 HOT.push([PLACES.volcano.x + 150, PLACES.volcano.z + 60], [-300, -150], [-60, 330]);
-for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: (3.1 + (i * 29 % 20) / 10) * CLIMATE.lift, age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
+const wetShare = (x, z) => { let n = 0; for (let i = 0; i < 24; i++) n += heightAt(x + cos(i * 2.4) * (20 + i * 6), z + sin(i * 2.4) * (20 + i * 6)) < 0; return n / 24; }; // how much of the ground under a thermal is water. The two that always rise, near the start, stay strong
+for (const [i, [x, z]] of HOT.entries()) thermals.push({ x, z, y: heightAt(x, z), R: 85 + (i * 37 % 50), W: (3.1 + (i * 29 % 20) / 10) * (i > 34 && CLIMATE.damp < 1 ? 1 : CLIMATE.lift * lerp(1, CLIMATE.damp, wetShare(x, z))), age: (i * .31) % 1, life: 340 + i * 11 % 160, k: 0, volcano: i === 34, always: i > 34 });
 const weather = { kind: 0, storm: 0, target: 0, next: 260, rain: 0, flash: 0, bolt: 9, ang: 3.6, spd: 4 };
 /* vertical and horizontal air motion at a point */
 const airOut = V3();
@@ -161,6 +166,7 @@ const KEYS = [ // elevation in degrees: zenith, horizon, glow, light, sky fill, 
   [5, '#3a69ab', '#f0bd90', '#f08a45', '#ffa562', '#8a9fc4', '#7a5f4c', 2.4, 1.2], [16, '#3a78c0', '#dcd8c8', '#d8a868', '#ffd7a4', '#9fc0e0', '#8a7454', 3.4, 1.25],
   [40, '#2b6cbc', '#bfdae2', '#a89a80', '#fff0d8', '#a8cbe8', '#8f7f5a', 3.9, 1.3], [90, '#2464b4', '#b4d4e2', '#9a9484', '#fff6e8', '#a8cdea', '#8f7f5a', 4, 1.3]].map(k => [k[0], ...k.slice(1, 7).map(C3), k[7], k[8]]);
 const sunDir = V3(), moonDir = V3(), tmpC = C3(0), hazeC = C3(CLIMATE.haze[0]), dimC = C3(CLIMATE.dim[1]), grey = C3('#79838c'), greyD = C3('#4b545e'); let sunElev = 40, light = 1, lastShade = V3();
+const wetAir = CLIMATE.mist - 1;
 function setHour(h) {
   const a = (h - 6) / 12 * PI; sunDir.set(cos(a), sin(a) * .87, sin(a) * .5).normalize(); moonDir.set(-sunDir.x, max(.25, -sunDir.y), -sunDir.z).normalize(); sunElev = asin(sunDir.y) * 180 / PI;
   let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] < sunElev) i++; const A = KEYS[i], B = KEYS[i + 1], t = clamp((sunElev - A[0]) / (B[0] - A[0])), st = weather.storm, day = smooth(-8, 10, sunElev);
@@ -170,7 +176,7 @@ function setHour(h) {
   sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * (.5 + .5 * day)); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
   G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey));
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
-  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6, 9.4, h)); G.uMist.value = dawn * .0026 + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35);
+  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6 + wetAir, 9.4 + wetAir * 1.4, h)); G.uMist.value = dawn * .0026 * (1 + .5 * wetAir) + wetAir * (.00012 + .0013 * smooth(17, 18.6, h) * (1 - smooth(21, 23, h))) + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35);
 }
 
 /* ───────── 7. Particles, rain, birds ───────── */

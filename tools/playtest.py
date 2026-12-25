@@ -5,6 +5,7 @@
 
 The page is paused: sim(n, dt) advances n steps, K('KeyW', 'Space') holds exactly those keys, st() reports the
 player, fly(x, z, y, yaw) puts it in the air. A step that draws must call draw(.03) before a screenshot.
+After api.travel() use ('reload', script): it waits for the new valley, then runs the script.
 Everything listed in build.mjs under --test is a global. Returns a list of page errors; it must be empty.
 """
 import json, os, shutil, subprocess, sys, tempfile, time
@@ -18,7 +19,7 @@ window.fly=(x,z,y,yaw)=>{P.mode='air';api.me.air=1;P.pos.set(x,y,z);P.yaw=yaw;P.
 def play(steps, w=1280, h=720, touch=False, quiet=False):
     html = os.path.join(tempfile.mkdtemp(), 'test.html')
     subprocess.run(['node', os.path.join(ROOT, 'build.mjs'), '--test', html], check=True, stdout=subprocess.DEVNULL)
-    exe = next((p for p in map(shutil.which, ['google-chrome', 'chromium', 'chromium-browser']) if p), None)
+    exe = next((p for p in map(shutil.which, ['google-chrome', 'chromium', 'chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']) if p), None)
     errors = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=exe, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
@@ -30,6 +31,7 @@ def play(steps, w=1280, h=720, touch=False, quiet=False):
             t = time.time()
             try:
                 if kind == 'js': r = json.dumps(pg.evaluate(arg)); quiet or print(' '.join(arg.split())[:70], '=>', r[:1500])
+                elif kind == 'reload': pg.wait_for_function('!window.st', timeout=60000); pg.wait_for_function('window.api', timeout=120000); pg.evaluate(HELP); arg and pg.evaluate(arg)
                 else: pg.screenshot(path=arg, timeout=120000); quiet or print('saved', arg, f'{time.time() - t:.1f}s')
             except Exception as e: errors.append(f'{arg[:80]}: {str(e)[:500]}')
         b.close()

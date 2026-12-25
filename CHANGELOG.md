@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-25, wetlands and a first drought
+
+- **Generation 1 lives in wetlands:** the water stands 0.6 m higher, ankle-deep pools cover much of the valley floor, palms grow along the shores, and mist lies over it at dawn and dusk.
+- **Harder:** thermals over water are up to 40 % weaker. **Easier:** water, small fish, crabs, snails, mussels and turtles nearly everywhere.
+- **The start is as kind as before:** Heron Bend stays dry and free of crocodilians, and they never hunt in the pools. The two steady thermals nearby keep their strength.
+- **Egg Island** has three small palm islets around it. Raiders still have to swim.
+- **Generation 3 is a first drought,** halfway between the green valley and the drylands: dry side streams, a lower river, more thirst. So the first five generations each have a map and a climate of their own.
+- **The very first valley** keeps its river, hills and landmarks. Only the water is higher.
+- **Saved lives** keep their valley and climate.
+- **Partly a guess:** fan palms around shallow lakes are known from here. How wet it was is not.
+- **Test menu:** New wetlands, New first drought.
+- **Numbers to tune:** `CLIMATES` in `src/09-climate.js`.
+
 ## 2026-12-25, home is where you hatched
 
 - **Fixed:** the old nest now lies beside you wherever you were born. After the move to a new valley it always lay on Egg Island.

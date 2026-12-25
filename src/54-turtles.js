@@ -1,7 +1,7 @@
 /* ───────── Turtles ─────────
    They bask in rows at the same banks all through a valley, and crocodilians live there too. A turtle shuts itself in at the first
    peck, then every peck cracks the shell a little more. Each one is loud: the crocodilians hear it and creep closer. */
-const BASK = { n: CLIMATE.drop ? 6 : 12, apart: 240, clear: 210, row: [3, 5], pair: 4, back: 45, regrow: 150, seen: 130, fright: 10 }; // n: basking places. clear: metres from where everyone begins. pair: every so many places has two crocodilians. back: seconds until turtles that slid away return. regrow: seconds until an eaten one is replaced. fright: they slide off when a crocodilian creeps this close
+const BASK = { n: Math.round(lerp(12, 6, CLIMATE.drop / 1.1)), apart: 240, clear: 210, row: [3, 5], pair: 4, back: 45, regrow: 150, seen: 130, fright: 10 }; // n: basking places. clear: metres from where everyone begins. pair: every so many places has two crocodilians. back: seconds until turtles that slid away return. regrow: seconds until an eaten one is replaced. fright: they slide off when a crocodilian creeps this close
 const PECK = { need: [5, 3], shut: 8, hear: 45, listen: 14 }; // need: pecks to crack it, for the smallest and the grown. shut: seconds it stays in. hear: metres a peck carries to crocodilians. listen: seconds they stay interested
 const basks = [];
 {
@@ -19,7 +19,7 @@ const seaward = (x, z) => { let best = 0, low = 1e9; for (let i = 0; i < 16; i++
 function addBasks() {
   const r = rng((VALLEY || 0) * 7 + 97), keep = Object.values(PLACES).filter(p => p.roost || p === PLACES.dance);
   for (let i = 0; i < 60000 && basks.length < BASK.n; i++) {
-    const x = (r() * 2 - 1) * PLAY * .94, z = (r() * 2 - 1) * PLAY * .94, h = heightAt(x, z); if (h < .14 || h > .42 || inBrook(x, z) || hypot(x - PLACES.start.x, z - PLACES.start.z) < BASK.clear || siteSafe(x, z) || keep.some(p => hypot(x - p.x, z - p.z) < 130) || basks.some(b => hypot(x - b.x, z - b.z) < BASK.apart)) continue;
+    const x = (r() * 2 - 1) * PLAY * .94, z = (r() * 2 - 1) * PLAY * .94, h = heightAt(x, z); if (h < .14 || h > .42 || inShallows(x, z) || hypot(x - PLACES.start.x, z - PLACES.start.z) < BASK.clear || siteSafe(x, z) || keep.some(p => hypot(x - p.x, z - p.z) < 130) || basks.some(b => hypot(x - b.x, z - b.z) < BASK.apart)) continue;
     const a = seaward(x, z), at = (f, s) => [x + sin(a) * f + cos(a) * s, z + cos(a) * f - sin(a) * s], n = BASK.row[0] + floor(r() * (BASK.row[1] - BASK.row[0] + 1)); if (heightAt(...at(16, 0)) > -.5 || inBrook(...at(16, 0))) continue;
     const spots = []; for (let s = -4; s <= 4 && spots.length < n; s++) for (let f = -3; f <= 3; f += .5) { const q = at(f, s * .95), l = heightAt(...q); if (l > .1 && l < .3) { spots.push(q); break; } } if (spots.length < n) continue;
     const homes = []; for (let j = 0; j < (basks.length % BASK.pair === 0 ? 2 : 1); j++) { const w = waterSpot(...at(26, 0), 15) || waterSpot(...at(18, 0), 22); if (w && !inBrook(...w)) homes.push(w); } if (!homes.length) continue;
