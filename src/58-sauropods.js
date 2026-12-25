@@ -40,7 +40,7 @@ function addTitans() {
 function closeRanks(g, angry) { if (!titans[g.id].length || g.guard > TITANS.guard - 2) return; if (g.guard <= 0) { snd.growl(.55); hint('ranks', 'They close up around their young. Stay out of reach.', 20); } g.guard = TITANS.guard * (angry ? 1.5 : 1); }
 function stepTitanGroup(g, dt) {
   const list = titans[g.id], d = hypot(P.pos.x - g.x, P.pos.z - g.z), ground = P.mode === 'ground' && P.hp > 0 && !P.swim && mode === 'play', big = kOf(); g.d = d; g.t -= dt;
-  if (g.guard > 0) g.guard -= dt; else { const l = hypot(g.to[0] - g.x, g.to[1] - g.z); if (l > 1) { g.x += (g.to[0] - g.x) / l * min(l, .6 * dt); g.z += (g.to[1] - g.z) / l * min(l, .6 * dt); } else if (g.t < 0) { g.t = rand(50, 120); const q = openSpot(...g.home, TITANS.home, .5, 45); if (!siteSafe(...q)) g.to = q; } }
+  if (g.guard > 0) g.guard -= dt; else if (titanGroupNight(g, dt)); else { const l = hypot(g.to[0] - g.x, g.to[1] - g.z); if (l > 1) { g.x += (g.to[0] - g.x) / l * min(l, .6 * dt); g.z += (g.to[1] - g.z) / l * min(l, .6 * dt); } else if (g.t < 0) { g.t = rand(50, 120); const q = openSpot(...g.home, TITANS.home, .5, 45); if (!siteSafe(...q)) g.to = q; } }
   if (!list.length || d > 260) return; const near = min(...list.map(r => hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z)));
   if (d < 90) note(g.id === 'trio' ? 'trio' : g.id); let foe = 0, fx = P.pos.x, fz = P.pos.z;
   if (ground && (g.wasAir && near < TITANS.near || P.gs > 3.4 * (.66 + .34 * big) && near < TITANS.rush && big > .4 || P.call?.kind === 'scare' && near < 24)) foe = 1; g.wasAir = P.mode === 'air' ? true : false;
@@ -51,7 +51,7 @@ function stepTitanGroup(g, dt) {
 }
 function stepTitan(r, i, dt) {
   const g = r.group, p = r.pos, px = p.x, pz = p.z, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), dir = atan2(dx, dz), ground = P.mode === 'ground' && P.hp > 0 && !P.swim && mode === 'play' && !dance; r.pd = d; r.t -= dt; r.cool = max(0, r.cool - dt);
-  if (g.guard > 0) { // closed up
+  if (titanNight(r, dt)); else if (g.guard > 0) { // closed up
     const n = titans[g.id].filter(o => !o.young).length || 1, a0 = atan2((g.fx ?? P.pos.x) - g.x, (g.fz ?? P.pos.z) - g.z), a = r.young ? i * 2.1 : a0 + ((i % 7) - (n - 1) / 2) * .85, R = r.young ? 2 : 6, x = g.x + sin(a) * R, z = g.z + cos(a) * R, l = hypot(x - p.x, z - p.z); r.bip = damp(r.bip, 0, 3, dt);
     if (r.wind > 0) { r.v = damp(r.v, 0, 6, dt); r.yaw += clamp(angDiff(r.yaw, dir), -1, 1) * 1.6 * dt; r.np = damp(r.np, .5, 6, dt); r.rear = damp(r.rear || 0, .8, 5, dt); r.wind -= dt; // it draws itself up, then drives its shoulder forward
       if (r.wind <= 0) { r.wind = 0; r.cool = 2.4; r.rear = 0; snd.thud(.9); snd.step(1); rumble(.6, .3, 220); shake = max(shake, .25 * clamp(1.3 - d / 20)); dust.puff(p.x + sin(r.yaw) * 1.6, p.y + .1, p.z + cos(r.yaw) * 1.6, 12, { size: .9, spread: .9, v: 2 }); if (ground && d < TITANS.shove * r.k + .5 * kOf() && abs(angDiff(r.yaw, dir)) < 1.1 && P.invul <= 0) { hurt(lerp(...TITANS.hurt, P.grow), 'A saltasaur knocked you down'); P.invul = max(P.invul, 1.2); Object.assign(shove, { x: sin(dir) * 8, z: cos(dir) * 8 }); P.gs = 0; } } }

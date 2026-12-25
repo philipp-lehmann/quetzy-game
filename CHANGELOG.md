@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-25, nights for the plant-eaters
+
+- **Sauropods gather at night,** and their hatchlings hide in the grass and at the trunks nearby.
+- **Torosaurus and pachycephalosaurs** lie in a ring around their young. Each Torosaurus herd has one more young one.
+- **Nodosaurs live in pairs** and sleep side by side.
+- **Other Quetzalcoatlus** land in the evening and sleep on the ground.
+- **One of each herd keeps watch.** Stalk past behind its back and the rest sleep on. Run, and they all wake.
+- **New accomplishment:** On tiptoe, and a field note about how dinosaurs slept.
+- **Frogs no longer sink into the ground.** They sit up on their front legs and follow the slope.
+- **Numbers to tune:** `NIGHT` in `src/58-nights.js`.
+
 ## 2026-12-25, food in balance again
 
 - **About half as much small prey around you** once you have had your first meals. The new animals had pushed it up to 240 to 340 food within 120 m. Now it is roughly 95 to 180, below what it was before them.

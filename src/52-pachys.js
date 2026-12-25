@@ -41,6 +41,7 @@ function endCharge(r, cool) { r.mode = 'graze'; r.cool = cool; r.t = rand(2, 5);
 function stepPachy(r, dt) {
   const p = r.pos, px = p.x, pz = p.z, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), dir = atan2(dx, dz), near = P.mode === 'ground' && P.hp > 0 && mode === 'play' && !P.swim && P.invul <= 0 && !dance && abs(P.pos.y - me.hs * kOf() - p.y) < 4;
   r.pd = d; r.t -= dt; r.cool = max(0, r.cool - dt); r.angry = max(0, r.angry - dt);
+  if (r.mode !== 'graze') rise(r, dt); else if (pachyNight(r, dt)) { r.step(dt); return; }
   if (r.mode === 'warn') { // turns to you, head low, scraping the ground. The line is fixed for the last third of a second
     r.v = damp(r.v, 0, 6, dt); r.np = damp(r.np, -.75 + .12 * sin(r.tm * 9), 6, dt); if (r.t > .33) r.yaw += clamp(angDiff(r.yaw, dir), -1, 1) * 4.5 * dt; if (Math.random() < dt * 7) dust.puff(p.x, p.y + .05, p.z, 2, { size: .5, spread: .3, v: 1 });
     if (!near || d > (r.angry > 0 ? 48 : 21)) endCharge(r, 3);

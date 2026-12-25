@@ -30,13 +30,14 @@ const nodos = [];
 /* one at the edge of the Dark Timber, one near a lake. In the ash years only one is left */
 function addNodos() {
   const homes = [[PLACES.timber, 520, (x, z) => 1 - abs(bioAt(x, z, 0) - .35) * 2.5], [LAKES[2], 520, (x, z) => { for (let a = 0; a < TAU; a += .8) if (heightAt(x + cos(a) * 60, z + sin(a) * 60) < -.2) return 1; return 0; }]];
-  for (const [c, R, good] of homes.slice(0, CLIMATE.herds < 1 ? 1 : 2)) { let best = null, top = -9; for (let i = 0; i < 160; i++) { const q = openSpot(c.x, c.z, R, .8, 25), s = good(...q) + rand(.2) - (siteSafe(...q) || roostAt({ x: q[0], z: q[1] }) || hypot(q[0] - PLACES.start.x, q[1] - PLACES.start.z) < 300 ? 5 : 0) - max(0, heightAt(...q) - 15) * .1; if (s > top) { top = s; best = q; } } nodos.push(makeNodo(best)); }
+  for (const [c, R, good] of homes.slice(0, CLIMATE.herds < 1 ? 1 : 2)) { let best = null, top = -9; for (let i = 0; i < 160; i++) { const q = openSpot(c.x, c.z, R, .8, 25), s = good(...q) + rand(.2) - (siteSafe(...q) || roostAt({ x: q[0], z: q[1] }) || hypot(q[0] - PLACES.start.x, q[1] - PLACES.start.z) < 300 ? 5 : 0) - max(0, heightAt(...q) - 15) * .1; if (s > top) { top = s; best = q; } } const q = openSpot(...best, 9, .5, 40); nodos.push(makeNodo(best), Object.assign(makeNodo(q), { home: best })); }
 }
 const makeNodo = h => { const r = put(new Dino('nodo', rand(.95, 1.06)), ...h); return Object.assign(r, { home: h, tgt: h, mode: 'graze', t: rand(8), cool: 0, n: 0, flush: rand(4) }); };
 const shelter = () => nodos.find(r => hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < NODO.shelter);
 function stepNodo(r, dt) {
   const p = r.pos, px = p.x, pz = p.z, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), dir = atan2(dx, dz), here = mode === 'play' && P.mode === 'ground' && P.hp > 0 && !P.swim && !dance && abs(P.pos.y - me.hs * kOf() - p.y) < 4, big = .5 * kOf(); r.pd = d; r.t -= dt; r.cool = max(0, r.cool - dt);
   const R = NODO.stamp[P.gs > 3.4 * (.66 + .34 * kOf()) ? 2 : P.gs > 1.4 && !(P.stalk > .5) ? 1 : 0] + big;
+  if (nodoNight(r, dt)) { r.step(dt); return; }
   if (r.mode === 'stamp') { // the nearer shoulder comes round to you, the head stays low. A stamp each second, then the shove
     const side = r.side ||= angDiff(r.yaw, dir) > 0 ? 1 : -1, want = dir - side * .75; r.v = damp(r.v, 0, 5, dt); r.yaw += clamp(angDiff(r.yaw, want), -1, 1) * 1.9 * dt; r.np = damp(r.np, -.22, 5, dt); r.ny = damp(r.ny, side * .45, 3, dt); r.rear = damp(r.rear || 0, r.t < .3 ? .55 : 0, r.t < .3 ? 9 : 22, dt);
     if (!here || d > R + 5) { r.mode = 'graze'; r.t = rand(2, 5); r.tgt = [p.x, p.z]; r.n = 0; r.side = 0; }
@@ -47,8 +48,9 @@ function stepNodo(r, dt) {
     if (here && !r.hit && d < 2.3 * r.k + big && P.invul <= 0) { r.hit = 1; hurt(lerp(...NODO.hurt, P.grow), 'A nodosaur shoved you away'); P.invul = max(P.invul, 1.2); P.gs = -4; snd.thud(1); rumble(.8, .6, 350); dust.puff(P.pos.x, p.y + .4, P.pos.z, 12, { size: .8, v: 2.2 }); }
     if (r.t < 0) { r.mode = 'stamp'; r.t = NODO.first + .6; r.n = 1; }
   } else {
-    r.ny = damp(r.ny, 0, 2, dt); r.rear = damp(r.rear || 0, 0, 5, dt); if (here && d < R && P.invul <= 0) { r.mode = 'stamp'; r.t = NODO.first; r.n = 0; r.side = 0; note('nodo'); hint('nodo', 'It stamps. Keep your distance and it will let you be.', 14); }
+    r.ny = damp(r.ny, 0, 2, dt); r.rear = damp(r.rear || 0, 0, 5, dt); if (here && d < R && P.invul <= 0 && !(partnerOf(r)?.mode !== 'graze' && partnerOf(r))) { r.mode = 'stamp'; r.t = NODO.first; r.n = 0; r.side = 0; note('nodo'); hint('nodo', 'It stamps. Keep your distance and it will let you be.', 14); }
     else if (here && d < R + 5) { r.v = damp(r.v, 0, 3, dt); r.np = damp(r.np, .1, 3, dt); r.ny = damp(r.ny, clamp(angDiff(r.yaw, dir), -.9, .9), 2, dt); } // looks up first
+    else if (nodoBeside(r, dt));
     else if (r.t < 0) { r.t = rand(9, 24); let q = openSpot(...r.home, 60, .5, 40); for (let i = 0; i < 6 && siteSafe(...q); i++) q = openSpot(...r.home, 60, .5, 40); r.tgt = q; }
     else if (r.t > 5 && hypot(r.tgt[0] - p.x, r.tgt[1] - p.z) > 3) { r.walk(dt, r.tgt[0], r.tgt[1], .85, .5); r.np = damp(r.np, -.15, 1.5, dt); } else { r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, r.c.graze + sin(r.tm * 1.6) * .05, 1.2, dt); r.ny = sin(r.tm * .5) * .25; }
   }
@@ -64,9 +66,9 @@ function stepNodos(dt) {
   for (const r of rexes) { const d = hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z); if (r.mode === 'stalk' || r.mode === 'charge') { if (d > 60) continue; r.mode = 'roam'; r.cool = 24; r.t = 0; r.after = ''; const a = atan2(r.pos.x - by.pos.x, r.pos.z - by.pos.z); r.tgt = [r.pos.x + sin(a) * 90, r.pos.z + cos(a) * 90]; snd.growl(.5 * clamp(1 - d / 90)); hint('shelter', 'It will not come near those spikes', 20); find('e-shelter'); } else if (r.mode === 'roam') r.cool = max(r.cool, 1); }
 }
 /* its place in the lists */
-NOTES.nodo = ['An armoured neighbour', 'Fragments of an ankylosaur and an undescribed nodosaur are listed from this valley, no more than that. Nodosaurs had no tail club. Shoulder spikes are known from Edmontonia, a relative about 6 m long. Its largest pointed forward, here they stand upright. They may have been for contests, for show or for defence. That it stamps, shoves and keeps tyrannosaurs away is a guess.', 'edm'];
+NOTES.nodo = ['An armoured neighbour', 'Fragments of an ankylosaur and an undescribed nodosaur are listed from this valley, no more than that. Nodosaurs had no tail club. Shoulder spikes are known from Edmontonia, a relative about 6 m long. Its largest pointed forward, here they stand upright. They may have been for contests, for show or for defence. That it stamps, shoves and keeps tyrannosaurs away is a guess, and so are the pairs.', 'edm'];
 LINK.edm = ['Wikipedia on Edmontonia', 'https://en.wikipedia.org/wiki/Edmontonia'];
 DROPS.nodo = ['plant', .6, 110, 2, 'Nodosaur', 'Ferns, chewed to a paste.'];
 HERDS.nodo = { n: 'Nodosaurs', list: nodos, home: r => r.home, make: h => { const r = makeNodo(openSpot(...h, 50)); r.home = h; return r; } };
-FINDS.Animals.splice(4, 0, FIND.nodo = ['nodo', 'Nodosaur', 'Grazes alone, near the Dark Timber or a lake. Keep off its spikes.', animal('nodo', { np: -.1 })]);
+FINDS.Animals.splice(4, 0, FIND.nodo = ['nodo', 'Nodosaur', 'Walks in pairs, near the Dark Timber or a lake. Keep off their spikes.', animal('nodo', { np: -.1 })]);
 FINDS.Events.push(FIND['e-shelter'] = ['e-shelter', 'Under guard', 'Have a tyrannosaur give you up because you stand near a nodosaur.', animal('nodo', { np: -.3, ny: .4 })]);

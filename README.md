@@ -90,6 +90,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Frogs and newts in the small streams](ideas/stream-amphibians.md): part done: frogs, their calls and salamanders in, turning stones and drying pools open
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
 - [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): first part done on `idea/new-animals`: wake, bite and escape in, hunting other animals open
+- [x] [Nights of the plant-eaters](ideas/plant-eater-nights.md)
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
 - [ ] [Rockier landscape](ideas/rockier-landscape.md): first bare rock on steep slopes, then ledges and gullies
 - [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md): after Rockier landscape
@@ -182,6 +183,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-mosasaur.js` | The river mosasaur: its deep water, the wake, the bite |
+| `58-nights.js` | Nights of the plant-eaters: beds, the watch, hiding hatchlings |
 | `58-nodosaur.js` | The nodosaur: armour, stamping, shoving, shelter from tyrannosaurs |
 | `58-lives.js` | Save slots |
 | `58-valleys.js` | Moving to a new valley with each generation |

@@ -28,7 +28,7 @@ function alamoMood(r, dt, d) {
   if (r.mood && r !== bull) r.mood = ''; r.rear = r.mood === 'stamp' ? r.rear : damp(r.rear || 0, 0, 14, dt); if (r.mood !== 'tail' && (r.swipe || r.low)) { r.swipe = abs(r.swipe) < .01 ? 0 : damp(r.swipe, 0, 2.5, dt); r.low = r.low < .01 ? 0 : damp(r.low, 0, 2.5, dt); }
   if (!r.mood) {
     if (r.drawn > 0) { r.drawn -= dt; if (d > 17) { r.walk(dt, P.pos.x, P.pos.z, 2.2, .4); r.np = damp(r.np, .4, 2, dt); return true; } }
-    const bold = ground && mode === 'play' && !dance && herdCalm <= 0 && d < GIANT.near; r.temper = bold ? (r.temper || 0) + dt * (P.noise > 1 ? 2.5 : 1) : max(0, (r.temper || 0) - dt * .7);
+    const bold = !r.asleep && ground && mode === 'play' && !dance && herdCalm <= 0 && d < GIANT.near; r.temper = bold ? (r.temper || 0) + dt * (P.noise > 1 ? 2.5 : 1) : max(0, (r.temper || 0) - dt * .7);
     if (r.temper < GIANT.patience || bull || !ground || d > 16) return false; bull = r; r.mood = 'warn'; r.left = GIANT.warn; r.stamped = 0; snd.growl(.6); note('alamo'); hint('alamow', 'Alamosaurus. Step back.', 1);
   }
   r.left -= dt; r.ny = clamp(off, -1, 1) * .35;
@@ -74,6 +74,7 @@ function newHatchling(h) { // on dry ground or in the shallows, out of sight if 
   if (!best) return; const D = put(new Dino(h.kind, h.k * rand(.9, 1.15)), ...best); D.yaw = rand(TAU); critters.push({ kind: 'hatchling', dino: D, src: h, pos: D.pos.clone(), yaw: D.yaw, aware: 0, t: 1, v: 0, s: 1, ph: 0, stay: rand(.6, 1.3) * NURSERY.stay });
 }
 function keepUp(c, v, dt) { // walks after the herd
+  const u = hatchlingNight(c, v, dt); if (u !== null) return u;
   const x = c.src.x - c.pos.x, z = c.src.z - c.pos.z, l = hypot(x, z); if (l > NURSERY.lost && !frustum.containsPoint(c.pos)) c.gone = 1; if (c.detour > 0) { c.detour -= dt; return .8; }
   if (l < c.stay) return v; c.yaw += clamp(angDiff(c.yaw, atan2(x, z)), -1, 1) * 2.2 * dt; c.t = max(c.t, 1); return min(NURSERY.pace, .7 + (l - c.stay) * .06);
 }

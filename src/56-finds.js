@@ -2,7 +2,7 @@
    To add an entry, put it in FINDS with an id that is never reused: name, how to get it, and a picture.
    Entries that are not simply "in view" also need a line in checkFinds, or a call to find(id).
    finds holds this life (saved with it), everFound holds every life in this browser. */
-const animal = (kind, o = {}, k = 1) => () => { const d = new Dino(kind, k); Object.assign(d, { tm: 1.3, wph: .1, afloat: 1, np: o.np ?? .1, ny: 0, jawA: o.jaw || 0, bip: o.bip || 0 }); d.pose(.016); return [d.g, () => { scene.remove(d.g); d.f.geo.dispose(); }]; };
+const animal = (kind, o = {}, k = 1) => () => { const d = new Dino(kind, k); Object.assign(d, { tm: 1.3, wph: .1, afloat: 1, np: o.np ?? .1, ny: 0, jawA: o.jaw || 0, bip: o.bip || 0, sit: o.sit || 0 }); d.pose(.016); return [d.g, () => { scene.remove(d.g); d.f.geo.dispose(); }]; };
 const flier = (o = {}, look = {}, k = 1) => () => { const q = new Quetz(look); Object.assign(q, { tm: 1.3 }, o); q.pose(.016); q.g.scale.setScalar(k); if (look.tilt) q.g.rotation.set(...look.tilt); return [q.g, () => q.dispose()]; };
 const critter = kind => () => [new THREE.Mesh(small[kind], skinMat)];
 const shoalArt = () => { const g = new THREE.Group(); for (const [x, y, z, r] of [[0, 0, 0, 0], [.12, .09, .2, .1], [-.1, -.07, .24, -.08], [.06, -.1, -.26, .12], [-.12, .08, -.2, -.1]]) { const m = new THREE.Mesh(small.minnow, skinMat); m.position.set(x, y, z); m.rotation.y = r; g.add(m); } return [g]; };
