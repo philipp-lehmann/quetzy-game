@@ -6601,7 +6601,7 @@ const NODO = { stamp: [9, 13, 17], shove: 5.2, shelter: 17, first: 1.5, each: 1.
     for (let z = -3.1; z < -1.3; z += .24) for (const a of [-1.45, -.5, .5, 1.45]) { const q = at(z), w = .05 + q.rx * .24; keel(z, a, w, w * 1.5, w * (abs(a) > 1 ? 1.5 : .8)); } // edges of the tail
     for (const [z, n, w] of [[1.24, 7, .13], [1.55, 5, .11], [1.86, 5, .085]]) for (let i = 0; i < n; i++) keel(z, (i - (n - 1) / 2) * (n > 5 ? .4 : .5), w, w * .95, w * .95); // three half rings over the neck
     for (const s of [-1, 1]) {
-      spike(1.1, [[s * .62, 1.12, 1.1], [s * 1.02, 1.16, 1.42], [s * 1.3, 1.2, 1.9], [s * 1.42, 1.27, 2.42]], .2); spike(1.1, [[s * .98, 1.16, 1.38], [s * 1.24, 1.14, 1.5], [s * 1.5, 1.14, 1.68], [s * 1.74, 1.18, 1.9]], .13); // forked, pointing forward
+      spike(1.05, [[s * .58, 1.42, .98], [s * .72, 1.82, 1.03], [s * .83, 2.22, 1.09], [s * .9, 2.66, 1.17]], .2); // the big one stands upright on the shoulder
       spike(.9, [[s * .8, 1.1, .8], [s * 1.12, 1.08, .9], [s * 1.44, 1.08, 1.02], [s * 1.74, 1.12, 1.12]], .17); for (const [z, l] of [[.35, .42], [-.1, .34], [-.55, .28], [-1, .24]]) { const [x, y] = skin(z, 1.62); spike(z, [[s * (x - .06), y, z], [s * (x + l * .35), y, z - .02], [s * (x + l * .7), y + .01, z - .1], [s * (x + l), y + .03, z - .2]], .11); }
     }
     return by.map((p, n) => p.length && [n, bake(p)]).filter(Boolean);
@@ -6649,7 +6649,7 @@ function stepNodos(dt) {
   for (const r of rexes) { const d = hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z); if (r.mode === 'stalk' || r.mode === 'charge') { if (d > 60) continue; r.mode = 'roam'; r.cool = 24; r.t = 0; r.after = ''; const a = atan2(r.pos.x - by.pos.x, r.pos.z - by.pos.z); r.tgt = [r.pos.x + sin(a) * 90, r.pos.z + cos(a) * 90]; snd.growl(.5 * clamp(1 - d / 90)); hint('shelter', 'It will not come near those spikes', 20); find('e-shelter'); } else if (r.mode === 'roam') r.cool = max(r.cool, 1); }
 }
 /* its place in the lists */
-NOTES.nodo = ['An armoured neighbour', 'Fragments of an ankylosaur and an undescribed nodosaur are listed from this valley, no more than that. Nodosaurs had no tail club. The spikes here are borrowed from Edmontonia, a relative about 6 m long, where they may have been for contests, for show or for defence. That it stamps, shoves and keeps tyrannosaurs away is a guess.', 'edm'];
+NOTES.nodo = ['An armoured neighbour', 'Fragments of an ankylosaur and an undescribed nodosaur are listed from this valley, no more than that. Nodosaurs had no tail club. Shoulder spikes are known from Edmontonia, a relative about 6 m long. Its largest pointed forward, here they stand upright. They may have been for contests, for show or for defence. That it stamps, shoves and keeps tyrannosaurs away is a guess.', 'edm'];
 LINK.edm = ['Wikipedia on Edmontonia', 'https://en.wikipedia.org/wiki/Edmontonia'];
 DROPS.nodo = ['plant', .6, 110, 2, 'Nodosaur', 'Ferns, chewed to a paste.'];
 HERDS.nodo = { n: 'Nodosaurs', list: nodos, home: r => r.home, make: h => { const r = makeNodo(openSpot(...h, 50)); r.home = h; return r; } };
