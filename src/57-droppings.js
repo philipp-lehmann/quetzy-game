@@ -31,6 +31,7 @@ function stepDung(dt) {
   const go = (who, r, ok) => { r.gut = (r.gut ?? rand(10, DROPS[who][2])) - dt; if (r.gut < 0 && ok) { r.gut = DROPS[who][2] * rand(.7, 1.6); if (addDung(who, r.pos.x, r.pos.z, r.yaw, r, 0, r.k || 1) && r.pos.distanceTo(P.pos) < 35) snd.plop(.5); } };
   for (const r of rexes) go('rex', r, r.mode !== 'charge'); for (const r of toros) go('toro', r, r.mode !== 'charge'); for (const r of alamos) go('alamo', r, 1); for (const r of pachys) go('pachy', r, r.mode === 'graze'); for (const r of raptors) go('sauro', r, 1); for (const q of peers) go('kin', q, q.mode === 'ground');
   for (const r of nodos) go('nodo', r, r.mode === 'graze');
+  for (const r of ducks.list) go('krito', r, r.mode === 'graze');
   // your own: after a good meal, once you stand still for a moment. Launching does it too
   P.idle = P.mode === 'ground' && !P.swim && P.gs < .3 && !P.hold && !P.strike && !P.catch && !dance && !P.crouch && mode === 'play' ? (P.idle || 0) + dt : 0; if (P.gut > 20 && P.idle > 2.5) relieve();
   dungT -= dt; if (dungT < 0) { dungT = 4; for (const k in dungNew) dungNew[k] = 1; }

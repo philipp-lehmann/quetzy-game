@@ -13,7 +13,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A colony on the river bank](bird-colony.md) | Part done: the colony and its eggs are in, catching birds in flight and small pterosaurs open | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
 | [Ankylosaur](ankylosaur.md) | Done 2026-12-25, as a nodosaur | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Animals that don't cut through each other](solid-animals.md) | Done 2026-12-25: trees and rocks are left | Nothing to check | Nobody may get stuck, and bites and rams must still land |
-| [A large herd of duckbills](duckbill-herd.md) | Waits on branch `idea/duckbill-herd` to be tried | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
+| [A large herd of duckbills](duckbill-herd.md) | Part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
 | [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
 | [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [A river mosasaur in the deep pools](river-reptile.md) | Open: on a branch, after the deep pools | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |

@@ -2,9 +2,21 @@
 
 Sixty or more duck-billed dinosaurs move through the valley, and everything else reacts to them.
 
-**Status:** open. Asked for by Philipp on 25 December 2026 as "large herd of Maiasaura and other duckbills". Bigger feature: build it on the branch `idea/duckbill-herd`.
+**Status:** first two slices built on 25 December 2026 on the branch `idea/duckbill-herd`, in `src/58-duckbills.js`. Asked for by Philipp as "large herd of Maiasaura and other duckbills".
 
-## How it works today
+## What was built
+
+- **56 Kritosaurus of all ages** walk up and down the river valley, about 3.6 km one way in six days. They march in the morning and late afternoon, graze at noon and rest at night. In a new life they come past Heron Bend on the first or second day.
+- **Always there, not every few days.** An event that is away most of the time is easy to miss. Where the herd is follows from the day and the hour, so a save needs nothing new.
+- **Calm among them:** you can walk along. Below half your growth, hunters lose sight of you while three grown ones are close.
+- **Stampede:** landing beside them, flying low over them, running at them when big, a threat call or a tyrannosaur. Heads go up and one calls, then all run, on two legs. They can run you down. A hunter that chases you loses you in the dust.
+- **A tyrannosaur** nearby walks after them. Small animals flee from their feet.
+- **Cost:** the nearest ten are full models, the rest are drawn from 26 finished poses. With all 56 in one view a frame took about a tenth longer in the test, without a graphics card.
+- **Tested** in the wet, green, dry and ash valleys. In the ash years there are 34. The way stays 140 m from the start and 270 m or more from the nests.
+- **Left:** newborns at the edge, a second kind with a crest, plants eaten down, a hunt by a tyrannosaur.
+- **Numbers to tune:** `DUCKS` at the top of the file.
+
+## How it was before
 
 - Herds are small: six Alamosaurus, two groups of four Torosaurus, a few pachycephalosaurs. There are no duckbills.
 - Animals of a herd still walk through each other. Build [Animals that don't cut through each other](solid-animals.md) first, or a large herd becomes one tangle.

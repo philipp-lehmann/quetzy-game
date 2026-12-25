@@ -5016,6 +5016,7 @@ class Dino {
     const bob = h * am * (mid * lerp(.014, -.032, run) - .012 - .03 * run) * two * (1 - S * .5), sink = (this.sit || 0) * h * .6, sway = -h * two * (am * cos(wv) * lerp(.04, .015, run) + (1 - am) * sin(this.tm * .37) * .018) * (1 - D); // walking it rises over the leg, running it sinks into it. sway: over the leg that carries
     c.sp.forEach((q, i) => { let x = sway, y = q.y + bob, z = q.z; if (i < c.tail) { const f = (c.tail - i) / c.tail; x = sway * (1 - f) - cos(wv - f * 1.5) * f * f * c.len * am * lerp(.05, .022, run) + this.turn * f * f * c.len * .07 + sin(wv2 - i) * f * .012 * c.len; y += sin(wv * 2 - f * 2) * f * .012 * c.len * am * two - D * f * q.y * .6; if (S) { x += sin(this.tm * 5 - f * 2.5) * f * f * .1 * c.len * S; y -= S * f * .13; } if (this.swipe || this.low) { const b = c.sp[c.tail].z, l = b - q.z, a = (this.swipe || 0) * (.5 + .5 * f); x += sin(a) * l; z = b - cos(a) * l; y = lerp(y, .8 + (1 - f) * 3.4, (this.low || 0) * f); } } // the tail swings to the side of the leg that moves back, and lags in turns. swipe, low: the tail as a weapon
       if (i >= c.neck) { const n = c.sp.length - c.neck, f = (i - c.neck + 1) / n, a = this.np * (.45 + .55 * f), b = this.ny * f + this.turn * f * .12, dz = z - c.piv[0], dy = q.y - c.piv[1]; y = c.piv[1] + dy * cos(a) + dz * sin(a) + bob * lerp(1, .25, f); const zz = dz * cos(a) - dy * sin(a); z = c.piv[0] + zz * cos(b); x = zz * sin(b) + sway * (1 - f); } // the head stays calm
+      if (this.bip) y += max(0, z - c.legs[0].z) * c.biped * this.bip; // running on two legs, the front comes up
       P[i].set(x, y - sink * (i < c.tail ? 1 - .5 * (c.tail - i) / c.tail : 1), z); });
     this.f.tube(0, P, this.rx, this.ry);
     if (this.plates) for (const [n, m] of this.plates) { const a = P[n - 1], b = P[min(n + 1, P.length - 1)], q = c.sp[n - 1], e = c.sp[min(n + 1, P.length - 1)], X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z; m.position.copy(P[n]); m.rotation.set(atan2(e.y - q.y, e.z - q.z) - atan2(Y, hypot(X, Z)), atan2(X, Z), 0); }
@@ -5024,8 +5025,9 @@ class Dino {
       const R = this.slim < 1 ? l.r.map(v => v * this.slim) : l.r; let ph = this.wph + (l.fore ? lerp(.75, .5, smooth(.35, 1.2, Fr)) : 0) + w * .5; ph -= floor(ph); // four legs: one after the other in a walk, crosswise pairs in a trot
       let [gx, gz, gy, q] = D ? [0, l.fore ? .5 : -.4, l.y * .1 * D, -1] : this.foot(t - 1, l, s, ph, g, dt), curl = q >= 0 ? sin(min(1, q * 1.25) * PI) * .9 : 0; // the toes hang while the foot is in the air
       if (S) { gx *= 1 - S; gz = lerp(gz, -cos(ph * TAU) * l.y * .5, S); gy = lerp(gy, l.y * (.32 + .2 * sin(ph * TAU)), S); } // kicking below the water: forward above, back below
+      const up = this.bip && l.fore ? this.bip : 0, rise = up * (l.z - c.legs[0].z) * c.biped; if (up) { gx *= 1 - up; gz = lerp(gz, -.12 * l.y - .1 * l.y * sin(ph * TAU), up); gy = lerp(gy, l.y * .5 + rise, up); } // and the hands are tucked in
       const f = l.r[4], b = clamp(gz / (.5 * l.y), -1, 1), a = l.fore ? .1 : (c.heel ?? 1) * clamp(.42 + .42 * b + (q >= 0 ? .35 * sin(q * PI) : 0), -.2, .9); // the foot rolls from flat to the toes as the leg goes back
-      j0.set(s * l.x + sway, l.y + bob - sink + s * h * am * two * cos(wv) * -.012, l.z); j3.set(s * l.x * (l.sp || .82) + gx, gy + f * .5, l.z + l.fz + gz); j2.set(j3.x, j3.y + l.l[2] * sqrt(1 - a * a), j3.z - l.l[2] * a); knee(j0, j2, l.l[0], l.l[1], 0, .1, l.fore ? -1 : 1, j1); j4.set(j3.x, max(j3.y - f * .3 - f * 1.5 * sin(curl), .02 + gy * .3), j3.z + f * 1.5 * cos(curl));
+      j0.set(s * l.x + sway, l.y + bob + rise - sink + s * h * am * two * cos(wv) * -.012, l.z); j3.set(s * l.x * (l.sp || .82) + gx, gy + f * .5, l.z + l.fz + gz); j2.set(j3.x, j3.y + l.l[2] * sqrt(1 - a * a), j3.z - l.l[2] * a); knee(j0, j2, l.l[0], l.l[1], 0, .1, l.fore ? -1 : 1, j1); j4.set(j3.x, max(j3.y - f * .3 - f * 1.5 * sin(curl), .02 + gy * .3), j3.z + f * 1.5 * cos(curl));
       this.f.tube(t++, [j0, j1, j2, j3, j4], [R[0], R[2] * 1.15, R[3], R[4] * .9, R[4] * .5], [R[1], R[2] * 1.3, R[3], R[4], R[4] * .25]);
     }
     if (c.arms) { const [x, y0, z, L2, fe] = c.arms, y = y0 - sink; for (const s of [-1, 1]) { j0.set(s * x + sway, y + bob, z); j1.set(s * (x + L2 * .35), y - L2 * .55 + bob, z + L2 * (.1 + sin(this.tm + s) * .05)); j2.set(s * (x + L2 * .2), y - L2 * .7 + bob, z + L2 * .75); this.f.tube(t++, [j0, j1, j2], fe ? [.03, .025, .012] : [L2 * .22, L2 * .15, L2 * .05], fe > 1 ? [.045, .08, .006] : fe ? [.05, .09, .04] : [L2 * .24, L2 * .15, L2 * .05]); } }
@@ -5389,6 +5391,7 @@ function stepCalls(dt) {
 function doCall(kind) {
   if (dance?.duel && (kind !== 'scare' || dance.phase !== 'duel') || P.callT > 0 || P.catch || P.strike || P.hp <= 0) return; if (kind === 'scare' && P.stam < 12) { hint('hoarse', 'Too out of breath to threaten anything', 4); return; }
   P.call = { kind, t: 0, T: kind === 'attract' ? 1.8 : 1.3 }; P.callT = kind === 'scare' ? 4 : 2.2; note('calls'); const v = lerp(3.4, 1, Math.pow(P.grow, .6)), at = (o, r) => hypot(o.pos.x - P.pos.x, o.pos.z - P.pos.z) < r; P.calls = (P.calls || 0) + 1; irk(14, kind === 'scare' ? 5 : 2);
+  if (kind === 'scare') startle(P.pos.x, P.pos.z, 8 + 14 * kOf(), 1);
   for (const c of critters) if (at(c, kind === 'scare' ? 34 : 16)) c.aware = max(c.aware, kind === 'scare' ? 2 : .7);
   if (kind === 'attract') {
     snd.boom(1, v); const near = peers.filter(q => q.pos.distanceTo(P.pos) < 1100).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)); near.slice(0, 2).forEach((q, i) => echoes.push({ q, t: 10.1 + i * 1.3 + q.pos.distanceTo(P.pos) / 340 })); if (!near.length) setTimeout(() => popup('Nobody answers'), 2600);
@@ -6437,7 +6440,7 @@ addEventListener('keydown', () => using('keys')); addEventListener('pointerdown'
    To add an entry, put it in FINDS with an id that is never reused: name, how to get it, and a picture.
    Entries that are not simply "in view" also need a line in checkFinds, or a call to find(id).
    finds holds this life (saved with it), everFound holds every life in this browser. */
-const animal = (kind, o = {}, k = 1) => () => { const d = new Dino(kind, k); Object.assign(d, { tm: 1.3, wph: .1, afloat: 1, np: o.np ?? .1, ny: 0, jawA: o.jaw || 0 }); d.pose(.016); return [d.g, () => { scene.remove(d.g); d.f.geo.dispose(); }]; };
+const animal = (kind, o = {}, k = 1) => () => { const d = new Dino(kind, k); Object.assign(d, { tm: 1.3, wph: .1, afloat: 1, np: o.np ?? .1, ny: 0, jawA: o.jaw || 0, bip: o.bip || 0 }); d.pose(.016); return [d.g, () => { scene.remove(d.g); d.f.geo.dispose(); }]; };
 const flier = (o = {}, look = {}, k = 1) => () => { const q = new Quetz(look); Object.assign(q, { tm: 1.3 }, o); q.pose(.016); q.g.scale.setScalar(k); if (look.tilt) q.g.rotation.set(...look.tilt); return [q.g, () => q.dispose()]; };
 const critter = kind => () => [new THREE.Mesh(small[kind], skinMat)];
 const shoalArt = () => { const g = new THREE.Group(); for (const [x, y, z, r] of [[0, 0, 0, 0], [.12, .09, .2, .1], [-.1, -.07, .24, -.08], [.06, -.1, -.26, .12], [-.12, .08, -.2, -.1]]) { const m = new THREE.Mesh(small.minnow, skinMat); m.position.set(x, y, z); m.rotation.y = r; g.add(m); } return [g]; };
@@ -6545,6 +6548,7 @@ function checkFinds(dt) {
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
   see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('pachy', pachys, 110, 1); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); if (colony?.birds.length) see('bird', [V3(colony.x, colony.y, colony.z)], 95, 1); if (P.mode === 'ground' && finds.has('bird')) note('birds'); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
   see('nodo', nodos, 110, 1);
+  see('krito', ducks.list, 170, 1.8);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); const { x, z } = P.pos, g = groupAt(x, z), wood = bioAt(x, z, 0); if (heightAt(x, z) > 2 && NO_BUSH.every(b => hypot(x - b[0], z - b[1]) > b[2] + 25)) { if (wood > .7 && g > .6) find('p-tall'); if (wood > .25 && wood < .5 && g > .78) find('p-bush'); if (bioAt(x, z, 3) > .65 && g > .7 && heightAt(x, z) < 180) find('p-scrub'); } } }
   if (P.mode === 'ground' && P.hp > 0 && inBrook(P.pos.x, P.pos.z)) { find('l-brook'); note('brook'); }
   for (const k of P.seen || []) find('l-' + k); if (P.flags.hunted) find('e-catch'); if (P.mode === 'air' && P.agl > 25) find('e-flight'); if (P.mode === 'air' && P.agl > 250) find('e-warm'); if (P.bask) find('e-bask'); if (P.safe && mode === 'sleep') find('e-roost'); if (weather.storm > .6) find('e-storm'); if (notes.has('summit')) find('e-summit'); if (P.mate) find('e-mate'); if (P.flags.hatched) find('e-clutch'); if (P.grow >= 1) find('e-full');
@@ -6628,6 +6632,7 @@ function stepDung(dt) {
   const go = (who, r, ok) => { r.gut = (r.gut ?? rand(10, DROPS[who][2])) - dt; if (r.gut < 0 && ok) { r.gut = DROPS[who][2] * rand(.7, 1.6); if (addDung(who, r.pos.x, r.pos.z, r.yaw, r, 0, r.k || 1) && r.pos.distanceTo(P.pos) < 35) snd.plop(.5); } };
   for (const r of rexes) go('rex', r, r.mode !== 'charge'); for (const r of toros) go('toro', r, r.mode !== 'charge'); for (const r of alamos) go('alamo', r, 1); for (const r of pachys) go('pachy', r, r.mode === 'graze'); for (const r of raptors) go('sauro', r, 1); for (const q of peers) go('kin', q, q.mode === 'ground');
   for (const r of nodos) go('nodo', r, r.mode === 'graze');
+  for (const r of ducks.list) go('krito', r, r.mode === 'graze');
   // your own: after a good meal, once you stand still for a moment. Launching does it too
   P.idle = P.mode === 'ground' && !P.swim && P.gs < .3 && !P.hold && !P.strike && !P.catch && !dance && !P.crouch && mode === 'play' ? (P.idle || 0) + dt : 0; if (P.gut > 20 && P.idle > 2.5) relieve();
   dungT -= dt; if (dungT < 0) { dungT = 4; for (const k in dungNew) dungNew[k] = 1; }
@@ -6703,7 +6708,7 @@ const HERDS = {
   croc: { n: 'Crocodilians', list: crocs, home: r => r.home, make: h => { const w = waterSpot(h[0], h[1], 90) || h; return Object.assign(put(new Dino('croc', rand(.85, 1.2)), ...w), { home: w, tgt: w, mode: 'lurk', t: rand(20), cool: 0, sink: .06 }); } },
 };
 function herdInfo() { for (const h of Object.values(HERDS)) if (!h.homes) { h.homes = [...new Set(h.list.map(h.home))]; h.was = h.list.length; } }
-function setHerd(id, n) { herdInfo(); const h = HERDS[id]; while (h.list.length > n) drop(h.list.pop()); if (bull?.gone) calmHerd(); while (h.list.length < n) h.list.push(h.make(h.homes[h.list.length % h.homes.length])); }
+function setHerd(id, n) { herdInfo(); const h = HERDS[id]; while (h.list.length > n) (h.drop || drop)(h.list.pop()); if (bull?.gone) calmHerd(); while (h.list.length < n) h.list.push(h.make(h.homes[h.list.length % h.homes.length])); }
 function setPrey(k, v) { test.prey[k] = v; if (!v) for (const c of critters) if (c.kind === k && !c.caught) c.gone = 1; }
 
 /* rows: label, lowest, highest, step, read, write, how to show it */
@@ -6720,7 +6725,7 @@ const TESTS = {
   'How fast it changes': [factor(test.use, 'food', 'Hunger'), factor(test.use, 'water', 'Thirst'), factor(test.use, 'stam', 'Stamina used'), factor(test.use, 'rest', 'Getting sleepy'), factor(test.use, 'cold', 'Cooling down'), factor(test.use, 'hurt', 'Damage'), factor(test.use, 'starve', 'Harm from hunger and thirst'), factor(test.use, 'heal', 'Healing', 20)],
   'Small animals, how often': Object.entries(SMALL).map(([k, n]) => [n, 0, 4, .25, () => test.prey[k], v => setPrey(k, v), times]),
   'Hunters, how often': [factor(test.hunt, 'sauro', 'Raptors'), factor(test.hunt, 'troo', 'Troodontids')],
-  'Large animals, how many': Object.entries(HERDS).map(([k, h]) => [h.n, 0, 30, 1, () => h.list.length, v => setHerd(k, v), whole]),
+  'Large animals, how many': Object.entries(HERDS).map(([k, h]) => [h.n, 0, h.max || 30, 1, () => h.list.length, v => setHerd(k, v), whole]),
 };
 function drawTest() {
   herdInfo(); const box = $('testlist'); box.textContent = '';
@@ -6733,6 +6738,147 @@ function drawTest() {
 function resetTest() { for (const k in test.prey) test.prey[k] = 1; for (const k in test.hunt) test.hunt[k] = 1; for (const k in test.use) test.use[k] = 1; test.clock = 1; herdInfo(); for (const k in HERDS) setHerd(k, HERDS[k].was); drawTest(); }
 $('b-untest').onclick = resetTest;
 addEventListener('keydown', e => { if (e.code !== 'KeyT' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; if (mode === 'panel' && openId === 'test') closePanel(); else if (mode === 'play' || mode === 'sleep') { drawTest(); openPanel('test'); } });
+
+/* ───────── The herd of duckbills ─────────
+   One large herd walks up and down the valley beside the river, all ages together. Where it is follows from the day and the hour, so nothing
+   has to be saved. Calm animals let you walk among them, and hunters lose sight of a young one between the big bodies. Frighten them, and all of
+   them run. The nearest few are full models, the others are drawn from a set of finished poses.
+   n: how many. body: how many full models at once, within `near` metres of the camera. pace: metres per second on the march. walk: hours in which they march.
+   run: speed in a stampede, warn: seconds of raised heads before it, bolt: how long they run. calm: seconds until something small can frighten them again.
+   land, buzz, rush: how close you frighten them by landing, flying low, or running at them when you are big. rex: how close a tyrannosaur may come.
+   hurt: damage to a flapling and to a full-grown animal. hide: up to here you count as standing among them. */
+const DUCKS = { n: 56, body: 10, near: 60, pace: 1.22, walk: [[6.5, 11.5], [15, 19.5]], run: 7.4, warn: 1.1, bolt: [7, 10], calm: 45, land: 15, buzz: 12, rush: 9, rex: 24, hurt: [34, 14], hide: 16, flush: [7, 14] };
+{
+  const hide = C3('#8a6a45'), belly = C3('#d8c39a'), dark = C3('#4b3626'), rust = C3('#a9502f'), bill = C3('#4d463c');
+  SPEC.krito = { len: 9, gait: [.74, .46, 1], heel: .8, pitch: -.42, graze: -1.12, biped: .24,
+    sp: [[-5.3, 1.75, .02, .06], [-3.9, 2.0, .12, .34], [-2.3, 2.2, .25, .56], [-.95, 2.34, .52, .78], [.2, 2.28, .7, .93], [1.2, 2.05, .62, .8], [1.95, 2.0, .42, .56], [2.5, 2.25, .29, .42], [2.92, 2.62, .23, .34], [3.2, 2.93, .2, .27]].map(q => tubeRow(...q)), tail: 3, neck: 6, piv: [1.75, 2.0],
+    legs: [{ x: .36, y: 2.1, z: -.72, l: [.95, .95, .46], r: [.33, .5, .2, .125, .2], fz: .12 }, { x: .36, y: 1.6, z: 1.35, l: [.76, .7, .22], r: [.19, .27, .11, .085, .12], fz: .05, fore: 1 }], stride: .95, head: [3.2, 2.93], bite: 1,
+    col: cshade(hide, belly, (t, u, a, s, k) => { if (t === 0) k.lerp(dark, smooth(.25, .8, sin(u * 46 + s * 1.5)) * smooth(-.1, .6, a) * .55).lerp(rust, smooth(.72, .95, u) * smooth(.1, .8, a) * .5); else k.lerp(dark, smooth(.45, .95, u) * .5); }),
+    // a long face with a high arched nose, and a broad bill
+    skull: () => { const g = bake([{ pts: [[0, 0, -.24, .13, .17], [0, .02, 0, .175, .23], [0, .02, .28, .14, .235], [0, -.02, .52, .1, .19], [0, -.1, .74, .1, .1], [0, -.15, .92, .15, .055], [0, -.18, 1.02, .1, .03]], n: 26, m: 12, col: (u, a, s, k) => k.copy(belly).lerp(hide, smooth(-.4, .15, a)).lerp(rust, smooth(.35, .8, a) * smooth(.34, .5, u) * (1 - smooth(.66, .78, u)) * .85).lerp(bill, smooth(.74, .82, u)) },
+      { at: [0, .17, .4], r: [.055, .1, .19], rot: [.25, 0, 0], m: 10, n: 7, col: C3('#b4552f') }, { pts: [[0, -.16, -.02, .12, .07], [0, -.2, .4, .08, .05], [0, -.215, .9, .1, .025]], n: 12, m: 8, col: (u, a, s, k) => k.copy(belly).lerp(bill, smooth(.7, .85, u)) }, ...eye(.15, .1, .12, .036, '#7a5524')]); g.scale(1.22, 1.22, 1.22); return [g, null]; } };
+}
+const ducks = { list: [], pool: [], way: [], L: 0, s: 0, off: 0, going: false, cool: 0, wild: 0, swap: 0, flush: 4, among: 0, wasAir: false, thunder: 0, look: 0 };
+
+/* the way: along the river on one side, round the nests and the place where a life begins, over open ground */
+function layWay() {
+  const du = 40, dv = 20, U0 = -1760, n = 84, V = 60, side = [1, -1].map(sg => { // the cheapest line from one end to the other
+    const node = (u, off) => { const v = riverV(u) + sg * off, [x, z] = toXZ(u, v), h = heightAt(x, z), [gx, gz] = gradAt(x, z, 10), away = hypot(x - PLACES.start.x, z - PLACES.start.z); return { x, z, c: (h < -1 ? 60 : h < -.25 ? 6 : h < .15 ? 3 : 0) + max(0, h - 30) * .2 + max(0, hypot(gx, gz) - .22) * 60 + abs(off - 130) / 70 + bioAt(x, z, 0) * 5 + (away < 150 ? 300 : 0) + (siteSafe(x, z) ? 300 : 0) + (abs(x) > PLAY - 100 || abs(z) > PLAY - 100 ? 200 : 0) }; };
+    const g = Array.from({ length: n }, (_, i) => Array.from({ length: V }, (_, j) => node(U0 + i * du, 40 + j * dv))); let sum = g[0].map(q => q.c); const from = [];
+    for (let i = 1; i < n; i++) { const now = [], f = []; for (let j = 0; j < V; j++) { let b = 1e9, w = j; for (let q = max(0, j - 2); q <= min(V - 1, j + 2); q++) { const s = sum[q] + abs(q - j) * .8; if (s < b) { b = s; w = q; } } now.push(b + g[i][j].c); f.push(w); } sum = now; from.push(f); }
+    let j = sum.indexOf(min(...sum)); const cost = sum[j], line = []; for (let i = n - 1; i >= 0; i--) { line.push([g[i][j].x, g[i][j].z]); if (i) j = from[i - 1][j]; } return { cost, line: line.reverse() };
+  }).sort((a, b) => a.cost - b.cost)[0].line;
+  let w = side; for (let r = 0; r < 3; r++) w = w.map((p, i) => i && i < w.length - 1 ? [0, 1].map(k => (w[i - 1][k] + 2 * p[k] + w[i + 1][k]) / 4) : p);
+  const out = [w[0]]; let left = 10; for (let i = 1; i < w.length; i++) { let [ax, az] = w[i - 1]; const [bx, bz] = w[i]; let d = hypot(bx - ax, bz - az); while (d >= left) { ax += (bx - ax) / d * left; az += (bz - az) / d * left; out.push([ax, az]); d -= left; left = 10; } left -= d; } // a point every ten metres
+  ducks.way = out; ducks.L = (out.length - 1) * 10; let best = 1e9; out.forEach(([x, z], i) => { const d = hypot(x - PLACES.start.x, z - PLACES.start.z); if (d < best) { best = d; ducks.off = i * 10; } });
+}
+function wayAt(s, side, o) { // a point beside the way, and the direction there
+  const W = ducks.way, f = clamp(s / 10, 0, W.length - 1.001), i = floor(f), t = f - i, a = W[i], b = W[i + 1], p = W[max(0, i - 3)], q = W[min(W.length - 1, i + 4)], l = hypot(q[0] - p[0], q[1] - p[1]) || 1, x = (q[0] - p[0]) / l, z = (q[1] - p[1]) / l; o.x = lerp(a[0], b[0], t) + z * side; o.z = lerp(a[1], b[1], t) - x * side; o.dx = x; o.dz = z; return o;
+}
+const marched = h => DUCKS.walk.reduce((s, [a, b]) => s + clamp(h - a, 0, b - a), 0), marchHour = () => DUCKS.walk.some(([a, b]) => P.hour > a && P.hour < b);
+/* how far along the way the herd is by now, there and back again. On the first day of a life it comes past the place where you hatched */
+function due() { const rate = DUCKS.pace * 3600 / 84.7, lo = 90, span1 = ducks.L - 180, t = ((ducks.off - 300 - lo + (((P.day || 1) - 1) * marched(24) + marched(P.hour || 7)) * rate) / span1 % 2 + 2) % 2; ducks.dir = t < 1 ? 1 : -1; return lo + (t < 1 ? t : 2 - t) * span1; }
+
+const spot = { x: 0, z: 0, dx: 0, dz: 1 };
+function placeOf(m) { // its own place in the herd, closer to the way where the ground is bad
+  wayAt(ducks.s + m.ds, m.dw * m.in, spot); if ((m.look -= 1) < 0) { m.look = 40 + floor(rand(40)); const h = heightAt(spot.x, spot.z), [gx, gz] = gradAt(spot.x, spot.z, 5); m.in = clamp(m.in + (h < -.5 || hypot(gx, gz) > .45 ? -.25 : .1), 0, 1); } return spot;
+}
+function makeDuck(q = Math.random()) {
+  let ds = 0, dw = 0, best = -1; const k = q < .58 ? rand(.9, 1.06) : q < .82 ? rand(.52, .8) : rand(.28, .44);
+  for (let i = 0; i < 40; i++) { const a = rand(TAU), r = sqrt(rand()), x = cos(a) * r * 78, y = sin(a) * r * 25; let d = 99; for (const o of ducks.list) d = min(d, hypot(o.ds - x, (o.dw - y) * 1.15) - 4 * (o.k + k - 2)); if (d > best) { best = d; ds = x; dw = y; } if (d > 9) break; }
+  const m = { kind: 'krito', c: SPEC.krito, k, ds, dw, in: 1, look: floor(rand(60)), pos: V3(), yaw: 0, v: 0, np: 0, ny: 0, ph: rand(), tm: rand(99), t: rand(20), jx: 0, jz: 0, mode: 'graze', bip: 0, drag: 1, wait: 0, body: null, tilt: 0, walkTo: Dino.prototype.walk }; settle(m); return m;
+}
+function settle(m) { const o = placeOf(m); m.pos.set(o.x, heightAt(o.x, o.z), o.z); m.yaw = atan2(o.dx, o.dz) * 1 + (ducks.dir < 0 ? PI : 0) + rand(-.5, .5); m.v = 0; m.mode = 'graze'; m.bip = 0; if (m.body) m.body.fresh = 1; }
+function resetFlock() { if (!ducks.way.length) return; ducks.s = due(); ducks.cool = ducks.wild = 0; ducks.among = 0; for (const m of ducks.list) settle(m); }
+function addDucks() { layWay(); ducks.s = due(); const n = round(DUCKS.n * CLIMATE.herds); for (let i = 0; i < n; i++) ducks.list.push(makeDuck((i + .5) / n)); bakeDucks(); }
+
+/* finished poses: one animal walks and runs on flat ground, and is cast at even steps of its stride */
+const casts = {}; // name: { m: instanced meshes, one for each pose, stride: metres for a full round }
+function bakeDucks() {
+  const d = new Dino('krito'), head = d.head.children[0].geometry, CAP = 90; d.afloat = true; d.pos.set(0, 0, 0); d.yaw = 0; scene.remove(d.g);
+  const cast = () => { const f = d.f.geo, g = new THREE.BufferGeometry(), M = d.head.matrix, N1 = new THREE.Matrix3().getNormalMatrix(M), hp = head.attributes.position.clone().applyMatrix4(M), hn = head.attributes.normal.clone().applyNormalMatrix(N1), both = (a, b, n) => { const o = new Float32Array(a.length + b.length); o.set(a); o.set(b, a.length); return new THREE.BufferAttribute(o, n); }, n = f.attributes.position.count;
+    g.setAttribute('position', both(f.attributes.position.array, hp.array, 3)); g.setAttribute('normal', both(f.attributes.normal.array, hn.array, 3)); g.setAttribute('color', both(f.attributes.color.array, head.attributes.color.array, 3)); g.setAttribute('aS', both(f.attributes.aS.array, head.attributes.aS.array, 2)); g.setIndex([...f.index.array, ...[...head.index.array].map(i => i + n)]);
+    const m = new THREE.InstancedMesh(g, skinMat, CAP); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.visible = false; scene.add(m); return m; };
+  const go = (name, v, n, set = {}) => { Object.assign(d, set); d.feet = null; d.was = null; for (let i = 0; i < 90; i++) { d.v = v; d.pos.z += v / 30; d.pose(1 / 30); } const out = [], w0 = d.wph, z0 = d.pos.z; for (let i = Math.ceil(d.wph * n), end = i + n; i < end;) { d.pos.z += v / 120; d.pose(1 / 120); if (d.wph * n >= i) out[i++ % n] = cast(); } casts[name] = { m: out, stride: (d.pos.z - z0) / (d.wph - w0) }; };
+  const still = (name, nps, set = {}) => { d.v = 0; casts[name] = { m: nps.map(np => { Object.assign(d, set, { np, feet: null, was: null }); for (let i = 0; i < 40; i++) d.pose(1 / 30); return cast(); }), stride: 1 }; };
+  go('walk', DUCKS.pace, 12, { np: -.12, bip: 0 }); go('run', DUCKS.run, 10, { np: .05, bip: 1 }); still('graze', [-1.12, -1.02, -.6], { bip: 0 }); still('up', [.22]); d.f.geo.dispose();
+}
+const duckM = new THREE.Matrix4(), duckQ = new THREE.Quaternion(), duckE = new THREE.Euler(0, 0, 0, 'YXZ');
+function drawDucks(dt) {
+  if ((ducks.swap -= dt) < 0) { ducks.swap = .25; // who gets a full model
+    for (const m of ducks.list) m.far = m.pos.distanceTo(camera.position); const near = ducks.list.filter(m => m.far < DUCKS.near).sort((a, b) => a.far - b.far), want = near.slice(0, DUCKS.body), keep = near.slice(0, DUCKS.body + 3);
+    for (const d of ducks.pool) if (d.of && (!keep.includes(d.of) || d.of.gone)) { d.of.ph = d.wph; d.of.body = null; d.of = null; d.g.visible = false; }
+    for (const m of want) if (!m.body) { let d = ducks.pool.find(o => !o.of); if (!d) { if (ducks.pool.length >= DUCKS.body) break; d = new Dino('krito'); ducks.pool.push(d); } d.of = m; m.body = d; d.k = m.k; d.g.scale.setScalar(m.k); d.wph = m.ph; d.tm = m.tm; d.fresh = 1; } }
+  for (const c in casts) for (const m of casts[c].m) m.count = 0;
+  for (const m of ducks.list) {
+    if (m.body) { const d = m.body; d.pos.copy(m.pos); d.yaw = m.yaw; d.v = m.v; d.np = m.np; d.ny = m.ny; d.bip = m.bip; if (d.fresh) { d.fresh = 0; d.feet = null; d.was = null; d.posed = 0; d.tilt = m.tilt; } d.step(dt); m.pos.y = d.pos.y; continue; }
+    const p = m.pos, far = hypot(p.x - camera.position.x, p.z - camera.position.z); if (far > 1500) continue; const l = 5 * m.k; box.min.set(p.x - l, p.y - 1, p.z - l); box.max.set(p.x + l, p.y + l, p.z + l); const f = 1.8 * m.k, s = sin(m.yaw) * f, c = cos(m.yaw) * f; p.y = max(heightAt(p.x, p.z), -1.7 * m.k); m.ph += m.v * dt / m.k / casts[m.v > 3.2 ? 'run' : 'walk'].stride; if (far > 90 && !frustum.intersectsBox(box)) continue;
+    m.tilt = atan2(heightAt(p.x + s, p.z + c) - heightAt(p.x - s, p.z - c), 2 * f) * .85; const C = m.v > 3.2 ? casts.run : m.v > .3 ? casts.walk : m.np > -.35 ? casts.up : casts.graze, n = C.m.length, i = C === casts.graze ? m.np > -.8 ? 2 : sin(m.tm * 1.7) > 0 ? 0 : 1 : floor((m.ph % 1 + 1) % 1 * n) % n, M = C.m[i]; if (M.count >= 90) continue;
+    duckM.compose(p, duckQ.setFromEuler(duckE.set(-m.tilt, m.yaw, 0)), T0.setScalar(m.k)); M.setMatrixAt(M.count++, duckM);
+  }
+  for (const c in casts) for (const m of casts[c].m) { m.visible = m.count > 0; if (m.visible) m.instanceMatrix.needsUpdate = true; }
+}
+
+/* something frightens them at x, z. Heads go up first, then the run spreads from there through the whole herd */
+function startle(x, z, R, loud) {
+  if (ducks.wild > 0 || ducks.cool > (loud ? DUCKS.calm - 12 : 0) || !ducks.list.some(m => hypot(m.pos.x - x, m.pos.z - z) < R)) return false;
+  let cx = 0, cz = 0; for (const m of ducks.list) { cx += m.pos.x / ducks.list.length; cz += m.pos.z / ducks.list.length; } const a0 = atan2(cx - x, cz - z);
+  for (const m of ducks.list) { const dx = m.pos.x - x, dz = m.pos.z - z, d = hypot(dx, dz), a = atan2(dx, dz); m.mode = 'alarm'; m.wait = DUCKS.warn + d / 30 + rand(.25); m.line = a0 + clamp(angDiff(a0, a), -1.3, 1.3) * (d < 30 ? 1 : .5) + rand(-.15, .15); }
+  ducks.wild = 16; ducks.cool = DUCKS.calm; const d = nearDuck(P.pos); snd.honk(clamp(1.1 - d / 260)); if (d < 60 && P.mode === 'ground') hint('stampede', 'They are about to run. Launch, or get out of the way.', 12); return true;
+}
+const nearDuck = p => { let d = 1e9; for (const m of ducks.list) d = min(d, hypot(m.pos.x - p.x, m.pos.z - p.z)); return d; };
+const badGround = (x, z) => heightAt(x, z) < -.9 || siteSafe(x, z) || hypot(x - PLACES.start.x, z - PLACES.start.z) < 45 || abs(x) > PLAY || abs(z) > PLAY;
+function stepDuck(m, dt) {
+  const p = m.pos, d = hypot(P.pos.x - p.x, P.pos.z - p.z), on = P.mode === 'ground' && P.hp > 0; m.tm += dt; m.t -= dt; m.pd = d;
+  if (m.mode === 'alarm') { m.v = damp(m.v, 0, 3, dt); m.np = damp(m.np, .3, 6, dt); m.ny = damp(m.ny, 0, 3, dt); if ((m.wait -= dt) < 0) { m.mode = 'bolt'; m.t = rand(...DUCKS.bolt); } }
+  else if (m.mode === 'bolt') {
+    if (m.t > 2 && badGround(p.x + sin(m.line) * 16, p.z + cos(m.line) * 16)) m.line += (m.ds > 0 ? 1 : -1) * 2.6 * dt; const top = DUCKS.run * lerp(.82, 1, m.k) * clamp(m.t / 2, .35, 1);
+    m.yaw += clamp(angDiff(m.yaw, m.line), -2.4 * dt, 2.4 * dt); m.v = damp(m.v, top, 1.9, dt); p.x += sin(m.yaw) * m.v * dt; p.z += cos(m.yaw) * m.v * dt; m.np = damp(m.np, .06, 3, dt); m.ny = 0; if (d < 160 && Math.random() < dt * 5) dust.puff(p.x, p.y + .1, p.z, 1, { size: 1.3 * m.k + .3, spread: .8, v: 1, up: 1.1, life: 1.5 });
+    if (on && !P.swim && m.v > 3 && d < 1.2 * m.k + .5 * kOf() && P.invul <= 0 && mode !== 'title') { hurt(lerp(...DUCKS.hurt, P.grow) * lerp(.5, 1, m.k), 'The herd ran you down'); P.invul = max(P.invul, 1.1); P.gs = -2; snd.thud(1); }
+    if (m.t < 0) { m.mode = 'graze'; m.t = rand(1, 5); }
+  } else {
+    const o = placeOf(m), D = ducks.dir, along = ((o.x - p.x) * o.dx + (o.z - p.z) * o.dz) * D, off = hypot(o.x - p.x, o.z - p.z), wary = on && !P.swim && mode === 'play' && d < 9 + 3 * kOf() && P.gs > 1.2 && !(P.stalk > .5);
+    if (off > 26) { m.walkTo(dt, o.x, o.z, off > 60 ? 3 : 2.1, .9); m.np = damp(m.np, -.05, 1.5, dt); } // left behind, or on the way back
+    else if (ducks.going && !(m.t > 24)) { if (m.t < 0) m.t = rand(12, 27); m.walkTo(dt, o.x + o.dx * D * 14, o.z + o.dz * D * 14, clamp(DUCKS.pace + along * .11, .25, 2.4), .6); m.np = damp(m.np, -.12, 1.2, dt); } // now and then one stops for a bite, then catches up
+    else { if (m.t < 0) { m.t = rand(12, 34); m.jx = rand(-4, 4); m.jz = rand(-4, 4); } const l = hypot(o.x + m.jx - p.x, o.z + m.jz - p.z); if (!ducks.going && l > 3 && m.t > 5) { m.walkTo(dt, o.x + m.jx, o.z + m.jz, .8, .6); m.np = damp(m.np, -.3, 1.2, dt); } else { m.v = damp(m.v, 0, 2, dt); m.np = damp(m.np, wary || sin(m.tm * .23) > .82 ? .2 : m.c.graze + .06 * sin(m.tm * 2.1), wary ? 4 : 1.4, dt); } }
+    m.ny = damp(m.ny, wary ? clamp(angDiff(m.yaw, atan2(P.pos.x - p.x, P.pos.z - p.z)), -1, 1) : sin(m.tm * .4) * .2, 2, dt);
+  }
+  m.bip = damp(m.bip, m.mode === 'bolt' && m.v > 3.6 ? 1 : 0, 3, dt);
+  if (d < 220) trunksNear(p.x, p.z, 2, (x, y, z, s, R) => { const X = p.x - x, Z = p.z - z, l = hypot(X, Z), q = R + .7 * m.k; if (l < q && l > .01) { p.x += X / l * (q - l); p.z += Z / l * (q - l); } });
+}
+const amongDucks = () => { if (P.mode !== 'ground' || P.swim || ducks.wild > 0) return false; let n = 0; for (const m of ducks.list) if (m.k > .5 && m.pd < DUCKS.hide) n++; return n > 2; };
+function stepDucks(dt) {
+  const F = ducks; if (!F.list.length) return; F.cool = max(0, F.cool - dt); F.wild = max(0, F.wild - dt); F.going = marchHour();
+  const want = due(), lag = want - F.s; if (abs(lag) > 60 && (abs(lag) > 400 || nearDuck(P.pos) > 260 || mode === 'title')) resetFlock(); else if (!F.wild) F.s += clamp(lag, -DUCKS.pace * 1.6 * dt, DUCKS.pace * 1.6 * dt);
+  const c = nearDuck(P.pos); if (c > 420) { F.acc = (F.acc || 0) + dt; if (F.acc > .15) { for (const m of F.list) stepDuck(m, F.acc); F.acc = 0; } } else for (const m of F.list) stepDuck(m, dt);
+  drawDucks(dt); if (mode === 'title' || c > 400) return; const ground = P.mode === 'ground' && P.hp > 0, big = kOf();
+  if (c < 130) note('krito'); if (c < 45 && ground) hint('krito', 'A herd. Walk among them, and hunters lose sight of you.', 400);
+  if (P.mode === 'air') { if (P.agl < 11 && (P.V || 0) > 9 && P.invul <= 0) startle(P.pos.x, P.pos.z, DUCKS.buzz); } else if (F.wasAir) startle(P.pos.x, P.pos.z, DUCKS.land * lerp(.5, 1, big)); F.wasAir = P.mode === 'air';
+  if (ground && !P.swim && P.gs > 3.4 * (.66 + .34 * big) && big > .55 && mode === 'play') startle(P.pos.x, P.pos.z, DUCKS.rush * big);
+  for (const r of rexes) if (r.d < 500 && !(r.nap > 0)) startle(r.pos.x, r.pos.z, r.mode === 'charge' ? DUCKS.rex * 1.4 : DUCKS.rex);
+  /* a tyrannosaur walks after them */
+  if ((F.look -= dt) < 0) { F.look = 25; const t = wayAt(F.s - F.dir * 165, 30, {}), r = rexes.filter(r => r.mode === 'roam' && !r.young && !r.kill && !(r.nap > 0) && hypot(r.pos.x - t.x, r.pos.z - t.z) < 700).sort((a, b) => hypot(a.pos.x - t.x, a.pos.z - t.z) - hypot(b.pos.x - t.x, b.pos.z - t.z))[0]; if (r && !badGround(t.x, t.z)) { r.tgt = [t.x, t.z]; r.after = ''; r.t = 6; } }
+  const safe = P.grow < .5 && amongDucks(); // the big bodies hide a small one
+  if (safe) {
+    for (const r of rexes) if (r.mode === 'roam') r.cool = max(r.cool, 1); else if ((r.mode === 'stalk' || r.mode === 'sniff') && r.pd > 30) { r.mode = 'roam'; r.cool = 20; r.t = 0; r.after = ''; r.tgt = openSpot(...r.home); }
+    for (const r of raptors) if (r.mode !== 'leave') quitRaptor(r); if (mode === 'play' && (F.among += dt) > 45) find('e-herd');
+  }
+  if (F.wild > 0) { // dust and bodies between you and a hunter
+    let n = 0; for (const m of F.list) if (m.mode === 'bolt' && m.pd < 35) n++;
+    if (n > 3) for (const r of rexes) if ((r.mode === 'charge' || r.mode === 'stalk') && r.pd > 7) { r.mode = 'roam'; r.cool = 25; r.t = 4; r.after = ''; r.tgt = openSpot(...r.home); hint('dust', 'It lost you in the dust', 10); find('e-stampede'); }
+    if ((F.thunder -= dt) < 0) { F.thunder = rand(.09, .16); let q = 0; for (const m of F.list) if (m.mode === 'bolt') q += m.k * clamp(1 - m.pd / 180); q = min(1, q / 7); if (q > .03) { snd.step(q * .55); rumble(q * .5, .1, 110); shake = max(shake, .16 * q); } }
+  } else if (F.going && c < 40 && Math.random() < dt * 2.2) snd.step(.16 * (1 - c / 40));
+  if (light > .2 && c < 90 && !F.wild && Math.random() < dt * .05) snd.honk(.35 * (1 - c / 110), rand(.9, 1.35));
+  /* small animals run from their feet */
+  if (ground && mode === 'play' && c < 30 && light > .25 && (F.flush -= dt) < 0) { F.flush = rand(...DUCKS.flush); const kind = pick(['lizard', 'mammal', 'multi']), m = pick(F.list.filter(m => m.pd < 34)); if (m && Math.random() < preyOf(kind) && critters.filter(q => q.herd === F && !q.gone).length < 3) { const a = m.yaw + rand(-1.5, 1.5), x = m.pos.x + sin(a) * 2.4, z = m.pos.z + cos(a) * 2.4; if (heightAt(x, z) > .3) { const q = addCritter(kind, x, z); q.herd = F; q.yaw = a; q.fleeing = rand(1.4, 2.4); q.flushed = 1; snd.rustle(.2); } } }
+}
+/* its place in the lists */
+NOTES.krito = ['A herd on the move', 'Duckbills are rare in the rocks of this valley, and Alamosaurus was the common giant. Kritosaurus is known from the lower beds, so it may have lived here a little earlier than you. Tracks in Alaska show duckbills of all ages walking together. That a herd this large came past here is a guess.', 'krito'];
+LINK.krito = ['Study of duckbills from these beds', 'https://www.cambridge.org/core/journals/journal-of-paleontology/article/abs/hadrosaurian-dinosaurs-from-the-maastrichtian-javelina-formation-big-bend-national-park-texas/14710C0F3D1C00A67A53200513152CD7'];
+DROPS.krito = ['plant', .7, 1500, 2.2, 'Kritosaurus', 'Finely ground leaves and bits of wood.'];
+HERDS.krito = { n: 'Duckbills', max: 80, list: ducks.list, home: () => ducks, make: () => makeDuck(), drop: m => { m.gone = 1; if (m.body) { m.body.of = null; m.body.g.visible = false; m.body = null; } } };
+FINDS.Animals.splice(5, 0, FIND.krito = ['krito', 'Kritosaurus', 'A large herd of duckbills walks up and down the river valley.', animal('krito', { np: .05 })]);
+FINDS.Events.push(FIND['e-herd'] = ['e-herd', 'One of the herd', 'While small, stay among the duckbills for a while.', group([animal('krito', { np: -.2 }), 0, 0, 0], [flier({ stoop: .2 }, {}, .3), 2.6, 0, 1.4, .3])], FIND['e-stampede'] = ['e-stampede', 'Lost in the dust', 'Shake off a tyrannosaur in a stampede.', animal('krito', { np: .1, bip: 1 })]);
 
 /* ───────── 17a. Evolution: what a line inherits, drawn as a tree with five branches ───────── */
 const TRAIT_MAX = 3, ALL_STEPS = Object.keys(TRAITS).length * TRAIT_MAX, openTraits = () => Object.keys(TRAITS).filter(k => trait(k) < TRAIT_MAX), inherited = () => Object.keys(TRAITS).reduce((n, k) => n + trait(k), 0);
@@ -6986,6 +7132,7 @@ const snd = (() => {
     plop: v => { tone(.12, 'sine', 210, 90, .16 * v); noise(.16, 'lowpass', 700, 200, .22 * v, .8, .05); }, flap: v => noise(.32, 'lowpass', 520, 90, .5 * v, .8), whoosh: v => noise(.25, 'bandpass', 500, 1700, .35 * v, 1.2), thud: v => { noise(.35, 'lowpass', 220, 50, clamp(v) * .9); tone(.3, 'sine', 75, 34, clamp(v) * .5); }, peck: () => { noise(.06, 'bandpass', 1900, 900, .4, 3); tone(.05, 'triangle', 420, 200, .25); }, clack: (p = 1) => { for (let i = 0; i < 3; i++) noise(.045, 'bandpass', 1500 * p, 1200 * p, .5, 6, i * .055); },
     gulp: () => { tone(.16, 'sine', 210, 90, .35); tone(.14, 'sine', 170, 75, .3, .13); }, squeal: () => tone(.18, 'triangle', 1900, 900, .12, 0, 40), chirp: (v, p) => { if (v > .02) { tone(.06, 'triangle', 2300 * p, 3300 * p, .1 * v); tone(.09, 'triangle', 3000 * p, 1900 * p, .08 * v, .06, 34); } }, flutter: v => { for (let i = 0; i < 5; i++) noise(.05, 'bandpass', 900, 500, .3 * v, .9, i * .055); }, rustle: v => noise(.3, 'highpass', 2600, 4200, .13 * v), step: v => { tone(.28, 'sine', 48, 26, .8 * v); noise(.22, 'lowpass', 130, 45, .5 * v); }, chomp: () => { noise(.12, 'lowpass', 900, 200, .9); tone(.2, 'square', 90, 45, .2); },
     yawn: (p = 1) => { noise(1.5, 'bandpass', 520 * p, 210 * p, .16, 1.6); tone(1.3, 'sine', 150 * p, 78 * p, .07, .1); }, rasp: v => { tone(.42, 'sawtooth', 390, 170, .15 * v, 0, 34); noise(.4, 'bandpass', 1500, 650, .3 * v, 1.6); }, boom: (v, p = 1) => { for (const [at, g] of [[0, .7], [.42, 1]]) { tone(.62, 'sine', 92 * p, 70 * p, .62 * v * g, at, 5.5); tone(.55, 'triangle', 184 * p, 142 * p, .2 * v * g, at, 11); } noise(.9, 'lowpass', 260 * p, 120, .16 * v, .8); }, hiss: v => { noise(1.05, 'highpass', 1700, 3600, .34 * v, .7); noise(.7, 'bandpass', 700, 420, .22 * v, 1.4); for (let i = 0; i < 6; i++) noise(.045, 'bandpass', 1500, 1150, .5 * v, 6, .1 + i * .075); }, clatter: (v, p = 1) => { for (let i = 0; i < 13; i++) noise(.04, 'bandpass', (1250 + i * 45) * lerp(1, p, .35), 1000, .5 * v * (.5 + .5 * sin(i / 12 * PI)), 7, i * (.095 - i * .003)); }, splash: v => { noise(.7, 'lowpass', 1900, 260, .6 * v, .6); noise(.3, 'highpass', 2400, 1500, .16 * v); },
+    honk: (v, p = 1) => { tone(.9, 'sawtooth', 118 * p, 152 * p, .16 * v, 0, 6); tone(1.1, 'triangle', 236 * p, 196 * p, .2 * v, .25, 9); noise(.9, 'bandpass', 420 * p, 300 * p, .12 * v, 2.5); }, // a low horn. Nobody knows how it sounded
     cry: (v, p = 1) => { tone(.42, 'sawtooth', 330 * p, 520 * p, .16 * v, 0, 27); tone(.55, 'sawtooth', 500 * p, 250 * p, .18 * v, .3, 31); noise(.8, 'bandpass', 1300 * p, 800 * p, .1 * v, 3); }, roar: v => { tone(1.5, 'sawtooth', 105, 42, .5 * v, 0, 21); tone(1.7, 'square', 58, 31, .32 * v, .05, 13); noise(1.5, 'lowpass', 750, 170, .65 * v, 1); }, growl: v => { tone(1.4, 'sawtooth', 52, 38, .3 * v, 0, 17); noise(1.2, 'lowpass', 240, 90, .3 * v); }, thunder: (v, d) => { noise(3.2, 'lowpass', 340, 40, .9 * v, .7, d); noise(.4, 'lowpass', 1500, 200, .4 * v * v, 1, d); }, chime: (k = 0) => { for (const [i, f] of (k ? [392, 523, 659] : [523, 659]).entries()) tone(.7, 'sine', f, f, .09, i * .11); },
     step2: (dt, V, lift, inAir) => { if (!ok()) return; const t = ac.currentTime; wg.gain.setTargetAtTime(inAir ? clamp((V - 6) / 34) * .2 + .006 : .005 + wind.length() * .001, t, .15); wf.frequency.setTargetAtTime(220 + V * 26, t, .2); amb.gain.setTargetAtTime((light < .4 ? .055 * (.6 + .4 * sin(t * 13)) : .01) * (1 - hush) * (1 - weather.rain) * (P.agl < 60 ? 1 : 0), t, .3); rg.gain.setTargetAtTime(weather.rain * .16, t, .6); tg.gain.setTargetAtTime(inAir && lift > .7 && P.flap < .3 ? .022 : 0, t, .12); tn.frequency.setTargetAtTime(330 + clamp(lift, 0, 6) * 62, t, .15); } };
 })();
@@ -7131,7 +7278,7 @@ function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) kee
 
 function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 3, seed: VALLEY, climate: CLIMATE_ID, home: bornAt, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow: min(1, grow + P.due), max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { partLives(); freshLife(s.p); bornAt = [s.born, s.home].find(k => NESTS[k]) || 'isle'; const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
-function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
+function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
 function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }
@@ -7148,6 +7295,7 @@ let last = 0, saveT = 0, revT = 0, glideX = 0, glideZ = 0;
 function world1(dt) { // everything that lives without you
   G.uTime.value += dt; stepAir(dt); setHour(P.hour); stepRexes(dt); for (const r of toros) stepToro(r, dt); for (const r of crocs) stepCroc(r, dt); alamos.forEach((r, i) => stepAlamo(r, dt, i)); for (const q of peers) stepPeer(q, dt); stepRaiders(dt); stepRaptors(dt); stepPachys(dt); stepBirds(dt); stepCarcass(dt);
   stepNodos(dt);
+  stepDucks(dt);
   stepSolid(dt);
 }
 function tick(dt) {
@@ -7177,7 +7325,7 @@ function draw(dt) {
 }
 function frame(now) { requestAnimationFrame(frame); const ms = now - last; last = now; const dt = clamp(ms / 1000, .001, .05); watchSpeed(ms); pollPad(dt); tick(dt); draw(dt); }
 
-await progress(.99, 'First light'); populate(); toTitle(); setHour(P.hour); { const mobile = matchMedia('(pointer:coarse)').matches; autoQ = mobile ? 0 : 2; quality(settings.q === 'auto' ? autoQ : +settings.q); }
+await progress(.99, 'First light'); populate(); addDucks(); toTitle(); setHour(P.hour); { const mobile = matchMedia('(pointer:coarse)').matches; autoQ = mobile ? 0 : 2; quality(settings.q === 'auto' ? autoQ : +settings.q); }
 addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') { save(); openPanel('pause'); } } });
 for (let i = 0; i < 40; i++) { stepAir(.5); drawClouds(.5); } $('loading').hidden = true; $('go').hidden = false; $('title').classList.remove('load'); arrive(); tick(.016); draw(.016);
 requestAnimationFrame(t => { last = t; frame(t); });

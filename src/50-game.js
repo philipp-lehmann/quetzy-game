@@ -302,6 +302,7 @@ function stepCalls(dt) {
 function doCall(kind) {
   if (dance?.duel && (kind !== 'scare' || dance.phase !== 'duel') || P.callT > 0 || P.catch || P.strike || P.hp <= 0) return; if (kind === 'scare' && P.stam < 12) { hint('hoarse', 'Too out of breath to threaten anything', 4); return; }
   P.call = { kind, t: 0, T: kind === 'attract' ? 1.8 : 1.3 }; P.callT = kind === 'scare' ? 4 : 2.2; note('calls'); const v = lerp(3.4, 1, Math.pow(P.grow, .6)), at = (o, r) => hypot(o.pos.x - P.pos.x, o.pos.z - P.pos.z) < r; P.calls = (P.calls || 0) + 1; irk(14, kind === 'scare' ? 5 : 2);
+  if (kind === 'scare') startle(P.pos.x, P.pos.z, 8 + 14 * kOf(), 1);
   for (const c of critters) if (at(c, kind === 'scare' ? 34 : 16)) c.aware = max(c.aware, kind === 'scare' ? 2 : .7);
   if (kind === 'attract') {
     snd.boom(1, v); const near = peers.filter(q => q.pos.distanceTo(P.pos) < 1100).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)); near.slice(0, 2).forEach((q, i) => echoes.push({ q, t: 10.1 + i * 1.3 + q.pos.distanceTo(P.pos) / 340 })); if (!near.length) setTimeout(() => popup('Nobody answers'), 2600);

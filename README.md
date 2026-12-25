@@ -83,7 +83,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [A colony on the river bank](ideas/bird-colony.md): part done: the colony and its eggs are in, catching birds in flight and small pterosaurs open
 - [x] [Ankylosaur](ideas/ankylosaur.md)
 - [x] [Animals that don't cut through each other](ideas/solid-animals.md)
-- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): waits on branch `idea/duckbill-herd` to be tried
+- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open
 - [ ] [Venomous lizard](ideas/venomous-lizard.md)
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
 - [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): on a branch, after the deep pools
@@ -173,6 +173,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
 | `58-evolve.js` | Evolution tree |
+| `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
 | `58-nodosaur.js` | The nodosaur: armour, stamping, shoving, shelter from tyrannosaurs |
 | `58-lives.js` | Save slots |
 | `58-valleys.js` | Moving to a new valley with each generation |

@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, a herd on the move
+
+- **New animal, Kritosaurus:** 56 duckbills of all ages walk up and down the river valley. They come past Heron Bend on the first or second day of a life.
+- **Walk among them.** They stay calm if you do, and hunters lose sight of a young one between the big bodies.
+- **Stampede:** land beside them, fly low over them or threaten them, and all of them run. Get out of the way. A tyrannosaur that chases you loses you in the dust.
+- **New accomplishments:** Kritosaurus, One of the herd and Lost in the dust. A new field note, and droppings of their own.
+- **Numbers to tune:** `DUCKS` in `src/58-duckbills.js`.
+
 ## 2026-12-25, solid animals
 
 - **Large animals no longer walk through each other.** They step aside softly, and the lighter one gives way.
