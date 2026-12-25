@@ -2,7 +2,7 @@
 
 Three tyrannosaurs already roam the valley. They should feel like animals, not alarms.
 
-**Status:** open. Includes the smaller tyrannosaur from [More predators](more-predators.md), because both pages describe the same faster, lighter animal.
+**Status:** first part built on 25 December 2026: ambush, smell, naps, tells and a young one. Open: a hunt on the herd to watch, driving off a rival, marking a territory. Includes the smaller tyrannosaur from [More predators](more-predators.md), because both pages describe the same faster, lighter animal.
 
 ## Science check
 
@@ -20,6 +20,18 @@ Three tyrannosaurs already roam the valley. They should feel like animals, not a
 - **Daily life:** drinking, sleeping, marking a territory, driving off a rival, feeding on a kill for a day.
 - **Tells:** birds leaving the trees, sudden quiet, heavy steps. The red arrow could then go.
 - **Rare event:** a hunt on the herd that you can watch from above.
+
+## What was built
+
+- **Speed:** it charges at 7.5 m/s instead of 8.8, but from closer, and half as long in the open.
+- **Ambush:** it goes to a wood or behind a hill near you, waits, and creeps while your head is down. It freezes while you look at it. Look at it for about 3 seconds in the open and it gives up.
+- **Smell:** up to 150 m downwind, further with fresh food on your beak. It then walks along the scent to where you were.
+- **Daily life:** it naps in the heat and at night, and drinks. Asleep, only running or coming very close wakes it.
+- **Hatchlings** below 4 m of wingspan are noticed from half as far, and not by smell.
+- **The young one:** half the size, striped, 9.6 m/s, gives up after 5 seconds, a good half of the damage. It leaves large animals alone unless they are hurt, and a threat call from a half-grown animal drives it off.
+- **Tells:** small fliers leave the trees, the valley goes quiet, each heavy step is heard. The red arrow now comes only with the charge or a warning at the kill. On Easy and Invincible it still shows the hunt too.
+- **Guess:** everything about how it hunts, and that staring helps. That is borrowed from living big cats.
+- **Numbers to tune:** `REX` in `src/52-rex.js`.
 
 ## Sources
 
