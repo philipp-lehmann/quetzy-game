@@ -201,7 +201,7 @@ function stepCritters(dt) {
 }
 function stepCatch(dt) { // prey in the beak, head up, down it goes
   const c = P.catch; c.t += dt; me.tipWorld(T0); const m = c.c.m || c.c.dino.g; m.position.copy(T0).lerp(T1.copy(me.head.position).applyMatrix4(me.g.matrixWorld), clamp((c.t - .75) * 2.6)); m.rotation.set(1.2, P.yaw + 1.4, sin(c.t * 24) * .25 * (1 - smooth(.5, .9, c.t))); if (c.c.dino) c.c.dino.pos.copy(m.position);
-  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; eat(f); popup('+' + f + ' food'); snd.gulp(); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
+  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; eat(f); popup('+' + f + ' food'); snd.gulp(); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
 }
 
 /* ───────── 13. The big animals ───────── */
@@ -235,6 +235,7 @@ function populate() {
   for (const [x, z, R] of [[-1080, -960, 190], [PLACES.palm.x, PLACES.palm.z, 290], [PLACES.lake.x - 330, PLACES.lake.z + 60, 260], [PLACES.lake.x + 260, PLACES.lake.z + 260, 260], [330, 760, 130], [LAKES[4].x, LAKES[4].z, 330], [LAKES[5].x, LAKES[5].z, 270]]) { const w = waterSpot(x, z, R); if (!w || hypot(w[0] - PLACES.start.x, w[1] - PLACES.start.z) < 170) continue; const r = put(new Dino('croc', rand(.85, 1.2)), ...w); Object.assign(r, { home: w, tgt: w, mode: 'lurk', t: rand(20), cool: 0, sink: .06 }); crocs.push(r); }
   addYoungRex(); addBasks(); addColony(); dressSites(); newCarcass(); addPachys();
   addNodos();
+  addTitans();
 }
 const SITES = { dance: () => [PLACES.dance.x + rand(-38, 38), PLACES.dance.z + rand(-38, 38)], palm: () => openSpot(PLACES.palm.x + 330, PLACES.palm.z - 40, 90, .5, 8), lake: () => openSpot(PLACES.lake.x - 520, PLACES.lake.z + 60, 110, .5, 8), needle: () => [PLACES.needle.x + rand(-10, 10), PLACES.needle.z + rand(-10, 10)], isle: () => [PLACES.isle.x + 16, PLACES.isle.z + 8] };
 function stepToro(r, dt) {

@@ -78,6 +78,6 @@ function keepUp(c, v, dt) { // walks after the herd
   if (l < c.stay) return v; c.yaw += clamp(angDiff(c.yaw, atan2(x, z)), -1, 1) * 2.2 * dt; c.t = max(c.t, 1); return min(NURSERY.pace, .7 + (l - c.stay) * .06);
 }
 function stepNursery(dt) {
-  if (!nurseries.length) nurseries.push(Object.assign(alamos[0].herd, { kind: 'alamo', k: .062 }));
+  if (!nurseries.includes(alamos[0].herd)) nurseries.push(Object.assign(alamos[0].herd, { kind: 'alamo', k: .062 }));
   for (const h of nurseries) { const most = (h.n || NURSERY.n) * preyOf('hatchling'); if (hypot(h.x - P.pos.x, h.z - P.pos.z) < NURSERY.see && Math.random() < dt * preyOf('hatchling') && hatchlingsOf(h).length < most) newHatchling(h); }
 }
