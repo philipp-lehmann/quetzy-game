@@ -44,13 +44,13 @@ Small hunters can be killed and eaten. Large ones too, in theory. A tyrannosaur 
 - **Young ones can't do it.** A hatchling's strike only startles.
 - Fights are short. No standing still and pecking for minutes.
 - No gore: the animal goes down, as in the [death animation](death-animation.md).
-- First slice: troodontids and raptors can die, leave a body and can be eaten. Second: crocodilians and pachycephalosaurs. Third: Torosaurus and the tyrannosaur, with stones and other animals as weapons.
+- First slice: troodontids and raptors can die, leave a body and can be eaten. Then [troodontids that live in the valley](roaming-troodontids.md), who wait for this. Second: crocodilians and pachycephalosaurs. Third: Torosaurus and the tyrannosaur, with stones and other animals as weapons.
 
 ## Technical note
 
 - `beginStrike` in `src/50-game.js` picks a target from critters, raiders, raptors and crocodilians. Add the others, and one shared function that takes health from any `Dino`, so that stamps, tails, charges, falls and stones can use it too.
 - Raiders have `hp: 1` and raptors `hp: 2`, but there it means courage. Keep courage and life apart.
-- The carcass in `src/52-carcass.js` is a single one with a tyrannosaur beside it. Bodies need a small list. [Scavenge cadavers](scavenge-cadavers.md) needs the same, so this comes right before it.
+- The carcass in `src/52-carcass.js` is a single one with a tyrannosaur beside it. Bodies need a small list. [Scavenge cadavers](scavenge-cadavers.md) needs the same later.
 - Dropping things from the air exists for mussels in `src/54-shells.js` and can carry a heavier stone.
 - A better tyrannosaur waits on `idea/better-t-rex`. Merge that before the third slice.
 - The test menu row for placing animals nearby ([here](spawn-nearby.md)) makes this much quicker to test.

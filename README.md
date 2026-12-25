@@ -90,12 +90,13 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
 - [ ] [Rockier landscape](ideas/rockier-landscape.md): first bare rock on steep slopes, then ledges and gullies
 - [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md): after Rockier landscape
+- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): on a branch, small hunters first, T. rex last
+- [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): right after or with Fight back
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): on a branch, small ones first, hunting them last
 - [ ] [Hard: a fourth difficulty level](ideas/harder-mode.md)
 - [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
 - [ ] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)
-- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): on a branch, small hunters first, T. rex last
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
 - [ ] [A picture-book look](ideas/picture-book-look.md): trial on a branch, pictures first

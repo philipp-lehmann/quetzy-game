@@ -20,12 +20,13 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |
 | [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
+| [Fight back: every dinosaur can be killed](fight-back.md) | Open: on a branch, small hunters first, T. rex last | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
+| [Troodontids that live in the valley](roaming-troodontids.md) | Open: right after or with Fight back | Omnivores likely, day or night uncertain | You must be able to attack them, and days must not become a nuisance |
 | [Other Quetzalcoatlus defend their grounds](territories.md) | Open: on a branch, small ones first, hunting them last | Living alone suggested by finds, territories a guess | Always announced, and the dance stays peaceful |
 | [Hard: a fourth difficulty level](harder-mode.md) | Open | Nothing to check | Harder through choices, not through waiting |
 | [Test menu: place animals nearby](spawn-nearby.md) | Open | Nothing to check | Placed animals are never saved |
 | [Hide the display](hide-hud.md) | Open | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Open | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
-| [Fight back: every dinosaur can be killed](fight-back.md) | Open: on a branch, small hunters first, T. rex last | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
 | [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
 | [A picture-book look](picture-book-look.md) | Open: trial on a branch, pictures first | Nothing to check | Hunters and water depth must stay readable |
