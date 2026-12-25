@@ -21,6 +21,8 @@ Nest sites for females are in (2026-12-24, `src/53-sites.js`).
 - Winning takes one round off the dance (two instead of three).
 - Science: "thin neck bones make blows risky" was too sure of itself. Struts stiffen the neck bones of a relative from Morocco, and blows with the neck have been suggested [2]. Threats only is now a choice of the game, and the field note says so.
 
+Fights over food have [a page of their own](territories.md).
+
 ## Science check
 
 - **Supported in a relative:** crests differ between the sexes. A Darwinopterus found with her egg had no crest and broad hips, others had a tall crest and narrow hips [1]. Crests are usually read as signals to mates or rivals.
