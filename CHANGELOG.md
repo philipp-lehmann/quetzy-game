@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-25, turtles worth the risk
+
+- **Turtles bask in rows** at a dozen banks, always the same ones in a valley. Look for an old log at the water.
+- **Opening one takes several pecks:** the first makes it pull in its head, then the shell cracks a little more each time. Five pecks for a young animal, three for a grown one, and one more strike to eat it.
+- **Crocodilians live there too,** about three times as many as before. They hear every peck and creep closer. Ripples come first, and only one comes at a time.
+- **They are a threat to the grown as well:** about 25 damage instead of 13.
+- **A better meal:** 20 food instead of 15. The start, the nests and most banks stay quiet.
+- **A guess:** nothing shows that Quetzalcoatlus ate turtles.
+- **Numbers to tune:** `BASK` and `PECK` in `src/54-turtles.js`.
+
 ## 2026-12-25, dinosaurs that swim
 
 - **Troodontids and raptors no longer run on water.** They wade in, and where it gets deep they swim: body low, neck up, legs kicking, a small wake behind them.
