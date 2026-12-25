@@ -14,7 +14,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Ankylosaur](ankylosaur.md) | Waits on branch `idea/ankylosaur` to be tried | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Animals that don't cut through each other](solid-animals.md) | Done 2026-12-25: trees and rocks are left | Nothing to check | Nobody may get stuck, and bites and rams must still land |
 | [A large herd of duckbills](duckbill-herd.md) | Waits on branch `idea/duckbill-herd` to be tried | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
-| [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
+| [Venomous lizard](venomous-lizard.md) | Waits on branch `idea/venomous-lizard` to be tried | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
 | [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [A river mosasaur in the deep pools](river-reptile.md) | Open: on a branch, after the deep pools | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
