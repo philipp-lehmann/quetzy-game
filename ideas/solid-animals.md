@@ -2,9 +2,17 @@
 
 Bodies should be solid: animals step around each other, and you can't walk through them.
 
-**Status:** open. Asked for by Philipp on 25 December 2026. This is a visible fault, so it comes early.
+**Status:** first slice done on 25 December 2026, in `src/57-solid.js`. Trees and rocks are left.
 
-## How it works today
+## What was built
+
+- Large animals are pushed apart softly, the lighter one further. Bodies are rows of circles from the root of the tail to the shoulders. Heads, necks and tails stay loose.
+- You slide along a body. If you lean on a small one, it steps aside a little.
+- **Measured** the same way as before, 180 checks in a new life with 45 animals: 25 overlaps without it, none with it. Nobody was pushed into deep water.
+- Charges, rams and bites still reach you, as a flapling and full-grown.
+- **Left:** trunks and rocks for all large animals, and room between the legs of an Alamosaurus.
+
+## How it worked before
 
 - `walk` in `src/40-creatures.js` moves each large animal straight towards its goal. It knows nothing about the others.
 - **Measured** in a new life, three minutes of an ordinary morning, 360 checks. Bodies overlapped in 91 checks for Torosaurus with Torosaurus, 28 for crocodilians, 16 for pachycephalosaurs and 7 for Alamosaurus. The herds are the problem, not chance meetings.

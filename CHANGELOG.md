@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-25, solid animals
+
+- **Large animals no longer walk through each other.** They step aside softly, and the lighter one gives way.
+- **You slide along a body** instead of standing in the middle of it.
+
 ## 2026-12-25, an armoured neighbour
 
 - **New animal, a nodosaur:** low, wide and covered in bony plates, with long shoulder spikes. One lives by the Dark Timber, one near a western lake.
@@ -18,6 +23,7 @@ Newest first.
 - A robbed nest stays empty for four days. In the ash years the colony is deserted.
 - **New accomplishments:** Bird, Bird egg and Quiet feet. A new field note, and the colony on the map once you have seen it.
 - **Numbers to tune:** `BIRDS` in `src/54-birds.js`.
+
 
 ## 2026-12-25, growing takes a moment
 
