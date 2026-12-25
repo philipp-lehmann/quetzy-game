@@ -24,7 +24,24 @@ Nothing to check.
 - The book opens where you left it. If something new was found since then, that tab has a small dot.
 - J and the button on the screen open it on Notes, K and the Accomplishments buttons on Events. The same key closes it.
 
+## The same tabs in the test menu
+
+Asked for by Philipp on 25 December 2026. The test menu (Shift+T) is one long list of sliders today.
+
+| Tab | What is on it |
+| --- | --- |
+| Valley | Day and time, the climates |
+| You | Your condition, how fast it changes |
+| Small animals | How often each kind appears |
+| Large animals | How many of each, how often hunters come |
+
+- It opens on the tab you used last. "Animals and speeds back to normal" still works for all tabs at once, not only the open one.
+- [Placing animals nearby](spawn-nearby.md) gets its place on the two animal tabs.
+- **Sliders need the left and right arrow keys themselves.** While a slider has the focus, arrows move the slider. They turn the page once the focus is on the tabs. On a controller the same rule holds for the stick and D-pad, and the shoulder buttons LB and RB always turn the page, here and in the field book.
+
 ## Rules for building it
+
+- Build the tabs once and use them for both windows, so that they look and work alike.
 
 - From the title screen there may be no life yet. The tabs with pictures still show what earlier lives saw, and Notes says that they belong to a life.
 - Links in the notes must stay reachable with the controller: up and down move between them, left and right turn the page.
