@@ -99,6 +99,8 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): on a branch, small ones first, hunting them last
 - [ ] [Hard: a fourth difficulty level](ideas/harder-mode.md)
 - [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
+- [ ] [One field book with tabs](ideas/field-book.md)
+- [ ] [A loading screen for hatching](ideas/hatching-screen.md)
 - [ ] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
