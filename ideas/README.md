@@ -14,8 +14,10 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Ankylosaur](ankylosaur.md) | Done 2026-12-25, as a nodosaur | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Animals that don't cut through each other](solid-animals.md) | Done 2026-12-25: trees and rocks are left | Nothing to check | Nobody may get stuck, and bites and rams must still land |
 | [A large herd of duckbills](duckbill-herd.md) | Part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
+| [More kinds of sauropods](more-sauropods.md) | Done 2026-12-25 | Only Alamosaurus known here, the others are guests from Argentina and Mongolia | Three small groups, each with its own habits |
 | [Venomous lizard](venomous-lizard.md) | Done 2026-12-25 | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
 | [Geckos on the trees](tree-geckos.md) | Open | Climbing geckos supported elsewhere, not here | You must be able to see them on the bark |
+| [Frogs and newts in the small streams](stream-amphibians.md) | Open | Frogs and salamanders supported close by, a little earlier | Early food must not become too easy again |
 | [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [A river mosasaur in the deep pools](river-reptile.md) | Open: on a branch, after the deep pools | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
 | [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |

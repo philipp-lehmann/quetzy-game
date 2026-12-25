@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, more long necks
+
+- **Saltasaurs:** small, broad and armoured, with young ones, near the water not far from Heron Bend. Frighten them and they close up around their young. Stay out of reach then.
+- **Opisthocoelicaudia:** rises on its hind legs to feed in the trees. When it comes down, small animals run.
+- **Three young Alamosaurus** roam without adults.
+- **New accomplishments:** one for each kind, and High table.
+- **Numbers to tune:** `TITANS` in `src/58-sauropods.js`.
+
 ## 2026-12-25, small sauropods keep up
 
 - **Hatchlings are back beside the giants.** They used to stay where they appeared while the herd walked on, and none came where the ground was wet. Now five of them walk with the herd and wade through shallows.
