@@ -6,7 +6,7 @@ What you do before the eggs depends on who you are: males defend their place on 
 
 Nest sites for females are in (2026-12-24, `src/53-sites.js`).
 
-**Open:** your mate picking the site when you are male, and two males courting a female.
+**Open:** two males courting a female. Your mate picking the site when you are male is replaced: Philipp wants the male to choose, anywhere on the map. See [A fuller nesting cycle](nesting-cycle.md).
 
 **Adjusted before building nest sites, 2026-12-24:**
 - The river has no flat sandbank with room for a nest, apart from the Dancing Bar. The second place is now a low beach on the Long Shallows, the West Shore, about 570 m from Egg Island. Crocodilians already live nearby.

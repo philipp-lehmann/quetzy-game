@@ -103,6 +103,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [A loading screen for hatching](ideas/hatching-screen.md)
 - [ ] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)
+- [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): greeting first, then the male's choice of place
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
 - [ ] [A picture-book look](ideas/picture-book-look.md): trial on a branch, pictures first
