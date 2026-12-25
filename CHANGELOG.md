@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, an armoured neighbour
+
+- **New animal, a nodosaur:** low, wide and covered in bony plates, with long shoulder spikes. One lives by the Dark Timber, one near a western lake.
+- **It holds its ground.** It stamps as a warning and turns its spikes to you. Stay close after three stamps and it shoves.
+- **Tyrannosaurs keep away from it,** so standing near one is a shelter. Small animals run from its feet, which makes them easier to catch.
+- **New accomplishments:** Nodosaur and Under guard. A new field note, and droppings of its own.
+- **Numbers to tune:** `NODO` in `src/58-nodosaur.js`.
+
 ## 2026-12-25, growing takes a moment
 
 - **You grow smoothly after a meal** instead of in one jump: a few seconds after a snail, up to 30 after a feast. The total stays the same.

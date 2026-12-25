@@ -189,6 +189,7 @@ class Dino {
   constructor(kind, k = 1) {
     const c = this.c = SPEC[kind]; this.kind = kind; this.k = k; const L = this.L = c.legs.length; this.g = new THREE.Group(); this.g.rotation.order = 'YXZ'; this.g.scale.setScalar(k);
     const defs = [[c.sp.length * 4, kind === 'troo' ? 8 : 14]]; for (let i = 0; i < L * 2; i++) defs.push([13, 8]); if (c.arms) defs.push([7, 6], [7, 6]); this.f = new Flesh(defs, c.col); this.mesh = new THREE.Mesh(this.f.geo, skinMat); c.geo ||= c.skull(); this.head = new THREE.Group(); this.head.matrixAutoUpdate = false; this.head.add(new THREE.Mesh(c.geo[0], skinMat)); if (c.geo[1]) { this.jaw = new THREE.Mesh(c.geo[1], skinMat); this.jaw.position.set(...c.jaw); this.head.add(this.jaw); }
+    if (c.plates) this.plates = (c.plateGeo ||= c.plates()).map(([n, geo]) => { const m = new THREE.Mesh(geo, skinMat); m.rotation.order = 'YXZ'; this.g.add(m); return [n, m]; }); // bony plates ride on the spine
     this.g.add(this.mesh, this.head); this.g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; } }); scene.add(this.g);
     this.P = c.sp.map(() => V3()); this.J = Array.from({ length: 6 }, () => V3()); this.pos = V3(); this.yaw = rand(TAU); this.v = 0; this.wph = rand(); this.tm = rand(20); this.np = 0; this.ny = 0; this.jawA = 0; this.dead = 0; this.vis = true; this.far = 0; this.rx = c.sp.map(q => q.rx); this.ry = c.sp.map(q => q.ry);
   }
@@ -226,6 +227,7 @@ class Dino {
       if (i >= c.neck) { const n = c.sp.length - c.neck, f = (i - c.neck + 1) / n, a = this.np * (.45 + .55 * f), b = this.ny * f + this.turn * f * .12, dz = z - c.piv[0], dy = q.y - c.piv[1]; y = c.piv[1] + dy * cos(a) + dz * sin(a) + bob * lerp(1, .25, f); const zz = dz * cos(a) - dy * sin(a); z = c.piv[0] + zz * cos(b); x = zz * sin(b) + sway * (1 - f); } // the head stays calm
       P[i].set(x, y, z); });
     this.f.tube(0, P, this.rx, this.ry);
+    if (this.plates) for (const [n, m] of this.plates) { const a = P[n - 1], b = P[min(n + 1, P.length - 1)], q = c.sp[n - 1], e = c.sp[min(n + 1, P.length - 1)], X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z; m.position.copy(P[n]); m.rotation.set(atan2(e.y - q.y, e.z - q.z) - atan2(Y, hypot(X, Z)), atan2(X, Z), 0); }
     let t = 1; const [j0, j1, j2, j3, j4, j5] = this.J;
     for (const l of c.legs) for (let s = -1, w = 0; w < 2; w++, s = 1) {
       const R = this.slim < 1 ? l.r.map(v => v * this.slim) : l.r; let ph = this.wph + (l.fore ? lerp(.75, .5, smooth(.35, 1.2, Fr)) : 0) + w * .5; ph -= floor(ph); // four legs: one after the other in a walk, crosswise pairs in a trot

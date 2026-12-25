@@ -81,7 +81,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open
 - [ ] [A better T. rex](ideas/better-t-rex.md): waits on branch `idea/better-t-rex` to be tried
 - [ ] [A colony on the river bank](ideas/bird-colony.md): waits on branch `idea/bird-colony` to be tried
-- [ ] [Ankylosaur](ideas/ankylosaur.md): waits on branch `idea/ankylosaur` to be tried
+- [x] [Ankylosaur](ideas/ankylosaur.md)
 - [ ] [Animals that don't cut through each other](ideas/solid-animals.md)
 - [ ] [A large herd of duckbills](ideas/duckbill-herd.md): on a branch, after solid animals
 - [ ] [Venomous lizard](ideas/venomous-lizard.md)
@@ -170,6 +170,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
 | `58-evolve.js` | Evolution tree |
+| `58-nodosaur.js` | The nodosaur: armour, stamping, shoving, shelter from tyrannosaurs |
 | `58-lives.js` | Save slots |
 | `58-valleys.js` | Moving to a new valley with each generation |
 | `60-main.js` | Sound, input, HUD, camera, saving, main loop |

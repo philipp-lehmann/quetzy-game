@@ -2,7 +2,17 @@
 
 An armoured plant eater that wants to be left alone. The first danger you can hear, see and simply walk around.
 
-**Status:** open.
+**Status:** done on 25 December 2026, as a nodosaur with shoulder spikes and no tail club.
+
+## What was built
+
+- **Two of them,** one at the edge of the Dark Timber and one near a western lake. In the ash years only the first is left.
+- **It never chases.** It looks up, stamps about once a second, turns its nearer shoulder to you and, after three stamps, shoves whoever is still within about 5 m. Stalking lets you come closer before it minds.
+- **Damage:** 46 health for a flapling, 15 for a full-grown animal.
+- **Easy prey:** a lizard or small mammal runs from its feet every 13 to 26 seconds while you are near, at most two at a time.
+- **Shelter:** a tyrannosaur that hunts you gives up while you stand within 17 m. There is a ring between that and its stamping where both leave you alone.
+- **Numbers to tune:** `NODO` in `src/58-nodosaur.js`.
+- **Changed from the plan:** nothing. The papers behind the species list could not be checked: the list gives none.
 
 ## Science check
 

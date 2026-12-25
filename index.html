@@ -4979,6 +4979,7 @@ class Dino {
   constructor(kind, k = 1) {
     const c = this.c = SPEC[kind]; this.kind = kind; this.k = k; const L = this.L = c.legs.length; this.g = new THREE.Group(); this.g.rotation.order = 'YXZ'; this.g.scale.setScalar(k);
     const defs = [[c.sp.length * 4, kind === 'troo' ? 8 : 14]]; for (let i = 0; i < L * 2; i++) defs.push([13, 8]); if (c.arms) defs.push([7, 6], [7, 6]); this.f = new Flesh(defs, c.col); this.mesh = new THREE.Mesh(this.f.geo, skinMat); c.geo ||= c.skull(); this.head = new THREE.Group(); this.head.matrixAutoUpdate = false; this.head.add(new THREE.Mesh(c.geo[0], skinMat)); if (c.geo[1]) { this.jaw = new THREE.Mesh(c.geo[1], skinMat); this.jaw.position.set(...c.jaw); this.head.add(this.jaw); }
+    if (c.plates) this.plates = (c.plateGeo ||= c.plates()).map(([n, geo]) => { const m = new THREE.Mesh(geo, skinMat); m.rotation.order = 'YXZ'; this.g.add(m); return [n, m]; }); // bony plates ride on the spine
     this.g.add(this.mesh, this.head); this.g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; } }); scene.add(this.g);
     this.P = c.sp.map(() => V3()); this.J = Array.from({ length: 6 }, () => V3()); this.pos = V3(); this.yaw = rand(TAU); this.v = 0; this.wph = rand(); this.tm = rand(20); this.np = 0; this.ny = 0; this.jawA = 0; this.dead = 0; this.vis = true; this.far = 0; this.rx = c.sp.map(q => q.rx); this.ry = c.sp.map(q => q.ry);
   }
@@ -5016,6 +5017,7 @@ class Dino {
       if (i >= c.neck) { const n = c.sp.length - c.neck, f = (i - c.neck + 1) / n, a = this.np * (.45 + .55 * f), b = this.ny * f + this.turn * f * .12, dz = z - c.piv[0], dy = q.y - c.piv[1]; y = c.piv[1] + dy * cos(a) + dz * sin(a) + bob * lerp(1, .25, f); const zz = dz * cos(a) - dy * sin(a); z = c.piv[0] + zz * cos(b); x = zz * sin(b) + sway * (1 - f); } // the head stays calm
       P[i].set(x, y, z); });
     this.f.tube(0, P, this.rx, this.ry);
+    if (this.plates) for (const [n, m] of this.plates) { const a = P[n - 1], b = P[min(n + 1, P.length - 1)], q = c.sp[n - 1], e = c.sp[min(n + 1, P.length - 1)], X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z; m.position.copy(P[n]); m.rotation.set(atan2(e.y - q.y, e.z - q.z) - atan2(Y, hypot(X, Z)), atan2(X, Z), 0); }
     let t = 1; const [j0, j1, j2, j3, j4, j5] = this.J;
     for (const l of c.legs) for (let s = -1, w = 0; w < 2; w++, s = 1) {
       const R = this.slim < 1 ? l.r.map(v => v * this.slim) : l.r; let ph = this.wph + (l.fore ? lerp(.75, .5, smooth(.35, 1.2, Fr)) : 0) + w * .5; ph -= floor(ph); // four legs: one after the other in a walk, crosswise pairs in a trot
@@ -5274,7 +5276,7 @@ function stepCritters(dt) {
     if (c.aware > 1 && !c.fleeing) { c.fleeing = rand(3.2, 5); c.yaw = atan2(dx, dz) + rand(-.5, .5); if (d < 30) snd.rustle(.4); if (c.shoal) for (const o of critters) if (o.shoal === c.shoal && o !== c) { o.fleeing = rand(1.6, 3); o.yaw = c.yaw + rand(-.9, .9); } }
     if (c.shoal && !c.fleeing) { let sx = 0, sz = 0, n = 0; for (const o of critters) if (o.shoal === c.shoal) { sx += o.pos.x; sz += o.pos.z; n++; } sx = sx / n - p.x; sz = sz / n - p.z; if (hypot(sx, sz) > .7) c.yaw += clamp(angDiff(c.yaw, atan2(sx, sz)), -1, 1) * 2 * dt; }
     c.t -= dt; c.ph += dt * (c.fleeing ? 16 : 5); let v = 0;
-    if (c.fleeing) { c.fleeing -= dt; v = K.v; c.yaw += sin(c.ph * .4) * 2.4 * dt; if (c.fleeing <= 0) { if (K.hide) c.gone = 1; c.fleeing = 0; c.aware = .3; } } else { if (c.t < 0) { c.t = rand(1.5, 5); c.yaw += rand(-1.4, 1.4); c.go = Math.random() < .55; } v = c.go && c.t > 1.2 ? K.v * .11 : 0; if (K.wet) v = .5; }
+    if (c.fleeing) { c.fleeing -= dt; v = K.v; c.yaw += sin(c.ph * .4) * 2.4 * dt; if (c.fleeing <= 0) { if (K.hide && !c.flushed) c.gone = 1; c.flushed = 0; c.fleeing = 0; c.aware = .3; } } else { if (c.t < 0) { c.t = rand(1.5, 5); c.yaw += rand(-1.4, 1.4); c.go = Math.random() < .55; } v = c.go && c.t > 1.2 ? K.v * .11 : 0; if (K.wet) v = .5; }
     c.v = damp(c.v, v, 6, dt); const nx = p.x + sin(c.yaw) * c.v * dt, nz = p.z + cos(c.yaw) * c.v * dt, nh = heightAt(nx, nz), ok = K.wet ? nh < -.1 && nh > -1.8 : c.kind === 'crab' || c.kind === 'turtle' ? nh > -.12 && nh < 1.4 : nh > .15; if (ok) { p.x = nx; p.z = nz; } else c.yaw += PI * .7; const h = heightAt(p.x, p.z); p.y = K.wet ? max(h + .1, -.16 - .1 * sin(c.ph * .2)) : h;
     const m = c.m; if (m) { m.position.copy(p); m.rotation.set(0, c.yaw + (K.wet || c.kind === 'lizard' ? sin(c.ph * 1.3) * .16 * min(1, c.v) : 0) + (c.kind === 'crab' ? PI / 2 : 0), 0); if (c.kind === 'mammal' || c.kind === 'multi') { m.position.y += abs(sin(c.ph)) * .11 * min(1, c.v * .5); m.rotation.x = -.3 * (c.aware > .35 && !c.fleeing ? 1 : 0) + sin(c.ph) * .12 * min(1, c.v); } }
     if (c.dino) { const q = c.dino; q.yaw = c.yaw; q.v = c.v; q.pos.copy(p); q.np = c.aware > .3 ? .1 : q.c.graze ?? -.55; q.step(dt); }
@@ -5317,6 +5319,7 @@ function populate() {
   for (const [i, [sex, body, crest]] of [['m', 0, '#f08a24'], ['f', 0, '#d92f6a'], ['f', 1, '#f2c230'], ['m', 1, '#2f9fb0'], ['m', 3, '#d92f6a'], ['f', 2, '#e8412c']].entries()) { const m = new Quetz({ sex, crest, body: SEX[sex].bodies[body] }), k = rollMax() / SPAN, s = i < 2 ? 'dance' : 'air'; const q = { m, k, sex, pos: V3(), yaw: rand(TAU), bank: 0, vy: 0, v: 0, mode: 'ground', site: 'dance', t: rand(40, 90), coy: 0, call: rand(20), spot: null }; if (s === 'dance') { const p = PLACES.dance; q.pos.set(p.x + (i ? 24 : -18), 0, p.z + (i ? 8 : -12)); } else { q.mode = 'air'; q.th = thermals[(3 + i * 4) % thermals.length]; q.pos.set(q.th.x, 220 + i * 40, q.th.z); m.air = 1; q.t = 45 + i * 12; } peers.push(q); }
   for (const [x, z, R] of [[-1080, -960, 190], [PLACES.palm.x, PLACES.palm.z, 290], [PLACES.lake.x - 330, PLACES.lake.z + 60, 260], [PLACES.lake.x + 260, PLACES.lake.z + 260, 260], [330, 760, 130], [LAKES[4].x, LAKES[4].z, 330], [LAKES[5].x, LAKES[5].z, 270]]) { const w = waterSpot(x, z, R); if (!w || hypot(w[0] - PLACES.start.x, w[1] - PLACES.start.z) < 170) continue; const r = put(new Dino('croc', rand(.85, 1.2)), ...w); Object.assign(r, { home: w, tgt: w, mode: 'lurk', t: rand(20), cool: 0, sink: .06 }); crocs.push(r); }
   addBasks(); dressSites(); newCarcass(); addPachys();
+  addNodos();
 }
 const SITES = { dance: () => [PLACES.dance.x + rand(-38, 38), PLACES.dance.z + rand(-38, 38)], palm: () => openSpot(PLACES.palm.x + 330, PLACES.palm.z - 40, 90, .5, 8), lake: () => openSpot(PLACES.lake.x - 520, PLACES.lake.z + 60, 110, .5, 8), needle: () => [PLACES.needle.x + rand(-10, 10), PLACES.needle.z + rand(-10, 10)], isle: () => [PLACES.isle.x + 16, PLACES.isle.z + 8] };
 function stepRex(r, dt) {
@@ -6357,6 +6360,7 @@ function checkFinds(dt) {
   const e = $('found'); foundT -= dt; if (foundT <= 0) { if (foundQ.length) { e.lastElementChild.textContent = foundQ.shift(); e.classList.add('on'); foundT = 3.4; } else e.classList.remove('on'); } else if (foundT < .5) e.classList.remove('on');
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
   see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('pachy', pachys, 110, 1); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
+  see('nodo', nodos, 110, 1);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); const { x, z } = P.pos, g = groupAt(x, z), wood = bioAt(x, z, 0); if (heightAt(x, z) > 2 && NO_BUSH.every(b => hypot(x - b[0], z - b[1]) > b[2] + 25)) { if (wood > .7 && g > .6) find('p-tall'); if (wood > .25 && wood < .5 && g > .78) find('p-bush'); if (bioAt(x, z, 3) > .65 && g > .7 && heightAt(x, z) < 180) find('p-scrub'); } } }
   if (P.mode === 'ground' && P.hp > 0 && inBrook(P.pos.x, P.pos.z)) { find('l-brook'); note('brook'); }
   for (const k of P.seen || []) find('l-' + k); if (P.flags.hunted) find('e-catch'); if (P.mode === 'air' && P.agl > 25) find('e-flight'); if (P.mode === 'air' && P.agl > 250) find('e-warm'); if (P.bask) find('e-bask'); if (P.safe && mode === 'sleep') find('e-roost'); if (weather.storm > .6) find('e-storm'); if (notes.has('summit')) find('e-summit'); if (P.mate) find('e-mate'); if (P.flags.hatched) find('e-clutch'); if (P.grow >= 1) find('e-full');
@@ -6432,12 +6436,14 @@ DROPS.me = DROPS.kin;
 function seedDung() { // some older ones where the herds and hunters have been
   for (const [who, list, R] of [['rex', rexes, 260], ['toro', toros, 60], ['alamo', alamos, 90], ['pachy', pachys, 45]]) for (const r of list) for (let i = 0; i < (who === 'rex' ? 5 : 2); i++) { const [x, z] = openSpot(r.pos.x, r.pos.z, R); addDung(who, x, z, atan2(r.pos.x - x, r.pos.z - z), r, rand(3, 26), r.k || 1); }
 }
+const seedNodos = () => { for (const r of nodos) for (let i = 0; i < 2; i++) { const [x, z] = openSpot(r.pos.x, r.pos.z, 45); addDung('nodo', x, z, rand(TAU), r, rand(3, 26), r.k); } };
 let dungH = null, dungT = 0;
 function stepDung(dt) {
-  if (!dung.length && dungH === null) seedDung(); const dh = dungH === null ? 0 : (P.hour - dungH + 24) % 24; dungH = P.hour; const hrs = dh < 23 ? dh : 0;
+  if (!dung.length && dungH === null) { seedDung(); seedNodos(); } const dh = dungH === null ? 0 : (P.hour - dungH + 24) % 24; dungH = P.hour; const hrs = dh < 23 ? dh : 0;
   for (let i = dung.length - 1; i >= 0; i--) { const d = dung[i]; d.age += hrs; if (d.age > 40) { dungNew[d.kind] = 1; dung.splice(i, 1); } }
   const go = (who, r, ok) => { r.gut = (r.gut ?? rand(10, DROPS[who][2])) - dt; if (r.gut < 0 && ok) { r.gut = DROPS[who][2] * rand(.7, 1.6); if (addDung(who, r.pos.x, r.pos.z, r.yaw, r, 0, r.k || 1) && r.pos.distanceTo(P.pos) < 35) snd.plop(.5); } };
   for (const r of rexes) go('rex', r, r.mode !== 'charge'); for (const r of toros) go('toro', r, r.mode !== 'charge'); for (const r of alamos) go('alamo', r, 1); for (const r of pachys) go('pachy', r, r.mode === 'graze'); for (const r of raptors) go('sauro', r, 1); for (const q of peers) go('kin', q, q.mode === 'ground');
+  for (const r of nodos) go('nodo', r, r.mode === 'graze');
   // your own: after a good meal, once you stand still for a moment. Launching does it too
   P.idle = P.mode === 'ground' && !P.swim && P.gs < .3 && !P.hold && !P.strike && !P.catch && !dance && !P.crouch && mode === 'play' ? (P.idle || 0) + dt : 0; if (P.gut > 20 && P.idle > 2.5) relieve();
   dungT -= dt; if (dungT < 0) { dungT = 4; for (const k in dungNew) dungNew[k] = 1; }
@@ -6576,6 +6582,79 @@ function titleLives() { // buttons on the title screen
   const all = allLives().filter(l => l.s), last = lastLife(); for (const l of all) keepLife(l.s.p); callPair(); if (last) slotNow = last.n;
   $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
 }
+
+/* ───────── The nodosaur ─────────
+   An armoured plant eater that wants to be left alone. It never chases: it stamps, turns its shoulder spikes to you, and shoves if you stay.
+   Small animals flee from its feet, and tyrannosaurs keep away from it, so standing near one is a shelter with a price. */
+const NODO = { stamp: [9, 13, 17], shove: 5.2, shelter: 17, first: 1.5, each: 1.05, stamps: 3, lunge: 2.3, hurt: [46, 15], flush: [13, 26], from: 45 }; // stamp: metres at which it starts to stamp: while you stalk or stand, walk, run. shove: from how close it shoves. shelter: up to here a tyrannosaur gives you up. first, each, stamps: seconds to the first stamp, between two, and how many come before a shove. lunge: metres of the step. hurt: damage to a flapling and to a full-grown animal. flush: seconds between small animals fleeing from its feet, while you are within `from` metres
+{
+  const hide = C3('#5d5546'), belly = C3('#b5a27e'), bone = C3('#d9c9a2'), dark = C3('#3a322a'), rust = C3('#8a4a33');
+  const sp = [[-3.5, .72, .03, .03], [-2.75, .84, .14, .12], [-2.0, 1.0, .28, .24], [-1.25, 1.22, .66, .5], [-.45, 1.34, 1.02, .68], [.4, 1.32, 1.04, .68], [1.1, 1.22, .8, .58], [1.62, 1.08, .45, .4], [2.05, 1.0, .24, .23]].map(q => tubeRow(...q));
+  const at = z => { let i = 0; while (i < sp.length - 2 && sp[i + 1].z < z) i++; const a = sp[i], b = sp[i + 1], t = clamp((z - a.z) / (b.z - a.z)); return { y: lerp(a.y, b.y, t), rx: lerp(a.rx, b.rx, t), ry: lerp(a.ry, b.ry, t) }; };
+  const skin = (z, a, up = 0) => { const q = at(z); return [sin(a) * (q.rx + up), q.y + cos(a) * (q.ry + up), z]; }; // a: way round from the back, up: above the hide
+  /* bony plates and spikes, sorted by the joint of the spine they ride on */
+  const plates = () => {
+    const by = sp.map(() => []), node = z => { let i = 1; for (let j = 1; j < sp.length; j++) if (abs(sp[j].z - z) < abs(sp[i].z - z)) i = j; return i; }, move = (p, n) => [p[0], p[1] - sp[n].y, p[2] - sp[n].z];
+    const keel = (z, a, w, l, h) => { const n = node(z), p = move(skin(z, a, -.02), n); by[n].push({ at: p, r: [w, h, l], rot: [0, 0, -a], m: 7, n: 5, col: (x, y, c, k) => k.copy(hide).lerp(bone, .25 + .55 * smooth(.1, .9, y)) }); };
+    const spike = (z, pts, r) => { const n = node(z); by[n].push({ pts: pts.map((p, i) => [...move(p, n), r * [1, .82, .5, .06][i]]), n: 12, m: 8, col: (u, a, s, k) => k.copy(bone).lerp(dark, .75 * smooth(.62, 1, u)).lerp(hide, .7 * smooth(.2, 0, u)) }); };
+    for (let z = -1.25, r = 0; z < 1.05; z += .27, r++) for (let i = -4; i <= 4; i++) { const a = (i + (r % 2 ? .5 : 0)) * .34; if (abs(a) > 1.45) continue; const big = 1 - .12 * abs(i); keel(z, a, .1 * big + .02, .13 * big + .02, .085 * big + .02); }
+    for (let z = -3.1; z < -1.3; z += .24) for (const a of [-1.45, -.5, .5, 1.45]) { const q = at(z), w = .05 + q.rx * .24; keel(z, a, w, w * 1.5, w * (abs(a) > 1 ? 1.5 : .8)); } // edges of the tail
+    for (const [z, n, w] of [[1.24, 7, .13], [1.55, 5, .11], [1.86, 5, .085]]) for (let i = 0; i < n; i++) keel(z, (i - (n - 1) / 2) * (n > 5 ? .4 : .5), w, w * .95, w * .95); // three half rings over the neck
+    for (const s of [-1, 1]) {
+      spike(1.1, [[s * .62, 1.12, 1.1], [s * 1.02, 1.16, 1.42], [s * 1.3, 1.2, 1.9], [s * 1.42, 1.27, 2.42]], .2); spike(1.1, [[s * .98, 1.16, 1.38], [s * 1.24, 1.14, 1.5], [s * 1.5, 1.14, 1.68], [s * 1.74, 1.18, 1.9]], .13); // forked, pointing forward
+      spike(.9, [[s * .8, 1.1, .8], [s * 1.12, 1.08, .9], [s * 1.44, 1.08, 1.02], [s * 1.74, 1.12, 1.12]], .17); for (const [z, l] of [[.35, .42], [-.1, .34], [-.55, .28], [-1, .24]]) { const [x, y] = skin(z, 1.62); spike(z, [[s * (x - .06), y, z], [s * (x + l * .35), y, z - .02], [s * (x + l * .7), y + .01, z - .1], [s * (x + l), y + .03, z - .2]], .11); }
+    }
+    return by.map((p, n) => p.length && [n, bake(p)]).filter(Boolean);
+  };
+  const skull = () => [bake([{ pts: [[0, 0, -.2, .22, .2], [0, .01, .04, .255, .22], [0, -.02, .26, .2, .17], [0, -.06, .46, .13, .12], [0, -.1, .6, .115, .085], [0, -.13, .68, .05, .03]], n: 18, m: 12, col: (u, a, s, k) => k.copy(belly).lerp(hide, smooth(-.4, .1, a)).lerp(dark, smooth(.74, .84, u)) },
+    ...[-1, 1].flatMap(s => [{ at: [s * .19, -.06, .08], r: [.06, .1, .13], m: 8, n: 6, col: bone }, { at: [s * .15, .15, .06], r: [.08, .05, .11], rot: [0, 0, -s * .5], m: 8, n: 5, col: bone }]), { at: [0, .185, .02], r: [.1, .04, .15], m: 8, n: 5, col: bone }, { at: [0, .13, .27], r: [.09, .04, .1], rot: [.35, 0, 0], m: 8, n: 5, col: bone }, ...eye(.205, .06, .2, .032, '#6b4a1e')]), null];
+  SPEC.nodo = { len: 6.2, gait: [.8, .7, 0], heel: .35, pitch: -.35, graze: -.62, sp, tail: 3, neck: 7, piv: [1.2, 1.2], legs: [{ x: .62, y: 1.05, z: -.95, l: [.52, .46, .16], r: [.3, .36, .17, .14, .17], fz: .02, sp: .95 }, { x: .62, y: .95, z: .98, l: [.46, .42, .12], r: [.25, .28, .15, .13, .17], fz: .02, fore: 1, sp: 1 }], stride: .75, head: [2.05, 1], bite: 1,
+    col: cshade(hide, belly, (t, u, a, s, k) => { if (t === 0) k.lerp(dark, smooth(.3, .9, sin(u * 38 + s * 3)) * smooth(0, .7, a) * .5).lerp(rust, smooth(.78, .92, u) * smooth(-.1, .5, a) * .45); }), skull, plates };
+}
+const nodos = [];
+/* one at the edge of the Dark Timber, one near a lake. In the ash years only one is left */
+function addNodos() {
+  const homes = [[PLACES.timber, 520, (x, z) => 1 - abs(bioAt(x, z, 0) - .35) * 2.5], [LAKES[2], 520, (x, z) => { for (let a = 0; a < TAU; a += .8) if (heightAt(x + cos(a) * 60, z + sin(a) * 60) < -.2) return 1; return 0; }]];
+  for (const [c, R, good] of homes.slice(0, CLIMATE.herds < 1 ? 1 : 2)) { let best = null, top = -9; for (let i = 0; i < 160; i++) { const q = openSpot(c.x, c.z, R, .8, 25), s = good(...q) + rand(.2) - (siteSafe(...q) || roostAt({ x: q[0], z: q[1] }) || hypot(q[0] - PLACES.start.x, q[1] - PLACES.start.z) < 300 ? 5 : 0) - max(0, heightAt(...q) - 15) * .1; if (s > top) { top = s; best = q; } } nodos.push(makeNodo(best)); }
+}
+const makeNodo = h => { const r = put(new Dino('nodo', rand(.95, 1.06)), ...h); return Object.assign(r, { home: h, tgt: h, mode: 'graze', t: rand(8), cool: 0, n: 0, flush: rand(4) }); };
+const shelter = () => nodos.find(r => hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < NODO.shelter);
+function stepNodo(r, dt) {
+  const p = r.pos, px = p.x, pz = p.z, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), dir = atan2(dx, dz), here = mode === 'play' && P.mode === 'ground' && P.hp > 0 && !P.swim && !dance && abs(P.pos.y - me.hs * kOf() - p.y) < 4, big = .5 * kOf(); r.pd = d; r.t -= dt; r.cool = max(0, r.cool - dt);
+  const R = NODO.stamp[P.gs > 3.4 * (.66 + .34 * kOf()) ? 2 : P.gs > 1.4 && !(P.stalk > .5) ? 1 : 0] + big;
+  if (r.mode === 'stamp') { // the nearer shoulder comes round to you, the head stays low. A stamp each second, then the shove
+    const side = r.side ||= angDiff(r.yaw, dir) > 0 ? 1 : -1, want = dir - side * .75; r.v = damp(r.v, 0, 5, dt); r.yaw += clamp(angDiff(r.yaw, want), -1, 1) * 1.9 * dt; r.np = damp(r.np, -.22, 5, dt); r.ny = damp(r.ny, side * .45, 3, dt); r.rear = damp(r.rear || 0, r.t < .3 ? .55 : 0, r.t < .3 ? 9 : 22, dt);
+    if (!here || d > R + 5) { r.mode = 'graze'; r.t = rand(2, 5); r.tgt = [p.x, p.z]; r.n = 0; r.side = 0; }
+    else if (r.t < 0) { r.n++; r.t = NODO.each; r.rear = 0; snd.step(clamp(1.1 - d / 30)); snd.thud(.45 * clamp(1.2 - d / 25)); rumble(.4 * clamp(1.2 - d / 20), .2, 150); shake = max(shake, .16 * clamp(1.2 - d / 20)); dust.puff(p.x + sin(r.yaw) * r.k, p.y + .05, p.z + cos(r.yaw) * r.k, 9, { size: .7, spread: .7, v: 1.6 });
+      if (r.n > NODO.stamps - 1 && d < NODO.shove * r.k + big && abs(angDiff(r.yaw, dir)) < 1.35) { r.mode = 'shove'; r.t = .62; r.hit = 0; r.line = dir; snd.whoosh(.8); snd.growl(.35); } }
+  } else if (r.mode === 'shove') { // one short heavy step to the side
+    const v = r.t > .2 ? NODO.lunge / .42 : 0; p.x += sin(r.line) * v * dt; p.z += cos(r.line) * v * dt; r.yaw -= (r.side || 1) * 1.1 * dt; if (Math.random() < dt * 20) dust.puff(p.x, p.y + .05, p.z, 2, { size: .8, spread: .8, v: 1.4 });
+    if (here && !r.hit && d < 2.3 * r.k + big && P.invul <= 0) { r.hit = 1; hurt(lerp(...NODO.hurt, P.grow), 'A nodosaur shoved you away'); P.invul = max(P.invul, 1.2); P.gs = -4; snd.thud(1); rumble(.8, .6, 350); dust.puff(P.pos.x, p.y + .4, P.pos.z, 12, { size: .8, v: 2.2 }); }
+    if (r.t < 0) { r.mode = 'stamp'; r.t = NODO.first + .6; r.n = 1; }
+  } else {
+    r.ny = damp(r.ny, 0, 2, dt); r.rear = damp(r.rear || 0, 0, 5, dt); if (here && d < R && P.invul <= 0) { r.mode = 'stamp'; r.t = NODO.first; r.n = 0; r.side = 0; note('nodo'); hint('nodo', 'It stamps. Keep your distance and it will let you be.', 14); }
+    else if (here && d < R + 5) { r.v = damp(r.v, 0, 3, dt); r.np = damp(r.np, .1, 3, dt); r.ny = damp(r.ny, clamp(angDiff(r.yaw, dir), -.9, .9), 2, dt); } // looks up first
+    else if (r.t < 0) { r.t = rand(9, 24); let q = openSpot(...r.home, 60, .5, 40); for (let i = 0; i < 6 && siteSafe(...q); i++) q = openSpot(...r.home, 60, .5, 40); r.tgt = q; }
+    else if (r.t > 5 && hypot(r.tgt[0] - p.x, r.tgt[1] - p.z) > 3) { r.walk(dt, r.tgt[0], r.tgt[1], .85, .5); r.np = damp(r.np, -.15, 1.5, dt); } else { r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, r.c.graze + sin(r.tm * 1.6) * .05, 1.2, dt); r.ny = sin(r.tm * .5) * .25; }
+  }
+  /* small animals flee from its feet: easy prey for whoever waits close by */
+  if (P.mode === 'ground' && mode === 'play' && d < NODO.from && r.mode === 'graze' && light > .25 && (r.flush -= dt) < 0) { r.flush = rand(...NODO.flush); const kind = pick(['lizard', 'mammal', 'multi']); if (Math.random() < preyOf(kind) && critters.filter(c => c.herd === r && !c.gone).length < 2) { const a = r.yaw + rand(-1.2, 1.2), x = p.x + sin(a) * 2.6, z = p.z + cos(a) * 2.6; if (heightAt(x, z) > .3) { const c = addCritter(kind, x, z); c.herd = r; c.yaw = a; c.fleeing = rand(1.4, 2.4); c.flushed = 1; snd.rustle(.25 * clamp(1 - d / 45)); } } }
+  if (here) { const q = 1.25 * r.k + big, X = P.pos.x - p.x, Z = P.pos.z - p.z, l = hypot(X, Z); if (l < q && l > .01) { P.pos.x += X / l * (q - l); P.pos.z += Z / l * (q - l); } }
+  trunksNear(p.x, p.z, 2.5, (x, y, z, s, R) => { const X = p.x - x, Z = p.z - z, l = hypot(X, Z), q = R + 1.3 * r.k; if (l < q && l > .01) { p.x += X / l * (q - l); p.z += Z / l * (q - l); } });
+  const h = heightAt(p.x, p.z), h0 = heightAt(px, pz); if (h < -.3 && h < h0 || h > h0 && h - h0 > 1.2 * hypot(p.x - px, p.z - pz)) { p.x = px; p.z = pz; r.v = 0; if (r.mode === 'graze') r.t = min(r.t, 0); }
+  if (r.v > .4 && r.d < 35 && Math.random() < dt * 1.3) snd.step(.22 * (1 - r.d / 35)); r.step(dt);
+}
+function stepNodos(dt) {
+  for (const r of nodos) stepNodo(r, dt); if (mode !== 'play' || P.mode !== 'ground' || !nodos.length) return; const by = shelter(); if (!by) return;
+  for (const r of rexes) { const d = hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z); if (r.mode === 'stalk' || r.mode === 'charge') { if (d > 60) continue; r.mode = 'roam'; r.cool = 24; r.t = 0; r.after = ''; const a = atan2(r.pos.x - by.pos.x, r.pos.z - by.pos.z); r.tgt = [r.pos.x + sin(a) * 90, r.pos.z + cos(a) * 90]; snd.growl(.5 * clamp(1 - d / 90)); hint('shelter', 'It will not come near those spikes', 20); find('e-shelter'); } else if (r.mode === 'roam') r.cool = max(r.cool, 1); }
+}
+/* its place in the lists */
+NOTES.nodo = ['An armoured neighbour', 'Fragments of an ankylosaur and an undescribed nodosaur are listed from this valley, no more than that. Nodosaurs had no tail club. The spikes here are borrowed from Edmontonia, a relative about 6 m long, where they may have been for contests, for show or for defence. That it stamps, shoves and keeps tyrannosaurs away is a guess.', 'edm'];
+LINK.edm = ['Wikipedia on Edmontonia', 'https://en.wikipedia.org/wiki/Edmontonia'];
+DROPS.nodo = ['plant', .6, 110, 2, 'Nodosaur', 'Ferns, chewed to a paste.'];
+HERDS.nodo = { n: 'Nodosaurs', list: nodos, home: r => r.home, make: h => { const r = makeNodo(openSpot(...h, 50)); r.home = h; return r; } };
+FINDS.Animals.splice(4, 0, FIND.nodo = ['nodo', 'Nodosaur', 'Grazes alone, near the Dark Timber or a lake. Keep off its spikes.', animal('nodo', { np: -.1 })]);
+FINDS.Events.push(FIND['e-shelter'] = ['e-shelter', 'Under guard', 'Have a tyrannosaur give you up because you stand near a nodosaur.', animal('nodo', { np: -.3, ny: .4 })]);
 
 /* ───────── 17d. Valleys: every generation grows up in one of its own ─────────
    The land is worked out once while the page loads, so moving to another valley means saving, reloading and living on there. */
@@ -6840,6 +6919,7 @@ function endPhoto() { mode = modeWas; $('hud').classList.remove('off'); $('shot'
 let last = 0, saveT = 0, revT = 0, glideX = 0, glideZ = 0;
 function world1(dt) { // everything that lives without you
   G.uTime.value += dt; stepAir(dt); setHour(P.hour); for (const r of rexes) stepRex(r, dt); for (const r of toros) stepToro(r, dt); for (const r of crocs) stepCroc(r, dt); alamos.forEach((r, i) => stepAlamo(r, dt, i)); for (const q of peers) stepPeer(q, dt); stepRaiders(dt); stepRaptors(dt); stepPachys(dt); stepCarcass(dt);
+  stepNodos(dt);
 }
 function tick(dt) {
   if (mode === 'title') { stepTitle(dt); world1(dt); }
