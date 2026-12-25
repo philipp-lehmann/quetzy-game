@@ -2,13 +2,17 @@
 
 Several kinds of fish instead of one, from tiny swarms to big ones that fight back.
 
-**Status:** part done. Small fish in shoals (3 to 5 food) and gar in sizes (8 to 20) are in the game since 23 December 2026. Still open: the bowfin, the big fish and the fight.
+**Status:** done on 25 December 2026, on `idea/new-animals`. Shoals and gar came first, now the bowfin in the mud, the big bowfin, its fight, and several small fish in one strike. Left out: glints on the water and better fishing at dawn and dusk.
 
 ## How it works today
 
 - Small fish swim in shoals close to the bank and scatter together. The gar swims alone and comes in sizes. A very large one is too big for a young animal.
 - Water animals have the flag `wet` in `KIND`. Sizes are a pair of values for food and scale.
-- Every catch works the same: one strike, then you swallow it.
+- A strike into a shoal takes up to three small fish at once.
+- **Bowfin:** lies in the mud of the shallows and in side streams. You see bubbles, and now and then the fish itself when it gulps air. About every second one wriggles free the first time and digs in again close by.
+- **Big bowfin:** patrols the wading depth of lakes and river with its long fin in the air, one at a time, away from where a life begins. After you ate one, the next takes four minutes.
+- **The fight:** only the direction counts, so one hand is enough on touch. The line at the bottom says which way it pulls, you pull the other way for three to six seconds. E lets go. Holding E as well was dropped, because it needs a second hand.
+- Numbers to tune: `FISHES` in `src/58-fish.js`.
 
 ## Science check
 
@@ -50,7 +54,6 @@ Several kinds of fish instead of one, from tiny swarms to big ones that fight ba
 ## Technical note
 
 - Prey lives in `KIND`, `spawnCritter`, `stepCritters` and `stepCatch` in `src/50-game.js`. The gar model is `small.fish` in `src/40-creatures.js`. New water animals need the `wet` flag, sizes come from the pairs in `f` and `s`.
-- First slice: swarm and long bowfin. Second: big fish and the fight.
 - Fits well with [Swimming in deeper water](deep-water-swimming.md) and [Small streams](small-streams.md). Neither has to come first.
 
 ## Sources

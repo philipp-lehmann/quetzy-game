@@ -2,7 +2,7 @@
    Shift+T while you play. Factors multiply the normal value, so 1 changes nothing. They last until the page is reloaded.
    Your condition, the day and the hour belong to the life and are saved with it. */
 const test = { prey: {}, hunt: { sauro: 1, troo: 1, mosa: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1 };
-const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Sauropod hatchlings', gecko: 'Geckos', frog: 'Frogs', newt: 'Salamanders' };
+const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Sauropod hatchlings', gecko: 'Geckos', frog: 'Frogs', newt: 'Salamanders', bowfin: 'Bowfins', melv: 'Big bowfins' };
 for (const k in SMALL) test.prey[k] = 1;
 const preyOf = k => test.prey[k] * leanOf(k, CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
 

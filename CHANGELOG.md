@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, more fish
+
+- **Bowfins lie in the mud** of the shallows and small streams. Look for bubbles, stalk up and strike. They are slippery and may get away once.
+- **A big bowfin patrols deeper water** with its long fin in the air. Strike it and it fights: pull against the way it swims until it is tired. It can slap you and tow a light animal along, and its splashing draws crocodilians. Small animals are told that it is too strong.
+- **One strike into a shoal** takes up to three small fish. Each gives a little less.
+- **New accomplishments and field notes** for both, and two rows in the test menu.
+- **Numbers to tune:** `FISHES` in `src/58-fish.js`.
+
 ## 2026-12-25, nights for the plant-eaters
 
 - **Sauropods gather at night,** and their hatchlings hide in the grass and at the trunks nearby.

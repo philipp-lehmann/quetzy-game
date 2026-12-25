@@ -21,7 +21,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
 | [A river mosasaur in the deep pools](river-reptile.md) | First part done on `idea/new-animals`: wake, bite and escape in, hunting other animals open | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
 | [Nights of the plant-eaters](plant-eater-nights.md) | Done 2026-12-25 | How dinosaurs slept is hardly known | Must be sneakable, and courtship at night still works |
-| [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
+| [More fish](more-fish.md) | Done 2026-12-25 | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |
 | [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
 | [Fight back: every dinosaur can be killed](fight-back.md) | Open: on a branch, small hunters first, T. rex last | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |

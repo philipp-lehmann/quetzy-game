@@ -135,7 +135,7 @@ function stepStrike(dt) {
   const s = P.strike; s.t += dt; if (s.c && s.t < .16) s.g.lerp(T0.copy(s.c.pos).setY(s.c.pos.y + .08), .5);
   if (s.t > .2 && !s.done) { s.done = 1; const c = s.c; if (c?.kind === 'pachy') rouse(c); dust.puff(s.g.x, s.g.y, s.g.z, 6, { spread: .2, v: 1.2, size: .35 });
     if (c?.kind === 'mon') peckLizard(c, 'you');
-    else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; snd.squeal(); if (c.egg) { c.egg = 0; nest && nest.eggs++; } } else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
+    else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; snd.squeal(); if (c.egg) { c.egg = 0; nest && nest.eggs++; } } else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
   if (s.t > .52) P.strike = null;
 }
 
@@ -144,6 +144,7 @@ let action = null;
 function findAction() {
   const k = kOf(), f = fwd(P.yaw, T0), x = P.pos.x + f.x * 2.6 * k, z = P.pos.z + f.z * 2.6 * k, hA = min(heightAt(x, z), heightAt(P.pos.x, P.pos.z)); if (P.mode !== 'ground' || P.catch || P.strike) return null;
   if (dance) return null;
+  if (P.fight) return ['Let go', 'tap', () => endFight(0), true];
   { const n = nestAct(); if (n) return n; }
   if (P.mate && !nest && adult()) { const s = siteAct(); if (s) return s; }
   if (adult() && !P.mate) for (const q of peers) if (q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13 && q.coy <= 0 && (q.site === 'dance' || q.came) && suitor(q)) return ['Bow to the other', 'tap', () => startDance(q)];
@@ -182,7 +183,7 @@ function addCritter(kind, x, z, shoal, q = Math.pow(Math.random(), lerp(2, .8, P
   const K = KIND[kind], sized = Array.isArray(K.f), m = new THREE.Mesh(small[kind], skinMat), s = sized ? lerp(K.s[0], K.s[1], q) : K.s * rand(.85, 1.2); m.receiveShadow = true; m.castShadow = kind !== 'minnow' && kind !== 'snail'; m.scale.setScalar(s); m.rotation.order = 'YXZ'; scene.add(m);
   const c = { kind, m, pos: V3(x, heightAt(x, z), z), yaw: rand(TAU), aware: 0, t: rand(3), v: 0, s, ph: rand(9), shoal, food: sized ? round(lerp(K.f[0], K.f[1], q)) : K.f, size: !sized || kind === 'minnow' ? '' : q < .3 ? 'Small ' : q > .68 ? 'Large ' : '' }; critters.push(c); return c;
 }
-const nameOf = c => { const n = KIND[c.kind].n; return c.size ? c.size + n.toLowerCase() : n; }, tooBig = c => c.kind === 'hatchling' ? span() < 6 : (!!c.size || c.kind === 'pachy') && c.food > 4 + 2.4 * span();
+const nameOf = c => { const n = KIND[c.kind].n; return c.size ? c.size + n.toLowerCase() : n; }, tooBig = c => c.kind === 'hatchling' ? span() < 6 : c.kind === 'melv' ? tooStrong(c) : (!!c.size || c.kind === 'pachy') && c.food > 4 + 2.4 * span();
 function stepCritters(dt) {
   if (P.agl < 140 && Math.random() < dt * 9 * mostPrey() && critters.length - stoneCount() - eggsOut() < 32 * mostPrey()) spawnCritter(); let near = null, nd = 1e9; const k = kOf(), see = (15 + 16 * k) * (1 + .5 * trait('eyes'));
   for (let i = critters.length - 1; i >= 0; i--) {
