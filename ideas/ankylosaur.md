@@ -11,6 +11,7 @@ An armoured plant eater that wants to be left alone. The first danger you can he
 - **Damage:** 46 health for a flapling, 15 for a full-grown animal.
 - **Easy prey:** a lizard or small mammal runs from its feet every 13 to 26 seconds while you are near, at most two at a time.
 - **Shelter:** a tyrannosaur that hunts you gives up while you stand within 17 m. There is a ring between that and its stamping where both leave you alone.
+- **Spikes:** the largest pair stands upright on the shoulders by choice. In Edmontonia the largest pointed forward.
 - **Numbers to tune:** `NODO` in `src/58-nodosaur.js`.
 - **Changed from the plan:** nothing. The papers behind the species list could not be checked: the list gives none.
 
