@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-25, small sauropods keep up
+
+- **Hatchlings are back beside the giants.** They used to stay where they appeared while the herd walked on, and none came where the ground was wet. Now five of them walk with the herd and wade through shallows.
+
 ## 2026-12-25, three kinds in the herd
 
 - **Two more duckbills walk with the Kritosaurus:** a green one with a spike-shaped crest at one end of the herd, and a striped one with a round crest at the other. The herd is as large as before.

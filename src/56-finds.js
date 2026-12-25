@@ -35,7 +35,7 @@ const FINDS = {
     ['toro', 'Torosaurus', 'Grazes in small herds, frill up.', animal('toro')],
     ['pachy', 'Pachycephalosaur', 'Small groups at the edge of the woods. The young have flat heads.', group([animal('pachy'), 0, 0, 0], [animal('pachyY', { np: -.4 }, .34), .9, 0, 1.3, .6])],
     ['alamo', 'Alamosaurus', 'The longest necks in the valley, always on the move.', animal('alamo')],
-    ['hatchling', 'Alamosaurus hatchling', 'Follows the herd, close to the big feet.', group([animal('alamo', { np: .5 }, .062), 0, 0, 0], [animal('alamo', { np: -.3 }, .05), .35, 0, 1.15, .5])],
+    ['hatchling', 'Sauropod hatchling', 'Follows the herd, close to the big feet.', group([animal('alamo', { np: .5 }, .062), 0, 0, 0], [animal('alamo', { np: -.3 }, .05), .35, 0, 1.15, .5])],
     ['sauro', 'Saurornitholestes', 'Something small keeps behind you in the ferns.', animal('sauro')],
     ['troo', 'Troodontid', 'Comes out at night.', animal('troo')],
     ['croc', 'Crocodilian', 'Lies in the river and lakes, or basks on the bank.', animal('croc')],
