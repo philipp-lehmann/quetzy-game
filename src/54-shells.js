@@ -31,7 +31,7 @@ const bareRock = (x, z) => heightAt(x, z) > 3 && (bioAt(x, z, 3) > .55 || bioAt(
 /* what the label may say: undefined for other animals, '' for nothing */
 function shellLabel(c, d = c.pos.distanceTo(P.pos)) {
   if (!KIND[c.kind].still) return undefined; if (c.open) return 'Open mussel, 4 food'; if (c.tried) return '';
-  const close = d < SHELL.near * (1 + .5 * trait('eyes')) + 3 * kOf(); if (c.kind === 'stone') return close && knows('snail') && knows('mussel') ? '' : 'Something small';
+  const close = d < SHELL.near * (1 + .5 * trait('eyes')) + 3 * kOf(); if (c.kind === 'egg') return 'Bird egg, ' + c.food + ' food'; if (c.kind === 'stone') return close && knows('snail') && knows('mussel') ? '' : 'Something small';
   return close && knows(c.kind) ? KIND[c.kind].n + (c.kind === 'mussel' ? ', shut' : ', 2 food') : 'Something small';
 }
 /* stones lie wherever shells do */

@@ -39,6 +39,8 @@ const FINDS = {
     ['sauro', 'Saurornitholestes', 'Something small keeps behind you in the ferns.', animal('sauro')],
     ['troo', 'Troodontid', 'Comes out at night.', animal('troo')],
     ['croc', 'Crocodilian', 'Lies in the river and lakes, or basks on the bank.', animal('croc')],
+    ['bird', 'Bird', 'Hundreds nest together on a sandbar. Look for a flickering cloud.', birdArt(1)],
+    ['egg', 'Bird egg', 'In the colony, under a bird.', () => [new THREE.Mesh(small.egg || small.snail, skinMat)]],
     ['fish', 'Gar', 'Hangs still in shallow water.', critter('fish')],
     ['minnow', 'Small fish', 'Swims in shoals close to the bank.', shoalArt],
     ['turtle', 'Turtle', 'In rows on certain banks. Crocodilians know them too.', critter('turtle')],
@@ -69,6 +71,7 @@ const FINDS = {
     ['e-catch', 'First catch', 'Catch any animal.', flier({ stoop: 1 })],
     ['e-drop', 'From up high', 'Drop a mussel from the air onto rock or a flat stone.', () => [Object.assign(new THREE.Mesh(small.mussel, skinMat), {})]],
     ['e-crack', 'Cracked it', 'Get a mussel open.', () => [Object.assign(new THREE.Mesh(small.open, skinMat), {})]],
+    ['e-sneak', 'Quiet feet', 'Eat three eggs before the colony goes up.', birdArt(0, 1.3)],
     ['e-flight', 'First flight', 'Launch and climb above the trees.', flier({ air: 1, fph: .4, famp: .3 }, { tilt: [-.25, -.35, -.62] })],
     ['e-roll', 'Barrel roll', 'Tumble all the way round and fly on.', flier({ air: 1, fph: .4, famp: .3 }, { tilt: [-.2, -.5, 2.35] })],
     ['e-warm', 'Warm air', 'Climb to 250 m.', sketch(g => { g.fillStyle = '#f8f1e3'; cloudPath(g); g.strokeStyle = '#f0b03f'; g.lineWidth = 13; g.lineCap = g.lineJoin = 'round'; for (const [x, y] of [[176, 262], [232, 292], [288, 262]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, 204); g.moveTo(x - 17, 222); g.lineTo(x, 203); g.lineTo(x + 17, 222); g.stroke(); } })],
@@ -105,7 +108,7 @@ function inSight(p, R, up = .5) { T0.set(p.x, p.y + up, p.z); const c = camera.p
 function checkFinds(dt) {
   const e = $('found'); foundT -= dt; if (foundT <= 0) { if (foundQ.length) { e.lastElementChild.textContent = foundQ.shift(); e.classList.add('on'); foundT = 3.4; } else e.classList.remove('on'); } else if (foundT < .5) e.classList.remove('on');
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
-  see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('pachy', pachys, 110, 1); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
+  see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('pachy', pachys, 110, 1); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); if (colony?.birds.length) see('bird', [V3(colony.x, colony.y, colony.z)], 95, 1); if (P.mode === 'ground' && finds.has('bird')) note('birds'); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
   see('nodo', nodos, 110, 1);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); const { x, z } = P.pos, g = groupAt(x, z), wood = bioAt(x, z, 0); if (heightAt(x, z) > 2 && NO_BUSH.every(b => hypot(x - b[0], z - b[1]) > b[2] + 25)) { if (wood > .7 && g > .6) find('p-tall'); if (wood > .25 && wood < .5 && g > .78) find('p-bush'); if (bioAt(x, z, 3) > .65 && g > .7 && heightAt(x, z) < 180) find('p-scrub'); } } }
   if (P.mode === 'ground' && P.hp > 0 && inBrook(P.pos.x, P.pos.z)) { find('l-brook'); note('brook'); }
