@@ -80,7 +80,7 @@ Each idea has its own page with a science check. The order is the building order
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open
 - [ ] [A better T. rex](ideas/better-t-rex.md): waits on branch `idea/better-t-rex` to be tried
-- [ ] [A colony on the river bank](ideas/bird-colony.md)
+- [ ] [A colony on the river bank](ideas/bird-colony.md): waits on branch `idea/bird-colony` to be tried
 - [ ] [Ankylosaur](ideas/ankylosaur.md)
 - [ ] [Animals that don't cut through each other](ideas/solid-animals.md)
 - [ ] [A large herd of duckbills](ideas/duckbill-herd.md): on a branch, after solid animals

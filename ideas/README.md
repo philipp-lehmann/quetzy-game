@@ -10,7 +10,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | --- | --- | --- | --- |
 | [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
 | [A better T. rex](better-t-rex.md) | Waits on branch `idea/better-t-rex` to be tried | Supported | It was slower than the one in the game |
-| [A colony on the river bank](bird-colony.md) | Open | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
+| [A colony on the river bank](bird-colony.md) | Waits on branch `idea/bird-colony` to be tried | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
 | [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Animals that don't cut through each other](solid-animals.md) | Open | Nothing to check | Nobody may get stuck, and bites and rams must still land |
 | [A large herd of duckbills](duckbill-herd.md) | Open: on a branch, after solid animals | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
