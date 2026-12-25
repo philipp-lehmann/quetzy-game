@@ -129,11 +129,13 @@ const lodR = { value: 330 };
 const f1 = v => v.toFixed(4), BROOK = `float qBrook(vec2 p){float u=p.x*${f1(CA)}+p.y*${f1(SA)},v=p.y*${f1(CA)}-p.x*${f1(SA)},m=1e9,t,d;${BROOKS.map(b => `t=(v-(${f1(b.v)}))*${f1(b.side)};if(t>0.&&t<${f1(b.len - (b.spring ? 130 : 0))}){d=-.35+.442*cos(t/95.)+.324*cos(t/37.);m=min(m,abs(u-(${f1(b.u)}-.35*t+42.*sin(t/95.)+12.*sin(t/37.)))/sqrt(1.+d*d));}`).join('')}return m;}`.replace('return m;', CLIMATE.drop ? 'return 1e9;' : 'return m;'); // dry beds hold no water
 /* In the wetlands, shallow ground sinks with distance: the depth buffer can't tell 20 cm apart from far away, and the water would flicker. */
 const cl = h => glC(CLIMATE.swap[h] || h); // a colour as this climate has it
+const lean = t => f1(1 - 1 / Math.sqrt(1 + t * t)); // metres up per metre along, as the shader measures it
 const GROUND = /* glsl */`
 vec2 uvw=vQ.xz/QW+.5; vec4 nm=texture2D(uNm,uvw), bi=texture2D(uB,uvw); float gd=length(vQ-cameraPosition);
 vec3 gN; gN.xz=nm.xy*2.-1.; gN.y=sqrt(max(.03,1.-dot(gN.xz,gN.xz)));
-float steep=1.-gN.y, hh=vQ.y; vec2 qp=mix(vQ.xz,vec2(vQ.x+vQ.z,vQ.y*1.4),smoothstep(.3,.55,steep));
-vec4 a1=texture2D(uN,vQ.xz*.0023), a2=texture2D(uN,qp*.019), a3=texture2D(uN,qp*.13), a4=texture2D(uN,qp*.61);
+float steep=1.-gN.y, hh=vQ.y; float wall=smoothstep(.2,.42,steep); vec2 qw=vec2(vQ.x+vQ.z,vQ.y*1.4); // on walls the pattern runs up the face. Two looks blended, not one bent into the other: that drew swirls
+#define ON(q) mix(texture2D(uN,vQ.xz*q),texture2D(uN,qw*q),wall)
+vec4 a1=texture2D(uN,vQ.xz*.0023), a2=ON(.019), a3=ON(.13), a4=ON(.61);
 float nr=exp(-gd*.012), md=exp(-gd*.0022);
 vec3 soil=mix(${cl('#92794f')},${cl('#6a523b')},a2.r), fern=mix(mix(${cl('#67703a')},${cl('#97905a')},smoothstep(.35,.7,a1.r)),${cl('#4b5a34')},smoothstep(.4,.7,a2.g));
 vec3 g=mix(soil,fern*(.8+.4*a3.r),smoothstep(.1,.5,bi.g+(a2.r-.5)*.55));
@@ -142,7 +144,10 @@ float bank=1.-smoothstep(${f1(1 - CLIMATE.rise * 1.6)},${f1(2.3 - CLIMATE.rise *
 float volc=bi.b, bad=smoothstep(.12,.6,bi.a+(a2.r-.5)*.25);
 vec3 bed=texture2D(uBand,vec2(.5,(hh+a1.r*16.+a2.r*2.6)/92.)).rgb; bed=mix(bed*(.86+.28*a3.r),mix(${cl('#b98d74')},${cl('#a3767a')},a2.r),(1.-smoothstep(.03,.2,steep))*.62);
 g=mix(g,bed,bad*(1.-bank));
-float rk=smoothstep(.2,.38,steep+(a2.r-.5)*.16)*(1.-bad*.8); vec3 rock=mix(${cl('#a08c74')},${cl('#6f6058')},a2.r)*(.75+.5*a3.r)*(.86+.2*sin(hh*.9+a1.r*30.));
+float up=smoothstep(${f1(STEEP.high[0] - CLIMATE.rise)},${f1(STEEP.high[1] - CLIMATE.rise)},hh), st=steep+(a2.r-.5)*.1+(a1.g-.5)*.05-(bi.g-.3)*.04; // steep ground: first dry grass and stones, then bare rock, and scree at its foot
+float drg=smoothstep(${lean(STEEP.dry[0])},${lean(STEEP.dry[1])},st)*up*(1.-bad); vec3 grit=mix(${cl('#a08c74')},${cl('#6f6058')},a4.r); g=mix(g,mix(mix(${cl('#97905a')},${cl('#92794f')},a2.g),grit,smoothstep(.52,.6,a3.g)*.75)*(.8+.4*a3.r),drg);
+float scr=smoothstep(.78,.66,nm.b)*smoothstep(.03,.08,steep)*up*(1.-bad)*(1.-can); g=mix(g,grit*(.72+.5*a4.g),scr*.6);
+float rk=mix(smoothstep(.2,.38,steep+(a2.r-.5)*.16),smoothstep(${lean(STEEP.rock[0])},${lean(STEEP.rock[1])},st),up)*(1.-bad*.8); vec3 rock=mix(${cl('#a08c74')},${cl('#6f6058')},a2.r)*(.75+.5*a3.r)*(.86+.2*sin(hh*.9+a1.r*30.));
 g=mix(g,rock,rk); g=mix(g,mix(${cl('#9a917f')},${cl('#77706a')},a2.g),smoothstep(360.,520.,hh+a1.r*90.)*(1.-rk)*.85);
 vec3 bas=mix(${cl('#4b4442')},${cl('#2f2a2b')},a2.r)*(.8+.4*a3.r); bas=mix(bas,${cl('#8a4a30')},smoothstep(430.,640.,hh)*a2.g); g=mix(g,bas,smoothstep(.15,.6,volc+(a2.r-.5)*.3));
 g=mix(g,mix(${cl('#6e6747')},${cl('#57583f')},a3.r),1.-smoothstep(-.6,.05,hh));

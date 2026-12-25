@@ -63,7 +63,9 @@ const FINDS = {
     ['p-scrub', 'Dry scrub', 'Low and sparse, towards the badlands.', thicket(4, 4, .8)],
   ],
   Places: [
-    ['l-start', 'Heron Bend', 'Where you hatch.', slice('start', 170, 2.4)], ['l-dance', 'The Dancing Bar', 'A wide sandbank in the river.', slice('dance', 210, 2.4)], ['l-brook', 'Side stream', 'Stand in ankle-deep water where no crocodilian can follow.', slice(brookSpot(BROOKS[0], 260), 75, 2.4)], ['l-lake', 'The Long Shallows', 'The largest lake.', slice('lake', 620, 2.4)], ['l-isle', 'Egg Island', 'Dry ground in the middle of a lake.', slice('isle', 120, 2.4)],
+    ['l-start', 'Heron Bend', 'Where you hatch.', slice('start', 170, 2.4)], ['l-dance', 'The Dancing Bar', 'A wide sandbank in the river.', slice('dance', 210, 2.4)], ['l-brook', 'Side stream', 'Stand in ankle-deep water where no crocodilian can follow.', slice(brookSpot(BROOKS[0], 260), 75, 2.4)], 
+    ...falls.length ? [['l-fall', 'Waterfall', 'Water falls from the high ground. Listen for it, or look for a thin blue line on the map.', slice(falls[0], 95, 1.2)]] : [],
+    ['l-lake', 'The Long Shallows', 'The largest lake.', slice('lake', 620, 2.4)], ['l-isle', 'Egg Island', 'Dry ground in the middle of a lake.', slice('isle', 120, 2.4)],
     ['l-palm', 'Palm Lakes', 'Open water between palms.', slice('palm', 420, 2.4)], ['l-timber', 'The Dark Timber', 'The densest forest.', slice('timber', 420, 1.6)], ['l-bad', 'The Mauve Badlands', 'Bare, striped hills.', slice('bad', 620, 1.4)], ['l-needle', 'Needle Roost', 'A spire with a flat top.', slice('needle', 230)],
     ['l-shelf', 'High Shelf', 'A ledge above the valley.', slice('shelf', 420)], ['l-crag', 'Condor Crag', 'High rock on the edge of the valley.', slice('crag', 420)], ['l-volcano', 'Smoking Hill', 'Follow the steam.', slice('volcano', 1150)],
   ],

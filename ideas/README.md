@@ -22,8 +22,8 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A river mosasaur in the deep pools](river-reptile.md) | First part done on `idea/new-animals`: wake, bite and escape in, hunting other animals open | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
 | [Nights of the plant-eaters](plant-eater-nights.md) | Done 2026-12-25 | How dinosaurs slept is hardly known | Must be sneakable, and courtship at night still works |
 | [More fish](more-fish.md) | Done 2026-12-25 | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
-| [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |
-| [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
+| [Rockier landscape](rockier-landscape.md) | Done: bare slopes, gullies, waterfalls, boulders. Dry fans and terraces left open | Supported at the valley's edge | The valley floor was flat |
+| [A small pterosaur in the mountains](small-pterosaur.md) | Open | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
 | [Fight back: every dinosaur can be killed](fight-back.md) | Open: on a branch, small hunters first, T. rex last | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
 | [Troodontids that live in the valley](roaming-troodontids.md) | Open: right after or with Fight back | Omnivores likely, day or night uncertain | You must be able to attack them, and days must not become a nuisance |
 | [Other Quetzalcoatlus defend their grounds](territories.md) | Open: on a branch, small ones first, hunting them last | Living alone suggested by finds, territories a guess | Always announced, and the dance stays peaceful |
@@ -63,7 +63,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Your animal in the saved lives](portraits-in-saved-lives.md) | Done 2026-12-24 | Nothing to check | Sheet covers the view on phones |
 | [Your largest on the title screen](largest-on-title.md) | Done 2026-12-24 | Full size supported | Only the wingspan is kept today, not the look |
 | [Swamp pits](swamp-pits.md) | On hold: a crash already grounds you, a second way to be stuck adds little | Supported in China, not here | Must be visible before you land |
-| [Small crevasses](crevasses.md) | On hold: built as gullies with Rockier landscape | Plausible | Too fine for the current terrain grid |
+| [Small crevasses](crevasses.md) | Done: built as gullies with Rockier landscape | Plausible | Too fine for the current terrain grid |
 | [Journey to the sea](journey-to-the-sea.md) | On hold | River and sea are real, the migration is fiction | Needs a new map. Not for the nightly task |
 | [Web game first, engine later](web-first-engine-later.md) | On hold: direction for later, the web game tests the gameplay first | Nothing to check | A rebuild too early means building everything twice. Not for the nightly task |
 | [Multiplayer](multiplayer.md) | On hold: plan ready, waiting for three decisions | Flocking supported for the smaller species | The game knows only one player so far. Not for the nightly task |

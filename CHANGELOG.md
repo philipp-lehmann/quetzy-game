@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-26, rock and falling water
+
+- **Steep ground is bare.** Dry grass and stones first, then rock. Plants hold on in hollows and on flat steps, and the map shows rock too.
+- **Running water has shaped the land.** Gullies and ridges run down cliffs, mountains and the volcano.
+- **Waterfalls,** up to six in a valley and fewer in dry ones. Each drops into a pool and runs on to the river. They are on the map, you hear them from afar, and you can drink there without crocodilians.
+- **Boulders** with broken edges lie below the cliffs.
+- **New place to discover:** Waterfall, with a field note.
+- **Loading** takes one to three seconds longer, depending on the computer.
+- **Numbers to tune:** `EROSION` and `FALLS` in `src/09-erosion.js`, `STEEP` in `src/10-core.js`, `SPRAY` in `src/31-falls.js`.
+
 ## 2026-12-25, more fish
 
 - **Bowfins lie in the mud** of the shallows and small streams. Look for bubbles, stalk up and strike. They are slippery and may get away once.

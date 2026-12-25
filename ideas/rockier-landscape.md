@@ -2,7 +2,22 @@
 
 More kinds of ground, with rocky areas and sharper changes in height.
 
-**Status:** open. On 24 December 2026 Philipp added: steep ground must not be green. That is the first slice.
+**Status:** built on 26 December 2026, on the branch `idea/new-animals`. Philipp asked for three things: steep ground must not be green, waterfalls, and patterns of erosion.
+
+## What is built
+
+- **Bare slopes:** the first slice below, with one table of limits (`STEEP` in `src/10-core.js`) for ground, plants, map and loose stones.
+- **Erosion:** rain runs down the finished height map and cuts where much water comes together on steep ground. Cliffs get flutes and buttresses, the volcano gets rills, the mountains get valleys (`EROSION` and `erode` in `src/09-erosion.js`). It takes one to three seconds of loading, depending on the computer.
+- **Waterfalls:** up to six, two or three in dry and ash valleys. The same rain finds the places, so each stands where a stream would really reach a cliff, and runs on to the nearest river or lake (`FALLS` and `carveFalls`). They look different in every generated valley. The drawing, mist and sound are in `src/31-falls.js`.
+- **Fresh water:** you can drink from the pools and streams, and no crocodilian lives there. In dry valleys the stream seeps away after a while.
+- **Boulders** lie on bare slopes and more of them at the foot of cliffs.
+
+## Left open
+
+- **Dry fan and low terraces,** as described below.
+- **Heat over rock** as extra lift, and lizards on the ledges.
+- **Something to find behind a fall,** such as a ledge to sleep on.
+- **Science of the falls:** water cutting back into hard rock is well understood, but no waterfall is known from this valley. Their places are a guess.
 
 ## First slice: steep ground is bare
 

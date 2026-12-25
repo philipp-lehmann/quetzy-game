@@ -140,13 +140,19 @@ function world(x, z) {
   }
   F.u = u; F.v = v; F.dr = min(dr, db + 22); F.dl = dl; F.bad = bad; F.volc = volc; F.n1 = n1; F.mt = mt; F.pool = pool; return h;
 }
+/* Steep ground is bare. As metres up per metre along: where trees and ferns thin out, where the soil dries out, and where bare rock begins.
+   high: metres above the river at which this counts in full. Banks and terraces below it keep their green unless they are really steep.
+   The ground shader (rk in 20-render.js), the plants, the boulders and the map all read these numbers. */
+const STEEP = { tree: [.42, .68], fern: [.45, .72], dry: [.4, .56], rock: [.6, .82], high: [3, 14] };
+const upland = h => smooth(...STEEP.high, h), rockAt = (x, z) => { const [a, b] = gradAt(x, z, 6); return smooth(...STEEP.rock, hypot(a, b)) * upland(heightAt(x, z)) * (1 - bioAt(x, z, 3)); };
 /* What grows: called after world() */
 function grows(x, z, h, slope) {
   h += CLIMATE.rise; const { u, v, dr, dl, bad, volc, n1 } = F, f0 = fbm(x / 300 + 90, z / 300, 2), dt = hypot((u - 500) / 1700, (v + 1300) / 560);
   let f = -.12 + f0 * 1.9 + .95 * (1 - smooth(.5, 1.15, dt)) + .5 * smooth(30, 60, dr) * (1 - smooth(110, 300, dr)) + .42 * smooth(1000, 1700, -v) + .55 * (1 - smooth(1.15, 1.6, dl)) * smooth(1, 1.12, dl);
-  f *= (1 - bad * .97) * (1 - smooth(.55, .85, slope)) * (1 - smooth(330, 470, h)) * smooth(1.3, 2.6, h) * (1 - volc * smooth(150, 330, h));
+  const up = upland(h), thin = (a, b, to) => 1 - lerp(smooth(a, b, slope), smooth(...to, slope), up);
+  f *= (1 - bad * .97) * thin(.55, .85, STEEP.tree) * (1 - smooth(330, 470, h)) * smooth(1.3, 2.6, h) * (1 - volc * smooth(150, 330, h));
   for (const p of FLATS) f *= smooth(p.flat[0] * .9, p.flat[0] * 1.5, hypot(x - p.x, z - p.z));
-  let g = (.72 + n1 * .9 + f0 * .4) * (1 - bad * .93) * (1 - smooth(.6, .9, slope)) * smooth(.5, 1.7, h) * (1 - smooth(380, 520, h)) * (1 - volc * smooth(120, 260, h));
+  let g = (.72 + n1 * .9 + f0 * .4) * (1 - bad * .93) * thin(.6, .9, STEEP.fern) * smooth(.5, 1.7, h) * (1 - smooth(380, 520, h)) * (1 - volc * smooth(120, 260, h));
   for (const p of FLATS) if (!p.roost && p !== PLACES.isle) g *= smooth(p.flat[0] * .6, p.flat[0] * 1.1, hypot(x - p.x, z - p.z));
   return [clamp(f) * CLIMATE.trees, clamp(g) * CLIMATE.ferns];
 }
@@ -191,7 +197,8 @@ function flaw() {
 }
 
 const H = new Float32Array(NV * NV), NB = 1024, bio = new Uint8Array(NB * NB * 4), nrm = new Uint8Array(N * N * 4), POOL = new Uint8Array(NV * NV);
-for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) { H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); POOL[j * NV + i] = F.pool > .5; } if (j % 64 === 0) await progress(.05 + .5 * j / NV, 'Laying down the valley'); }
+for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) { H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); POOL[j * NV + i] = F.pool > .5; } if (j % 64 === 0) await progress(.05 + .46 * j / NV, 'Laying down the valley'); }
+await progress(.52, 'Rain on the mountains'); erode(); await progress(.54); carveFalls();
 const heightAt = (x, z) => {
   const fx = clamp((x + HALF) / CELL, 0, N - .001), fz = clamp((z + HALF) / CELL, 0, N - .001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * NV + i;
   return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NV] * (1 - u) + H[k + NV + 1] * u) * v;
@@ -218,8 +225,8 @@ const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) *
 for (let j = 0; j < NB; j++) {
   for (let i = 0; i < NB; i++) {
     const x = (i + .5) / NB * HALF * 2 - HALF, z = (j + .5) / NB * HALF * 2 - HALF; world(x, z);
-    const h = heightAt(x, z), [gx, gz] = gradAt(x, z, 8), [f, g] = grows(x, z, h, hypot(gx, gz)), o = (j * NB + i) * 4;
-    bio[o] = f * 255; bio[o + 1] = g * 255; bio[o + 2] = F.volc * 255; bio[o + 3] = F.bad * 255;
+    const h = heightAt(x, z), [gx, gz] = gradAt(x, z, 8), hold = clamp(((heightAt(x + 14, z) + heightAt(x - 14, z) + heightAt(x, z + 14) + heightAt(x, z - 14)) / 4 - h) * .06, -.1, .16) + .14 * gn(x / 34, z / 34), /* plants hang on in hollows */ [f, g] = grows(x, z, h, max(0, hypot(gx, gz) - hold)), o = (j * NB + i) * 4;
+    const wet = creekAt(x, z) ? 0 : 1; bio[o] = f * 255 * wet; bio[o + 1] = g * 255 * (wet || .15); bio[o + 2] = F.volc * 255; bio[o + 3] = F.bad * 255;
   }
   if (j % 128 === 0) await progress(.67 + .13 * j / NB, 'Growing the forest');
 }

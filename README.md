@@ -92,8 +92,8 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): first part done on `idea/new-animals`: wake, bite and escape in, hunting other animals open
 - [x] [Nights of the plant-eaters](ideas/plant-eater-nights.md)
 - [x] [More fish](ideas/more-fish.md)
-- [ ] [Rockier landscape](ideas/rockier-landscape.md): first bare rock on steep slopes, then ledges and gullies
-- [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md): after Rockier landscape
+- [x] [Rockier landscape](ideas/rockier-landscape.md)
+- [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md)
 - [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): on a branch, small hunters first, T. rex last
 - [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): right after or with Fight back
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): on a branch, small ones first, hunting them last
@@ -133,7 +133,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Your animal in the saved lives](ideas/portraits-in-saved-lives.md)
 - [x] [Your largest on the title screen](ideas/largest-on-title.md)
 - [ ] [Swamp pits](ideas/swamp-pits.md): on hold: a crash already grounds you, a second way to be stuck adds little
-- [ ] [Small crevasses](ideas/crevasses.md): on hold: built as gullies with Rockier landscape
+- [x] [Small crevasses](ideas/crevasses.md)
 - [ ] [Journey to the sea](ideas/journey-to-the-sea.md): on hold
 - [ ] [Web game first, engine later](ideas/web-first-engine-later.md): on hold: direction for later, the web game tests the gameplay first
 - [ ] [Multiplayer](ideas/multiplayer.md): on hold: plan ready, waiting for three decisions
@@ -157,9 +157,11 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | --- | --- |
 | `index.html` | Page, styles, title screen, HUD, panels |
 | `09-climate.js` | The climates and which generation gets which |
+| `09-erosion.js` | Gullies, ridges and the course of the waterfalls |
 | `10-core.js` | Maths, noise, valley terrain |
 | `20-render.js` | Renderer, light, ground, water, clouds |
 | `30-life.js` | Plants, thermals, weather, particles |
+| `31-falls.js` | Waterfalls, pools and mountain streams: drawing, mist, drinking |
 | `40-creatures.js` | Animal bodies and poses |
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
 | `51-rival.js` | A rival male before the dance |

@@ -2,7 +2,7 @@
 
 Narrow cracks in the ground that hide things and punish careless steps.
 
-**Status:** on hold as an idea of its own. Gullies of about 10 m width come with [Rockier landscape](rockier-landscape.md), so the ground changes only once.
+**Status:** done as gullies, about 10 to 40 m wide, with [Rockier landscape](rockier-landscape.md). Narrow cracks that hide things are not built.
 
 ## Science check
 

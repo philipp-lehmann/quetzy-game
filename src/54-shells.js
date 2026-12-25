@@ -26,7 +26,7 @@ function drawSlabs(dt) {
   for (const b of slabs.filter(b => abs(b.x - c.x) < 190 && abs(b.z - c.z) < 190).sort((a, b) => hypot(a.x - c.x, a.z - c.z) - hypot(b.x - c.x, b.z - c.z)).slice(0, SLAB_N)) { q.setFromUnitVectors(up, n.set(-b.gx, 1, -b.gz).normalize()).multiply(t.setFromAxisAngle(up, b.a)); slabMesh.setMatrixAt(i++, m.compose(V3(b.x, b.y, b.z), q, s.set(b.r, 1, b.r * .8))); }
   slabMesh.count = i; slabMesh.instanceMatrix.needsUpdate = true;
 }
-const bareRock = (x, z) => heightAt(x, z) > 3 && (bioAt(x, z, 3) > .55 || bioAt(x, z, 2) > .55);
+const bareRock = (x, z) => heightAt(x, z) > 3 && (bioAt(x, z, 3) > .55 || bioAt(x, z, 2) > .55 || rockAt(x, z) > .5);
 
 /* what the label may say: undefined for other animals, '' for nothing */
 function shellLabel(c, d = c.pos.distanceTo(P.pos)) {
