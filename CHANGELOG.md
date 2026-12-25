@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, feet on the ground
+
+- **Fixed:** since the swimming dinosaurs, one leg of every pair paddled in the air on land as well, and backwards.
+- **A new walk for all dinosaurs:** a planted foot stays where it is, and the knee and ankle bend to follow, also on slopes and in turns.
+- **Longer, slower steps** that grow with speed. The small ones leave the ground when they run, Torosaurus trots when it charges, and Alamosaurus always keeps three feet down.
+- **The body moves with the legs:** hips sway over the leg that carries, the tail swings against them, the head stays calm.
+- **Swimming legs** kick the right way round.
+
 ## 2026-12-25, turtles worth the risk
 
 - **Turtles bask in rows** at a dozen banks, always the same ones in a valley. Look for an old log at the water.

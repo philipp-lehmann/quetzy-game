@@ -1,7 +1,7 @@
 /* ───────── Raptors ─────────
    Saurornitholestes: one small feathered hunter that shadows you through ferns and forest by day.
    Teeth from these beds are assigned to it with a question mark, and a lone hunter is the safer guess than a pack. */
-SPEC.sauro = { len: 2, swim: 1, sp: [tubeRow(-1.2, .66, .15, .01), tubeRow(-.95, .64, .13, .018), tubeRow(-.6, .63, .05, .045), tubeRow(-.28, .64, .085, .1), tubeRow(.02, .64, .13, .165), tubeRow(.3, .69, .125, .155), tubeRow(.45, .82, .075, .1), tubeRow(.54, .95, .06, .075), tubeRow(.62, 1.03, .058, .065)], tail: 4, neck: 5, piv: [.32, .71],
+SPEC.sauro = { len: 2, swim: 1, gait: [.62, .38, 1], sp: [tubeRow(-1.2, .66, .15, .01), tubeRow(-.95, .64, .13, .018), tubeRow(-.6, .63, .05, .045), tubeRow(-.28, .64, .085, .1), tubeRow(.02, .64, .13, .165), tubeRow(.3, .69, .125, .155), tubeRow(.45, .82, .075, .1), tubeRow(.54, .95, .06, .075), tubeRow(.62, 1.03, .058, .065)], tail: 4, neck: 5, piv: [.32, .71],
   legs: [{ x: .085, y: .61, z: -.01, l: [.27, .3, .18], r: [.07, .095, .035, .022, .034], fz: .05, ph: 0 }], arms: [.1, .67, .3, .3, 2], stride: .36, head: [.62, 1.03], bite: 1.3,
   col: cshade(C3('#7a4a2c'), C3('#e3d2ad'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#2a1d1a'), smooth(.35, .75, sin(u * 62)) * smooth(-.1, .5, a) * (1 - smooth(.5, .68, u)) * .85).lerp(C3('#3c5560'), smooth(.7, .82, u) * smooth(.35, .8, a) * .8); else if (t < 3) k.lerp(C3('#4a3a30'), smooth(.42, .6, u)); else k.lerp(C3('#2a1d1a'), smooth(.4, .9, u) * .8); }),
   skull: () => { const t = C3('#6d4128'), b = C3('#e6d6b4'), d = C3('#2a1d1a'), teeth = []; for (let i = 0; i < 5; i++) for (const s of [-1, 1]) teeth.push([[s * (.034 - i * .003), -.02, .12 + i * .03, .005], [s * (.034 - i * .003), -.04, .118 + i * .03, .001]]);
