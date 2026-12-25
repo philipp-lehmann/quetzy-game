@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, a bird colony on the river bank
+
+- **New animal:** 140 small birds nest on one open sandbar in every valley. Look for a pale patch with birds flickering above it.
+- **They rise together** when you or something large comes close, or when a storm builds. If you did not scare them, look around.
+- **Eggs to eat,** small bites. Stalk with C and pause when they grow restless. If the whole colony is up they swoop at you, most strikes miss, and hunters hear the noise.
+- A robbed nest stays empty for four days. In the ash years the colony is deserted.
+- **New accomplishments:** Bird, Bird egg and Quiet feet. A new field note, and the colony on the map once you have seen it.
+- **Numbers to tune:** `BIRDS` in `src/54-birds.js`.
+
 ## 2026-12-25, growing takes a moment
 
 - **You grow smoothly after a meal** instead of in one jump: a few seconds after a snail, up to 30 after a feast. The total stays the same.

@@ -2,13 +2,24 @@
 
 Hundreds of small birds nest on an open sandbar. They rise in a cloud when anything comes close, and small pterosaurs live among them.
 
-**Status:** open. Asked for by Philipp on 25 December 2026 as "bird colony / small pterodactyls".
+**Status:** first part built on 25 December 2026: one colony, rising and settling, eggs as food. Open: catching birds in flight, small pterosaurs among them. Asked for by Philipp on 25 December 2026 as "bird colony / small pterodactyls".
 
 ## How it differs from the small pterosaur
 
 [A small pterosaur in the mountains](small-pterosaur.md) is about danger: ledges, dives at your wings, a fight for eggs. This one is about life and food in the open valley. It needs no cliffs, so it can come first. The flight and the bodies built here can be reused there.
 
-## How it works today
+## What was built
+
+- **One colony in every valley,** on an open sandbar with water on several sides, about 400 to 900 m from Heron Bend. 84 nests and 140 birds. Nothing grows on the bar, and droppings colour it white.
+- **They share one mood.** They rise, nearest first, when you walk or land close, for tyrannosaurs, raptors, large plant-eaters, a threat call and a coming storm. After 13 quiet seconds they come down one by one. A few are always under way by day.
+- **Eggs:** 26 nests hold one, worth 2 food. A robbed nest stays empty for four days. The list is saved with the life.
+- **Sneaking pays:** while the colony is up they swoop at you and 7 of 10 strikes miss, droppings fall, and tyrannosaurs within 260 m come to look. Stalk and pause, and they stay on their nests.
+- **Measured with a simple test player** at half size: about 16 to 20 food in a minute of sneaking. Fishing gave 34 to 58 at a somewhat larger size.
+- **In the ash years** the nests are there, but empty.
+- **Look:** a guess. Toothed snout without a beak, two long tail feathers instead of a fan.
+- **Numbers to tune:** `BIRDS` in `src/54-birds.js`.
+
+## How it worked before
 
 - The only fliers besides you are up to 130 simple dots circling in warm air. They show thermals, never land, and can't be caught.
 

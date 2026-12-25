@@ -80,7 +80,7 @@ Each idea has its own page with a science check. The order is the building order
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open
 - [ ] [A better T. rex](ideas/better-t-rex.md): waits on branch `idea/better-t-rex` to be tried
-- [ ] [A colony on the river bank](ideas/bird-colony.md): waits on branch `idea/bird-colony` to be tried
+- [ ] [A colony on the river bank](ideas/bird-colony.md): part done: the colony and its eggs are in, catching birds in flight and small pterosaurs open
 - [ ] [Ankylosaur](ideas/ankylosaur.md)
 - [ ] [Animals that don't cut through each other](ideas/solid-animals.md)
 - [ ] [A large herd of duckbills](ideas/duckbill-herd.md): on a branch, after solid animals
@@ -160,6 +160,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `53-ash.js` | The ash years: falling ash, glowing crater, rumbles |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-sites.js` | Where a female nests, and what each place is like |
+| `54-birds.js` | The bird colony: finding a sandbar, rising and settling, eggs |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
 | `54-shells.js` | Snails, mussels and stones, and cracking shells |
 | `55-gamepad.js` | Controller input, menu navigation, rumble |
