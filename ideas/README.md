@@ -4,13 +4,22 @@ One file per idea. Each says what the fossils support, what is guesswork, and ho
 
 ## Queue
 
-The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order. Philipp agreed to this order on 24 December 2026. Eight ideas from 25 December 2026 were placed in between; their places are a suggestion. In "Better animal models" only Quetzalcoatlus comes before "Individuals"; after that, go on with the next row.
+The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order. Philipp agreed to this order on 24 December 2026. On 25 December 2026 Philipp put new animals first. Solid animals, deeper water and rockier landscape stand among them because the animal after each one needs it: build only the part it needs, then go on. In "Better animal models" only Quetzalcoatlus comes before "Individuals"; after that, go on with the next row.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
 | [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
 | [A better T. rex](better-t-rex.md) | Waits on branch `idea/better-t-rex` to be tried | Supported | It was slower than the one in the game |
+| [A colony on the river bank](bird-colony.md) | Open | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
+| [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Animals that don't cut through each other](solid-animals.md) | Open | Nothing to check | Nobody may get stuck, and bites and rams must still land |
+| [A large herd of duckbills](duckbill-herd.md) | Open: on a branch, after solid animals | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
+| [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
+| [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
+| [A river mosasaur in the deep pools](river-reptile.md) | Open: on a branch, after the deep pools | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
+| [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
+| [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |
+| [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
 | [Test menu: place animals nearby](spawn-nearby.md) | Open | Nothing to check | Placed animals are never saved |
 | [Hide the display](hide-hud.md) | Open | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Open | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
@@ -20,21 +29,12 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A picture-book look](picture-book-look.md) | Open: trial on a branch, pictures first | Nothing to check | Hunters and water depth must stay readable |
 | [Better animal models](better-models.md) | Open: Quetzalcoatlus now, the other animals later, between larger builds | Supported, wing shape debated | Close-up detail must not cost frame rate |
 | [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
-| [A large herd of duckbills](duckbill-herd.md) | Open: on a branch, after solid animals | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
 | [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females in, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
-| [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
-| [A river mosasaur in the deep pools](river-reptile.md) | Open: on a branch, after the deep pools | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
-| [More fish](more-fish.md) | Part done: small shoals and gar in sizes in, bowfin and the fight open | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Small streams](small-streams.md) | Part done: three side streams in, swelling and drying out open | Supported | Water only works at height zero so far |
-| [A colony on the river bank](bird-colony.md) | Open | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
-| [Rockier landscape](rockier-landscape.md) | Open: first bare rock on steep slopes, then ledges and gullies | Supported at the valley's edge | The valley floor was flat |
 | [Drought and wildfire](drought-and-wildfire.md) | Open | Dry climate supported, fire here a guess | Water level is fixed at height zero |
-| [Venomous lizard](venomous-lizard.md) | Open | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
-| [Ankylosaur](ankylosaur.md) | Open | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
 | [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
 | [The evolution tree as a fossil skeleton](evolution-skeleton.md) | Open | Places on the skeleton supported, the steps a guess | Must stay as clear as the tree |
-| [A small pterosaur in the mountains](small-pterosaur.md) | Open, after Rockier landscape | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
 | [Evolution by lifestyle](evolution-by-lifestyle.md) | On hold: for later | Selection yes, inheriting what a parent trained no | No grinding, and you keep a choice |
 | [Better walking and running for dinosaurs](dinosaur-movement.md) | Done 2026-12-25 | Tail and speed from models, details a guess | Feet must not slide |
 | [Turtles worth the risk](turtles-and-crocodilians.md) | Done 2026-12-25 | Crocodile relatives ate turtles, the rest a guess | Drinking must stay possible, the start kind |
