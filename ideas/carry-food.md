@@ -8,7 +8,7 @@ Take a catch with you in the beak, and bring it to someone.
 
 - Only mussels can be carried. Everything else is swallowed about a second after the strike.
 - **"Mussels disappear when taking off":** this was true until the mussels from the air of 24 December 2026. In the version on `main` now, the mussel stayed in the beak in a test at three sizes, from the ground into the air.
-- **Two leftovers found in that test:** in flight the mussel hovers about 20 cm behind the tip of the beak, because it is placed before the body moves. And a cracked mussel vanishes when you are more than 150 m away, while its golden ring stays for a minute.
+- **Two leftovers from that test, fixed on 25 December 2026:** in flight the mussel hovered about 20 cm behind the tip of the beak. And a cracked mussel vanished beyond 150 m while its golden ring stayed. Now it sits in the beak, and it waits as long as the ring does, about a minute.
 - Your mate already brings food to the nest, but you never see any. Courtship is a dance without gifts.
 
 ## Science check
@@ -32,7 +32,7 @@ Take a catch with you in the beak, and bring it to someone.
 - A normal, short strike must still swallow by itself, as today. Nobody should starve holding a fish.
 - Works with one hand on touch and with rebound controller buttons.
 - Winning against a rival also makes the dance one round shorter. Together, never less than one round.
-- First: fix the two leftovers above. Then carrying. Then the gift. Then the nest.
+- First carrying. Then the gift. Then the nest.
 
 ## Technical note
 

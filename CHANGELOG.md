@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, grown up at ten metres
+
+- **An adult from a wingspan of 10 m:** others bow to you, you can pair and nest, and you go on growing to your own full size.
+- **One message at 10 m.** The next goal now waits until you have read it.
+- **Reach full size** is now the goal **Grow up**. The find "Full size" still needs your full size.
+- **Mussels in the beak:** in flight a carried mussel no longer hovers behind the beak.
+- **A cracked mussel waits for you** while its golden ring is there, also when you are far away.
+- **Partly a guess:** a small relative was mature at about half its size. For Quetzalcoatlus nobody knows.
+
 ## 2026-12-24, tidying up
 
 - **Streams no longer flicker:** seen from the air, the side streams lost their water for moments, in about one of four camera positions. Now it stays.

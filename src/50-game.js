@@ -16,7 +16,7 @@ const WORDS = 'Lips Tips Chips Flips Trips Yips Likes Mikes Tikes Trikes Meek Le
 function newName(r = Math.random, used = []) { let n; do n = NAME.map(l => l[floor(r() * l.length)]).join(''); while (used.includes(n) || WORDS.includes(n)); return n; }
 const P = {}; let me = null; // P is the saved life, me is its body
 const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, shell: null, din: 0, sleepT: 0, tired: 0, brake: 0, tumble: null, rollV: 0, deep: 0, steep: 0, over: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, name: newName(), crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
-const trait = k => P.traits[k] || 0, span = () => spanOf(P), kOf = () => span() / SPAN, adult = () => P.grow >= 1;
+const trait = k => P.traits[k] || 0, span = () => spanOf(P), kOf = () => span() / SPAN, GROWN = 9.95, adult = () => P.grow >= 1 || span() >= GROWN; // GROWN: wingspan in metres from which others take you seriously, shown as 10.0. You go on growing after that
 const settings = { q: 'auto', vol: .7, mouse: 1, inv: false, rumble: true, pad: null };
 let mode = 'title', camYaw = 0, camPitch = -.12, mouseFly = false, shake = 0, noLock = false;
 const keys = {}, hits = new Set();
@@ -106,7 +106,7 @@ function vault(k, cost) {
   dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 14, { spread: 1.2 * k + .4, v: 2.6, up: 1.4, size: 1.1 * k + .3 }); snd.flap(1); rumble(.25, .4, 120); if (!P.flags.launched) { P.flags.launched = 1; note('launch'); }
 }
 function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt * test.use.hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
-const eat = f => { const over = max(0, P.food + f - 100); P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; const g0 = span(), was = P.grow; P.grow = min(1, P.grow + (f - over * .5) * .00185 * (3 - 2 * P.grow)); /* the young grow fastest */ const g1 = span(); if (g0 < 6 && g1 >= 6) { say('Six metres across', 'You are big enough to swallow a sauropod hatchling whole.', 6); } if (was < 1 && P.grow >= 1) { say('Full grown', `${g1.toFixed(1)} metres, wingtip to wingtip${g1 > 11.9 ? '. Few ever get this large' : ''}. You are heavy now: weak lift will no longer carry you.`, 8); note('grown'); } };
+const eat = f => { const over = max(0, P.food + f - 100); P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; const g0 = span(), was = P.grow, young = !adult(); P.grow = min(1, P.grow + (f - over * .5) * .00185 * (3 - 2 * P.grow)); /* the young grow fastest */ const g1 = span(); if (g0 < 6 && g1 >= 6) { say('Six metres across', 'You are big enough to swallow a sauropod hatchling whole.', 6); } if (young && adult()) newsT = G.uTime.value + 7; if (young && adult() && P.grow < 1) say('Grown up', 'Ten metres, wingtip to wingtip. Others will answer you now, and you are still growing.', 8); if (was < 1 && P.grow >= 1) { say('Full grown', `${g1.toFixed(1)} metres, wingtip to wingtip${g1 > 11.9 ? '. Few ever get this large' : ''}. You are heavy now: weak lift will no longer carry you.`, 8); note('grown'); } };
 
 /* ── striking ── */
 function beginStrike() {
@@ -171,7 +171,7 @@ const nameOf = c => { const n = KIND[c.kind].n; return c.size ? c.size + n.toLow
 function stepCritters(dt) {
   if (P.agl < 140 && Math.random() < dt * 9 * mostPrey() && critters.length - stoneCount() < 32 * mostPrey()) spawnCritter(); let near = null, nd = 1e9; const k = kOf(), see = (15 + 16 * k) * (1 + .5 * trait('eyes'));
   for (let i = critters.length - 1; i >= 0; i--) {
-    const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150) { scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) continue; if (K.still) { stepStill(c, d, dt); if (d < see * .6 && d < nd && P.mode === 'ground' && shellLabel(c, d)) { nd = d; near = c; } continue; }
+    const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150 && c !== marked?.c) { /* the opened mussel under the ring waits for you */ scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) continue; if (K.still) { stepStill(c, d, dt); if (d < see * .6 && d < nd && P.mode === 'ground' && shellLabel(c, d)) { nd = d; near = c; } continue; }
     const fly = P.mode === 'air' ? (P.agl < 25 ? 1.4 : 0) : P.noise || 0, face = .55 + .45 * cos(angDiff(c.yaw, atan2(-dx, -dz))); if (d < 40) c.aware += fly * (K.w * (.8 + .4 * k) / max(d, 1)) ** 2 * face * dt * (c.t < 1.2 ? 1.6 : 1); c.aware = max(0, c.aware - .09 * dt);
     if (c.aware > 1 && !c.fleeing) { c.fleeing = rand(3.2, 5); c.yaw = atan2(dx, dz) + rand(-.5, .5); if (d < 30) snd.rustle(.4); if (c.shoal) for (const o of critters) if (o.shoal === c.shoal && o !== c) { o.fleeing = rand(1.6, 3); o.yaw = c.yaw + rand(-.9, .9); } }
     if (c.shoal && !c.fleeing) { let sx = 0, sz = 0, n = 0; for (const o of critters) if (o.shoal === c.shoal) { sx += o.pos.x; sz += o.pos.z; n++; } sx = sx / n - p.x; sz = sz / n - p.z; if (hypot(sx, sz) > .7) c.yaw += clamp(angDiff(c.yaw, atan2(sx, sz)), -1, 1) * 2 * dt; }
@@ -330,7 +330,7 @@ const GOALS = [
   ['Rest on Needle Roost', 'A flat-topped spire at the edge of the badlands. Glide in low and flare with S.', () => P.flags.roosted, 'needle'],
   ['Grow to a 6 m wingspan', 'Everything you eat helps. Carcasses feed you fastest, but you will not be alone there.', () => span() >= 6],
   ['See the valley', () => `Fly over its landmarks. ${P.seen?.size || 0} of 8 found.`, () => (P.seen?.size || 0) >= 8],
-  ['Reach full size', 'Hatchlings follow the Alamosaurus herd. Take one, and the nearest adult comes for you.', () => adult()],
+  ['Grow up', 'You are an adult from a wingspan of 10 m. Hatchlings follow the Alamosaurus herd, but take one and the nearest adult comes for you.', () => adult()],
   ['Find a mate', 'Others gather on the Dancing Bar by day. Males have a tall crest, females a low one. Walk up and press E.', () => P.mate, 'dance'],
   ['Nest with your mate', () => P.sex === 'f' ? 'Try the ground at Egg Island, the West Shore or High Shelf with E, then lay where you like it best.' : 'Land on Egg Island in the Long Shallows, lay your clutch and take turns with your mate until it hatches.', () => P.flags.hatched, 'isle'],
 ];
@@ -370,4 +370,6 @@ function stepSummit() { // first landing on the crater of Smoking Hill
   if (notes.has('summit') || P.mode !== 'ground' || P.hp <= 0 || hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > 150) return;
   note('summit'); P.joy = 15; say('Top of Smoking Hill', 'You reached the crater. New field note.', 6); save();
 }
-function stepGoals() { stepSummit(); if (nest) return; const g = GOALS[P.goal]; if (g && g[2]()) { P.goal++; snd.chime(1); const n = GOALS[P.goal]; if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
+/* growing up is news of its own: the next goal waits until you have read it */
+let newsT = 0;
+function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = GOALS[P.goal]; if (g && g[2]()) { P.goal++; snd.chime(1); const n = GOALS[P.goal]; if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }

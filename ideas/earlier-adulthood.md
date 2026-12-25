@@ -2,12 +2,12 @@
 
 You are grown up from a wingspan of 10 m, and go on growing after that.
 
-**Status:** open. Asked for by Philipp on 24 December 2026: being mature only when fully grown comes too late.
+**Status:** done 2026-12-25. Asked for by Philipp on 24 December 2026: being mature only when fully grown came too late.
 
-## How it works today
+## How it was before
 
-- `adult()` in `src/50-game.js` means 100% grown. Until then nobody bows to you, and there is no pairing and no nest.
-- Everyone has their own full size between 10 and 12.5 m. So the largest animals wait longest, although they pass 10 m well before the end.
+- `adult()` in `src/50-game.js` meant 100% grown. Until then nobody bowed to you, and there was no pairing and no nest.
+- Everyone has their own full size between 10 and 12.5 m. So the largest animals waited longest, although they pass 10 m well before the end.
 
 ## Science check
 
@@ -18,10 +18,16 @@ You are grown up from a wingspan of 10 m, and go on growing after that.
 
 - **Adult** from 10 m wingspan, or when fully grown. The second part keeps someone whose full size is exactly 10 m from missing it.
 - **What it saves:** about a quarter of the food for an average animal, and over a third for one that will reach 12.5 m.
-- **One message at 10 m:** you are grown up, others will answer you now, and you are still growing. The message at full size stays.
+- **One message at 10 m:** you are grown up, others will answer you now, and you are still growing. The message at full size stays. The next goal appears only after you had time to read it; before, it covered the message at full size at once.
 - **A small choice:** nest early, or grow to your full size first for a larger record on the title screen.
 
-## Rules for building it
+## As built
+
+- `GROWN` in `src/50-game.js` is 9.95, because the screen shows that as 10.0 m.
+- The find "Full size" still needs full size, not 10 m.
+- Growing goes on with a nest, tested with a clutch laid at 10.1 m.
+
+## Rules it was built by
 
 - The goal "Reach full size" becomes "Grow up", at 10 m. Lives that are past it move on by themselves.
 - The evolution screen says "You are fully grown" when `adult()` is true. Change that text too.

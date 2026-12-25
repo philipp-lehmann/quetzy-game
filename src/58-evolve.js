@@ -6,8 +6,8 @@ function cycleNow(choose) {
   if (choose) return [4, 'Choose what your line inherits. Any marked step is open to you.'];
   if (nest) return [3, 'Guard your eggs until they hatch. Then you choose the next step.'];
   if (P.mate) return [2, 'Nest with your mate and lay your eggs.'];
-  if (adult()) return [1, 'You are fully grown. Find a mate on the Dancing Bar by day.'];
-  return [0, `Eat and grow to full size. Your wingspan is ${span().toFixed(1)} m so far.`];
+  if (adult()) return [1, (P.grow < 1 ? 'You are grown up, and still growing.' : 'You are fully grown.') + ' Find a mate on the Dancing Bar by day.'];
+  return [0, `Eat and grow up. You are an adult from a wingspan of 10 m, and yours is ${span().toFixed(1)} m so far.`];
 }
 /* choose: called with a trait when its next step is picked. Without it the tree is only for looking */
 function drawTree(box, choose) {
