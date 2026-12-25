@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-25, growing takes a moment
+
+- **You grow smoothly after a meal** instead of in one jump: a few seconds after a snail, up to 30 after a feast. The total stays the same.
+- Saving in between keeps the growth still to come.
+
 ## 2026-12-25, rest anywhere, step back, quieter wind
 
 - **Rest whenever you want:** stand still and press E, day or night, with a nest, or afloat once you have drunk enough. A hunter can still wake you.

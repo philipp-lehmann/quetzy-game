@@ -29,7 +29,7 @@ const TESTS = {
     ['Speed of time', 0, 20, .5, () => test.clock, v => { test.clock = v; }, v => v ? v + ' ×' : 'stopped'],
   ],
   'Your condition': [state('hp', 'Health', 1), state('food', 'Food'), state('water', 'Water'), state('stam', 'Stamina'), state('rest', 'Rest'), state('warm', 'Warmth'),
-    ['Wingspan', 0, 1, .01, () => P.grow, v => { P.grow = v; P.flags.tested = 1; }, () => span().toFixed(1) + ' m']],
+    ['Wingspan', 0, 1, .01, () => P.grow, v => { P.grow = v; P.due = 0; P.flags.tested = 1; }, () => span().toFixed(1) + ' m']],
   'How fast it changes': [factor(test.use, 'food', 'Hunger'), factor(test.use, 'water', 'Thirst'), factor(test.use, 'stam', 'Stamina used'), factor(test.use, 'rest', 'Getting sleepy'), factor(test.use, 'cold', 'Cooling down'), factor(test.use, 'hurt', 'Damage'), factor(test.use, 'starve', 'Harm from hunger and thirst'), factor(test.use, 'heal', 'Healing', 20)],
   'Small animals, how often': Object.entries(SMALL).map(([k, n]) => [n, 0, 4, .25, () => test.prey[k], v => setPrey(k, v), times]),
   'Hunters, how often': [factor(test.hunt, 'sauro', 'Raptors'), factor(test.hunt, 'troo', 'Troodontids')],
