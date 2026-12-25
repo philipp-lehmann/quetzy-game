@@ -80,11 +80,13 @@ function stepFalling(dt) {
   let at = null, hard = false; if (P.shell && P.mode === 'air' && P.agl < DROP.mark && P.agl > 2) { const l = landing(P.shell.c.m.position, P.vel); if (!l.wet) { at = l.p; hard = l.hard; } } else if (marked) { marked.t -= dt; if (marked.t < 0 || marked.c.gone || marked.c.caught) marked = null; else if (marked.c.pos.distanceTo(P.pos) > 5) { at = marked.c.pos; hard = true; } }
   dropMark.visible = !!at; if (at) { const [gx, gz] = gradAt(at.x, at.z, 2); dropMark.position.set(at.x, at.y + .1, at.z); dropMark.quaternion.setFromUnitVectors(T0.set(0, 1, 0), T1.set(-gx, 1, -gz).normalize()); dropMark.scale.setScalar(max(1, camera.position.distanceTo(at) * .03)); dropMark.material.color.set(hard ? '#ffd24a' : '#ffffff'); dropMark.material.opacity = hard ? .95 : .4; }
 }
+/* in the beak. Called again once the body has moved, or it would trail behind in flight */
+function holdShell() { const s = P.shell; if (!s || s.fly) return; me.g.updateMatrixWorld(true); const m = s.c.m; me.tipWorld(m.position); m.rotation.set(.3, P.yaw + 1.4, 0); }
 function stepShells(dt) {
   drawSlabs(dt); P.din = max(0, (P.din || 0) - dt); if (P.din > 0) P.noise = max(P.noise || 0, 1.3); // the crack carries
   stepFalling(dt); const s = P.shell; if (!s) return; const c = s.c; if (s.fly) { s.fly.t += dt; const u = min(1, s.fly.t / .2); c.m.position.lerpVectors(s.fly.from, s.fly.p, u * u); c.m.rotation.x += 14 * dt; if (u >= 1) { P.shell = null; landShell(c, s.fly); } return; }
   if (P.mode === 'air' && (s.slam || P.tumble) || s.c.gone || mode !== 'play' || P.hp <= 0 || dance || P.hold || P.hurtT > .9) { letGo(); return; }
-  s.t += dt; me.tipWorld(T0); c.m.position.copy(T0); c.m.rotation.set(.3, P.yaw + 1.4, 0); c.pos.copy(P.pos);
+  s.t += dt; holdShell(); c.pos.copy(P.pos);
   if (s.slam && (s.slam -= dt) < .16) { const k = kOf(), f = fwd(P.yaw, V3()), x = P.pos.x + f.x * (2.4 * k + .5), z = P.pos.z + f.z * (2.4 * k + .5), b = slabNear(x, z, .9 + k), p = V3(x, 0, z); if (b) { const d = hypot(x - b.x, z - b.z), m = min(1, b.r * .45 / max(d, .01)); p.x = b.x + (x - b.x) * m; p.z = b.z + (z - b.z) * m; } p.y = heightAt(p.x, p.z) + (b ? .14 : 0); s.slam = 0; s.fly = { t: 0, from: c.m.position.clone(), p, hard: !!b || bareRock(p.x, p.z) }; snd.whoosh(.35); }
 }
 /* probing the mud turns something up, but never food straight away */

@@ -4919,11 +4919,12 @@ const SPEC = {
     legs: [{ x: .24, y: .3, z: -.5, l: [.26, .26, .08], r: [.09, .1, .055, .04, .055], fz: .06, ph: 0, sp: 1.75 }, { x: .23, y: .29, z: .62, l: [.2, .2, .06], r: [.07, .08, .045, .035, .05], fz: .04, ph: .5, fore: 1, sp: 1.75 }], stride: .5, head: [1.3, .36], bite: 1.6,
     col: cshade(C3('#4a4a33'), C3('#a99f78'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#26281c'), smooth(.3, .8, sin(u * 46)) * smooth(-.1, .5, a) * .75).lerp(C3('#6b6a48'), smooth(.8, 1, a) * smooth(.2, .9, sin(u * 120)) * .6); }),
     skull: () => { const t = C3('#4d4d36'), b = C3('#b0a680'), teeth = []; for (let i = 0; i < 8; i++) for (const s of [-1, 1]) teeth.push([[s * (.125 - i * .008), -.03, .2 + i * .075, .011], [s * (.128 - i * .008), -.085, .2 + i * .075, .003]]); return [bake([{ pts: [[0, 0, -.18, .16, .12], [0, .02, 0, .18, .11], [0, .01, .2, .14, .075], [0, -.005, .5, .1, .05], [0, 0, .78, .09, .055], [0, -.01, .88, .03, .03]], n: 20, m: 10, col: (u, a, s, k) => k.copy(b).lerp(t, smooth(-.5, 0, a)).lerp(C3('#2b2c1f'), smooth(.4, .9, sin(u * 40)) * smooth(0, .6, a) * .4) }, { at: [0, .055, .8], r: [.05, .03, .05], col: C3('#3c3c2a') }, ...eye(.085, .115, .08, .032, '#c9a52a'), ...spikes(teeth, C3('#efe6cf'), 4)]), bake([{ pts: [[0, 0, -.05, .16, .05], [0, -.01, .25, .12, .04], [0, 0, .6, .085, .032], [0, 0, .84, .03, .02]], n: 12, m: 8, col: b }])]; }, jaw: [0, -.06, -.02] },
-  troo: { len: 2.2, sp: [tubeRow(-1.25, .82, .1, .012), tubeRow(-.8, .8, .07, .04), tubeRow(-.35, .8, .07, .08), tubeRow(0, .8, .12, .16), tubeRow(.32, .84, .12, .16), tubeRow(.5, .98, .06, .08), tubeRow(.6, 1.16, .05, .06), tubeRow(.68, 1.28, .05, .055)], tail: 3, neck: 4, piv: [.36, .88],
+  troo: { len: 2.2, swim: 1, sp: [tubeRow(-1.25, .82, .1, .012), tubeRow(-.8, .8, .07, .04), tubeRow(-.35, .8, .07, .08), tubeRow(0, .8, .12, .16), tubeRow(.32, .84, .12, .16), tubeRow(.5, .98, .06, .08), tubeRow(.6, 1.16, .05, .06), tubeRow(.68, 1.28, .05, .055)], tail: 3, neck: 4, piv: [.36, .88],
     legs: [{ x: .1, y: .74, z: -.02, l: [.3, .36, .24], r: [.08, .11, .035, .022, .03], fz: .06, ph: 0 }], arms: [.1, .78, .34, .24, 1], stride: .42, head: [.68, 1.28], bite: 1.5,
     col: cshade(C3('#3f4a5a'), C3('#d8cbb0'), (t, u, a, s, k) => { if (t === 0 && u < .45) k.lerp(C3('#c4703a'), smooth(.3, .8, sin(u * 40)) * .8); }),
     skull: () => [bake([{ pts: [[0, 0, -.06, .04, .05], [0, .01, .02, .055, .06], [0, 0, .12, .035, .04], [0, -.015, .25, .008, .012]], n: 10, m: 8, col: (u, a, s, k) => k.copy(C3('#46505e')).lerp(C3('#e0d3b8'), smooth(.1, -.4, a)) }, ...eye(.045, .02, .06, .022, '#f0c040')]), null] },
 };
+const PADDLE = .34; // speed in deep water, against running
 class Dino {
   constructor(kind, k = 1) {
     const c = this.c = SPEC[kind]; this.kind = kind; this.k = k; const L = this.L = c.legs.length; this.g = new THREE.Group(); this.g.rotation.order = 'YXZ'; this.g.scale.setScalar(k);
@@ -4932,15 +4933,16 @@ class Dino {
     this.P = c.sp.map(() => V3()); this.J = Array.from({ length: 6 }, () => V3()); this.pos = V3(); this.yaw = rand(TAU); this.v = 0; this.wph = rand(); this.tm = rand(20); this.np = 0; this.ny = 0; this.jawA = 0; this.dead = 0; this.vis = true; this.far = 0; this.rx = c.sp.map(q => q.rx); this.ry = c.sp.map(q => q.ry);
   }
   pose(dt) {
-    const c = this.c, P = this.P, k = this.k, sp = this.v / k; this.tm += dt; const T = 1.5 * sqrt(c.stride) / (.6 + .3 * sp / c.stride), duty = lerp(.68, .5, smooth(1, 5 * c.stride, sp)), am = smooth(.02, .4, sp), amp = sp * T * duty * am; this.wph += dt / T * am;
-    const wv = this.wph * TAU, bob = am * sin(wv * 2) * .03 * c.stride, wv2 = this.tm * .6, D = this.dead;
-    c.sp.forEach((q, i) => { let x = 0, y = q.y + bob, z = q.z; if (i < c.tail) { const f = (c.tail - i) / c.tail; x = sin(wv - (c.tail - i) * .7) * f * f * .09 * c.len * (.15 * am + .1) + sin(wv2 - i) * f * .012 * c.len; y += sin(wv * 2 - i) * f * .015 * c.len * am - D * f * q.y * .6; }
+    const c = this.c, P = this.P, k = this.k, sp = this.v / k; this.tm += dt; const w = this.sw || 0, T = 1.5 * sqrt(c.stride) / (.6 + .3 * sp / c.stride), duty = lerp(.68, .5, smooth(1, 5 * c.stride, sp)), am = smooth(.02, .4, sp), amp = sp * T * duty * am; this.wph += dt / T * am;
+    const wv = this.wph * TAU, bob = am * sin(wv * 2) * .03 * c.stride * (1 - w * .5), wv2 = this.tm * .6, D = this.dead;
+    c.sp.forEach((q, i) => { let x = 0, y = q.y + bob, z = q.z; if (i < c.tail) { const f = (c.tail - i) / c.tail; x = sin(wv - (c.tail - i) * .7) * f * f * .09 * c.len * (.15 * am + .1) + sin(wv2 - i) * f * .012 * c.len; y += sin(wv * 2 - i) * f * .015 * c.len * am - D * f * q.y * .6; if (w) { x *= 1 + w * 2.2; y -= w * f * .13; } if (this.swipe || this.low) { const b = c.sp[c.tail].z, l = b - q.z, a = (this.swipe || 0) * (.5 + .5 * f); x += sin(a) * l; z = b - cos(a) * l; y = lerp(y, .8 + (1 - f) * 3.4, (this.low || 0) * f); } } // swipe, low: the tail as a weapon
       if (i >= c.neck) { const n = c.sp.length - c.neck, f = (i - c.neck + 1) / n, a = this.np * (.45 + .55 * f), b = this.ny * f, dz = z - c.piv[0], dy = q.y - c.piv[1]; y = c.piv[1] + dy * cos(a) + dz * sin(a) + bob * 1.4; const zz = dz * cos(a) - dy * sin(a); z = c.piv[0] + zz * cos(b); x = zz * sin(b); }
       P[i].set(x, y, z); });
     this.f.tube(0, P, this.rx, this.ry);
     let t = 1; const [j0, j1, j2, j3, j4, j5] = this.J;
     for (const l of c.legs) for (let s = -1, w = 0; w < 2; w++, s = 1) {
       const R = this.slim < 1 ? l.r.map(v => v * this.slim) : l.r; j0.set(s * l.x, l.y + bob, l.z); let ph = this.wph + l.ph + w * .5; ph -= floor(ph); let gz, gy = 0; if (ph < duty) gz = (.5 - ph / duty) * amp; else { const q = (ph - duty) / (1 - duty), e = q * q * (3 - 2 * q); gz = (e - .5) * amp; gy = sin(q * PI) * .24 * c.stride * am; }
+      if (w) { gz = lerp(gz, cos(ph * TAU) * l.y * .5, w); gy = lerp(gy, l.y * (.32 + .2 * sin(ph * TAU)), w); } // kicking below the water
       if (D) { gz = l.fore ? .5 : -.4; gy = l.y * .1 * D; }
       const f = l.r[4]; j3.set(s * l.x * (l.sp || .82), gy + f * .5, l.z + l.fz + gz); j2.set(j3.x, j3.y + l.l[2] * (.96 - gy * .2), j3.z - l.l[2] * (l.fore ? .1 : .45) - gy * .5); knee(j0, j2, l.l[0], l.l[1], 0, .1, l.fore ? -1 : 1, j1); j4.set(j3.x, max(j3.y - f * .3, .02), j3.z + f * 1.5);
       this.f.tube(t++, [j0, j1, j2, j3, j4], [R[0], R[2] * 1.15, R[3], R[4] * .9, R[4] * .5], [R[1], R[2] * 1.3, R[3], R[4], R[4] * .25]);
@@ -4952,12 +4954,20 @@ class Dino {
   }
   // stand on the ground at pos, tilted to the slope for four-legged animals
   step(dt) {
-    const p = this.pos, d = hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z); this.d = d; p.y = max(heightAt(p.x, p.z), -(this.c.float ? this.c.float + (this.sink || 0) : this.c.legs[0].y * .4) * this.k); const f = 1.6 * this.k * this.c.stride, sx = sin(this.yaw), cz = cos(this.yaw), h1 = heightAt(p.x + sx * f, p.z + cz * f), h0 = heightAt(p.x - sx * f, p.z - cz * f);
-    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
+    const p = this.pos, d = hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z); this.d = d; const h = heightAt(p.x, p.z), F = this.floats(); p.y = max(h, -F); if (this.c.swim) this.paddle(dt, -h / F); const f = 1.6 * this.k * this.c.stride, sx = sin(this.yaw), cz = cos(this.yaw), h1 = heightAt(p.x + sx * f, p.z + cz * f), h0 = heightAt(p.x - sx * f, p.z - cz * f);
+    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25) * (1 - (this.sw || 0)), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
     const vis = d < 2400 && !this.gone; this.g.visible = vis; if (!vis) return; this.acc = (this.acc || 0) + dt; box.min.set(p.x - this.c.len * this.k, p.y - 2, p.z - this.c.len * this.k); box.max.set(p.x + this.c.len * this.k, p.y + this.c.len * this.k, p.z + this.c.len * this.k);
     if ((frustum.intersectsBox(box) || !this.posed) && (this.dead < 1 || !this.posed || d < 40) && this.acc >= (d < 160 ? 0 : d < 500 ? .05 : .15)) { this.pose(this.acc); this.acc = 0; this.posed = 1; } else if (this.acc > .3) { this.wph += this.acc * .5; this.acc = 0; }
   }
-  walk(dt, tx, tz, speed, turn = 1) { const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
+  // how deep it stands: a crocodilian floats, a swimmer lies with its back at the surface, the large ones wade to the hip
+  floats() { const c = this.c; return (c.float ? c.float + (this.sink || 0) : c.swim ? c.sp[c.tail].y * .95 : c.legs[0].y * .85) * this.k; }
+  // wet: 1 where its feet leave the ground. It slows down on the way there and swims from there on
+  paddle(dt, wet) {
+    this.drag = lerp(1, PADDLE, smooth(.25, 1, wet)); this.sw = damp(this.sw || 0, wet > .98 ? 1 : 0, 6, dt); if (this.sw < .01) this.sw = 0; if (this.sw < .5 || this.d > 110 || this.gone || this.dead) return;
+    const p = this.pos, L = this.c.len * .3 * this.k, x = sin(this.yaw), z = cos(this.yaw); p.y += sin(this.tm * 3.2) * .025 * this.sw; if (Math.random() < dt * (4 + this.v * 3)) dust.puff(p.x - x * L, .02, p.z - z * L, 1, { water: 1, spread: .25, v: .5, up: .7, size: .32, a: .5 });
+    if (this.d < 32 && Math.random() < dt * 1.3) snd.splash(.1 * (1 - this.d / 32));
+  }
+  walk(dt, tx, tz, speed, turn = 1) { speed *= this.drag ?? 1; const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
   headWorld(o) { return o.setFromMatrixPosition(this.head.matrixWorld); }
 }
 /* small animals, fixed shape */
@@ -5012,7 +5022,7 @@ const WORDS = 'Lips Tips Chips Flips Trips Yips Likes Mikes Tikes Trikes Meek Le
 function newName(r = Math.random, used = []) { let n; do n = NAME.map(l => l[floor(r() * l.length)]).join(''); while (used.includes(n) || WORDS.includes(n)); return n; }
 const P = {}; let me = null; // P is the saved life, me is its body
 const freshLife = o => Object.assign(P, { pos: V3(PLACES.start.x, 0, PLACES.start.z), vel: V3(), yaw: 2.3, pitch: 0, bank: 0, grow: 0, max: SPAN, mode: 'ground', gs: 0, hp: 100, food: 62, water: 48, stam: 100, rest: 100, warm: 55, wet: 0, bask: 0, still: 0, veryCold: 0, yawn: 0, crouch: 0, boost: 0, busy: 0, strike: null, hold: null, catch: null, shell: null, din: 0, sleepT: 0, tired: 0, brake: 0, tumble: null, rollV: 0, deep: 0, steep: 0, over: 0, tuck: 0, flap: 0, invul: 3, cause: '', how: '', death: null, limp: 0, lame: 0, lameS: 1, wing: 0, wingT: 1, told: 0, hour: 7.4, day: 1, gen: 1, name: newName(), crest: pick(CRESTS), sex: 'm', body: '', traits: {}, goal: 0, level: 'normal', flags: {}, mate: 0, stats: { ate: 0, top: 0, far: 0, air: 0 } }, o);
-const trait = k => P.traits[k] || 0, span = () => spanOf(P), kOf = () => span() / SPAN, adult = () => P.grow >= 1;
+const trait = k => P.traits[k] || 0, span = () => spanOf(P), kOf = () => span() / SPAN, GROWN = 9.95, adult = () => P.grow >= 1 || span() >= GROWN; // GROWN: wingspan in metres from which others take you seriously, shown as 10.0. You go on growing after that
 const settings = { q: 'auto', vol: .7, mouse: 1, inv: false, rumble: true, pad: null };
 let mode = 'title', camYaw = 0, camPitch = -.12, mouseFly = false, shake = 0, noLock = false;
 const keys = {}, hits = new Set();
@@ -5103,7 +5113,7 @@ function vault(k, cost) {
   dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 14, { spread: 1.2 * k + .4, v: 2.6, up: 1.4, size: 1.1 * k + .3 }); snd.flap(1); rumble(.25, .4, 120); if (!P.flags.launched) { P.flags.launched = 1; note('launch'); }
 }
 function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt * test.use.hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
-const eat = f => { const over = max(0, P.food + f - 100); P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; const g0 = span(), was = P.grow; P.grow = min(1, P.grow + (f - over * .5) * .00185 * (3 - 2 * P.grow)); /* the young grow fastest */ const g1 = span(); if (g0 < 6 && g1 >= 6) { say('Six metres across', 'You are big enough to swallow a sauropod hatchling whole.', 6); } if (was < 1 && P.grow >= 1) { say('Full grown', `${g1.toFixed(1)} metres, wingtip to wingtip${g1 > 11.9 ? '. Few ever get this large' : ''}. You are heavy now: weak lift will no longer carry you.`, 8); note('grown'); } };
+const eat = f => { const over = max(0, P.food + f - 100); P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; const g0 = span(), was = P.grow, young = !adult(); P.grow = min(1, P.grow + (f - over * .5) * .00185 * (3 - 2 * P.grow)); /* the young grow fastest */ const g1 = span(); if (g0 < 6 && g1 >= 6) { say('Six metres across', 'You are big enough to swallow a sauropod hatchling whole.', 6); } if (young && adult()) newsT = G.uTime.value + 7; if (young && adult() && P.grow < 1) say('Grown up', 'Ten metres, wingtip to wingtip. Others will answer you now, and you are still growing.', 8); if (was < 1 && P.grow >= 1) { say('Full grown', `${g1.toFixed(1)} metres, wingtip to wingtip${g1 > 11.9 ? '. Few ever get this large' : ''}. You are heavy now: weak lift will no longer carry you.`, 8); note('grown'); } };
 
 /* ── striking ── */
 function beginStrike() {
@@ -5168,7 +5178,7 @@ const nameOf = c => { const n = KIND[c.kind].n; return c.size ? c.size + n.toLow
 function stepCritters(dt) {
   if (P.agl < 140 && Math.random() < dt * 9 * mostPrey() && critters.length - stoneCount() < 32 * mostPrey()) spawnCritter(); let near = null, nd = 1e9; const k = kOf(), see = (15 + 16 * k) * (1 + .5 * trait('eyes'));
   for (let i = critters.length - 1; i >= 0; i--) {
-    const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150) { scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) continue; if (K.still) { stepStill(c, d, dt); if (d < see * .6 && d < nd && P.mode === 'ground' && shellLabel(c, d)) { nd = d; near = c; } continue; }
+    const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150 && c !== marked?.c) { /* the opened mussel under the ring waits for you */ scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) continue; if (K.still) { stepStill(c, d, dt); if (d < see * .6 && d < nd && P.mode === 'ground' && shellLabel(c, d)) { nd = d; near = c; } continue; }
     const fly = P.mode === 'air' ? (P.agl < 25 ? 1.4 : 0) : P.noise || 0, face = .55 + .45 * cos(angDiff(c.yaw, atan2(-dx, -dz))); if (d < 40) c.aware += fly * (K.w * (.8 + .4 * k) / max(d, 1)) ** 2 * face * dt * (c.t < 1.2 ? 1.6 : 1); c.aware = max(0, c.aware - .09 * dt);
     if (c.aware > 1 && !c.fleeing) { c.fleeing = rand(3.2, 5); c.yaw = atan2(dx, dz) + rand(-.5, .5); if (d < 30) snd.rustle(.4); if (c.shoal) for (const o of critters) if (o.shoal === c.shoal && o !== c) { o.fleeing = rand(1.6, 3); o.yaw = c.yaw + rand(-.9, .9); } }
     if (c.shoal && !c.fleeing) { let sx = 0, sz = 0, n = 0; for (const o of critters) if (o.shoal === c.shoal) { sx += o.pos.x; sz += o.pos.z; n++; } sx = sx / n - p.x; sz = sz / n - p.z; if (hypot(sx, sz) > .7) c.yaw += clamp(angDiff(c.yaw, atan2(sx, sz)), -1, 1) * 2 * dt; }
@@ -5238,7 +5248,7 @@ function stepToro(r, dt) {
 }
 function stepAlamo(r, dt, i) {
   const H1 = r.herd; if (i === 0) { const w = H1.way[H1.i], d = hypot(w[0] - H1.x, w[1] - H1.z); if (d < 12) H1.i = (H1.i + 1) % H1.way.length; else { H1.x += (w[0] - H1.x) / d * .8 * dt; H1.z += (w[1] - H1.z) / d * .8 * dt; } }
-  const tx = H1.x + r.off[0], tz = H1.z + r.off[1], d = hypot(tx - r.pos.x, tz - r.pos.z), pd = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (i === 0) { herdCalm = max(0, herdCalm - dt); if (bull && !alamos.includes(bull)) calmHerd(); } if (alamoMood(r, dt, pd)); else if (d > 9 && r.t < 14) { r.walk(dt, tx, tz, d > 60 ? 2.4 : 1.35, .22); r.np = damp(r.np, .05, .5, dt); } else { r.v = damp(r.v, 0, 1, dt); if (r.t < 0) { r.t = rand(16, 40); r.eat = pick([-.75, .25, 0]); } r.np = damp(r.np, r.eat || 0, .5, dt); } if (!r.mood) r.ny = sin(r.tm * .17) * .35;
+  const tx = H1.x + r.off[0], tz = H1.z + r.off[1], d = hypot(tx - r.pos.x, tz - r.pos.z), pd = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (i === 0) { stepShove(dt); herdCalm = max(0, herdCalm - dt); if (bull && !alamos.includes(bull)) calmHerd(); } if (alamoMood(r, dt, pd)); else if (d > 9 && r.t < 14) { r.walk(dt, tx, tz, d > 60 ? 2.4 : 1.35, .22); r.np = damp(r.np, .05, .5, dt); } else { r.v = damp(r.v, 0, 1, dt); if (r.t < 0) { r.t = rand(16, 40); r.eat = pick([-.75, .25, 0]); } r.np = damp(r.np, r.eat || 0, .5, dt); } if (!r.mood) r.ny = sin(r.tm * .17) * .35;
   if (P.mode === 'ground') { const R = 2.6 * r.k + .5 * kOf(); if (pd < R + 1 && r.v > .6 && !r.mood) hurt(26, 'You were trampled by an Alamosaurus'), P.invul = max(P.invul, 1.5); if (pd < R) { P.pos.x += (P.pos.x - r.pos.x) / pd * (R - pd); P.pos.z += (P.pos.z - r.pos.z) / pd * (R - pd); } } if (pd < 60) note('alamo'); if (r.v > .4 && r.d < 60 && Math.random() < dt * 1.6) { snd.step(.5 * (1 - r.d / 60)); rumble(.35 * (1 - r.d / 60), 0, 130); shake = max(shake, .1 * (1 - r.d / 60)); } r.step(dt);
   if (i === 0 && r.d < 300 && critters.filter(c => c.kind === 'hatchling').length < 4 * test.prey.hatchling && Math.random() < dt * test.prey.hatchling) { const D = new Dino('alamo', .062), a = rand(TAU), x = H1.x + cos(a) * 24, z = H1.z + sin(a) * 24; if (heightAt(x, z) > .5) { put(D, x, z); critters.push({ kind: 'hatchling', dino: D, pos: D.pos.clone(), yaw: rand(TAU), aware: 0, t: 1, v: 0, s: 1, ph: 0 }); } else D.g.visible = false; }
 }
@@ -5278,9 +5288,9 @@ function layEggs() { const f = fwd(P.yaw, V3()), x = P.pos.x + f.x * 2.5, z = P.
 const clearRaiders = () => { while (raiders.length) { const r = raiders.pop(); scene.remove(r.g); r.f.geo.dispose(); } };
 function stepRaiders(dt) {
   const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length < 3 * test.hunt.troo && Math.random() < dt * .03 * test.hunt.troo / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = put(new Dino('troo', rand(.95, 1.15)), x, z); Object.assign(r, { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
-  for (let i = raiders.length - 1; i >= 0; i--) { const r = raiders[i], d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.flee > 0) { r.flee -= dt; const o = nest || P.pos, a = atan2(r.pos.x - o.x, r.pos.z - o.z); r.walk(dt, r.pos.x + sin(a) * 20, r.pos.z + cos(a) * 20, 8, 5); if ((nest ? hypot(r.pos.x - nest.x, r.pos.z - nest.z) > 64 : d > 90) || (r.flee <= 0 && r.hp <= 0)) { scene.remove(r.g); raiders.splice(i, 1); continue; } }
+  for (let i = raiders.length - 1; i >= 0; i--) { const r = raiders[i], d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.flee > 0 || nest && r.egg) { r.flee -= dt; const o = nest || P.pos, a = atan2(r.pos.x - o.x, r.pos.z - o.z); r.walk(dt, r.pos.x + sin(a) * 20, r.pos.z + cos(a) * 20, 8, 5); if ((nest ? hypot(r.pos.x - nest.x, r.pos.z - nest.z) > (NESTS[nest.site].from || 58) + 6 : d > 90) || (r.flee <= 0 && r.hp <= 0)) { scene.remove(r.g); raiders.splice(i, 1); continue; } }
     else if (nest && !r.egg) { note('troo'); const l = r.walk(dt, nest.x, nest.z, 4.6, 4); if (l < 1.7) { r.v = 0; r.np = -.7; r.grab = (r.grab || 0) + dt; if (r.grab > 2.4) { r.egg = 1; nest.eggs--; r.flee = 20; popup('An egg is gone'); snd.squeal(); } } else r.np = 0; }
-    else if (!nest) { if (r.t > 0) { r.a += dt * .5; r.walk(dt, P.pos.x + cos(r.a) * 15, P.pos.z + sin(r.a) * 15, 4, 4); } else { const l = r.walk(dt, P.pos.x, P.pos.z, 7, 5); if (l < 1.6 + kOf()) { hurt(7, 'Troodontids pulled you down'); r.flee = 1.6; r.t = rand(3, 7); } } if (P.mode === 'air' && d > 60 || light > .5) r.flee = 20; }
+    else if (!nest) { if (r.t > 0) { r.a += dt * .5; r.walk(dt, P.pos.x + cos(r.a) * 15, P.pos.z + sin(r.a) * 15, 4, 4); } else { const l = r.walk(dt, P.pos.x, P.pos.z, 7, 5); if (l < 1.6 + kOf()) if (P.swim || r.sw > .5) r.t = rand(2, 5); else { hurt(7, 'Troodontids pulled you down'); r.flee = 1.6; r.t = rand(3, 7); } } if (P.mode === 'air' && d > 60 || light > .5) r.flee = 20; }
     r.step(dt); }
 }
 
@@ -5327,7 +5337,7 @@ const GOALS = [
   ['Rest on Needle Roost', 'A flat-topped spire at the edge of the badlands. Glide in low and flare with S.', () => P.flags.roosted, 'needle'],
   ['Grow to a 6 m wingspan', 'Everything you eat helps. Carcasses feed you fastest, but you will not be alone there.', () => span() >= 6],
   ['See the valley', () => `Fly over its landmarks. ${P.seen?.size || 0} of 8 found.`, () => (P.seen?.size || 0) >= 8],
-  ['Reach full size', 'Hatchlings follow the Alamosaurus herd. Take one, and the nearest adult comes for you.', () => adult()],
+  ['Grow up', 'You are an adult from a wingspan of 10 m. Hatchlings follow the Alamosaurus herd, but take one and the nearest adult comes for you.', () => adult()],
   ['Find a mate', 'Others gather on the Dancing Bar by day. Males have a tall crest, females a low one. Walk up and press E.', () => P.mate, 'dance'],
   ['Nest with your mate', () => P.sex === 'f' ? 'Try the ground at Egg Island, the West Shore or High Shelf with E, then lay where you like it best.' : 'Land on Egg Island in the Long Shallows, lay your clutch and take turns with your mate until it hatches.', () => P.flags.hatched, 'isle'],
 ];
@@ -5346,7 +5356,7 @@ const NOTES = {
   rex: ['Tyrannosaurus, probably', 'Remains from these rocks are assigned to it with a question mark. How it hunted here is guesswork.', 'leh'],
   toro: ['Torosaurus', 'A bone bed in the middle of the formation held one juvenile and two adults. The eyespots on the frill are invented.', 'hl'],
   pachy: ['Dome heads', 'No pachycephalosaur is known from this valley. A dog-sized one, Texacephale, comes from older rocks next door, and the 4.5 m Pachycephalosaurus lived at about this time further north, so a visit is plausible, not proven. About one in five domes shows injuries, which fits ramming each other. That they charged at a pterosaur is a guess. The young have flat heads because some researchers think the dome grew with age.', 'tex', 'dome', 'grow'],
-  troo: ['Troodontids', 'Known here only from scraps that nobody could name. The night-time packs and the nest raids are the game speaking, not the fossils.', 'wk'],
+  troo: ['Troodontids', 'Known here only from scraps that nobody could name. The night-time packs and the nest raids are the game speaking, not the fossils. So is the swimming, though tracks show that other meat-eating dinosaurs swam.', 'wk'],
   sauro: ['Saurornitholestes, probably', 'A feathered raptor up to 2 m long, listed from this valley with a question mark. In Alberta one left a tooth in the leg bone of a pterosaur with a 6 m span, perhaps while scavenging. No feathers are known from this animal itself: they are borrowed from close relatives. How it shadows you is invented.', 'wt', 'wk', 'tu'],
   kin: ['How big was it?', 'The first bones, found in 1971, came from one huge wing. Current estimates of the span sit around 10 to 12 m.', 'uc', 'wh'],
   nest: ['Eggs and flaplings', 'Pterosaur embryos show wing bones that hardened early, so hatchlings may have flown almost at once. A 2023 study argues the opposite for giant kinds: their young had short wings and needed care. That both parents took turns is a guess, and so are the places to nest: nobody has found a nest of this animal.', 'ud', 'yan'],
@@ -5368,7 +5378,9 @@ function stepSummit() { // first landing on the crater of Smoking Hill
   if (notes.has('summit') || P.mode !== 'ground' || P.hp <= 0 || hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > 150) return;
   note('summit'); P.joy = 15; say('Top of Smoking Hill', 'You reached the crater. New field note.', 6); save();
 }
-function stepGoals() { stepSummit(); if (nest) return; const g = GOALS[P.goal]; if (g && g[2]()) { P.goal++; snd.chime(1); const n = GOALS[P.goal]; if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
+/* growing up is news of its own: the next goal waits until you have read it */
+let newsT = 0;
+function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = GOALS[P.goal]; if (g && g[2]()) { P.goal++; snd.chime(1); const n = GOALS[P.goal]; if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
 
 /* ───────── 16b. Rivals: before a male may dance, another male can claim the spot ─────────
    A contest of posture. Standing tall costs breath, letting go gives it back. edge runs from -1 (he holds the spot) to 1 (you do).
@@ -5529,7 +5541,7 @@ function stepPachys(dt) {
 /* ───────── Raptors ─────────
    Saurornitholestes: one small feathered hunter that shadows you through ferns and forest by day.
    Teeth from these beds are assigned to it with a question mark, and a lone hunter is the safer guess than a pack. */
-SPEC.sauro = { len: 2, sp: [tubeRow(-1.2, .66, .15, .01), tubeRow(-.95, .64, .13, .018), tubeRow(-.6, .63, .05, .045), tubeRow(-.28, .64, .085, .1), tubeRow(.02, .64, .13, .165), tubeRow(.3, .69, .125, .155), tubeRow(.45, .82, .075, .1), tubeRow(.54, .95, .06, .075), tubeRow(.62, 1.03, .058, .065)], tail: 4, neck: 5, piv: [.32, .71],
+SPEC.sauro = { len: 2, swim: 1, sp: [tubeRow(-1.2, .66, .15, .01), tubeRow(-.95, .64, .13, .018), tubeRow(-.6, .63, .05, .045), tubeRow(-.28, .64, .085, .1), tubeRow(.02, .64, .13, .165), tubeRow(.3, .69, .125, .155), tubeRow(.45, .82, .075, .1), tubeRow(.54, .95, .06, .075), tubeRow(.62, 1.03, .058, .065)], tail: 4, neck: 5, piv: [.32, .71],
   legs: [{ x: .085, y: .61, z: -.01, l: [.27, .3, .18], r: [.07, .095, .035, .022, .034], fz: .05, ph: 0 }], arms: [.1, .67, .3, .3, 2], stride: .36, head: [.62, 1.03], bite: 1.3,
   col: cshade(C3('#7a4a2c'), C3('#e3d2ad'), (t, u, a, s, k) => { if (t === 0) k.lerp(C3('#2a1d1a'), smooth(.35, .75, sin(u * 62)) * smooth(-.1, .5, a) * (1 - smooth(.5, .68, u)) * .85).lerp(C3('#3c5560'), smooth(.7, .82, u) * smooth(.35, .8, a) * .8); else if (t < 3) k.lerp(C3('#4a3a30'), smooth(.42, .6, u)); else k.lerp(C3('#2a1d1a'), smooth(.4, .9, u) * .8); }),
   skull: () => { const t = C3('#6d4128'), b = C3('#e6d6b4'), d = C3('#2a1d1a'), teeth = []; for (let i = 0; i < 5; i++) for (const s of [-1, 1]) teeth.push([[s * (.034 - i * .003), -.02, .12 + i * .03, .005], [s * (.034 - i * .003), -.04, .118 + i * .03, .001]]);
@@ -5555,7 +5567,7 @@ function stepRaptors(dt) {
     else if (r.mode === 'rush') {
       if (r.wind > 0) { r.wind -= dt; r.gape = 1; r.v = damp(r.v, 0, 8, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 7 * dt; r.np = damp(r.np, .25, 10, dt); }
       else { r.np = damp(r.np, -.1, 6, dt); r.gape = d < 5 ? .9 : .2; r.walk(dt, P.pos.x, P.pos.z, 8.4, 4.5); if (Math.random() < dt * 9) dust.puff(p.x, p.y + .05, p.z, 1, { size: .4, spread: .2 }); }
-      if (d < 1.1 + .85 * kOf() && r.wind <= 0) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; if (r.bites > 2) r.hp = 1; }
+      if (d < 1.1 + .85 * kOf() && r.wind <= 0 && !(r.sw > .5)) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; if (r.bites > 2) r.hp = 1; }
       else if ((r.left -= dt) < 0 || !ground || !level || wade) { r.mode = 'shadow'; r.cool = 8; }
     } else { // shadow: keep behind you, freeze when looked at, wait for an opening
       r.stare = seen && d < 28 ? r.stare + dt : max(0, r.stare - dt * 2); r.open = cover < .25 || !ground || wade ? r.open + dt : 0;
@@ -5567,19 +5579,30 @@ function stepRaptors(dt) {
       else if (young && weak && ground && level && !wade && r.cool <= 0 && d < 24 && P.invul <= 0) { r.mode = 'rush'; r.wind = .45; r.left = 5.5; snd.rasp(1); rumble(.2, .4, 180); note('sauro'); hint('raptor', 'A raptor rushes in. Turn and click to strike, or hold Q to scare it.', 1); }
     }
     trunksNear(p.x, p.z, 2, (x, y, z, s, R) => { const ex = p.x - x, ez = p.z - z, l = hypot(ex, ez), q = R + .35; if (l < q && l > .01) { p.x += ex / l * (q - l); p.z += ez / l * (q - l); } });
-    const h0 = heightAt(px, pz), h1 = heightAt(p.x, p.z), run = hypot(p.x - px, p.z - pz); if ((h1 < -.3 && h1 < h0) || (run > .001 && (h1 - h0) / run > 1.2)) { p.x = px; p.z = pz; r.yaw += r.side * 2.5 * dt; if (r.mode === 'leave' || r.flee > 0) r.stuck = (r.stuck || 0) + dt; if (r.stuck > 3 && !seen) { r.t = -1; r.stuck = 0; } }
+    const h0 = heightAt(px, pz), h1 = heightAt(p.x, p.z), run = hypot(p.x - px, p.z - pz); if ((h1 < -.3 && h1 < h0 && r.mode !== 'leave' && !(r.flee > 0)) || /* it hunts from the bank, but swims to get away */ (run > .001 && (h1 - h0) / run > 1.2)) { p.x = px; p.z = pz; r.yaw += r.side * 2.5 * dt; if (r.mode === 'leave' || r.flee > 0) r.stuck = (r.stuck || 0) + dt; if (r.stuck > 3 && !seen) { r.t = -1; r.stuck = 0; } }
     r.step(dt);
   }
 }
 
 /* ───────── Sauropods that fight back ─────────
    An adult Alamosaurus that loses patience warns first: the head comes up, it turns to you and stamps. Stay, and it comes for you.
-   Taking a hatchling skips the warning. Only one attacks at a time. Slow and wide: what kills is the foot, and its shadow shows where. */
+   Taking a hatchling skips the warning. Only one attacks at a time. Slow and wide: what kills is the foot, and its shadow shows where.
+   Behind it the tail sweeps low over the ground. That throws you over. A fan on the ground shows how far it reaches. */
 const GIANT = { near: 10, patience: 4, warn: 2.8, leave: 13, time: 15, far: 40, speed: 4.2, reach: 7.5, wind: 1.5, rest: 2, full: 130, edge: 50, r0: 1.6, r1: 3.2, calm: 25, see: 60 }; // metres, seconds and damage
+const TAIL = { reach: 13, behind: 2.1, half: .95, wind: 1.8, sweep: .5, hurt: 38, push: 11, clear: 1.2 }; // behind, half: angles in radians. clear: metres above the ground at which it passes under you
 let bull = null, herdCalm = 0; // the one that is after you, and the pause after it
 const footMark = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#1c1014', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); footMark.add(new THREE.Mesh(new THREE.RingGeometry(.93, 1.07, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#f6dfae', transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))); footMark.renderOrder = 2; footMark.children[0].renderOrder = 3; footMark.visible = false; scene.add(footMark);
+/* the fan behind it lies on the ground, so its corners follow the terrain */
+const fanGeo = n => { const g = new THREE.BufferGeometry(), ix = []; for (let j = 0; j < n; j++) for (let i = 0; i < 24; i++) { const o = j * 25 + i; ix.push(o, o + 1, o + 25, o + 1, o + 26, o + 25); } g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((n + 1) * 75), 3)); g.setIndex(ix); return g; };
+const fanMat = () => new THREE.MeshBasicMaterial({ color: '#f6dfae', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+const tailMark = [6, 1].map(n => { const m = new THREE.Mesh(fanGeo(n), fanMat()); m.frustumCulled = false; m.visible = false; m.renderOrder = 3; scene.add(m); return m; });
+function layFan(r, R) { tailMark.forEach((m, q) => { const a = m.geometry.attributes.position, n = q ? 1 : 6; for (let j = 0; j <= n; j++) for (let i = 0; i <= 24; i++) { const l = q ? R - .22 + j * .22 : lerp(2.8 * r.k, R - .22, j / n), b = r.yaw + PI + (i / 12 - 1) * TAIL.half, x = r.pos.x + sin(b) * l, z = r.pos.z + cos(b) * l; a.setXYZ(j * 25 + i, x, max(heightAt(x, z), 0) + .1, z); } a.needsUpdate = true; m.visible = true; }); }
+const hideFan = () => { for (const m of tailMark) m.visible = false; };
+/* thrown aside: slides you along the ground for a moment */
+const shove = { x: 0, z: 0 };
+function stepShove(dt) { const l = hypot(shove.x, shove.z); if (l < .3 || P.mode !== 'ground') { shove.x = shove.z = 0; return; } const x = P.pos.x + shove.x * dt, z = P.pos.z + shove.z * dt; if (heightAt(x, z) - heightAt(P.pos.x, P.pos.z) < l * dt * 1.2) { P.pos.x = x; P.pos.z = z; } const k = exp(-2.6 * dt); shove.x *= k; shove.z *= k; }
 const grownAlamo = r => r.k > .7, giants = () => alamos.filter(grownAlamo).sort((a, b) => hypot(a.pos.x - P.pos.x, a.pos.z - P.pos.z) - hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z));
-function calmHerd(rest = 0) { for (const r of alamos) { r.mood = ''; r.temper = 0; r.drawn = 0; r.rear = 0; } bull = null; herdCalm = rest; footMark.visible = false; }
+function calmHerd(rest = 0) { for (const r of alamos) { r.mood = ''; r.temper = 0; r.drawn = 0; r.rear = 0; } bull = null; herdCalm = rest; footMark.visible = false; hideFan(); }
 /* something annoys the nearest one: a call beside it, a peck at its leg */
 function irk(R, much) { const r = giants()[0]; if (r && !bull && herdCalm <= 0 && P.mode === 'ground' && hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < R) r.temper = (r.temper || 0) + much; }
 function enrage(r) { bull = r; r.mood = 'angry'; r.left = GIANT.time * ease().sight; r.wait = 1; r.up = 0; r.from = hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z); snd.growl(1); rumble(.4, .5, 400); hint('alamoc', 'It comes for you. Get out from under its feet, or fly.', 8); }
@@ -5588,7 +5611,7 @@ function robbed() { const [r, ...rest] = giants().filter(o => hypot(o.pos.x - P.
 /* moves an annoyed adult. False while it minds its own business */
 function alamoMood(r, dt, d) {
   r.pd = d; if (!grownAlamo(r)) return false; const p = r.pos, ground = P.mode === 'ground' && P.hp > 0, a = atan2(P.pos.x - p.x, P.pos.z - p.z), off = angDiff(r.yaw, a);
-  if (r.mood && r !== bull) r.mood = ''; r.rear = r.mood === 'stamp' ? r.rear : damp(r.rear || 0, 0, 14, dt);
+  if (r.mood && r !== bull) r.mood = ''; r.rear = r.mood === 'stamp' ? r.rear : damp(r.rear || 0, 0, 14, dt); if (r.mood !== 'tail' && (r.swipe || r.low)) { r.swipe = abs(r.swipe) < .01 ? 0 : damp(r.swipe, 0, 2.5, dt); r.low = r.low < .01 ? 0 : damp(r.low, 0, 2.5, dt); }
   if (!r.mood) {
     if (r.drawn > 0) { r.drawn -= dt; if (d > 17) { r.walk(dt, P.pos.x, P.pos.z, 2.2, .4); r.np = damp(r.np, .4, 2, dt); return true; } }
     const bold = ground && mode === 'play' && !dance && herdCalm <= 0 && d < GIANT.near; r.temper = bold ? (r.temper || 0) + dt * (P.noise > 1 ? 2.5 : 1) : max(0, (r.temper || 0) - dt * .7);
@@ -5600,9 +5623,11 @@ function alamoMood(r, dt, d) {
     if (!ground || d > GIANT.leave) { calmHerd(3); return true; } if (r.left < 0) enrage(r); return true;
   }
   if (P.hp <= 0) { calmHerd(GIANT.calm); return true; } r.aloft = ground ? 0 : (r.aloft || 0) + dt;
+  if (r.mood === 'tail') { tailSweep(r, dt, a, d, ground); return true; }
   if (r.mood === 'angry') {
     r.np = damp(r.np, .1, 3, dt); r.wait -= dt; if (d > 5) r.walk(dt, P.pos.x, P.pos.z, GIANT.speed, .7); else { r.v = damp(r.v, 0, 3, dt); r.yaw += clamp(off, -.7, .7) * dt; }
     if (r.left < 0 || d > max(GIANT.far, r.from + 12) || r.aloft > 3) { calmHerd(GIANT.calm); popup('It lets you go'); find('e-chased'); return true; }
+    if (ground && d < TAIL.reach * r.k && abs(off) > TAIL.behind && r.wait <= 0) { r.mood = 'tail'; r.up = 0; r.side = angDiff(r.yaw + PI, a) > 0 ? 1 : -1; layFan(r, TAIL.reach * r.k + .4 * kOf()); snd.growl(.7); hint('alamot', 'The tail. Run out of the fan, or launch', 6); return true; }
     if (ground && d < GIANT.reach && abs(off) < .95 && r.wait <= 0) { r.mood = 'stamp'; r.up = 0; r.hit = [P.pos.x, P.pos.z]; r.puff = 0; const [x, z] = r.hit, [gx, gz] = gradAt(x, z, 2); footMark.position.set(x, heightAt(x, z) + .06, z); footMark.quaternion.setFromUnitVectors(T0.set(0, 1, 0), T1.set(-gx, 1, -gz).normalize()); footMark.visible = true; snd.growl(.7); hint('alamos', 'Get out of the ring', 6); }
     return true;
   }
@@ -5612,6 +5637,16 @@ function alamoMood(r, dt, d) {
   if (u < 1) return true;
   footMark.visible = false; r.mood = 'angry'; r.wait = GIANT.rest; r.rear = 0; snd.thud(1); snd.step(1); rumble(1, .6, 350); shake = max(shake, .7); dust.puff(x, heightAt(x, z) + .1, z, 26, { spread: 1.4, v: 4, up: 1.8, size: 1.4 });
   const k = kOf(), l = hypot(P.pos.x - x, P.pos.z - z); if (P.pos.y - max(heightAt(x, z), 0) < 2.2 + me.hs * k && l < GIANT.r1 + .4 * k) { hurt(l < GIANT.r0 + .4 * k ? GIANT.full : GIANT.edge, 'An Alamosaurus stamped on you'); P.gs = 0; } return true;
+}
+/* the tail: it swings out to one side, then low across everything behind the animal */
+function tailSweep(r, dt, a, d, ground) {
+  const from = r.side * (TAIL.half + .2), was = r.swipe || 0; r.up += dt; r.v = damp(r.v, 0, 5, dt); r.np = damp(r.np, .3, 3, dt);
+  if (r.up < TAIL.wind) { const u = r.up / TAIL.wind; r.swipe = from * smooth(0, .8, u); r.low = smooth(.2, .9, u); const l = lerp(.35, 1, light); tailMark[0].material.opacity = (.1 + .25 * u) * l; tailMark[1].material.opacity = (.35 + .5 * u) * l; return; }
+  const u = clamp((r.up - TAIL.wind) / TAIL.sweep); if (!r.swept) { r.swept = 1; hideFan(); snd.whoosh(1); rumble(.5, .5, 300); } r.low = 1; r.swipe = lerp(from, -from, smooth(0, 1, u));
+  const b = r.yaw + PI - r.swipe, l = TAIL.reach * r.k * .85; if (Math.random() < dt * 40) { const x = r.pos.x + sin(b) * l, z = r.pos.z + cos(b) * l; dust.puff(x, heightAt(x, z) + .1, z, 3, { spread: .6, v: 2, up: 1, size: 1 }); }
+  const at = -angDiff(r.yaw + PI, a), k = kOf(); if (!r.caught && ground && d < TAIL.reach * r.k + .4 * k && (at - was) * (at - r.swipe) <= 0 && P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < TAIL.clear + STAND * k) {
+    r.caught = 1; const s = r.side, x = cos(a) * s * .8 + sin(a) * .6, z = -sin(a) * s * .8 + cos(a) * .6; Object.assign(shove, { x: x * TAIL.push, z: z * TAIL.push }); hurt(TAIL.hurt, 'An Alamosaurus struck you with its tail'); P.gs = 0; P.busy = max(P.busy || 0, .8); snd.thud(.9); shake = max(shake, .6); popup('The tail throws you over'); dust.puff(P.pos.x, P.pos.y, P.pos.z, 14, { spread: .6, v: 2.5, up: 1.2, size: .9 }); }
+  if (u >= 1) { r.mood = 'angry'; r.wait = GIANT.rest; r.swept = r.caught = 0; }
 }
 
 /* ───────── The ash years: falling ash, a glowing crater, and a mountain that is not at rest ───────── */
@@ -5689,7 +5724,7 @@ function stepFamily(dt) { sexT -= dt; if (sexT > 0 || !adult() || P.mate || P.mo
    away: seconds your mate needs to find food. A male still follows his mate to Egg Island. */
 const ceilHalf = i => (i + 1) >> 1;
 const NESTS = {
-  isle: { name: 'Egg Island', x: PLACES.isle.x, z: PLACES.isle.z, R: 48, T: 1, raid: 1, most: [2, 3], away: 26, test: 'Water all around, so raiders have to swim. Food is a flight away.', lay: 'Troodontids swim over to raid the nest.' },
+  isle: { name: 'Egg Island', x: PLACES.isle.x, z: PLACES.isle.z, R: 48, T: 1, raid: 1, most: [2, 3], away: 26, from: 84, test: 'Water all around, so raiders have to swim. Food is a flight away.', lay: 'Troodontids swim over to raid the nest.' },
   shore: { name: 'West Shore', x: SHORE.x, z: SHORE.z, R: 26, T: .8, raid: .72, most: [2, 3], away: 16, test: 'Warm sand and food close by, so the eggs hatch early. Raiders come often, and crocodilians hunt along the shore.', lay: 'Raiders come often here, but the warm sand helps the eggs.' },
   shelf: { name: 'High Shelf', x: PLACES.shelf.x + 11, z: PLACES.shelf.z - 17, R: 24, T: 1.3, raid: 2.5, most: [1, 2], away: 36, test: 'Few raiders climb this high. It is cold, so the eggs take longer, and your mate has to fly far for food.', lay: 'Few raiders climb up here, but the cold slows the eggs.' },
 };
@@ -5717,10 +5752,10 @@ function mateTo(x, z) {
   if (q.mode === 'ground') { q.mode = 'air'; q.up = 4.5; q.vy = 7; q.v = 9; q.anchor = null; }
   if (d > 420 && !(q.pos.distanceTo(P.pos) < 900 && frustum.containsPoint(q.pos))) { const a = camYaw + PI + rand(-.4, .4), X = P.pos.x + sin(a) * 240, Z = P.pos.z + cos(a) * 240; q.pos.set(X, max(heightAt(X, Z), heightAt(x, z), 0) + 45, Z); q.yaw = a + PI; q.up = 0; q.vy = 0; q.v = 17; }
 }
-/* a raider sets out about 58 m away, on ground it can walk or swim from: never from the foot of a cliff */
+/* a raider sets out about 58 m away, or as far as the site says, on ground it can walk or swim from: never from the foot of a cliff, and out of your sight if it can */
 function raidFrom() {
-  const s = NESTS[nest.site], h0 = heightAt(nest.x, nest.z); let best = null, low = 1e9;
-  for (let i = 0; i < 14; i++) { const a = rand(TAU), R = 58 - (i > 6 ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
+  const s = NESTS[nest.site], from = s.from || 58, h0 = heightAt(nest.x, nest.z); let best = null, low = 1e9;
+  for (let i = 0; i < 14; i++) { const a = rand(TAU), R = from - (i > 6 && !s.from ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7 && !(frustum.containsPoint(T0.set(x, .5, z)) && hypot(x - camera.position.x, z - camera.position.z) < 120)) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
 }
 /* compass and map: every place you may choose, until there is a nest */
 const siteMarks = () => P.mate && !nest && P.sex === 'f' && adult() ? Object.values(NESTS) : [];
@@ -5857,11 +5892,13 @@ function stepFalling(dt) {
   let at = null, hard = false; if (P.shell && P.mode === 'air' && P.agl < DROP.mark && P.agl > 2) { const l = landing(P.shell.c.m.position, P.vel); if (!l.wet) { at = l.p; hard = l.hard; } } else if (marked) { marked.t -= dt; if (marked.t < 0 || marked.c.gone || marked.c.caught) marked = null; else if (marked.c.pos.distanceTo(P.pos) > 5) { at = marked.c.pos; hard = true; } }
   dropMark.visible = !!at; if (at) { const [gx, gz] = gradAt(at.x, at.z, 2); dropMark.position.set(at.x, at.y + .1, at.z); dropMark.quaternion.setFromUnitVectors(T0.set(0, 1, 0), T1.set(-gx, 1, -gz).normalize()); dropMark.scale.setScalar(max(1, camera.position.distanceTo(at) * .03)); dropMark.material.color.set(hard ? '#ffd24a' : '#ffffff'); dropMark.material.opacity = hard ? .95 : .4; }
 }
+/* in the beak. Called again once the body has moved, or it would trail behind in flight */
+function holdShell() { const s = P.shell; if (!s || s.fly) return; me.g.updateMatrixWorld(true); const m = s.c.m; me.tipWorld(m.position); m.rotation.set(.3, P.yaw + 1.4, 0); }
 function stepShells(dt) {
   drawSlabs(dt); P.din = max(0, (P.din || 0) - dt); if (P.din > 0) P.noise = max(P.noise || 0, 1.3); // the crack carries
   stepFalling(dt); const s = P.shell; if (!s) return; const c = s.c; if (s.fly) { s.fly.t += dt; const u = min(1, s.fly.t / .2); c.m.position.lerpVectors(s.fly.from, s.fly.p, u * u); c.m.rotation.x += 14 * dt; if (u >= 1) { P.shell = null; landShell(c, s.fly); } return; }
   if (P.mode === 'air' && (s.slam || P.tumble) || s.c.gone || mode !== 'play' || P.hp <= 0 || dance || P.hold || P.hurtT > .9) { letGo(); return; }
-  s.t += dt; me.tipWorld(T0); c.m.position.copy(T0); c.m.rotation.set(.3, P.yaw + 1.4, 0); c.pos.copy(P.pos);
+  s.t += dt; holdShell(); c.pos.copy(P.pos);
   if (s.slam && (s.slam -= dt) < .16) { const k = kOf(), f = fwd(P.yaw, V3()), x = P.pos.x + f.x * (2.4 * k + .5), z = P.pos.z + f.z * (2.4 * k + .5), b = slabNear(x, z, .9 + k), p = V3(x, 0, z); if (b) { const d = hypot(x - b.x, z - b.z), m = min(1, b.r * .45 / max(d, .01)); p.x = b.x + (x - b.x) * m; p.z = b.z + (z - b.z) * m; } p.y = heightAt(p.x, p.z) + (b ? .14 : 0); s.slam = 0; s.fly = { t: 0, from: c.m.position.clone(), p, hard: !!b || bareRock(p.x, p.z) }; snd.whoosh(.35); }
 }
 /* probing the mud turns something up, but never food straight away */
@@ -6109,7 +6146,7 @@ function checkFinds(dt) {
   see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('pachy', pachys, 110, 1); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); const { x, z } = P.pos, g = groupAt(x, z), wood = bioAt(x, z, 0); if (heightAt(x, z) > 2 && NO_BUSH.every(b => hypot(x - b[0], z - b[1]) > b[2] + 25)) { if (wood > .7 && g > .6) find('p-tall'); if (wood > .25 && wood < .5 && g > .78) find('p-bush'); if (bioAt(x, z, 3) > .65 && g > .7 && heightAt(x, z) < 180) find('p-scrub'); } } }
   if (P.mode === 'ground' && P.hp > 0 && inBrook(P.pos.x, P.pos.z)) { find('l-brook'); note('brook'); }
-  for (const k of P.seen || []) find('l-' + k); if (P.flags.hunted) find('e-catch'); if (P.mode === 'air' && P.agl > 25) find('e-flight'); if (P.mode === 'air' && P.agl > 250) find('e-warm'); if (P.bask) find('e-bask'); if (P.safe && mode === 'sleep') find('e-roost'); if (weather.storm > .6) find('e-storm'); if (notes.has('summit')) find('e-summit'); if (P.mate) find('e-mate'); if (P.flags.hatched) find('e-clutch'); if (adult()) find('e-full');
+  for (const k of P.seen || []) find('l-' + k); if (P.flags.hunted) find('e-catch'); if (P.mode === 'air' && P.agl > 25) find('e-flight'); if (P.mode === 'air' && P.agl > 250) find('e-warm'); if (P.bask) find('e-bask'); if (P.safe && mode === 'sleep') find('e-roost'); if (weather.storm > .6) find('e-storm'); if (notes.has('summit')) find('e-summit'); if (P.mate) find('e-mate'); if (P.flags.hatched) find('e-clutch'); if (P.grow >= 1) find('e-full');
   if (rexes.some(r => r.mode === 'charge')) chased = 1; else if (chased && P.hp > 0 && !hunted()) { chased = 0; find('e-escape'); }
 }
 
@@ -6259,8 +6296,8 @@ function cycleNow(choose) {
   if (choose) return [4, 'Choose what your line inherits. Any marked step is open to you.'];
   if (nest) return [3, 'Guard your eggs until they hatch. Then you choose the next step.'];
   if (P.mate) return [2, 'Nest with your mate and lay your eggs.'];
-  if (adult()) return [1, 'You are fully grown. Find a mate on the Dancing Bar by day.'];
-  return [0, `Eat and grow to full size. Your wingspan is ${span().toFixed(1)} m so far.`];
+  if (adult()) return [1, (P.grow < 1 ? 'You are grown up, and still growing.' : 'You are fully grown.') + ' Find a mate on the Dancing Bar by day.'];
+  return [0, `Eat and grow up. You are an adult from a wingspan of 10 m, and yours is ${span().toFixed(1)} m so far.`];
 }
 /* choose: called with a trait when its next step is picked. Without it the tree is only for looking */
 function drawTree(box, choose) {
@@ -6597,7 +6634,7 @@ function tick(dt) {
     if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate() * test.clock; if (P.hour >= 24) { P.hour -= 24; P.day++; } }
     if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepShells(dt); stepCritters(dt); stepNest(dt); if (mode !== 'dying') { survive(dt); stepNeeds(dt); stepWounds(dt); }
     if (P.mode === 'air') { P.stats.top = max(P.stats.top, P.agl); if (P.flap > .3) { glideX = P.pos.x; glideZ = P.pos.z; } else P.stats.far = max(P.stats.far, hypot(P.pos.x - glideX, P.pos.z - glideZ)); if (P.lift > 1.5 && P.climb > .6) note('soar'); } else P.lastGround = { x: P.pos.x, z: P.pos.z };
-    if (mode === 'play') stepGoals(); animateMe(dt); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
+    if (mode === 'play') stepGoals(); animateMe(dt); holdShell(); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
     revT -= dt; if (revT < 0) { revT = .5; reveal(); } setMood(); checkFinds(dt); stepDung(dt); stepFamily(dt); saveT += dt; if (saveT > 25 && P.mode === 'ground' && P.hp > 25 && !hunted()) { saveT = 0; save(); }
   } else if (mode === 'photo') { const t = P.pos, e = photo.e; camera.position.set(t.x + sin(photo.a) * cos(e) * photo.d, t.y + sin(e) * photo.d + .5, t.z + cos(photo.a) * cos(e) * photo.d); camera.position.y = max(camera.position.y, max(0, heightAt(camera.position.x, camera.position.z)) + .4); camera.lookAt(t.x, t.y + .5, t.z); }
   else if (mode === 'panel') { if (modeWas === 'title') { stepTitle(dt); world1(dt); } else { G.uTime.value += dt; if (openId === 'end' && P.death) { stepDeath(dt); animateMe(dt); layDown(dt); chase(dt); } } } // menus pause your life, but wind and water go on

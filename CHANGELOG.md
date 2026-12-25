@@ -2,12 +2,39 @@
 
 Newest first.
 
+## 2026-12-25, dinosaurs that swim
+
+- **Troodontids and raptors no longer run on water.** They wade in, and where it gets deep they swim: body low, neck up, legs kicking, a small wake behind them.
+- **A third of their running speed,** so deep water is a real way to escape. Nobody bites while swimming.
+- **Raiders cross the lake to Egg Island** where you can see them, and a thief with an egg swims off slowly enough to be caught.
+- **Alamosaurus** walks on the river bed instead of floating over the deep part.
+- **A guess:** tracks show other meat-eating dinosaurs swimming, not these two.
+- **Number to tune:** `PADDLE` in `src/40-creatures.js`.
+
+## 2026-12-25, grown up at ten metres
+
+- **An adult from a wingspan of 10 m:** others bow to you, you can pair and nest, and you go on growing to your own full size.
+- **One message at 10 m.** The next goal now waits until you have read it.
+- **Reach full size** is now the goal **Grow up**. The find "Full size" still needs your full size.
+- **Mussels in the beak:** in flight a carried mussel no longer hovers behind the beak.
+- **A cracked mussel waits for you** while its golden ring is there, also when you are far away.
+- **Partly a guess:** a small relative was mature at about half its size. For Quetzalcoatlus nobody knows.
+
 ## 2026-12-24, tidying up
 
 - **Streams no longer flicker:** seen from the air, the side streams lost their water for moments, in about one of four camera positions. Now it stays.
 - **No more holes:** snouts, toes and other limbs were open at the tip, so you could look through them. They are closed now.
 - **Speed checked:** about 5 ms per frame on an M2 Pro at the highest quality, the same as before the new valleys. No growing memory use in nine minutes of play.
 - **In the code:** a few names that nothing used are gone.
+
+## 2026-12-24, mind the tail
+
+- **Behind an angry Alamosaurus** the tail swings out and sweeps low over the ground. It hurts, throws you a few metres and can finish off a weakened animal.
+- **You see it coming:** a fan on the ground shows how far it reaches. Run out of it, or launch and let it pass under you.
+- **Never from a calm animal:** the warning still comes first, unless you took a hatchling.
+- **Difficulty:** half the damage on Easy, none on Invincible.
+- **A guess:** tails as weapons are proposed for distant relatives, not for Alamosaurus.
+- **Numbers to tune:** `TAIL` in `src/52-sauropods.js`.
 
 ## 2026-12-24, mussels from the air
 
