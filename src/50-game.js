@@ -84,13 +84,18 @@ function touchDown(k) {
   const dmg = max(0, vn - lim) * 9 + max(0, hv - hl) * (wet ? 1 : 3); if (dmg > 3) { hurt(dmg, 'You hit the ground too hard', 'crash'); say(hv > hl ? 'Too fast' : 'Too hard', hv > hl ? 'Hold S near the ground to flare and lose speed.' : 'Pull up before you touch.', 3); P.busy = .8; } else if (!P.flags.landed) { P.flags.landed = 1; note('walk'); }
 }
 /* ── on foot ── */
+const BACKWARDS = 1.05; // m/s of a grown animal
 function walk(dt) {
   const k = kOf(), h = heightAt(P.pos.x, P.pos.z), depth = -h, swim = depth > SWIM.deep * k; P.swim = swim; P.depth = depth; P.pitch = damp(P.pitch, 0, 7, dt); /* the nose comes down after a landing */ if (!swim) (P.lastGround ||= {}).x = P.pos.x, P.lastGround.z = P.pos.z;
   let mx = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) - stick.x, mz = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0) + stick.y; if (calling) mx = mz = 0; const ml = hypot(mx, mz), lock = P.busy > 0 || P.strike || P.hold || dance || P.catch;
   const stalk = (down('KeyC', 'ControlLeft') || (hypot(stick.x, stick.y) > .12 && hypot(stick.x, stick.y) < .6)) && !swim, run = down('ShiftLeft', 'ShiftRight') && P.stam > 3 && !P.tired && P.rest > 0 && !stalk; let want = 0;
-  if (ml > .15 && !lock) { const a = camYaw + atan2(mx, mz), d = angDiff(P.yaw, a); P.yaw += clamp(d, -1, 1) * min(1, abs(d) * 4) * (swim ? 1.7 - .6 * k : run ? 2.6 : 3.2 - k) * dt; want = swim ? min(1, ml) * paddleSpeed(k, run) * (1 - .38 * P.lame) * (abs(d) > 1.4 ? .3 : 1) : min(1, ml) * (stalk ? 1.15 : run ? 7 * (1 + .18 * trait('legs')) : 3.1) * (.66 + .34 * k) * (1 - .38 * P.lame) * (1 - .55 * smooth(.2, 1.3 * k, depth)) * (abs(d) > 1.4 ? .3 : 1); P.turn = d; } else P.turn = 0;
+  // pulling back while you look ahead: slow steps backwards. With Shift you turn round and run. P.back: 1 while the feet go that way
+  const back = ml > .15 && !lock && !P.hop && !run && mz < -.1 && abs(mx) < 1.3 * -mz && abs(angDiff(P.yaw, camYaw + atan2(mx, mz))) > (P.back ? 1.2 : 1.9); if (P.hop || P.gs > 1.6 || !back && P.gs < .25) P.back = 0; else if (back && P.gs < .5) P.back = 1;
+  if (back) { const d = angDiff(P.yaw, camYaw + atan2(-mx, -mz)); P.yaw += clamp(d, -1, 1) * min(1, abs(d) * 4) * 1.1 * dt; P.turn = 0; want = P.back ? min(1, ml) * BACKWARDS * (.66 + .34 * k) * (1 - .38 * P.lame) * (1 - .4 * smooth(.2, 1.3 * k, depth)) : 0; } // afloat it paddles backwards
+  else if (P.back) P.turn = 0;
+  else if (ml > .15 && !lock) { const a = camYaw + atan2(mx, mz), d = angDiff(P.yaw, a); P.yaw += clamp(d, -1, 1) * min(1, abs(d) * 4) * (swim ? 1.7 - .6 * k : run ? 2.6 : 3.2 - k) * dt; want = swim ? min(1, ml) * paddleSpeed(k, run) * (1 - .38 * P.lame) * (abs(d) > 1.4 ? .3 : 1) : min(1, ml) * (stalk ? 1.15 : run ? 7 * (1 + .18 * trait('legs')) : 3.1) * (.66 + .34 * k) * (1 - .38 * P.lame) * (1 - .55 * smooth(.2, 1.3 * k, depth)) * (abs(d) > 1.4 ? .3 : 1); P.turn = d; } else P.turn = 0;
   P.stalk = damp(P.stalk || 0, stalk ? 1 : 0, 5, dt); if (!P.hop) P.gs = damp(P.gs, want, P.gs > want ? swim ? 1.6 : 3.2 : swim ? 2 : 4, dt);
-  const f = fwd(P.yaw, T3), nx = P.pos.x + f.x * P.gs * dt, nz = P.pos.z + f.z * P.gs * dt, nh = max(heightAt(nx, nz), -1.35 * k), ch = max(h, -1.35 * k), gr = (nh - ch) / max(P.gs * dt, .001); P.launchT = 0;
+  const f = fwd(P.yaw, T3), go = P.gs * (P.back ? -1 : 1), nx = P.pos.x + f.x * go * dt, nz = P.pos.z + f.z * go * dt, nh = max(heightAt(nx, nz), -1.35 * k), ch = max(h, -1.35 * k), gr = (nh - ch) / max(P.gs * dt, .001); P.launchT = 0;
   if (gr < 1.15) { const s = 1 - .5 * clamp(gr); P.pos.x += (nx - P.pos.x) * s; P.pos.z += (nz - P.pos.z) * s; } else P.gs *= .8;
   stepSwim(dt, k, lock, ml > .15, run && ml > .15); if (P.mode !== 'ground') return;
   P.pos.x = clamp(P.pos.x, -PLAY - 200, PLAY + 200); P.pos.z = clamp(P.pos.z, -PLAY - 200, PLAY + 200);
@@ -103,7 +108,7 @@ function walk(dt) {
 }
 function vault(k, cost) {
   relieve(); P.braked = P.regain = 0;
-  const c = P.crouch, f = fwd(P.yaw, T3), up = lerp(4.2, 7.6, c) * lerp(.86, 1, k) * (1 + .1 * trait('legs')) * (P.swim ? .8 : 1), v = P.gs + lerp(3, 6.5, c) * lerp(.8, 1, k), n = 0; P.vel.set(f.x * v, up, f.z * v); P.mode = 'air'; P.pitch = .35; P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.boost = 1.35; P.launchT = .35; P.crouch = 0; P.stam -= cost; P.spaceUsed = 1; mouseFly = false;
+  const c = P.crouch, f = fwd(P.yaw, T3), up = lerp(4.2, 7.6, c) * lerp(.86, 1, k) * (1 + .1 * trait('legs')) * (P.swim ? .8 : 1), v = P.gs * (P.back ? -1 : 1) + lerp(3, 6.5, c) * lerp(.8, 1, k), n = 0; P.vel.set(f.x * v, up, f.z * v); P.mode = 'air'; P.back = 0; P.pitch = .35; P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.boost = 1.35; P.launchT = .35; P.crouch = 0; P.stam -= cost; P.spaceUsed = 1; mouseFly = false;
   dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 14, { spread: 1.2 * k + .4, v: 2.6, up: 1.4, size: 1.1 * k + .3 }); snd.flap(1); rumble(.25, .4, 120); if (!P.flags.launched) { P.flags.launched = 1; note('launch'); }
 }
 function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt * test.use.hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }

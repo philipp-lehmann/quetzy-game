@@ -2,9 +2,10 @@
 
 Newest first.
 
-## 2026-12-25, rest anywhere, quieter wind
+## 2026-12-25, rest anywhere, step back, quieter wind
 
 - **Rest whenever you want:** stand still and press E, day or night, with a nest, or afloat once you have drunk enough. A hunter can still wake you.
+- **Step backwards:** pull back with S or the stick to back away slowly, still facing ahead. With Shift you turn round and run as before.
 - **Fixed:** the three pale rays behind a swimming quetz are gone.
 - **Swimming wings:** they stroke slowly, one after the other, and scull a little while you float.
 - **The wind** is less than half as loud, in the air and on the ground.
