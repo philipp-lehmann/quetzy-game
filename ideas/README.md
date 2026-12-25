@@ -9,7 +9,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
 | [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys, the drylands and the ash years in, two climates, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
-| [Turtles worth the risk](turtles-and-crocodilians.md) | Open: first more crocodilians near turtles, then several pecks to open one | Crocodile relatives ate turtles, the rest a guess | Drinking must stay possible, the start kind |
+| [Turtles worth the risk](turtles-and-crocodilians.md) | Open: built, waits on branch idea/turtles-and-crocodilians to be tried | Crocodile relatives ate turtles, the rest a guess | Drinking must stay possible, the start kind |
 | [A nicer nesting spot](nicer-nest.md) | Open: first the nest itself, then the surroundings | Buried eggs on a lake shore known from a relative, the rest a guess | You must still see raiders coming |
 | [Better walking and running for dinosaurs](dinosaur-movement.md) | Open, one group per run | Tail and speed from models, details a guess | Feet must not slide |
 | [A better T. rex](better-t-rex.md) | Open, with the smaller tyrannosaur | Supported | It was slower than the one in the game |
