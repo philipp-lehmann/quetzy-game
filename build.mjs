@@ -7,6 +7,10 @@ const font = p => 'data:font/woff2;base64,' + readFileSync(new URL(p, here)).toS
 const test = process.argv.indexOf('--test');
 let game = readdirSync(new URL('src/', here)).filter(f => f.endsWith('.js')).sort().map(f => text('src/' + f)).join('\n');
 
+// All files share one scope: a second function of the same name would silently replace the first
+const names = [...game.matchAll(/^(?:async )?function (\w+)/gm)].map(m => m[1]), twice = names.filter((n, i) => names.indexOf(n) !== i);
+if (twice.length) throw new Error('two functions share a name: ' + twice.join(', '));
+
 if (test > 0) {
   const loop = 'requestAnimationFrame(t => { last = t; frame(t); });';
   if (!game.includes(loop)) throw new Error('main loop start not found');

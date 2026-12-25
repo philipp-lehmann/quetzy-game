@@ -70,7 +70,7 @@ function flush(x, z, why) {
 function stepBirds(dt) {
   const c = colony; if (!c) return; const px = P.pos.x - c.x, pz = P.pos.z - c.z, d = hypot(px, pz), life = mode !== 'title' && P.hp > 0, foot = life && P.mode === 'ground', seen = camera.position.distanceTo(T0.set(c.x, c.y, c.z)); c.t += dt; c.crust.visible = c.nests.visible = seen < 700;
   if (!c.birds.length) { if (foot && d < BIRDS.R + 6) { P.flags.colony = 1; hint('colony', 'Old nests, all empty. The birds are gone.', 90); } return; }
-  if (seen > 1800 && d > 400) { for (const m of c.mesh) m.visible = false; c.eggMesh.visible = false; if (c.up) { c.up = 0; c.wave = 99; for (const b of c.birds) seat(b); } return; } for (const m of c.mesh) m.visible = true;
+  if (seen > 1800 && d > 400) { for (const m of c.mesh) m.visible = false; c.eggMesh.visible = false; if (c.up) { c.up = 0; c.wave = 99; for (const b of c.birds) perch(b); } return; } for (const m of c.mesh) m.visible = true;
   /* what they think of you, and of others */
   let threat = 0; const night = light < .25;
   if (foot) { const near = max(2.5, d - BIRDS.R * .75), k = min(1.6, 14 / near) ** 2 * (.6 + .4 * kOf()); if (P.strike && !P.strike.heard && d < BIRDS.R + 6) { P.strike.heard = 1; c.fear += .13; } c.fear += (P.noise || 0) * k * dt; if (P.noise > .3 && d < BIRDS.R + 9) threat = 1; }
@@ -92,7 +92,7 @@ function stepBirds(dt) {
       let X, Y, Z, top = 11; if (b.s === 1) { b.a += b.w * 8.5 / b.R * dt; const s = 1 + .25 * sin(c.t * .31 + b.lag * 5); X = c.x + cos(b.a) * b.R * s + 7 * sin(c.t * .17); Z = c.z + sin(b.a) * b.R * s + 7 * cos(c.t * .13); Y = c.y + b.h * (c.up ? 1 : .55) + 2 * sin(c.t * .9 + b.ph); } else { X = b.x; Z = b.z; const l = hypot(X - p.x, Z - p.z); Y = b.y + min(9, l * .32); top = clamp(l * .9 + .6, .7, 9); }
       const vx = X - p.x, vy = Y - p.y, vz = Z - p.z, l = max(.01, hypot(vx, vy, vz)), k = 1 - Math.exp(-(b.s === 2 ? 3.4 : 1.9) * dt), sp = min(top, l * 1.8), y0 = b.yaw; b.v.x += (vx / l * sp - b.v.x) * k; b.v.y += (vy / l * sp - b.v.y) * k; b.v.z += (vz / l * sp - b.v.z) * k; p.addScaledVector(b.v, dt); p.y = max(p.y, heightAt(p.x, p.z) + (b.s === 1 ? .1 : 0), .02);
       if (hypot(b.v.x, b.v.z) > .5) b.yaw += clamp(angDiff(b.yaw, atan2(b.v.x, b.v.z)), -7 * dt, 7 * dt); b.bank = damp(b.bank, clamp(-angDiff(y0, b.yaw) / max(dt, .001) * .35, -.9, .9), 5, dt); const work = b.v.y > .4 || b.s === 2 && l < 7 || p.y - b.y < 3 ? 1 : .25 + .75 * smooth(-.1, .5, sin(c.t * .8 + b.ph)); b.amp = damp(b.amp, work, 6, dt); b.ph += dt * (15 + 7 * work);
-      if (b.s === 2 && l < .22) seat(b);
+      if (b.s === 2 && l < .22) perch(b);
     }
     b.fold = damp(b.fold, b.s ? 0 : 1, b.s ? 14 : 7, dt); const q = camera.position.distanceTo(p); if (q > 900) continue; const fine = q < BIRDS.near, m = fine ? near : far, i = fine ? n0++ : n1++, a = m.geometry.attributes.aB.array;
     ob.position.copy(p); if (!b.s && b.nest) ob.position.y -= .045 * b.fold; ob.rotation.set(b.s ? clamp(-b.v.y * .09, -.6, .5) : 0, b.yaw, b.s ? b.bank : 0); ob.scale.setScalar(b.k * (1.25 + 2.4 * smooth(50, 420, q))); ob.updateMatrix(); m.setMatrixAt(i, ob.matrix); a[i * 3] = b.fold; a[i * 3 + 1] = b.ph; a[i * 3 + 2] = b.amp;
@@ -104,7 +104,7 @@ function stepBirds(dt) {
     const has = life && !robbedNest(e.i), close = has && foot && hypot(P.pos.x - e.x, P.pos.z - e.z) < 9 && c.birds[e.i].s > 0; if (close && !e.c) { e.c = addCritter('egg', e.x, e.z); e.c.m.scale.setScalar(1.25); } else if (!close && e.c && !e.c.caught) { scene.remove(e.c.m); critters.splice(critters.indexOf(e.c), 1); if (P.strike?.c === e.c) P.strike.c = null; e.c = null; }
     ob.position.set(e.x, heightAt(e.x, e.z), e.z); ob.rotation.set(0, e.i, 0); ob.scale.setScalar(has && !e.c ? 1.25 : 0); ob.updateMatrix(); c.eggMesh.setMatrixAt(i, ob.matrix); }); c.eggMesh.instanceMatrix.needsUpdate = true; } }
 }
-function seat(b) { b.s = 0; b.pos.set(b.x, b.y, b.z); b.v.set(0, 0, 0); b.bank = 0; b.look = rand(1, 6); }
+function perch(b) { b.s = 0; b.pos.set(b.x, b.y, b.z); b.v.set(0, 0, 0); b.bank = 0; b.look = rand(1, 6); }
 const eggsOut = () => critters.reduce((n, c) => n + (c.kind === 'egg'), 0);
 /* a bird as a picture for the accomplishments */
 const birdArt = (fold, beat = 0) => () => { const g = birdGeo(1); g.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array([fold, beat, beat ? 1 : 0]), 3)); const m = new THREE.InstancedMesh(g, birdMat, 1); m.setMatrixAt(0, new THREE.Matrix4()); return [m, () => { g.dispose(); m.dispose(); }]; };
