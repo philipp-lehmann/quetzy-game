@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, three kinds in the herd
+
+- **Two more duckbills walk with the Kritosaurus:** a green one with a spike-shaped crest at one end of the herd, and a striped one with a round crest at the other. The herd is as large as before.
+- **Each has its own voice, field note and accomplishment.** The round-crested one calls deeper.
+- **Numbers to tune:** `mix` in `DUCKS` in `src/58-duckbills.js` sets how the kinds share the herd.
+
 ## 2026-12-25, a slow thief
 
 - **New animal, the monstersaur:** a venomous lizard walks to your eggs, once per nest, early in the morning or from late afternoon on. It comes in place of a troodontid raid.
