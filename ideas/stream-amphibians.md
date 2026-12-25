@@ -2,7 +2,7 @@
 
 Frogs sit on the banks of the side streams, and newt-like salamanders creep over the bottom.
 
-**Status:** open. Asked for by Philipp on 25 December 2026.
+**Status:** first slice built on 25 December 2026 in `src/58-small.js`, on the branch `idea/new-animals`: frogs that sit, warn each other and jump, their calls at night, and salamanders. The salamanders creep along the water's edge, because nobody could see them on the bed. Left: turning stones to find them, and the last pools in dry times. Asked for by Philipp on 25 December 2026.
 
 ## How it is today
 

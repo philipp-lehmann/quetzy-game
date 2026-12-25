@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, geckos, frogs and salamanders
+
+- **Geckos** climb up and down the trunks. Come close too fast and they slip round to the far side, then look round it again. You can only pick those your neck reaches. More of them after dark.
+- **Frogs** sit at the edge of the small streams. If one jumps, the others near it follow. At night they call, and stop when a hunter is near.
+- **Salamanders** creep through the shallows of the same streams.
+- **New accomplishments and field notes** for them, and three rows in the test menu.
+- **Numbers to tune:** `TINY` in `src/58-small.js`.
+
 ## 2026-12-25, more long necks
 
 - **Saltasaurs:** small, broad and armoured, with young ones, near the water not far from Heron Bend. Frighten them and they close up around their young. Stay out of reach then.

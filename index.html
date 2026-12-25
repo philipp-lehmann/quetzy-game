@@ -4686,7 +4686,7 @@ function placeTrees(force) {
   treeMesh.forEach((p, k) => p.forEach((m, l) => { m.count = n[k][l]; m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, m.count * 16); m.instanceMatrix.needsUpdate = true; }));
 }
 /* nearest trunks, for bumping into: calls f(x, y, z, scale, radius, type) */
-function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= floor((z + R + HALF) / CS); j++) for (let i = floor((x - R + HALF) / CS); i <= floor((x + R + HALF) / CS); i++) { const c = cells[j * NC + i]; if (!c) continue; for (let k = 0; k < 5; k++) { const a = c[k]; for (let q = 0; q < a.length; q += 16) if (abs(a[q + 12] - x) < R && abs(a[q + 14] - z) < R) { const s = hypot(a[q], a[q + 1], a[q + 2]); f(a[q + 12], a[q + 13], a[q + 14], s, TREES[TYPES[k]][2] * s, k); } } } }
+function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= floor((z + R + HALF) / CS); j++) for (let i = floor((x - R + HALF) / CS); i <= floor((x + R + HALF) / CS); i++) { const c = cells[j * NC + i]; if (!c) continue; for (let k = 0; k < 5; k++) { const a = c[k]; for (let q = 0; q < a.length; q += 16) if (abs(a[q + 12] - x) < R && abs(a[q + 14] - z) < R) { const s = hypot(a[q], a[q + 1], a[q + 2]); f(a[q + 12], a[q + 13], a[q + 14], s, TREES[TYPES[k]][2] * s, k, a, q); } } } }
 
 /* Undergrowth: a fixed patch of clumps that wraps around the camera; the vertex shader finds the ground. */
 function carpet(name, geo, L, n, seed, dens, scl, mat) {
@@ -5216,7 +5216,7 @@ function growBy(add) {
 function beginStrike() {
   if (P.shell) { if (P.mode === 'air') dropShell(); else if (P.mode === 'ground' && !P.strike && !(P.busy > 0) && !P.hold && !dance) throwShell(); return; }
   if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
-  const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...raptors, ...crocs, ...lizards]) { const p = c.pos, d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); if (d < R && a < 1.25 && d / R + a * .5 < bs) { bs = d / R + a * .5; best = c; } }
+  const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...raptors, ...crocs, ...lizards]) { if (c.off || c.jump) continue; const p = c.pos, d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); if (d < R && a < 1.25 && d / R + a * .5 < bs) { bs = d / R + a * .5; best = c; } }
   if (best) P.yaw += clamp(angDiff(P.yaw, atan2(best.pos.x - P.pos.x, best.pos.z - P.pos.z)), -.7, .7); const g = best ? best.pos.clone().setY(best.pos.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; if (!best) irk(5, 2); snd.whoosh(.5);
 }
 /* A crab that has seen you has its claws up: 1 health for a small one, 2 for a large one. Never deadly */
@@ -5276,7 +5276,9 @@ const nameOf = c => { const n = KIND[c.kind].n; return c.size ? c.size + n.toLow
 function stepCritters(dt) {
   if (P.agl < 140 && Math.random() < dt * 9 * mostPrey() && critters.length - stoneCount() - eggsOut() < 32 * mostPrey()) spawnCritter(); let near = null, nd = 1e9; const k = kOf(), see = (15 + 16 * k) * (1 + .5 * trait('eyes'));
   for (let i = critters.length - 1; i >= 0; i--) {
-    const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150 && c !== marked?.c) { /* the opened mussel under the ring waits for you */ scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) continue; if (c.shut > 0 || c.kind === 'turtle' && c.open) { stepShut(c, dt); if (d < see && d < nd && P.mode === 'ground') { nd = d; near = c; } continue; } if (K.still) { stepStill(c, d, dt); if (d < see * .6 && d < nd && P.mode === 'ground' && shellLabel(c, d)) { nd = d; near = c; } continue; }
+    const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150 && c !== marked?.c) { /* the opened mussel under the ring waits for you */ scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) continue;
+    if (K.own) { K.own(c, d, dt); if (d < see && d < nd && P.mode === 'ground' && !c.off && !c.jump) { nd = d; near = c; } continue; }
+    if (c.shut > 0 || c.kind === 'turtle' && c.open) { stepShut(c, dt); if (d < see && d < nd && P.mode === 'ground') { nd = d; near = c; } continue; } if (K.still) { stepStill(c, d, dt); if (d < see * .6 && d < nd && P.mode === 'ground' && shellLabel(c, d)) { nd = d; near = c; } continue; }
     const fly = P.mode === 'air' ? (P.agl < 25 ? 1.4 : 0) : P.noise || 0, face = .55 + .45 * cos(angDiff(c.yaw, atan2(-dx, -dz))); if (d < 40) c.aware += fly * (K.w * (.8 + .4 * k) / max(d, 1)) ** 2 * face * dt * (c.t < 1.2 ? 1.6 : 1); c.aware = max(0, c.aware - .09 * dt);
     if (c.aware > 1 && !c.fleeing) { c.fleeing = rand(3.2, 5); c.yaw = atan2(dx, dz) + rand(-.5, .5); if (d < 30) snd.rustle(.4); if (c.shoal) for (const o of critters) if (o.shoal === c.shoal && o !== c) { o.fleeing = rand(1.6, 3); o.yaw = c.yaw + rand(-.9, .9); } }
     if (c.shoal && !c.fleeing) { let sx = 0, sz = 0, n = 0; for (const o of critters) if (o.shoal === c.shoal) { sx += o.pos.x; sz += o.pos.z; n++; } sx = sx / n - p.x; sz = sz / n - p.z; if (hypot(sx, sz) > .7) c.yaw += clamp(angDiff(c.yaw, atan2(sx, sz)), -1, 1) * 2 * dt; }
@@ -5291,7 +5293,7 @@ function stepCritters(dt) {
 }
 function stepCatch(dt) { // prey in the beak, head up, down it goes
   const c = P.catch; c.t += dt; me.tipWorld(T0); const m = c.c.m || c.c.dino.g; m.position.copy(T0).lerp(T1.copy(me.head.position).applyMatrix4(me.g.matrixWorld), clamp((c.t - .75) * 2.6)); m.rotation.set(1.2, P.yaw + 1.4, sin(c.t * 24) * .25 * (1 - smooth(.5, .9, c.t))); if (c.c.dino) c.c.dino.pos.copy(m.position);
-  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; eat(f); popup('+' + f + ' food'); snd.gulp(); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
+  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; eat(f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
 }
 
 /* ───────── 13. The big animals ───────── */
@@ -6577,6 +6579,7 @@ function checkFinds(dt) {
   see('nodo', nodos, 110, 1);
   see('krito', ducks.list.filter(m => m.kind === 'krito'), 170, 1.8); for (const k of ['solo', 'lamb']) if (!finds.has(k)) see(k, ducks.list.filter(m => m.kind === k), 90, 1.8);
   see('mon', lizards, 40, .2);
+  for (const k in TINY) see(k, ofKind(k), 14, .1);
   for (const id in titans) see(id, titans[id], 150, 2);
   if (P.agl < 40) { trunksNear(P.pos.x, P.pos.z, 24, (x, y, z, s, r, t) => { const id = ['p-arau', 'p-jav', 'p-palm', 'p-fern'][t]; if (id && !finds.has(id) && inSight(V3(x, y, z), 34, [9, 7, 7, 2][t] * s)) find(id); }); if (P.agl < 12) { if (bioAt(P.pos.x, P.pos.z, 1) > .55 && heightAt(P.pos.x, P.pos.z) > 1.7) find('p-ground'); if (abs(heightAt(P.pos.x, P.pos.z)) < .6 && bioAt(P.pos.x, P.pos.z, 1) > .4) find('p-reed'); const { x, z } = P.pos, g = groupAt(x, z), wood = bioAt(x, z, 0); if (heightAt(x, z) > 2 && NO_BUSH.every(b => hypot(x - b[0], z - b[1]) > b[2] + 25)) { if (wood > .7 && g > .6) find('p-tall'); if (wood > .25 && wood < .5 && g > .78) find('p-bush'); if (bioAt(x, z, 3) > .65 && g > .7 && heightAt(x, z) < 180) find('p-scrub'); } } }
   if (P.mode === 'ground' && P.hp > 0 && inBrook(P.pos.x, P.pos.z)) { find('l-brook'); note('brook'); }
@@ -6724,7 +6727,7 @@ function stepSolid(dt) {
    Shift+T while you play. Factors multiply the normal value, so 1 changes nothing. They last until the page is reloaded.
    Your condition, the day and the hour belong to the life and are saved with it. */
 const test = { prey: {}, hunt: { sauro: 1, troo: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1 };
-const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Sauropod hatchlings' };
+const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Sauropod hatchlings', gecko: 'Geckos', frog: 'Frogs', newt: 'Salamanders' };
 for (const k in SMALL) test.prey[k] = 1;
 const preyOf = k => test.prey[k] * (CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
 
@@ -7239,6 +7242,102 @@ for (const [id, n] of [['salta', 'Saltasaurs'], ['opi', 'Opisthocoelicaudia'], [
 { const at = FINDS.Animals.findIndex(f => f[0] === 'hatchling'); FINDS.Animals.splice(at, 0, FIND.salta = ['salta', 'Saltasaur', 'Small, broad and armoured. A group with young lives near the water, not far from Heron Bend.', animal('salta', { np: -.2 })], FIND.opi = ['opi', 'Opisthocoelicaudia', 'Feeds at the edge of the woods.', animal('opi', { np: .05 })], FIND.trio = ['trio', 'Young Alamosaurus', 'Three half-grown ones without adults.', group([animal('alamo', { np: -.2 }, .3), 0, 0, 0], [animal('alamo', { np: .2 }, .27), 2.6, 0, 1.4, .3])]); }
 FINDS.Events.push(FIND['e-rear'] = ['e-rear', 'High table', 'Watch a sauropod feed on its hind legs.', animal('opi', { bip: 1, np: .3 })]);
 
+/* ───────── Geckos, frogs and salamanders ─────────
+   Geckos live on the trunks: a dash, a stop, another dash. When you come close they slip round to the far side and peep out again once you stand still. You only reach as high as your neck.
+   Frogs sit at the edge of the small streams and jump one after the other. At night they call, and fall silent when something comes. Salamanders creep along the edge of the same streams.
+   n: how many at once. by night: more of them after dark. high: metres up the trunk at most. reach: metres you can strike up, for a flapling and a full-grown animal. dash: metres per second.
+   hide: seconds behind the trunk. band: metres from the water at which frogs sit. jump: seconds in the air. alarm: a frog warns the others within this many metres. */
+const TINY = { gecko: { n: 5, night: 9, high: 6, reach: [1.35, 4.9], dash: 1.5, hide: [4, 9] }, frog: { n: 7, band: 1.6, jump: .42, alarm: 5 }, newt: { n: 3 } };
+{
+  const pale = C3('#c9bfa0'), grey = C3('#8f8a76'), dark = C3('#3b352b'), green = C3('#6f8a3a'), cream = C3('#d9cf9a'), brown = C3('#4a4424'), black = C3('#26262a'), orange = C3('#d9762c');
+  const toes = (x, z, s) => [-.5, 0, .5].map(a => ({ at: [x + s * cos(a) * .024, -.006, z + sin(a) * .035], r: [.011, .005, .011], col: pale, m: 6, n: 4 }));
+  Object.assign(small, {
+    // flat, with a broad head, a thick tail and round pads on its toes
+    gecko: bake([{ pts: [[0, .03, -.4, .006], [0, .035, -.3, .024, .02], [0, .036, -.18, .036, .028], [0, .034, -.11, .024, .02], [0, .04, -.02, .056, .034], [0, .042, .08, .05, .034], [0, .042, .14, .032, .026], [0, .046, .2, .052, .034], [0, .04, .28, .024, .018], [0, .038, .3, .006]], n: 26, m: 10, col: (u, a, s, k) => k.copy(pale).lerp(grey, smooth(-.3, .3, a) * .8).lerp(dark, smooth(.35, .8, sin(u * 46)) * smooth(-.1, .4, a) * .85) }, ...eye(.042, .064, .215, .015, '#d9b23a'),
+      ...spikes([[[.03, .036, .09, .015], [.085, .032, .135, .012], [.105, -.004, .18, .007]], [[-.03, .036, .09, .015], [-.085, .032, .135, .012], [-.105, -.004, .18, .007]], [[.03, .036, -.06, .018], [.085, .032, -.045, .013], [.105, -.004, -.1, .007]], [[-.03, .036, -.06, .018], [-.085, .032, -.045, .013], [-.105, -.004, -.1, .007]]], grey, 5), ...toes(.1, .185, 1), ...toes(-.1, .185, -1), ...toes(.1, -.105, 1), ...toes(-.1, -.105, -1)]),
+    // sitting: high eyes, folded hind legs
+    frog: bake([{ pts: [[0, .035, -.13, .012], [0, .06, -.09, .055, .045], [0, .085, 0, .075, .062], [0, .105, .08, .066, .05], [0, .1, .14, .04, .026], [0, .098, .16, .01]], n: 16, m: 10, col: (u, a, s, k) => k.copy(cream).lerp(green, smooth(-.3, .2, a)).lerp(brown, smooth(.5, .85, sin(u * 21 + s * 5)) * smooth(0, .5, a) * .75) }, { at: [.045, .15, .085], r: [.024, .024, .026], col: green, m: 8, n: 6 }, { at: [-.045, .15, .085], r: [.024, .024, .026], col: green, m: 8, n: 6 }, ...eye(.06, .155, .092, .014, '#caa032'),
+      ...spikes([[[.06, .05, -.08, .03], [.12, .06, .02, .026], [.1, .015, -.08, .014], [.14, .006, .03, .012]], [[-.06, .05, -.08, .03], [-.12, .06, .02, .026], [-.1, .015, -.08, .014], [-.14, .006, .03, .012]], [[.05, .07, .08, .018], [.075, .035, .1, .013], [.08, .004, .13, .011]], [[-.05, .07, .08, .018], [-.075, .035, .1, .013], [-.08, .004, .13, .011]]], green, 6), ...[[.15, .06, .02], [-.15, .06, .02], [.085, .15, .015], [-.085, .15, .015]].map(([x, z, w]) => ({ at: [x, .005, z], r: [w, .005, w * 1.7], col: brown, m: 7, n: 4 }))]),
+    newt: bake([{ pts: [[0, .03, -.36, .003, .012], [0, .035, -.24, .012, .034], [0, .035, -.1, .03, .03], [0, .036, .04, .042, .03], [0, .036, .12, .034, .024], [0, .036, .18, .046, .024], [0, .034, .245, .012, .01]], n: 20, m: 9, col: (u, a, s, k) => k.copy(orange).lerp(black, smooth(-.45, -.05, a)).lerp(orange, smooth(.6, .9, sin(u * 40 + s * 9)) * smooth(-.1, .3, a) * .6) }, ...eye(.034, .05, .195, .008, '#d9c98a'), ...spikes([[[.035, .03, .09, .012], [.09, .02, .1, .009], [.11, 0, .12, .006]], [[-.035, .03, .09, .012], [-.09, .02, .1, .009], [-.11, 0, .12, .006]], [[.03, .03, -.07, .013], [.09, .02, -.08, .009], [.11, 0, -.06, .006]], [[-.03, .03, -.07, .013], [-.09, .02, -.08, .009], [-.11, 0, -.06, .006]]], black, 5)]),
+  });
+}
+KIND.gecko = { n: 'Gecko', f: [5, 9], v: 1.5, w: 5, hide: 0, s: [1.25, 1.8], own: stepGecko };
+KIND.frog = { n: 'Frog', f: [2, 5], v: 0, w: 5.5, hide: 0, s: [1, 1.7], own: stepFrog };
+KIND.newt = { n: 'Salamander', f: [3, 6], v: 1.1, w: 3.5, hide: 0, s: [1.1, 1.7], own: stepNewt };
+/* trunks as they are drawn in 30-life.js: height, middle, radius. One list for each kind of tree that has a trunk to climb */
+const TRUNKS = [[[0, 0, 0, .6], [3, 0, 0, .46], [12, .1, 0, .36]], [[0, 0, 0, .72], [1.5, 0, 0, .55], [6.5, .1, 0, .45]], [[0, 0, 0, .31], [3, .15, 0, .22], [7, .5, .1, .19]], [[0, 0, 0, .28], [2.3, 0, 0, .2]]];
+const geckoX = V3(), geckoY = V3(), geckoZ = V3(), geckoQ = new THREE.Matrix4();
+const ofKind = k => critters.filter(c => c.kind === k && !c.gone), jumpy = (c, d, dt) => { const k = kOf(), K = KIND[c.kind], fly = P.mode === 'air' ? (P.agl < 14 ? 1 : 0) : P.noise || 0; if (d < 40) c.aware += fly * (K.w * (.8 + .4 * k) / max(d, .8)) ** 2 * dt; c.aware = max(0, c.aware - .12 * dt); return c.aware > 1; };
+
+/* a: way round the trunk, h: height on it, up: 1 head up, -1 head down */
+function seatGecko(c) {
+  const T = c.tree, L = TRUNKS[T.k], M = T.m, y = c.h / T.s; let i = 0; while (i < L.length - 2 && L[i + 1][0] < y) i++; const p = L[i], q = L[i + 1], t = clamp((y - p[0]) / (q[0] - p[0])), r = lerp(p[3], q[3], t) * .95, ca = cos(c.a), sa = sin(c.a);
+  const at = (x, y, z, o) => o.set(M[0] * x + M[4] * y + M[8] * z, M[1] * x + M[5] * y + M[9] * z, M[2] * x + M[6] * y + M[10] * z);
+  at(lerp(p[1], q[1], t) + ca * r, y, lerp(p[2], q[2], t) + sa * r, c.pos); c.pos.x += M[12]; c.pos.y += M[13]; c.pos.z += M[14];
+  at(ca, 0, sa, geckoY).normalize(); at(q[1] - p[1], q[0] - p[0], q[2] - p[2], geckoZ).normalize().multiplyScalar(c.up); geckoZ.addScaledVector(geckoX.crossVectors(geckoY, geckoZ), c.lean || 0); geckoZ.addScaledVector(geckoY, -geckoZ.dot(geckoY)).normalize(); geckoX.crossVectors(geckoY, geckoZ); c.m.position.copy(c.pos); c.m.quaternion.setFromRotationMatrix(geckoQ.makeBasis(geckoX, geckoY, geckoZ));
+}
+function stepGecko(c, d, dt) {
+  const T = c.tree, me0 = atan2(P.pos.z - T.m[14], P.pos.x - T.m[12]), seen = angDiff(me0, atan2(geckoOut(c, 2), geckoOut(c, 0))); c.t -= dt; c.off = abs(seen) > 1.75 || c.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) > lerp(...TINY.gecko.reach, P.grow); c.high = c.off && abs(seen) <= 1.75;
+  if (jumpy(c, d, dt) && !(c.hid > 0)) { c.hid = rand(...TINY.gecko.hide); if (d < 25) snd.rustle(.25); }
+  if (c.hid > 0) { c.hid -= dt; if (c.hid <= 0) { c.aware = .3; c.t = 1; c.peep = 1; } else if (abs(seen) < 2.7) { const v = TINY.gecko.dash * 1.35 / max(.2, T.r), s = (seen >= 0 ? 1 : -1) * T.turn; c.a += s * v * dt; c.lean = damp(c.lean || 0, s * c.up * 1.6, 12, dt); c.to = c.h; } else c.lean = damp(c.lean || 0, 0, 6, dt); c.fleeing = abs(seen) < 2.7 ? .1 : 0; } // keeps the trunk between you and itself
+  else { c.fleeing = 0; if (c.peep) { if (abs(seen) < .9 || d > 25) c.peep = 0; else { const s = (seen >= 0 ? -1 : 1) * T.turn; c.a += s * .55 / max(.2, T.r) * dt; c.lean = damp(c.lean || 0, s * c.up, 8, dt); } } // and looks round the trunk
+    else if (c.t < 0) { c.t = rand(1.2, 6); if (Math.random() < .75) { c.to = clamp(c.h + rand(-1.6, 1.6), .25, T.top); c.side = rand(-.7, .7); } }
+    const l = (c.to ?? c.h) - c.h; if (abs(l) > .04) { c.up = l > 0 ? 1 : -1; const v = min(TINY.gecko.dash * dt, abs(l)); c.h += c.up * v; c.a += (c.side || 0) * v; c.lean = damp(c.lean || 0, (c.side || 0) * .5 * c.up, 8, dt); } else c.lean = damp(c.lean || 0, 0, 6, dt); }
+  seatGecko(c); if (c.high && d < 3 && P.mode === 'ground') hint('gecko', 'A gecko, too high for you. Wait until it climbs down.', 40);
+}
+const geckoOut = (c, i) => c.tree.m[i] * cos(c.a) + c.tree.m[i + 8] * sin(c.a); // which way it faces, seen from above
+function addGecko() {
+  const found = []; trunksNear(P.pos.x, P.pos.z, 48, (x, y, z, s, R, k, a, q) => { const d = hypot(x - P.pos.x, z - P.pos.z); if (k > 3 || d < 9 || critters.some(c => c.tree && hypot(c.tree.m[12] - x, c.tree.m[14] - z) < 1)) return; found.push([a, q, s, k]); });
+  if (!found.length) return null; const [a, q, s, k] = pick(found), m = Array.from(a.slice(q, q + 16)), sideways = (m[0] * m[10] - m[2] * m[8]) > 0 ? 1 : -1, top = min(TINY.gecko.high, TRUNKS[k].at(-1)[0] * s), c = addCritter('gecko', m[12], m[14]);
+  Object.assign(c, { tree: { m, s, k, r: TRUNKS[k][1][3] * s, top, turn: sideways }, a: rand(TAU), h: rand(.25, min(top, 3.5)), up: pick([1, -1]) }); seatGecko(c); return c;
+}
+
+/* a spot at the edge of a small stream */
+function brookEdge(R0, R1) {
+  for (let i = 0; i < 40; i++) {
+    const a = rand(TAU), d = rand(R0, R1), x = P.pos.x + sin(a) * d, z = P.pos.z + cos(a) * d; if (!inBrook(x, z)) continue;
+    for (let q = 0, b = rand(TAU); q < 6; q++, b += TAU / 6) for (let l = .3; l < 20; l += .3) { const X = x + sin(b) * l, Z = z + cos(b) * l, h = heightAt(X, Z); if (h > .02 && h < .2) { if (hypot(X - P.pos.x, Z - P.pos.z) > R0 * .7) return [X, Z, b + PI]; break; } }
+  }
+  return null;
+}
+function addFrog() { const q = brookEdge(12, 58); if (!q) return; const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n && ofKind('frog').length < TINY.frog.n * preyOf('frog'); i++) { const x = q[0] + (i ? rand(-1.6, 1.6) : 0), z = q[1] + (i ? rand(-1.6, 1.6) : 0), h = heightAt(x, z); if (h < -.03 || h > .4) continue; const c = addCritter('frog', x, z); c.yaw = q[2] + rand(-.6, .6); c.home = q[2]; } }
+function stepFrog(c, d, dt) {
+  const p = c.pos, m = c.m; c.t -= dt; if (c.jump) {
+    const J = c.jump; J.t += dt; const u = min(1, J.t / TINY.frog.jump); p.set(lerp(J.x, J.X, u), lerp(J.y, J.Y, u) + sin(u * PI) * J.h, lerp(J.z, J.Z, u)); m.position.copy(p); m.rotation.set(-.7 * cos(u * PI), c.yaw, 0); m.scale.set(c.s, c.s, c.s * (1 + .35 * sin(u * PI)));
+    if (u >= 1) { c.jump = null; m.scale.setScalar(c.s); m.rotation.x = 0; if (J.Y < -.04) { c.gone = 1; dust.puff(p.x, .02, p.z, 5, { water: 1, spread: .1, v: .9, up: 1.2, size: .3, a: .6 }); if (d < 40) snd.splash(.22 * (1 - d / 42)); } } return; }
+  if (c.scare > 0 && (c.scare -= dt) <= 0 || jumpy(c, d, dt)) { // into the water, and the others after it
+    if (!c.warned) { c.warned = 1; for (const o of critters) if (o.kind === 'frog' && o !== c && !o.jump && !(o.scare > 0) && hypot(o.pos.x - p.x, o.pos.z - p.z) < TINY.frog.alarm) o.scare = rand(.25, 1.1); }
+    hop(c, c.home ?? c.yaw, 1); c.fleeing = 1; return; }
+  if (c.t < 0) { c.t = rand(3, 12); if (Math.random() < .4) c.yaw += rand(-.9, .9); else if (Math.random() < .3) hop(c, c.yaw, 0); }
+  p.y = heightAt(p.x, p.z); m.position.copy(p); m.rotation.set(0, c.yaw, 0); m.scale.set(c.s, c.s * (1 + .05 * sin(G.uTime.value * 5 + c.ph) + (c.sing > 0 ? .14 * abs(sin(G.uTime.value * 9)) : 0)), c.s); c.sing = max(0, (c.sing || 0) - dt);
+}
+function hop(c, yaw, away) {
+  const p = c.pos; let L = away ? rand(1, 1.5) : rand(.3, .6), X = p.x + sin(yaw) * L, Z = p.z + cos(yaw) * L; if (away) for (let l = .6; l < 2.6; l += .2) { X = p.x + sin(yaw) * l; Z = p.z + cos(yaw) * l; L = l; if (heightAt(X, Z) < -.08) break; }
+  const Y = heightAt(X, Z); if (!away && (Y < .02 || Y > .4)) return; c.yaw = yaw; c.jump = { t: 0, x: p.x, y: p.y, z: p.z, X, Y: max(Y, -.1), Z, h: .2 + L * .28 }; if (c.pos.distanceTo(P.pos) < 14) snd.rustle(.08);
+}
+/* in the last few centimetres of water, where you can see it: a few slow steps, then still */
+function addNewt() { const q = brookEdge(10, 40); if (!q) return; for (let l = 0; l < 3; l += .1) { const x = q[0] + sin(q[2]) * l, z = q[1] + cos(q[2]) * l; if (heightAt(x, z) < -.03) return addCritter('newt', x, z); } }
+function stepNewt(c, d, dt) {
+  const p = c.pos, m = c.m; c.t -= dt; c.ph += dt * (c.fleeing > 0 ? 15 : 5); if (jumpy(c, d, dt) && !(c.fleeing > 0)) { c.fleeing = rand(1, 1.8); c.aware = .3; c.yaw = atan2(p.x - P.pos.x, p.z - P.pos.z) + rand(-.7, .7); }
+  let v = 0; if (c.fleeing > 0) { c.fleeing -= dt; v = KIND.newt.v; } else { c.fleeing = 0; if (c.t < 0) { c.t = rand(2, 7); c.go = Math.random() < .5; c.yaw += rand(-1.2, 1.2); } v = c.go && c.t > 1 ? .16 : 0; }
+  c.v = damp(c.v, v, 6, dt); const x = p.x + sin(c.yaw) * c.v * dt, z = p.z + cos(c.yaw) * c.v * dt, h = heightAt(x, z); if (h < .02 && h > -.11) { p.x = x; p.z = z; } else c.yaw += PI * .6; p.y = max(heightAt(p.x, p.z), -.07); m.position.copy(p); m.rotation.set(0, c.yaw + sin(c.ph) * .3 * min(1, c.v * 2), 0);
+}
+
+let tinyT = 0, croakT = 3, chirpT = 6;
+function stepTiny(dt) {
+  if (P.agl > 90) return; const dark = light < .3, by = ofKind('frog');
+  if ((tinyT -= dt) < 0) { tinyT = .5; const G1 = TINY.gecko; if (ofKind('gecko').length < (dark ? G1.night : G1.n) * preyOf('gecko')) addGecko(); if (by.length < TINY.frog.n * preyOf('frog') - 1) addFrog(); if (ofKind('newt').length < TINY.newt.n * preyOf('newt')) addNewt(); }
+  if (mode === 'title') return; const calm = by.filter(c => !c.jump && !(c.aware > .25) && !(c.scare > 0)), hunter = [...raptors, ...raiders, ...rexes].some(r => hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < 45);
+  if ((croakT -= dt) < 0) { croakT = dark ? rand(.35, 1.3) : rand(9, 25); if (calm.length && !hunter && weather.storm < .7) { const c = pick(calm), d = c.pos.distanceTo(P.pos); c.sing = .5; snd.croak(.5 * clamp(1 - d / 60) * (mode === 'sleep' ? .4 : 1), 1.7 / c.s); if (dark && d < 45) note('frog'); } } // they stop when a hunter is near
+  if (dark && (chirpT -= dt) < 0) { chirpT = rand(5, 16); const c = pick(ofKind('gecko')); if (c) snd.tock(.3 * clamp(1 - c.pos.distanceTo(P.pos) / 45) * (mode === 'sleep' ? .4 : 1)); }
+}
+/* its place in the lists */
+NOTES.gecko = ['Feet that stick', 'Climbing geckos are older than this valley: one in amber from Myanmar, about 100 million years old, already had sticky pads under its toes. None is known from the rocks here, so these are a guess. So is a Quetzalcoatlus that picks them off the bark.', 'geck'];
+LINK.geck = ['ScienceDaily on the gecko in amber', 'https://www.sciencedaily.com/releases/2008/09/080902163920.htm'];
+NOTES.frog = ['Voices by the stream', 'Bones of frogs and salamanders were found in Big Bend, in rocks a few million years older than this valley. The commonest amphibian there was Albanerpeton, which looked like a salamander with scales. How they were coloured and how they called is made up.', 'aguj'];
+LINK.aguj = ['Study of small animals from the Aguja Formation', 'https://www.jsg.utexas.edu/rowe/files/017-Rowe-et-al-19921.pdf'];
+{ const at = FINDS.Animals.findIndex(f => f[0] === 'multi'); FINDS.Animals.splice(at + 1, 0, FIND.gecko = ['gecko', 'Gecko', 'Climbs up and down the trunks, most of all after dark.', critter('gecko')], FIND.frog = ['frog', 'Frog', 'Sits at the edge of the small streams.', critter('frog')], FIND.newt = ['newt', 'Salamander', 'Creeps through the shallows of the small streams.', critter('newt')]); }
+
 /* ───────── 17d. Valleys: every generation grows up in one of its own ─────────
    The land is worked out once while the page loads, so moving to another valley means saving, reloading and living on there. */
 const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed || 0, elsewhere = s => seedOf(s) !== VALLEY || climateOf(s) !== CLIMATE_ID;
@@ -7342,6 +7441,7 @@ const snd = (() => {
     plop: v => { tone(.12, 'sine', 210, 90, .16 * v); noise(.16, 'lowpass', 700, 200, .22 * v, .8, .05); }, flap: v => noise(.32, 'lowpass', 520, 90, .5 * v, .8), whoosh: v => noise(.25, 'bandpass', 500, 1700, .35 * v, 1.2), thud: v => { noise(.35, 'lowpass', 220, 50, clamp(v) * .9); tone(.3, 'sine', 75, 34, clamp(v) * .5); }, peck: () => { noise(.06, 'bandpass', 1900, 900, .4, 3); tone(.05, 'triangle', 420, 200, .25); }, clack: (p = 1) => { for (let i = 0; i < 3; i++) noise(.045, 'bandpass', 1500 * p, 1200 * p, .5, 6, i * .055); },
     gulp: () => { tone(.16, 'sine', 210, 90, .35); tone(.14, 'sine', 170, 75, .3, .13); }, squeal: () => tone(.18, 'triangle', 1900, 900, .12, 0, 40), chirp: (v, p) => { if (v > .02) { tone(.06, 'triangle', 2300 * p, 3300 * p, .1 * v); tone(.09, 'triangle', 3000 * p, 1900 * p, .08 * v, .06, 34); } }, flutter: v => { for (let i = 0; i < 5; i++) noise(.05, 'bandpass', 900, 500, .3 * v, .9, i * .055); }, rustle: v => noise(.3, 'highpass', 2600, 4200, .13 * v), step: v => { tone(.28, 'sine', 48, 26, .8 * v); noise(.22, 'lowpass', 130, 45, .5 * v); }, chomp: () => { noise(.12, 'lowpass', 900, 200, .9); tone(.2, 'square', 90, 45, .2); },
     yawn: (p = 1) => { noise(1.5, 'bandpass', 520 * p, 210 * p, .16, 1.6); tone(1.3, 'sine', 150 * p, 78 * p, .07, .1); }, rasp: v => { tone(.42, 'sawtooth', 390, 170, .15 * v, 0, 34); noise(.4, 'bandpass', 1500, 650, .3 * v, 1.6); }, boom: (v, p = 1) => { for (const [at, g] of [[0, .7], [.42, 1]]) { tone(.62, 'sine', 92 * p, 70 * p, .62 * v * g, at, 5.5); tone(.55, 'triangle', 184 * p, 142 * p, .2 * v * g, at, 11); } noise(.9, 'lowpass', 260 * p, 120, .16 * v, .8); }, hiss: v => { noise(1.05, 'highpass', 1700, 3600, .34 * v, .7); noise(.7, 'bandpass', 700, 420, .22 * v, 1.4); for (let i = 0; i < 6; i++) noise(.045, 'bandpass', 1500, 1150, .5 * v, 6, .1 + i * .075); }, clatter: (v, p = 1) => { for (let i = 0; i < 13; i++) noise(.04, 'bandpass', (1250 + i * 45) * lerp(1, p, .35), 1000, .5 * v * (.5 + .5 * sin(i / 12 * PI)), 7, i * (.095 - i * .003)); }, splash: v => { noise(.7, 'lowpass', 1900, 260, .6 * v, .6); noise(.3, 'highpass', 2400, 1500, .16 * v); },
+    croak: (v, p = 1) => { for (let i = 0; i < 5; i++) tone(.045, 'square', 210 * p, 175 * p, .1 * v, i * .05, 2); }, tock: v => { for (let i = 0; i < 3; i++) tone(.06, 'triangle', 1500, 1150, .12 * v, i * .13, 2); },
     honk: (v, p = 1) => { tone(.9, 'sawtooth', 118 * p, 152 * p, .16 * v, 0, 6); tone(1.1, 'triangle', 236 * p, 196 * p, .2 * v, .25, 9); noise(.9, 'bandpass', 420 * p, 300 * p, .12 * v, 2.5); }, // a low horn. Nobody knows how it sounded
     cry: (v, p = 1) => { tone(.42, 'sawtooth', 330 * p, 520 * p, .16 * v, 0, 27); tone(.55, 'sawtooth', 500 * p, 250 * p, .18 * v, .3, 31); noise(.8, 'bandpass', 1300 * p, 800 * p, .1 * v, 3); }, roar: v => { tone(1.5, 'sawtooth', 105, 42, .5 * v, 0, 21); tone(1.7, 'square', 58, 31, .32 * v, .05, 13); noise(1.5, 'lowpass', 750, 170, .65 * v, 1); }, growl: v => { tone(1.4, 'sawtooth', 52, 38, .3 * v, 0, 17); noise(1.2, 'lowpass', 240, 90, .3 * v); }, thunder: (v, d) => { noise(3.2, 'lowpass', 340, 40, .9 * v, .7, d); noise(.4, 'lowpass', 1500, 200, .4 * v * v, 1, d); }, chime: (k = 0) => { for (const [i, f] of (k ? [392, 523, 659] : [523, 659]).entries()) tone(.7, 'sine', f, f, .09, i * .11); },
     step2: (dt, V, lift, inAir) => { if (!ok()) return; const t = ac.currentTime; wg.gain.setTargetAtTime(inAir ? clamp((V - 6) / 34) * .2 + .006 : .005 + wind.length() * .001, t, .15); wf.frequency.setTargetAtTime(220 + V * 26, t, .2); amb.gain.setTargetAtTime((light < .4 ? .055 * (.6 + .4 * sin(t * 13)) : .01) * (1 - hush) * (1 - weather.rain) * (P.agl < 60 ? 1 : 0), t, .3); rg.gain.setTargetAtTime(weather.rain * .16, t, .6); tg.gain.setTargetAtTime(inAir && lift > .7 && P.flap < .3 ? .022 : 0, t, .12); tn.frequency.setTargetAtTime(330 + clamp(lift, 0, 6) * 62, t, .15); } };
@@ -7506,6 +7606,7 @@ function world1(dt) { // everything that lives without you
   G.uTime.value += dt; stepAir(dt); setHour(P.hour); stepRexes(dt); for (const r of toros) stepToro(r, dt); for (const r of crocs) stepCroc(r, dt); alamos.forEach((r, i) => stepAlamo(r, dt, i)); for (const q of peers) stepPeer(q, dt); stepRaiders(dt); stepRaptors(dt); stepPachys(dt); stepBirds(dt); stepCarcass(dt);
   stepNodos(dt);
   stepTitans(dt);
+  stepTiny(dt);
   stepDucks(dt);
   stepLizards(dt);
   stepSolid(dt);

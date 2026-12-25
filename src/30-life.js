@@ -91,7 +91,7 @@ function placeTrees(force) {
   treeMesh.forEach((p, k) => p.forEach((m, l) => { m.count = n[k][l]; m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, m.count * 16); m.instanceMatrix.needsUpdate = true; }));
 }
 /* nearest trunks, for bumping into: calls f(x, y, z, scale, radius, type) */
-function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= floor((z + R + HALF) / CS); j++) for (let i = floor((x - R + HALF) / CS); i <= floor((x + R + HALF) / CS); i++) { const c = cells[j * NC + i]; if (!c) continue; for (let k = 0; k < 5; k++) { const a = c[k]; for (let q = 0; q < a.length; q += 16) if (abs(a[q + 12] - x) < R && abs(a[q + 14] - z) < R) { const s = hypot(a[q], a[q + 1], a[q + 2]); f(a[q + 12], a[q + 13], a[q + 14], s, TREES[TYPES[k]][2] * s, k); } } } }
+function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= floor((z + R + HALF) / CS); j++) for (let i = floor((x - R + HALF) / CS); i <= floor((x + R + HALF) / CS); i++) { const c = cells[j * NC + i]; if (!c) continue; for (let k = 0; k < 5; k++) { const a = c[k]; for (let q = 0; q < a.length; q += 16) if (abs(a[q + 12] - x) < R && abs(a[q + 14] - z) < R) { const s = hypot(a[q], a[q + 1], a[q + 2]); f(a[q + 12], a[q + 13], a[q + 14], s, TREES[TYPES[k]][2] * s, k, a, q); } } } }
 
 /* Undergrowth: a fixed patch of clumps that wraps around the camera; the vertex shader finds the ground. */
 function carpet(name, geo, L, n, seed, dens, scl, mat) {

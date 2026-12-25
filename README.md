@@ -86,8 +86,8 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [A large herd of duckbills](ideas/duckbill-herd.md): part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open
 - [x] [More kinds of sauropods](ideas/more-sauropods.md)
 - [x] [Venomous lizard](ideas/venomous-lizard.md)
-- [ ] [Geckos on the trees](ideas/tree-geckos.md)
-- [ ] [Frogs and newts in the small streams](ideas/stream-amphibians.md)
+- [x] [Geckos on the trees](ideas/tree-geckos.md)
+- [ ] [Frogs and newts in the small streams](ideas/stream-amphibians.md): part done: frogs, their calls and salamanders in, turning stones and drying pools open
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
 - [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): on a branch, after the deep pools
 - [ ] [More fish](ideas/more-fish.md): part done: small shoals and gar in sizes in, bowfin and the fight open
@@ -179,6 +179,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
 | `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
+| `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-nodosaur.js` | The nodosaur: armour, stamping, shoving, shelter from tyrannosaurs |
 | `58-lives.js` | Save slots |
 | `58-valleys.js` | Moving to a new valley with each generation |

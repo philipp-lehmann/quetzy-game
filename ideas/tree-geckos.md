@@ -2,7 +2,7 @@
 
 Small geckos climb up and down the trunks, and you can pick them off.
 
-**Status:** open. Asked for by Philipp on 25 December 2026.
+**Status:** built on 25 December 2026 in `src/58-small.js`, on the branch `idea/new-animals`. Left: letting go of the trunk when frightened. Asked for by Philipp on 25 December 2026.
 
 ## How it is today
 
