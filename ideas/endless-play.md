@@ -17,7 +17,7 @@ A second way to play: you stay the same animal after your eggs have hatched. No 
 
 ## In the game
 
-- **The choice** at the start of a line: "Story, six generations with an end" or "Endless, one life without an end". Stored with the life. Old saves stay as they are and can be switched once.
+- **The choice** at the start of a line: "Story, five generations with an end" or "Endless, one life without an end". Stored with the life. Old saves stay as they are and can be switched once.
 - **After hatching** you see the young climb out and leave the nest over a day. You keep your size, your partner and your valley. You may choose one step for yourself, up to a limit, so that the evolution tree keeps its use.
 - **New tasks**, one at a time, never a must:
 

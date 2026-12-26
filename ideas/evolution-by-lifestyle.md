@@ -2,7 +2,7 @@
 
 How you live gives you tasks of your own and decides what your line becomes. River hunter, hill explorer, scavenger or puzzle solver: the game notices, you never pick a class.
 
-**Status:** open, to be built on the branch `idea/storyline`. Asked for by Philipp on 24 December 2026 as evolution by lifestyle and put aside for later. Taken up again on 26 December 2026: "Individual tasks. Maybe we can nudge the players to different lifestyles. River hunters, hill explorers, scavengers, puzzle solvers". The tasks and the mapping to branches are Claude's suggestions. Goes with [Six levels, six problems](story-levels.md).
+**Status:** open, to be built on the branch `idea/storyline`. Asked for by Philipp on 24 December 2026 as evolution by lifestyle and put aside for later. Taken up again on 26 December 2026: "Individual tasks. Maybe we can nudge the players to different lifestyles. River hunters, hill explorers, scavengers, puzzle solvers". The tasks and the mapping to branches are Claude's suggestions. Goes with [Five levels, five problems](story-levels.md).
 
 ## How it works today
 
@@ -37,7 +37,7 @@ How you live gives you tasks of your own and decides what your line becomes. Riv
 
 **Decided by Philipp, 26 December 2026: lifestyle adds a bonus.** The tree stays as it is and you choose any step freely. On top, the branch your strongest lifestyle leans to gets half a step.
 
-- Two halves on the same branch make a whole step, so a line that stays true to its lifestyle gets further. After five generations that is up to two and a half extra steps.
+- Two halves on the same branch make a whole step, so a line that stays true to its lifestyle gets further. In the story you pass something on four times, so that is up to two extra steps. In endless play it goes on with every clutch, up to the same limit as the tree.
 - The tree shows a half step as a half filled diamond, with a sentence such as "Half a step from a life by the river".
 - A half step has half the effect of a whole one, so that it is felt at once.
 - Is the branch full, the half goes to the next strongest lifestyle.

@@ -8,7 +8,7 @@ You leave a nest, and your young grow up in a different valley. Landscape and cl
 - Valleys are generated, not drawn, so every line plays out differently.
 - Many thousands of years pass between two lives.
 - The climate gets harder with each generation, in the order below.
-- A line is six lives long, one per climate. That leaves five choices on a tree of 15 steps, so every line turns out different. Not built yet: today a line goes on without end.
+- A line was planned as six lives, one per climate. **Changed on 26 December 2026: five lives, the impact comes in the ash years**, see [The ending](the-ending.md). That leaves four choices on a tree of 15 steps, so every line turns out different. Not built yet: today a line goes on without end.
 - Death stays as it is: you go back to your last rest.
 
 **Decided, 25 December 2026:**
@@ -66,8 +66,7 @@ One step per generation, each harder than the one before.
 | 2 | Green valley | The valley as it is today | As today | Everything in balance | Any |
 | 3 | Ferns (until then: First drought) | Dense ferns, few trees, less open ground | Raptors have cover, prey is hard to see, few places to launch | Much small prey | Legs, eyes |
 | 4 | Drylands | Pale ground, dust, streams dry, lakes shrunk | Water is far apart and hunters wait at it, hot days, cold nights | Strong thermals, fish trapped in pools | Hunger, wings |
-| 5 | Ash | Grey ground, dim red sun, dead trees | Weak lift, little food, cold, poor sight | Few hunters, warm ground at Smoking Hill | Chest, eyes |
-| 6 | Apocalypse (idea) | A second sun in the sky, then fire, ash and dark | Everything, and it does not end | What your line has inherited | All |
+| 5 | Ash, then the impact | Grey ground, dim red sun, dead trees | Weak lift, little food, cold, poor sight | Few hunters, warm ground at Smoking Hill | Chest, eyes |
 
 - **You know what is coming:** the evolution screen shows the next climate before you choose.
 - **Never a trap:** the matching branch makes a climate easier. No branch is required.

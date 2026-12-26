@@ -1,15 +1,15 @@
-# Six levels, six problems
+# Five levels, five problems
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** open, to be built on the branch `idea/storyline`. On 26 December 2026 Philipp had the same thought: five times growing up could feel repetitive. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
+**Status:** open, to be built on the branch `idea/storyline`. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
 - The climate changes with each generation, but the goals stay the same: drink, hunt, launch, grow, dance, nest.
 - To become adult at 10 m, a hatchling needs about 235 food beyond what it burns, worked out from the growth formula (`eat` in `src/50-game.js`). That is some 20 good catches. The young grow fastest.
 - The eggs take 150 seconds at Egg Island, 120 at the West Shore and 195 at High Shelf.
-- Nobody has timed a whole life yet. Rough estimate: 30 to 40 minutes for each of the first five generations, 25 to 40 for the last, 3 to 4 hours in all.
+- Nobody has timed a whole life yet. Rough estimate with today's growth: 30 to 40 minutes for each generation.
 
 ## The problems
 
@@ -21,8 +21,7 @@ One each. The usual goals stay, but in later generations they are only mentioned
 | 2 | Green valley | **Somebody was here first.** The good banks are taken, and packs watch your nest | Grow past the owner, or steal and get away. Lay bait for the pack | Bait and scare calls |
 | 3 | First drought, later Ferns | **One water for all.** Few pools are left, with crocodilians in them and hunters in the cover | Send someone else in first, feed the crocodilian, come when the herd drinks | Reading other animals |
 | 4 | Drylands | **Long ways.** Food and water are far apart, and the days are hot | Plan flights by the warm air, carry food, take a kill from the tyrannosaur with a trick | Carrying and tricking the big ones |
-| 5 | Ash years | **The mountain.** Little food, dim light, and an eruption that announces itself | Watch the animals, find shelter before it starts, live from what the ash uncovers | Shelter |
-| 6 | Green again, then the strike | **Stay or go.** Afterwards everything you have learned, with almost nothing left to use it on | There is no solution | Letting go |
+| 5 | Ash years, then the impact | **The mountain, and then: stay or go.** Little food, dim light, an eruption that announces itself. The sky clears, you find a partner, and the impact comes | Watch the animals and find shelter in time. For the second part there is no solution | Shelter, and letting go |
 
 ## Each problem, four ways
 
@@ -35,12 +34,12 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 | 3 One water for all | Take the fish trapped in the last pools | Find water nobody else reaches, high in the gullies | Wait for what dies at the edge | Send the herd in first |
 | 4 Long ways | Live at the deepest pool that is left | Ride the strong warm air from water to water | Go from kill to kill | Lead the tyrannosaur into the Torosaurus |
 | 5 The mountain | Shelter behind a waterfall | A ledge on the far side of the ridge | Follow the animals that flee | Read the signs a day earlier |
-| 6 Stay or go | There is only one question, and it is the same for all | | | |
+| 5 Stay or go | There is only one question, and it is the same for all | | | |
 
 ## Growing faster
 
-- Suggested growth compared with today: 1 ×, 1.15 ×, 1.3 ×, 1.5 ×, 1.7 ×, and 3 × in the last life.
-- That brings the later generations to 25 to 30 minutes, and the whole story to roughly 3 hours. All of it an estimate.
+- Suggested growth compared with today: 1 ×, 1.15 ×, 1.3 ×, 1.5 ×, and 1.7 × in the last life.
+- Estimate with it: 30 to 40 minutes for the first, 25 to 30 for the next three, and 35 to 50 for the last: about 25 to grow up through the eruption, then the partner, the impact and 10 to 20 minutes in the wasteland. Whoever stays with the partner is done sooner. In all roughly 2.5 to 3 hours.
 - The first generation stays as it is: there, growing up is the story.
 - In [Endless play](endless-play.md) growth stays as it is today.
 
@@ -48,6 +47,6 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 
 - The problem shows itself in the valley: a wide water, a taken bank, a crowd at the last pool. One sentence at the start, no quest list.
 - **Always a second way.** Whoever ignores the trick needs more time or patience, but gets through.
-- Each problem prepares the next one, and the volcano prepares the strike.
-- A scene in the test menu for each of the six.
+- Each problem prepares the next one, and the volcano prepares the strike in the same life.
+- A scene in the test menu for each of the five.
 - First slice: measure. Count the time played in every generation (`P.stats`), show it with the saves, and set the growth from real lives instead of guesses. Second: faster growth. Third: one problem at a time, starting with the second valley, after the bait of the connected valley is built.
