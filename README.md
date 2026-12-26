@@ -95,7 +95,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Rockier landscape](ideas/rockier-landscape.md)
 - [x] [A small pterosaur in the mountains](ideas/small-pterosaur.md)
 - [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): part done: troodontids, raptors, pachycephalosaurs and crocodilians in, Torosaurus and T. rex open
-- [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): right after or with Fight back
+- [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): part done: packs that forage, rest, run from you and hunt at night in, egg thieves from the packs open
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): on a branch, small ones first, hunting them last
 - [ ] [Hard: a fourth difficulty level](ideas/harder-mode.md)
 - [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
@@ -190,6 +190,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
 | `58-fight.js` | Killing hunters, dome-heads and crocodilians, their bodies, eating them |
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
+| `58-packs.js` | Troodontid packs: their homes, their day, what they do about you |
 | `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-fish.js` | Bowfins in the mud, the big one and the fight with it |

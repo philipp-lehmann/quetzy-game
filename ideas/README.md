@@ -25,7 +25,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Rockier landscape](rockier-landscape.md) | Done: bare slopes, gullies, waterfalls, boulders. Dry fans and terraces left open | Supported at the valley's edge | The valley floor was flat |
 | [A small pterosaur in the mountains](small-pterosaur.md) | Done 2026-12-26 | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
 | [Fight back: every dinosaur can be killed](fight-back.md) | Part done: troodontids, raptors, pachycephalosaurs and crocodilians in, Torosaurus and T. rex open | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
-| [Troodontids that live in the valley](roaming-troodontids.md) | Open: right after or with Fight back | Omnivores likely, day or night uncertain | You must be able to attack them, and days must not become a nuisance |
+| [Troodontids that live in the valley](roaming-troodontids.md) | Part done: packs that forage, rest, run from you and hunt at night in, egg thieves from the packs open | Omnivores likely, day or night uncertain | You must be able to attack them, and days must not become a nuisance |
 | [Other Quetzalcoatlus defend their grounds](territories.md) | Open: on a branch, small ones first, hunting them last | Living alone suggested by finds, territories a guess | Always announced, and the dance stays peaceful |
 | [Hard: a fourth difficulty level](harder-mode.md) | Open | Nothing to check | Harder through choices, not through waiting |
 | [Test menu: place animals nearby](spawn-nearby.md) | Open | Nothing to check | Placed animals are never saved |

@@ -33,7 +33,7 @@ const TESTS = {
   'How fast it changes': [factor(test.use, 'food', 'Hunger'), factor(test.use, 'water', 'Thirst'), factor(test.use, 'stam', 'Stamina used'), factor(test.use, 'rest', 'Getting sleepy'), factor(test.use, 'cold', 'Cooling down'), factor(test.use, 'hurt', 'Damage'), factor(test.use, 'starve', 'Harm from hunger and thirst'), factor(test.use, 'heal', 'Healing', 20)],
   'Small animals, how often': Object.entries(SMALL).map(([k, n]) => [n, 0, 4, .25, () => test.prey[k], v => setPrey(k, v), times]),
   'Hunters, how often': [factor(test.hunt, 'sauro', 'Raptors'), factor(test.hunt, 'troo', 'Troodontids'), factor(test.hunt, 'mosa', 'River mosasaur')],
-  'Large animals, how many': Object.entries(HERDS).map(([k, h]) => [h.n, 0, h.max || 30, 1, () => h.list.length, v => setHerd(k, v), whole]),
+  get 'Large animals, how many'() { return Object.entries(HERDS).map(([k, h]) => [h.n, 0, h.max || 30, 1, () => h.list.length, v => setHerd(k, v), whole]); }, // read when the menu opens, so later files can add theirs
 };
 function drawTest() {
   herdInfo(); const box = $('testlist'); box.textContent = '';

@@ -2,9 +2,21 @@
 
 You can watch them, avoid them and hunt them, by day too, instead of only meeting them when they come for you.
 
-**Status:** open. Asked for by Philipp on 25 December 2026, on one condition: you must be able to attack them. So the first part of [Fight back](fight-back.md) comes right before this, or together with it. Build it on the same branch, `idea/fight-back`.
+**Status:** first part done 2026-12-26 (`src/58-packs.js`). Asked for by Philipp on 25 December 2026, on one condition: you must be able to attack them. So the first part of [Fight back](fight-back.md) comes right before this, or together with it.
 
-## How it works today
+## What is built
+
+- Up to four packs of two to four, each with a home under trees, at least 420 m from where you hatch and away from nest sites, roosts and the bird colony.
+- They forage in the morning and towards evening, scratch in the ground and run down lizards and small mammals. From about 10:30 to 15:30 they sleep curled up side by side, one on watch. At night they roam further.
+- **You are small** (below 4.8 m): they come closer and look. By day they only nip if you carry a catch, limp or are badly hurt, one at a time, after a warning, and then the pack leaves you alone for 45 seconds. Never near a safe place, during a nest watch, or together with a raptor.
+- **About their size:** both sides keep a distance. **Large** (from 7.5 m): they run.
+- Strike one and the others scatter. While you are small they turn on you instead.
+- **At night** the hunters come from a pack within 330 m, and go back to it at dawn. If none is near, they appear as before. After a kill that pack stays away from you for a day and a half.
+- They run from tyrannosaurs, and birds go up when they come near the colony.
+
+**Left open:** egg thieves that come from the packs, a tyrannosaur's kill, flight from large herds, fruit.
+
+## How it worked before
 
 - Troodontids don't live anywhere. There are two ways to meet them, and both create them on the spot:
   - **At night,** when you stand in the open away from a sleeping place. Up to three appear 45 m from you, circle and rush in. At daylight they run off and are removed.

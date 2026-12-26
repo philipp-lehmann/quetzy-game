@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-26, troodontids live in the valley
+
+- **Small packs with a home.** They forage early and late, chase small animals, and sleep curled up at midday with one on watch.
+- **Your size decides.** While you are small they come and look, and by day they nip only if you carry a catch, limp or are badly hurt. Later you keep your distance from each other. When you are large they run, and you can hunt them.
+- **Strike one** and the others scatter, or turn on you while you are small. A threat call sends them off.
+- **At night the hunters come from the nearest pack.** Kill one, and that pack leaves you alone for a day and a half.
+- **New find:** Midday rest.
+- **The test menu lists all large animals now,** also the duckbills, nodosaurs and monstersaurs that were missing.
+- **Numbers to tune:** `PACK` in `src/58-packs.js`.
+
 ## 2026-12-26, fighting back, part two
 
 - **Pachycephalosaurs can be killed,** with a trick. Let one run into a tree. It is dazed for six seconds, and only then can you hurt it. Badly hurt it runs.

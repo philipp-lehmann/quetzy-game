@@ -19,7 +19,7 @@ const missing = kind => { const t = P.flags.slain?.[kind], now = eggDay(); retur
 /* your strike lands on a troodontid or a raptor */
 function strikeHunter(c) {
   const open = c.slip > 0, b = blowNow() * (open ? FIGHT.open : 1), full = FIGHT.life[c.kind]; snd.squeal(); if (c.egg) { c.egg = 0; if (nest) nest.eggs++; }
-  c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; c.slip = 0; wear(c, b);
+  if (c.pack) packStruck(c); c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; c.slip = 0; wear(c, b);
 }
 /* takes b from its life. True if that was the end of it */
 function wear(c, b) {
@@ -27,7 +27,7 @@ function wear(c, b) {
   const left = c.life / full; c.lame = lerp(FIGHT.lame, .85, left); if (!c.told2) { c.told2 = 1; popup(left > .5 ? 'It is hurt' : 'It limps'); hint('limps', 'A hurt hunter is slow. Follow it and strike again, or let it go.', 60); } return false;
 }
 /* wounds close again if you leave it alone */
-function healUp(dt) { for (const l of [pachys, crocs]) for (const r of l) if (r.life !== undefined) { const full = FIGHT.life[r.kind]; r.life += full / FIGHT.heal * dt; if (r.life >= full) { r.life = undefined; r.lame = 0; r.told2 = 0; } else r.lame = lerp(FIGHT.lame, .85, r.life / full); } }
+function healUp(dt) { for (const l of [pachys, crocs, troos]) for (const r of l) if (r.life !== undefined) { const full = FIGHT.life[r.kind]; r.life += full / FIGHT.heal * dt; if (r.life >= full) { r.life = undefined; r.lame = 0; r.told2 = 0; } else r.lame = lerp(FIGHT.lame, .85, r.life / full); } }
 
 /* ── the dome-headed ones ── */
 const openPachys = () => pachys.filter(r => r.dazed > 0 || r.life !== undefined); // only these can be aimed at
@@ -69,8 +69,8 @@ function scratch(d) {
   a.needsUpdate = true;
 }
 function slay(c) {
-  const list = { troo: raiders, sauro: raptors, pachy: pachys, croc: crocs }[c.kind], i = list.indexOf(c); if (i >= 0) list.splice(i, 1); if (c.kind === 'sauro') raptorWait = rand(80, 150);
-  if (HERDS[c.kind]) lost.push({ kind: c.kind, home: HERDS[c.kind].home(c), at: eggDay() }); if (c.kind === 'pachy') c.herd.wait = 90;
+  const list = { troo: raiders.includes(c) ? raiders : troos, sauro: raptors, pachy: pachys, croc: crocs }[c.kind], i = list.indexOf(c); if (i >= 0) list.splice(i, 1); if (c.kind === 'sauro') raptorWait = rand(80, 150);
+  const home = HERDS[c.kind]?.home(c); if (home) lost.push({ kind: c.kind, home, at: eggDay() }); if (c.pack) c.pack.shy = eggDay() + PACK.shy; if (c.kind === 'pachy') c.herd.wait = 90;
   slain.push({ d: c, kind: c.kind, food: FIGHT.food[c.kind], full: FIGHT.food[c.kind], t: 0, end: 0 }); if (slain.length > FIGHT.most) dropBody(slain.shift());
   Object.assign(c, { dead: .01, v: 0, lame: 0, dazed: 0, snap: 0, sit: 0, doze: 0, ny: 0, rear: 0, sw: 0, tm0: c.tm }); dust.puff(c.pos.x, max(c.pos.y, 0) + .1, c.pos.z, 8, { spread: .5, v: 1.2, size: .4, water: c.pos.y < -.05 });
   const s = (P.flags.slain ||= {}), k = (P.stats.kills ||= {}); s[c.kind] = [...(s[c.kind] || []).filter(d => eggDay() - d < FIGHT.back), eggDay()]; k[c.kind] = (k[c.kind] || 0) + 1;
@@ -78,7 +78,7 @@ function slay(c) {
   if (!nest) for (const r of raiders) if (hypot(r.pos.x - c.pos.x, r.pos.z - c.pos.z) < 30) { r.flee = max(r.flee, 9); r.t = rand(8, 14); } // the others have seen it
 }
 const dropBody = b => { scene.remove(b.d.g); b.d.f.geo.dispose(); };
-const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs]) { r.life = undefined; r.lame = r.dazed = r.snap = 0; } };
+const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs, ...troos]) { r.life = undefined; r.lame = r.dazed = r.snap = 0; } };
 /* another one moves in a day later, where you can't see it arrive */
 const lost = []; let lostT = 0;
 const comeBack = l => HERDS[l.kind].list.push(HERDS[l.kind].make(l.home));
@@ -94,8 +94,8 @@ function stepSlain(dt) {
   }
 }
 /* eating it, bite by bite */
-const mealAt = () => { const k = kOf(); let best = null, low = 1.4 + 2.6 * k; for (const b of slain) if (b.food > 0 && b.d.dead === 1) { const d = hypot(b.d.pos.x - P.pos.x, b.d.pos.z - P.pos.z) - (HERDS[b.kind] ? .9 : 0); if (d < low) { low = d; best = b; } } return best; };
-function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (HERDS[b.kind] ? 7 : 5.5) * dt); b.food -= m; eat(m); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
+const mealAt = () => { const k = kOf(); let best = null, low = 1.4 + 2.6 * k; for (const b of slain) if (b.food > 0 && b.d.dead === 1) { const d = hypot(b.d.pos.x - P.pos.x, b.d.pos.z - P.pos.z) - (FIGHT.food[b.kind] > 40 ? .9 : 0); if (d < low) { low = d; best = b; } } return best; };
+function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (FIGHT.food[b.kind] > 40 ? 7 : 5.5) * dt); b.food -= m; eat(m); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
 const killWords = s => { const k = Object.entries(s?.kills || {}).filter(([id]) => PREYNAME[id]); return k.length ? k.map(([id, n]) => `${n} ${PREYNAME[id][n > 1 ? 1 : 0]}`).join(' and ') : ''; };
 /* its place in the lists */
 NOTES.fight = ['A fair fight', 'Studies see animals like Quetzalcoatlus as stalkers of small prey, which they swallowed whole. The jaws were poorly suited to anything large that struggles. Hunters of 35 kilos are at the upper end of what is thinkable, so killing them is a guess. Hatzegopteryx, a stocky relative from Romania with a short, strong neck, may have taken larger prey. Grown dome-heads and crocodilians are really out of reach, so the game asks for a tree or dry land.', 'wn', 'hatz'];

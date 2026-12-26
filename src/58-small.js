@@ -89,7 +89,7 @@ let tinyT = 0, croakT = 3, chirpT = 6;
 function stepTiny(dt) {
   if (P.agl > 90) return; const dark = light < .3, by = ofKind('frog');
   if ((tinyT -= dt) < 0) { tinyT = .5; const G1 = TINY.gecko; if (ofKind('gecko').length < (dark ? G1.night : G1.n) * preyOf('gecko')) addGecko(); if (by.length < TINY.frog.n * preyOf('frog') - 1) addFrog(); if (ofKind('newt').length < TINY.newt.n * preyOf('newt')) addNewt(); }
-  if (mode === 'title') return; const calm = by.filter(c => !c.jump && !(c.aware > .25) && !(c.scare > 0)), hunter = [...raptors, ...raiders, ...rexes].some(r => hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < 45);
+  if (mode === 'title') return; const calm = by.filter(c => !c.jump && !(c.aware > .25) && !(c.scare > 0)), hunter = [...raptors, ...raiders, ...troos, ...rexes].some(r => hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < 45);
   if ((croakT -= dt) < 0) { croakT = dark ? rand(.35, 1.3) : rand(9, 25); if (calm.length && !hunter && weather.storm < .7) { const c = pick(calm), d = c.pos.distanceTo(P.pos); c.sing = .5; snd.croak(.5 * clamp(1 - d / 60) * (mode === 'sleep' ? .4 : 1), 1.7 / c.s); if (dark && d < 45) note('frog'); } } // they stop when a hunter is near
   if (dark && (chirpT -= dt) < 0) { chirpT = rand(5, 16); const c = pick(ofKind('gecko')); if (c) snd.tock(.3 * clamp(1 - c.pos.distanceTo(P.pos) / 45) * (mode === 'sleep' ? .4 : 1)); }
 }
