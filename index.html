@@ -138,7 +138,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
       <dt>Click or <kbd>F</kbd></dt><dd>Strike with the beak</dd>
       <dt><kbd>E</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
       <dt>Hold <kbd>Q</kbd></dt><dd>Call: attract, scare, celebrate</dd>
-      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, notes, field book, evolution, photo</dd>
+      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, field book (notes, pictures), evolution, photo</dd>
     </dl>
     <dl id="padkeys">
       <dt><kbd>Left stick</kbd></dt><dd>Walk, gently to stalk. Bank and pitch in the air</dd>
@@ -148,7 +148,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
       <dt><kbd data-a="strike">X</kbd></dt><dd>Strike with the beak</dd>
       <dt><kbd data-a="act">B</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
       <dt>Hold <kbd data-a="call">LT</kbd></dt><dd>Call: attract, scare, celebrate</dd>
-      <dt><kbd data-a="map">View</kbd> <kbd data-a="notes">Y</kbd> <kbd data-a="pause">Menu</kbd></dt><dd>Map, field notes, pause</dd>
+      <dt><kbd data-a="map">View</kbd> <kbd data-a="notes">Y</kbd> <kbd data-a="pause">Menu</kbd></dt><dd>Map, field book, pause</dd>
     </dl>
   </footer>
 </section>
@@ -219,7 +219,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
   <div id="goal"><b></b><span></span></div>
   <canvas id="compass"></canvas>
   <div id="sky"><div id="clock"></div><div>Wind <span id="wind">↑</span> <span id="windv"></span></div>
-    <div class="menu"><button id="b-map">Map</button><button id="b-notes">Notes</button><button id="b-pause">Pause</button></div></div>
+    <div class="menu"><button id="b-map">Map</button><button id="b-notes">Field book</button><button id="b-pause">Pause</button></div></div>
   <div id="say"></div>
   <div id="tag" hidden></div>
   <div id="threat"><i></i></div>
@@ -6757,7 +6757,7 @@ const strained = () => { if (!(P.wing > 0)) return false; hint('wing', P.mode ==
    Reads the standard layout that Xbox controllers report. Buttons feed the same actions as the keys. */
 const BTN = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, view: 8, menu: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15 };
 /* What each action listens to: button numbers, or 'axis:rest:full' for triggers that some browsers report as an axis. */
-const ACTS = { flap: ['Vault and flap', [0]], act: ['Drink, feed, rest, court, nest', [1]], strike: ['Strike', [2]], run: ['Run, or tuck and dive', [7, 5]], stalk: ['Stalk', [4]], map: ['Map', [8]], notes: ['Field notes', [3]], pause: ['Pause', [9]], photo: ['Photo mode', [11]], call: ['Call, then a direction', [6]] };
+const ACTS = { flap: ['Vault and flap', [0]], act: ['Drink, feed, rest, court, nest', [1]], strike: ['Strike', [2]], run: ['Run, or tuck and dive', [7, 5]], stalk: ['Stalk', [4]], map: ['Map', [8]], notes: ['Field book', [3]], pause: ['Pause', [9]], photo: ['Photo mode', [11]], call: ['Call, then a direction', [6]] };
 const BNAME = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click', 'Up', 'Down', 'Left', 'Right', 'Xbox'];
 const binds = a => { const s = settings.pad; if (s?.[a]?.length) return s[a]; if (!s) return ACTS[a][1]; const used = new Set(Object.values(s).flat()), f = ACTS[a][1].filter(c => !used.has(c)); return f.length ? f : [[6, 10, 5, 7, 4].find(c => !used.has(c)) ?? ACTS[a][1][0]]; }, codeName = c => typeof c === 'number' ? BNAME[c] || 'Button ' + c : 'Trigger ' + c.split(':')[0], bindName = a => codeName(binds(a)[0]);
 const level = (g, c) => { if (typeof c === 'number') { const b = g.buttons[c]; return b ? (b.pressed ? max(b.value, .5) : b.value) : 0; } const [i, r, f] = c.split(':').map(Number), v = g.axes[i]; return v === undefined || !pad.woke[i] ? 0 : clamp((v - r) / (f - r)); };

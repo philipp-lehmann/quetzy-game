@@ -30,7 +30,7 @@ You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small
 | Strike | Click or <kbd>F</kbd> | <kbd>X</kbd> |
 | Drink, feed, rest, court, nest | <kbd>E</kbd> | <kbd>B</kbd> |
 | Call: attract, scare, celebrate | Hold <kbd>Q</kbd> | Hold <kbd>LT</kbd> |
-| Map, field notes | <kbd>M</kbd>, <kbd>J</kbd> | <kbd>View</kbd>, <kbd>Y</kbd> |
+| Map, field book | <kbd>M</kbd>, <kbd>J</kbd> | <kbd>View</kbd>, <kbd>Y</kbd> |
 | Pictures in the field book | <kbd>K</kbd> | In the pause menu, or turn the page |
 | Turn the page in the field book | <kbd>←</kbd> <kbd>→</kbd> | Left stick, D-pad, <kbd>LB</kbd> <kbd>RB</kbd> |
 | Photo mode | <kbd>P</kbd> | Click the right stick |
