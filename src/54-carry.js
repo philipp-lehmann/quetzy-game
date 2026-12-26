@@ -5,7 +5,7 @@
    hold: seconds strike must be held. gulp: seconds to swallow. slow: how much of your speed the heaviest catch costs. heave: the same for the jump of a launch. cost: how much more breath a launch takes.
    good, grand: food from which a gift saves a round of the dance, and from which it also makes up for a mistake. watch: food that keeps your mate on watch for a full turn. */
 const CARRY = { hold: .6, gulp: .45, slow: .16, heave: .12, cost: .5, good: 8, grand: 18, watch: 16 };
-const strikeHeld = () => down('KeyF', 'Strike'), loaded = () => P.shell?.load ? P.shell.c : null, limit = () => 4 + 2.4 * span();
+const strikeHeld = () => down('KeyF', 'Strike'), loaded = () => P.shell?.load ? P.shell.c : null, limit = () => 4 + 3 * span();
 const canCarry = c => !!c.m && !c.dino && !KIND[c.kind].still && !['egg', 'cegg', 'hatchling'].includes(c.kind), shutIn = c => c.kind === 'turtle' && !c.open;
 const heft = () => { const c = loaded(); return c ? clamp(c.food / limit()) : 0; }; // 0: nothing to speak of, 1: as much as you can lift
 const catchName = c => c.kind === 'turtle' ? 'turtle' : KIND[c.kind].n.toLowerCase();

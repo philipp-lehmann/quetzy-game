@@ -24,7 +24,7 @@ Small, slow and easy to miss. They sit under stones by day and come out at night
 - **By day** they sit under flat stones and in dry gullies of the Mauve Badlands, the drylands and the ash years. None by the river where a life begins.
 - **At night** they walk about slowly in the same places. A faint blue shine gives them away, a sight worth a night walk. That it is visible is a small liberty.
 - **How you meet one:** you stand still next to it, lie down to sleep there, or peck it from the front. First it raises its tail and rustles, for about a second. Step back and nothing happens.
-- **The sting:** up to about 4.5 m of wingspan it kills within a minute, unless you reach water and rest. Up to 7.5 m it hurts badly and takes your breath. Fully grown it is only painful.
+- **The sting:** up to about 4 m of wingspan it kills within a minute, unless you reach water and rest. Up to 6 m it hurts badly and takes your breath. Fully grown it is only painful.
 - **As food:** a quick peck from behind, at the tail, makes it a safe and rich bite. So it is a small test of skill: the risk is yours to take.
 - **Sleep:** a glance around before lying down in the badlands pays off. The hint for resting says "Something rustles here" when one is close.
 

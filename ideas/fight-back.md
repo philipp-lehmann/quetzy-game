@@ -7,10 +7,10 @@ Small hunters can be killed and eaten. Large ones too, in theory. A tyrannosaur 
 ## What is built
 
 - Courage and life are apart. A hurt troodontid or raptor still runs, but limps and is slower. It dies only if you follow it and strike again.
-- Strength grows with your span: nothing below 4.5 m, full from 6 m, double from 10 m. A troodontid takes two strikes at 6 m and one at 10 m. A raptor takes four and two.
+- Strength grows with your span: nothing below 4 m, full from 5 m, double from 8 m. A troodontid takes two strikes at 5 m and one at 8 m. A raptor takes four and two.
 - After a leap a raptor needs a second to get up. A strike in that moment counts double.
-- A pachycephalosaur can only be struck while it is dazed, for six seconds after it has run into a tree. It takes seven strikes at 6 m and four at 10 m. Badly hurt it runs from you.
-- A crocodilian can be hurt on dry land, best at the head: eight strikes at 6 m, four at 10 m. Its back is armour. It walks for the water, and often snaps at whoever stands in front of its jaws. In the water nothing has changed.
+- A pachycephalosaur can only be struck while it is dazed, for six seconds after it has run into a tree. It takes seven strikes at 5 m and four at 8 m. Badly hurt it runs from you.
+- A crocodilian can be hurt on dry land, best at the head: eight strikes at 5 m, four at 8 m. Its back is armour. It walks for the water, and often snaps at whoever stands in front of its jaws. In the water nothing has changed.
 - Both heal within two and a half minutes if you leave them alone.
 - The body stays for five minutes and can be eaten: 26 food for a troodontid, 20 for a raptor, 60 for a pachycephalosaur, 45 for a crocodilian.
 - A dead one is missing for a day: fewer troodontids circle you that night, no raptor follows you, and a pachycephalosaur or crocodilian moves in again while you are elsewhere. Raids on the nest stay as they were.
@@ -36,7 +36,7 @@ Small hunters can be killed and eaten. Large ones too, in theory. A tyrannosaur 
 
 | Animal | How to kill it | How hard |
 | --- | --- | --- |
-| Troodontid | Two good strikes, one when you are fully grown | Doable from about 6 m wingspan |
+| Troodontid | Two good strikes, one when you are fully grown | Doable from about 5 m wingspan |
 | Raptor | Several strikes, best while it recovers from a leap | A real fight |
 | Crocodilian | Strikes to the head, on land only | Hard, it never comes far from water |
 | Pachycephalosaur | Let it ram a tree, then strike | Hard, needs a trick |

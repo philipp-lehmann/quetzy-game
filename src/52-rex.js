@@ -6,8 +6,8 @@
    tests the air. rush: distance at which it charges, busy: the same while your head is down, loud: while you run. nerve: how long you have to
    stare it down, beyond `sure`. tries: how long it hunts. chase: how long it charges, half that in the open. small: wingspan below which you are not worth the way. */
 const REX = {
-  old: { creep: 2.7, crawl: 1.5, charge: 7.5, turn: 1.25, nose: 150, sniff: 3.2, rush: 34, busy: 50, loud: 62, nerve: 3.5, sure: 30, tries: 55, chase: 9, hurt: 1, rest: 30, small: 4 },
-  young: { creep: 3.6, crawl: 2.1, charge: 9.6, turn: 2, nose: 90, sniff: 1.8, rush: 26, busy: 38, loud: 48, nerve: 2.2, sure: 20, tries: 32, chase: 5, hurt: .55, rest: 45, small: 0, big: 9 }, // big: wingspan from which it only dares when you are hurt
+  old: { creep: 2.7, crawl: 1.5, charge: 7.5, turn: 1.25, nose: 150, sniff: 3.2, rush: 34, busy: 50, loud: 62, nerve: 3.5, sure: 30, tries: 55, chase: 9, hurt: 1, rest: 30, small: 3.5 },
+  young: { creep: 3.6, crawl: 2.1, charge: 9.6, turn: 2, nose: 90, sniff: 1.8, rush: 26, busy: 38, loud: 48, nerve: 2.2, sure: 20, tries: 32, chase: 5, hurt: .55, rest: 45, small: 0, big: 7.2 }, // big: wingspan from which it only dares when you are hurt
   fresh: 1.4, awake: 45,
 };
 const rexOf = r => r.young ? REX.young : REX.old;

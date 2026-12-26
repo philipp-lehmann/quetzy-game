@@ -8,8 +8,8 @@ You can watch them, avoid them and hunt them, by day too, instead of only meetin
 
 - Up to four packs of two to four, each with a home under trees, at least 420 m from where you hatch and away from nest sites, roosts and the bird colony.
 - They forage in the morning and towards evening, scratch in the ground and run down lizards and small mammals. From about 10:30 to 15:30 they sleep curled up side by side, one on watch. At night they roam further.
-- **You are small** (below 4.8 m): they come closer and look. By day they only nip if you carry a catch, limp or are badly hurt, one at a time, after a warning, and then the pack leaves you alone for 45 seconds. Never near a safe place, during a nest watch, or together with a raptor.
-- **About their size:** both sides keep a distance. **Large** (from 7.5 m): they run.
+- **You are small** (below 4 m): they come closer and look. By day they only nip if you carry a catch, limp or are badly hurt, one at a time, after a warning, and then the pack leaves you alone for 45 seconds. Never near a safe place, during a nest watch, or together with a raptor.
+- **About their size:** both sides keep a distance. **Large** (from 6 m): they run.
 - Strike one and the others scatter. While you are small they turn on you instead.
 - **At night** the hunters come from a pack within 330 m, and go back to it at dawn. If none is near, they appear as before. After a kill that pack stays away from you for a day and a half.
 - Their eyes shine at night while they look your way (`src/59-eyes.js`), as those of crocodilians do, asked for by Philipp on 26 December 2026. Eyeshine is real in crocodilians and many night hunters, for troodontids it is a guess.

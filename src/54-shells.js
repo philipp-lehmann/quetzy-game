@@ -3,7 +3,7 @@
    strike again to throw it down, and only hard ground cracks it. In the air the same strike lets it fall: a ring shows where it will land. How often you managed is kept in P.flags.snail and P.flags.mussel. */
 const SHELL = { learn: 3, near: 5, stones: 10, seek: 1.5, spacing: 30 }; // learn: after this many you know the kind and one throw is enough. near: metres at which you can name it
 const DROP = { high: 6, help: 2, mark: 90, stay: 60 }; // a fall of this many metres opens it at once. help: metres by which it may miss a flat stone. mark: height up to which the ring shows. stay: seconds the ring marks an opened one
-const veteran = () => P.grow > .4 || P.gen > 1; // the grown and the well brought up need no lessons
+const veteran = () => P.grow > .34 || P.gen > 1; // the grown and the well brought up need no lessons
 const knows = kind => veteran() || (P.flags[kind] || 0) >= SHELL.learn;
 Object.assign(small, {
   stone: bake([{ at: [0, .045, 0], r: [.085, .058, .1], m: 10, n: 7, col: (x, y, z, k) => k.set('#7d6a50').lerp(C3('#b9a27c'), smooth(.1, .9, y)).lerp(C3('#54483c'), .5 * smooth(.6, .95, sin(x * 5 + z * 9))) }]),

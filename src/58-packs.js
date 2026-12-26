@@ -4,7 +4,7 @@
    packs: how many. size: animals in one. apart: metres between two homes. clear: metres from where you hatch. roam: how far from home they forage by day, and at night. rest: hours of the midday rest.
    small, large: wingspans in metres. Below the first they are curious, above the second they run. notice: metres at which they see you: while you stalk, stand, walk, run. keep: the distance they hold from you: small, about their size.
    nip: damage by day, to a flapling and to a grown animal. again: seconds until the same pack tries again. gang: seconds they are angry after you struck one, while you are small. calls: from how far away they come to hunt you at night. shy: days a pack stays away from you after one of them was killed. */
-const PACK = { packs: 4, size: [2, 4], apart: 700, clear: 420, roam: [55, 110], rest: [10.5, 15.5], small: 4.8, large: 7.5, notice: [9, 17, 24, 34], keep: [8, 19], nip: [8, 5], again: 45, gang: 9, calls: 330, shy: 1.5 };
+const PACK = { packs: 4, size: [2, 4], apart: 700, clear: 420, roam: [55, 110], rest: [10.5, 15.5], small: 4, large: 6, notice: [9, 17, 24, 34], keep: [8, 19], nip: [8, 5], again: 45, gang: 9, calls: 330, shy: 1.5 };
 SPEC.troo.curl = [1.3, 1.4]; // asleep they curl up like a bird, as a small relative from China was found
 const packs = [], troos = [];
 const packWord = () => P.hour > PACK.rest[0] && P.hour < PACK.rest[1] ? 'rest' : P.hour > 20.5 || P.hour < 4.8 ? 'night' : 'forage';
@@ -28,7 +28,7 @@ function alarm(g, secs) { g.up = max(g.up, secs); }
 function breakUp(g, secs = 6) { alarm(g, 14); for (const r of ofPack(g)) if (r.mode !== 'flee') { r.mode = 'flee'; r.t = secs + rand(2); r.veer = rand(-.6, .6); } }
 /* you struck one of them. c: which */
 function packStruck(c) {
-  const g = c.pack; if (!g || raiders.includes(c)) return; alarm(g, 20); if (span() < PACK.small + 1.2 && ofPack(g).length > 1) { g.angry = PACK.gang; g.wait = 0; for (const r of ofPack(g)) if (r !== c) r.mode = 'look'; hint('gang', 'The others turn on you. Hold Q to scare them, or get away.', 20); } else breakUp(g);
+  const g = c.pack; if (!g || raiders.includes(c)) return; alarm(g, 20); if (span() < PACK.small + 1 && ofPack(g).length > 1) { g.angry = PACK.gang; g.wait = 0; for (const r of ofPack(g)) if (r !== c) r.mode = 'look'; hint('gang', 'The others turn on you. Hold Q to scare them, or get away.', 20); } else breakUp(g);
 }
 /* at night: one of the closest pack comes for you, or nobody if there is none around */
 function packHunter() {

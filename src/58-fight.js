@@ -1,13 +1,13 @@
 /* ───────── Fighting back ─────────
    A strike always frightened small hunters off. Now it hurts them too. Courage (hp) and life are two things: a hurt animal runs, limping, and dies only if you follow it and strike again.
    Its body stays where it falls, and you can eat it. Driving it off is worth as much to your nest.
-   life: strikes it takes at six metres of span. food: what its body gives. blow: your strength against your span, as [metres, strength]: below the first a strike only startles.
+   life: strikes it takes at five metres of span. food: what its body gives. blow: your strength against your span, as [metres, strength]: below the first a strike only startles.
    open: how much more a strike does while a raptor picks itself up after a leap, slip: how many seconds that takes. lame: how slow a badly hurt one still is.
    Two larger ones take a trick. A pachycephalosaur is open to you only while it is dazed, after running into a tree. A crocodilian can be hurt on dry land, and only its head is soft.
    daze: seconds after the tree. body: what a strike behind the head of a crocodilian is worth. scared: below this share of its life a pachycephalosaur runs. heal: seconds until all wounds are gone.
    snap: a crocodilian on land snaps back, as [chance, seconds of warning, metres it reaches further, damage to a flapling, to a full-grown animal].
    back: days until another one lives in its place. lie: seconds a body stays, sink: seconds until it is gone, most: bodies at once. */
-const FIGHT = { life: { troo: 2, sauro: 4, pachy: 7, croc: 8 }, food: { troo: 26, sauro: 20, pachy: 60, croc: 45 }, blow: [[4.5, .5], [6, 1], [10, 2]], open: 2, slip: 1, lame: .5, daze: 6, body: .3, scared: .6, heal: 150, snap: [.6, .6, .7, 34, 16], back: 1, lie: 300, sink: 7, most: 5 };
+const FIGHT = { life: { troo: 2, sauro: 4, pachy: 7, croc: 8 }, food: { troo: 26, sauro: 20, pachy: 60, croc: 45 }, blow: [[4, .5], [5, 1], [8, 2]], open: 2, slip: 1, lame: .5, daze: 6, body: .3, scared: .6, heal: 150, snap: [.6, .6, .7, 34, 16], back: 1, lie: 300, sink: 7, most: 5 };
 const PREYNAME = { troo: ['troodontid', 'troodontids'], sauro: ['raptor', 'raptors'], pachy: ['pachycephalosaur', 'pachycephalosaurs'], croc: ['crocodilian', 'crocodilians'] }, slain = []; // slain: the bodies
 test.use.blow = 1; TESTS['How strong you are'] = [factor(test.use, 'blow', 'Your strikes against hunters')];
 function blowNow() {

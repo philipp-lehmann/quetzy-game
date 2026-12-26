@@ -2,7 +2,7 @@
 
 The best fishing and hunting places belong to someone. While you are small they drive you off. Once you are large, you drive them off.
 
-**Status:** first part done on 26 December 2026, in `src/58-grounds.js`: three banks, call, posture and attack on small ones, and a scare call that drives the owner off from 7.5 m on. Open: the contest of posture for 6 to 10 m, someone coming to try you on a bank you took, small side streams as a refuge, and hunting them.
+**Status:** first part done on 26 December 2026, in `src/58-grounds.js`: three banks, call, posture and attack on small ones, and a scare call that drives the owner off from 6 m on. Open: the contest of posture for 5 to 8 m, someone coming to try you on a bank you took, small side streams as a refuge, and hunting them.
 
 ## How it differs from the rivals
 
@@ -28,12 +28,12 @@ The best fishing and hunting places belong to someone. While you are small they 
 - You see whose it is: the owner stands or fishes there, there are droppings on a favourite rock, and a call when you come in. After you have met the owner, the map shows the ground faintly.
 - **Passing through is fine.** Fishing and hunting there is what brings them. Each catch makes them come sooner.
 
-**When you are small (up to about 6 m)**
+**When you are small (up to about 5 m)**
 - The owner calls, comes over and stands tall. Leave, and that is all.
 - Stay or catch something, and it runs at you and stabs. A hit costs health and makes you drop what you carry.
 - On your side: you are quicker to launch, fit between ferns and into shallow side streams, and can steal a fish while it is busy elsewhere.
 
-**In the middle (6 to 10 m)**
+**In the middle (5 to 8 m)**
 - They take you seriously: longer chases, also a short way through the air. You can answer with the contest of posture. Win and you may fish there that day. Lose and you leave tired.
 
 **When you are grown**
