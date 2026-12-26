@@ -2,7 +2,11 @@
 
 A level above Normal: food is scarcer, hunters are bolder, and mistakes cost more.
 
-**Status:** open. Asked for by Philipp on 25 December 2026, because surviving is really easy at the moment. Small enough for `main`: Normal, Easy and Invincible don't change.
+**Status:** done on 26 December 2026. Asked for by Philipp on 25 December 2026, because surviving was really easy. All numbers are the row `hard` in `src/49-difficulty.js`.
+
+**As built:** the table below, with these changes. Raptors keep their bluff as on Normal, because every warning should stay. Lives on Hard from the first day are marked in the saved lives and with the find "The hard way", not in the family tree.
+
+**Measured** with a simple test player, a quarter grown, that walks to the nearest food, catches every second animal and wanders on when nothing is within 40 m, seven and a half minutes: it never went below 27 food on Hard, not even in the ash years. In the wetlands it walked about 500 m on Hard and 230 m on Normal. Healing from 20 to 80 health took 267 seconds against 133. Single runs, so only a rough guide.
 
 ## How it works today
 

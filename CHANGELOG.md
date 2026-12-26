@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-26, Hard: a fourth difficulty level
+
+- **Less to eat:** about half the small animals of Normal, and a place you hunted in stays empty longer. A hatchling's first meals stay as easy as on Normal.
+- **Hunger and thirst** run a quarter faster. **Healing** takes twice as long and needs a fuller stomach.
+- **Damage** is a third higher. A limp and a strained wing last longer.
+- **Bolder hunters:** they notice you from farther away and chase longer. Raptors, night troodontids and nest raiders come more often, raptors also hunt you when you are a little larger, and owners of a bank lose patience sooner. Every warning stays as long as on Normal.
+- **Choose it** when a life begins or in the pause menu. Saved lives on Hard since their first day say so. **New find:** The hard way.
+- **Numbers to tune:** the row `hard` in `src/49-difficulty.js`.
+
 ## 2026-12-26, flights instead of loading screens
 
 - **A new generation:** the camera circles the nest with a parent beside the eggs. In the new valley it turns once around the broken shells and settles behind the one that hatched.

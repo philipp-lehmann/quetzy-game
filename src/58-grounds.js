@@ -40,7 +40,7 @@ function stepGrounds(dt) {
     if (d0 < BANK.R + 20) richHere = BANK.rich; const kin = test.hunt.kin;
     if (here && held && kin) {
       G.out = 0; if (awake && !G.told && d < 120) { G.told = 1; q.show = 2; q.yell = 1; snd.boom(clamp(1 - d / 170, .3, .9), 1.05); const met = metGrounds(); if (!met.includes(G.i)) met.push(G.i); note('ground'); hint('ground', adult() ? 'Someone holds this bank. Hold Q to scare it off.' : 'This bank belongs to another. Passing through is fine, hunting is not.', 60); }
-      if (awake && d < 90) G.anger = min(1.6, G.anger + dt / BANK.stay * kin); if (held && !home && G.anger > BANK.come && q.mode === 'air' && hypot(q.pos.x - G.x, q.pos.z - G.z) < 700 && !homeward()) q.t = min(q.t, -.1); // it sees you from above
+      if (awake && d < 90) G.anger = min(1.6, G.anger + dt / BANK.stay * kin * max(1, ease().sight)); if (held && !home && G.anger > BANK.come && q.mode === 'air' && hypot(q.pos.x - G.x, q.pos.z - G.z) < 700 && !homeward()) q.t = min(q.t, -.1); // it sees you from above
     } else { G.out += dt; G.anger = max(0, G.anger - dt / BANK.calm); if (G.out > 45) { G.told = 0; G.bluff = 0; } }
     if (G.loot && d0 > BANK.R + 25 && P.hp > 0) { G.loot = 0; find('e-poach'); }
     if (!G.mood) { if (awake && here && foot && !worse && G.anger > BANK.come && P.invul <= 0) { G.mood = 'come'; G.tall = 0; q.wait = 0; snd.rasp(.5); } }

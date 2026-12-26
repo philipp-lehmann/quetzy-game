@@ -19,7 +19,7 @@ function stepRaptors(dt) {
   const ground = P.mode === 'ground' && P.hp > 0, ph = max(heightAt(P.pos.x, P.pos.z), 0), cover = coverAt(P.pos.x, P.pos.z), day = light > .45;
   if (ground && day && mode === 'play' && P.flags.hunted && !nest && !dance && !raptors.length && !missing('sauro') && cover > .5 && !homeSafe(P.pos.x, P.pos.z) && !rexes.some(q => q.mode !== 'roam')) { raptorWait -= dt * test.hunt.sauro * CLIMATE.herds; if (raptorWait < 0) raptorWait = addRaptor() ? rand(80, 150) * ease().raid : 4; }
   for (let i = raptors.length - 1; i >= 0; i--) {
-    const r = raptors[i], p = r.pos, px = p.x, pz = p.z, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz), dir = atan2(dx, dz), young = P.grow < BOLD; r.t -= dt; r.cool = max(0, r.cool - dt); r.pd = d; r.jawA = damp(r.jawA, r.gape || 0, 12, dt); r.gape = 0;
+    const r = raptors[i], p = r.pos, px = p.x, pz = p.z, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz), dir = atan2(dx, dz), young = P.grow < BOLD * max(1, ease().sight); r.t -= dt; r.cool = max(0, r.cool - dt); r.pd = d; r.jawA = damp(r.jawA, r.gape || 0, 12, dt); r.gape = 0;
     const seen = d < 34 && abs(angDiff(camYaw, dir)) < .75, level = abs(P.pos.y - me.hs * kOf() - p.y) < 5, wade = (P.depth || 0) > .4; if (d < 30 && seen) note('sauro');
     if (r.mode !== 'leave' && (!day || nest || dance || P.hp <= 0 || homeSafe(P.pos.x, P.pos.z) || rexes.some(q => q.mode !== 'roam' && hypot(q.pos.x - p.x, q.pos.z - p.z) < 75))) quitRaptor(r);
     if (r.slip > 0) { r.slip -= dt; r.v = damp(r.v, 0, 7, dt); r.np = damp(r.np, -.5, 9, dt); } // it lands beside you and has to get up

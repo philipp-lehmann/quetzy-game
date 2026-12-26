@@ -47,7 +47,7 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **Field notes.** What the fossils say about what you just did, with sources.
 - **No two alike.** Each one has its own full size, from 10 to 12.5 metres. You find out by growing up.
 - **Injuries that show.** Bites and hard landings make you limp, and a crash grounds you until the wing has healed.
-- **Three difficulty levels.** Normal, Easy and Invincible, for each life and changeable at any time.
+- **Four difficulty levels.** Hard, Normal, Easy and Invincible, for each life and changeable at any time.
 - **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
 
 | | |
@@ -98,7 +98,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): part done: troodontids, raptors, pachycephalosaurs and crocodilians in, Torosaurus and T. rex open
 - [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): part done: packs that forage, rest, run from you and hunt at night in, egg thieves from the packs open
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): part done: banks with owners that warn and attack small ones, and a scare call that sends them off, in. The contest of posture and hunting them open
-- [ ] [Hard: a fourth difficulty level](ideas/harder-mode.md)
+- [x] [Hard: a fourth difficulty level](ideas/harder-mode.md)
 - [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
 - [x] [One field book with tabs](ideas/field-book.md)
 - [x] [A loading screen for hatching](ideas/hatching-screen.md)
