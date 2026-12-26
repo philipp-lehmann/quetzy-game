@@ -106,7 +106,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [A loading screen for hatching](ideas/hatching-screen.md)
 - [x] [Hide the display](ideas/hide-hud.md)
 - [x] [Carry food](ideas/carry-food.md)
-- [ ] [Deadly scorpions](ideas/scorpions.md)
+- [x] [Deadly scorpions](ideas/scorpions.md)
 - [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): part done: greeting in, the male's choice of place next, then looking after the eggs and gathering
 - [ ] [A valley that connects](ideas/connected-valley.md): food that draws hunters first
 - [ ] [Six levels, six problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
@@ -204,6 +204,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-cliffers.js` | Small pterosaurs on the ledges: eggs, warning, dives at your wings |
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
 | `58-fight.js` | Killing hunters, dome-heads and crocodilians, their bodies, eating them |
+| `58-scorpion.js` | Scorpions: their stones, the warning, the sting and the venom |
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
 | `58-grounds.js` | Banks held by other Quetzalcoatlus: where they are, the warning, the attack, driving an owner off |
 | `58-packs.js` | Troodontid packs: their homes, their day, what they do about you |

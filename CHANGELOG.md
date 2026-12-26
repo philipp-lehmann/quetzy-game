@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-27, deadly scorpions
+
+- **Scorpions live under flat stones** in the Mauve Badlands, and everywhere in the open once a valley is dry or full of ash. At night they walk about with a faint blue shine.
+- **They always warn you:** tail up and a rustle. Step back and nothing happens. The hint for resting tells you when something rustles close by.
+- **The sting kills a small quetz** in about a minute, unless you reach water. Then rest, and it wears off. Larger ones are hurt, grown ones hardly.
+- **From behind they are a rich bite.** Stalk round one and strike at the tail.
+- New: a field note, the accomplishment "Mind the tail" and two scenes in the test menu.
+
 ## 2026-12-26, smaller and slower
 
 - **You are adult from a wingspan of 8 m** instead of 10.

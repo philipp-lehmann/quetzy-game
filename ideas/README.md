@@ -33,7 +33,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A loading screen for hatching](hatching-screen.md) | Done 2026-12-26 | Soft shells supported in relatives, look of the egg a guess | The title must not flash up first |
 | [Hide the display](hide-hud.md) | Done 2026-12-26 | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Done 2026-12-26 | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
-| [Deadly scorpions](scorpions.md) | Open | Scorpions of that time supported in amber elsewhere, not here. A deadly sting is a guess | Always warned, and none where a life begins |
+| [Deadly scorpions](scorpions.md) | Done 2026-12-27: turning stones over is left, together with the salamanders | Scorpions of that time supported in amber elsewhere, not here. A deadly sting is a guess | Always warned, and none where a life begins |
 | [A fuller nesting cycle](nesting-cycle.md) | Part done: greeting in, the male's choice of place next, then looking after the eggs and gathering | Buried eggs and greetings known from relatives and birds, turning eggs doubtful | Never a duty, and at most a minute longer |
 | [A valley that connects](connected-valley.md) | Open: food that draws hunters first | General reactions safe, each single one a guess | Never the only way, and you must be able to read it |
 | [Six levels, six problems](story-levels.md) | Open, on the branch `idea/storyline`: measure the length of a life first | Nothing to check | Always a second way, no quest list |

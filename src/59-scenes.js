@@ -15,6 +15,8 @@ const SCENES = {
     mosa: ['River mosasaur', 'You are swimming in its water. Reach the shallows, or launch, before the wake arrives.', .8, 10, () => { const pool = deepPools()[0], r = mosas[0]; if (!pool || !r) return false; const c = pool.find(c => heightAt(...c) < -MOSA.deep), o = pool.filter(o => { const d = hypot(o[0] - c[0], o[1] - c[1]); return d > 40 && d < 75; })[0]; if (!o) return false; standAt(...c, o); P.invul = 1; r.pool = pool; r.pos.set(o[0], -1.2, o[1]); r.tgt = o; r.mode = 'roam'; r.cool = 0; r.t = 30; return true; }],
     raptor: ['Raptor by day', 'It circles you before it attacks. Drive it off or launch.', .6, 11, () => open1() && angry(() => placeLone('sauro'))],
     pack: ['Angry troodontid pack', 'Strike back or take off.', .3, 9, () => open1() && angry(() => gang(4))],
+    scorp: ['A scorpion at night', 'Small as you are, its sting kills. Hold C to stalk round behind it, then click to strike.', .17, 22.5, () => { if (!dens.length) return false; const d = pick(dens); standAt(...dryBy(d.x, d.z, 7), [d.x, d.z]); return true; }],
+    stung: ['Stung by a scorpion', 'Reach water within a minute, then rest.', .17, 15, () => { if (!dens.length) return false; const d = pick(dens), w = waterBy(d.x, d.z, SCORP.water + 14); standAt(d.x, d.z + 2, w); P.invul = 0; const c = addCritter('scorp', d.x, d.z); c.den = d; d.c = c; dressScorp(c); c.out = 1; scorpSting(c); return true; }],
     eyes: ['Eyes in the dark', 'A pack circles you at night. Look for the shine of their eyes, then get away.', .6, 23, () => { if (!open1() || !gang(4)) return false; for (let i = 0; i < 3; i++) { const r = packHunter(); if (r) { r.t = 12 + i * 3; raiders.push(r); } } return true; }],
   },
   'Plant-eaters': {
