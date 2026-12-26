@@ -7,7 +7,7 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 **Decided by Philipp, 26 December 2026:**
 - Generation 5 is the ash years, and the volcano erupts in them.
 - Generation 6 starts short, then the impact and the struggle to survive.
-- In the last life your partner dies.
+- In the last life you find a partner, then the impact happens. You die together, or you abandon your partner and live on alone.
 - Endless play is a play mode of its own, see [Endless play](endless-play.md).
 
 ## How it works today
@@ -37,7 +37,10 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 - **In the open:** the end, quickly and without gore. Your line stops here.
 - **In shelter** (deep gully, ledge, waterfall, under water): you live. The game never says where to go. Whoever took shelter from the volcano knows.
 
-**Your partner** (how and when is Claude's suggestion): when the light comes, your partner is on watch at the nest and stays with the eggs. You can't call it away, and you can't save it. If you live, you find it beside the nest under the ash. You can greet it. Nothing answers. The game says no word about it. It always happens, so nobody has to wonder whether they made a mistake.
+**Your partner: stay or go.** You have just found each other when the strike comes. Your partner can't leave: it is on the nest, or hurt when the ground shakes (Claude's suggestion). You decide by what you do. No menu, no question on the screen.
+- **You stay.** Lie down beside your partner. It leans against you, you greet each other once more, and the light comes. This is a full ending, not a defeat. The end titles follow at once.
+- **You leave.** Your partner calls after you, once. Then you are alone, and the wasteland begins. Later you can come back to the place. You can greet it. Nothing answers.
+- There is enough time to understand the choice: the partner stays where it is, looks at you and calls, while the sky turns red.
 
 **4. The wasteland.** Grey light, cold, burnt trees, hardly any food, no thermals, no call that is answered. Carcasses at first, then hatchlings, turtles and fish in deep water. The tricks from the connected valley now decide over each day. You can't win. The only question is how many days.
 - **You are the last one.** You can still call, and nobody answers. Once, perhaps, an echo.
@@ -48,6 +51,7 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 - healed fractures for hard crashes, tooth marks for bites,
 - the last meal as remains beside the ribs,
 - eggs or a nest, if you left one,
+- **your choice:** two skeletons side by side, necks crossed, or one alone, far from the other,
 - the inherited steps, as in [The evolution tree as a fossil skeleton](evolution-skeleton.md),
 - your name on the label, with the generations of the line and the days after the strike.
 
@@ -59,7 +63,9 @@ The label states what the scientists can know, and quietly gets some of it wrong
 - **Never by surprise for the save:** a line that has ended stays in the saves with its fossil and can be looked at again.
 - **Fair:** the light, the animals and the volcano before it give three hints. No text says "seek shelter".
 - **Short:** the wasteland is 10 to 20 minutes. It must not become a grind.
-- The partner's death is quiet and off to the side: no close-up, no struggle to watch.
+- **No right answer.** Neither choice is praised or punished, and neither ending is shorter on care. Whoever stays misses the wasteland, and can see it in another line.
+- The partner can't be saved, and that must be clear, so that nobody searches for a third way.
+- The deaths are quiet: no close-up, no struggle to watch.
 - **Kind to those who don't want it:** [Endless play](endless-play.md) has no strike.
 - Reduced motion: no white flash, a slow glow instead.
 - Real bones rarely come this complete. The end titles may dream, but the field note says that the giant one is known only from a few wing bones.
@@ -70,10 +76,6 @@ The label states what the scientists can know, and quietly gets some of it wrong
 2. The fossil as end titles, first at the end of any line.
 3. The light and the strike.
 4. The wasteland.
-
-## Open
-
-- How the partner dies: with the eggs, as suggested above, or at another moment. The fossil could show both of you side by side.
 
 ## Sources
 
