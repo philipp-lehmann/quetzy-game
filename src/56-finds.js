@@ -93,7 +93,7 @@ const FINDS = {
     ['e-swap', 'Shared watch', 'Swap with your mate at the nest.', group([() => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse(m => { m.visible = true; }); return [g]; }, 0, 0, 0], [flier({ hp: -.3 }, { sex: 'f', body: '#7b6551' }), -1.2, 0, -2.6, .5])],
     ['e-clutch', 'Clutch hatched', 'Guard your eggs until they hatch.', () => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, -.6); g.traverse(m => { m.visible = true; }); return [g]; }],
     ['e-full', 'Full size', 'Grow until you are fully grown.', group([flier({}), 0, 0, 0], [flier({}, {}, .4), .4, 0, 2.6])],
-    ['e-hard', 'The hard way', 'Reach a wingspan of 10 m on Hard, without ever changing the level.', flier({ spread: .6, hp: .7, jawA: .5 })],
+    ['e-hard', 'The hard way', 'Reach a wingspan of 8 m on Hard, without ever changing the level.', flier({ spread: .6, hp: .7, jawA: .5 })],
   ],
 };
 const FIND = Object.fromEntries(Object.values(FINDS).flat().map(f => [f[0], f])), finds = new Set(), everFound = new Set(), EVER = 'quetzal-finds-1';

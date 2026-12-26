@@ -47,7 +47,7 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **A body with needs.** Food, water, stamina, sleep and warmth.
 - **Accomplishments.** Colour for what you saw in this life, grey for earlier lives, an outline for what is still out there.
 - **Field notes.** What the fossils say about what you just did, with sources.
-- **No two alike.** Each one has its own full size, from 10 to 12.5 metres. You find out by growing up.
+- **No two alike.** Each one has its own full size, from 8.5 to 11.5 metres, mostly around 10. Hardly any reach 11. You find out by growing up.
 - **Injuries that show.** Bites and hard landings make you limp, and a crash grounds you until the wing has healed.
 - **Four difficulty levels.** Hard, Normal, Easy and Invincible, for each life and changeable at any time.
 - **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
@@ -130,7 +130,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Turtles worth the risk](ideas/turtles-and-crocodilians.md)
 - [x] [A nicer nesting spot](ideas/nicer-nest.md)
 - [x] [Dinosaurs that swim](ideas/swimming-dinosaurs.md)
-- [x] [Adult at ten metres](ideas/earlier-adulthood.md)
+- [x] [Adult at eight metres](ideas/earlier-adulthood.md)
 - [x] [Large sauropods fight back](ideas/angry-sauropods.md)
 - [x] [Harder early food](ideas/early-food.md)
 - [x] [More plants: ferns and bushes](ideas/more-plants.md)

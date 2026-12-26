@@ -6,7 +6,7 @@
    most: attackers at once. every: seconds between two dives. dive: their top speed, so anything faster gets away. reach: metres at which they touch you, plus part of your span.
    tire, drop, hurt: stamina, speed downwards and health a hit costs. hits: so many strain a wing, forget: seconds until one is forgotten. big: from this share of full size on they think twice.
    calm: seconds without you until they settle. swats: so many pecks from you and all of them give up for `beaten` seconds. */
-const CLIFF = { flock: 8, eggs: 5, food: 11, span: 1.6, near: 120, foot: 26, stalk: 9, warn: 7, close: 75, far: 300, most: 2, every: [1.3, 3], dive: 23, reach: .8, tire: 9, drop: 3.2, hurt: 1.5, hits: 5, forget: 11, big: .8, calm: 9, swats: 3, beaten: 40, strain: 20 };
+const CLIFF = { flock: 8, eggs: 5, food: 11, span: 1.6, near: 120, foot: 26, stalk: 9, warn: 7, close: 75, far: 300, most: 2, every: [1.3, 3], dive: 23, reach: .8, tire: 9, drop: 3.2, hurt: 1.5, hits: 5, forget: 11, big: .7, calm: 9, swats: 3, beaten: 40, strain: 20 };
 KIND.cegg = { n: 'Pterosaur egg', f: CLIFF.food, v: 0, w: 0, hide: 0, s: 1, still: 1, own: (c, d, dt) => stepStill(c, d, dt) };
 test.hunt.cliff = 1; TESTS['Hunters, how often'].push(factor(test.hunt, 'cliff', 'Pterosaurs on the ledges'));
 /* the body of your own kind, a seventh of the size, in the colours of a tern and with a short beak */

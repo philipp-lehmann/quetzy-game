@@ -59,7 +59,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Turtles worth the risk](turtles-and-crocodilians.md) | Done 2026-12-25 | Crocodile relatives ate turtles, the rest a guess | Drinking must stay possible, the start kind |
 | [A nicer nesting spot](nicer-nest.md) | Done 2026-12-25 | Buried eggs on a lake shore known from a relative, the rest a guess | You must still see raiders coming |
 | [Dinosaurs that swim](swimming-dinosaurs.md) | Done 2026-12-25 | Swim tracks of other theropods, troodontids a guess | Raids on Egg Island must stay fair |
-| [Adult at ten metres](earlier-adulthood.md) | Done 2026-12-25 | Maturity before full size supported in a relative | The find for full size still needs full size |
+| [Adult at eight metres](earlier-adulthood.md) | Done 2026-12-25, smaller and slower 2026-12-26 | Maturity before full size supported in a relative | The find for full size still needs full size |
 | [Large sauropods fight back](angry-sauropods.md) | Done 2026-12-24 | Adults guarding young is unlikely, a giant defending its space a guess | Always warned, never two at once |
 | [Harder early food](early-food.md) | Done 2026-12-24 | Cracking shells is known from birds, a guess here | The start must stay kind |
 | [More plants: ferns and bushes](more-plants.md) | Done 2026-12-24 | Ferns supported, bushes here a guess | Must not cost frame rate or hide small prey |

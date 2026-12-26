@@ -11,7 +11,7 @@ A fully grown Quetzalcoatlus and the largest one you ever raised, side by side a
 
 ## Science check
 
-- **Supported:** estimates of the full wingspan sit around 10 to 12 m. In the game each animal has its own full size from 10 to 12.5 m, and the grown one on the title has the average of 11.25 m.
+- **Supported:** estimates of the full wingspan sit around 10 to 12 m. In the game each animal has its own full size from 8.5 to 11.5 m, and the grown one on the title has the average of 10 m.
 
 ## In the game
 

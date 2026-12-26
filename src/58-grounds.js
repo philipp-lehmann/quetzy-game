@@ -4,7 +4,7 @@
    n: how many. R: metres across, halved. clear: metres from where you hatch. apart: between two grounds. rich: how much more small prey lives there.
    stay: seconds until your presence alone brings it. catch: share of its patience a catch costs. come, strike: patience used up at which it walks up, and attacks. calm: seconds until it has forgotten.
    warn: seconds it stands tall before it attacks. rush: metres per second, and how long. hurt: damage to a flapling and to a grown animal. again: seconds of standing tall after a stab. yours: days a bank is yours. */
-const BANK = { n: 3, R: 65, clear: 520, apart: 800, rich: 1.8, stay: 70, catch: .5, come: .45, strike: 1, calm: 45, small: 7.5, warn: 2.8, rush: [5.7, 4.5], reach: 3.3, hurt: [27, 16], again: 5, yours: .5 };
+const BANK = { n: 3, R: 65, clear: 520, apart: 800, rich: 1.8, stay: 70, catch: .5, come: .45, strike: 1, calm: 45, small: 6, warn: 2.8, rush: [5.7, 4.5], reach: 3.3, hurt: [27, 16], again: 5, yours: .5 };
 const grounds = []; let richHere = 1;
 const heldBy = G => !(G.free > eggDay()) && !G.q.mated;
 /* banks between shallow water and open land. The same for the same valley */

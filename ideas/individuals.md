@@ -7,7 +7,7 @@ Every Quetzalcoatlus should be someone: recognisable by looks, voice and strengt
 ## How it works today
 
 - **You:** male or female, one of six crest colours, one of four body colours. No strengths at birth. After each hatched clutch you pick one of five inherited traits (longer wings, deeper chest, sharper eyes, stronger legs, slower burn), up to three levels each.
-- **The others:** six fixed animals, three of each sex. They differ in crest colour, body colour and full size. Since 24 December 2026 every animal, you included, has its own full wingspan between 10 and 12.5 m. They have no traits, no names, and the choice of mate changes nothing.
+- **The others:** six fixed animals, three of each sex. They differ in crest colour, body colour and full size. Since 24 December 2026 every animal, you included, has its own full wingspan between 10 and 12.5 m, since 26 December between 8.5 and 11.5 m. They have no traits, no names, and the choice of mate changes nothing.
 
 ## Science check
 
