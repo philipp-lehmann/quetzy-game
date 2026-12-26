@@ -109,6 +109,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Deadly scorpions](ideas/scorpions.md)
 - [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): part done: greeting in, the male's choice of place next, then looking after the eggs and gathering
 - [ ] [A valley that connects](ideas/connected-valley.md): food that draws hunters first
+- [ ] [Six levels, six problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
 - [ ] [Endless play](ideas/endless-play.md): on the branch `idea/storyline`
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees

@@ -57,6 +57,8 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 
 The label states what the scientists can know, and quietly gets some of it wrong. Only you know the rest.
 
+**6. The museum wall** (Claude's suggestion, not yet confirmed by Philipp). Every life leaves a fossil, not only the last one. A finished line hangs side by side: six slabs, each from its own rock, red, green-grey, pale, ash. Small at first, richer with every generation, and the last one with one skeleton or two. The wall can be opened from the title screen, and older lines stay on it. While a line is still going, the free places stay bare stone.
+
 ## Rules for building it
 
 - **Sad, not cruel.** No gore, no mocking, no score that calls a short chapter a failure.
