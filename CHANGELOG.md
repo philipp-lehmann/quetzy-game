@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-26, other Quetzalcoatlus defend their grounds
+
+- **Three of the best banks are taken.** Their owners stand in the shallows and fish. More small prey lives there than elsewhere.
+- **Passing through and drinking are fine.** Hunting there, or staying longer than half a minute, brings the owner: first a call, then it walks up and stands tall, and only then it stabs. A stab makes you drop your catch. Leave its bank and it lets you go.
+- **Small animals only.** From 7.5 m on it no longer attacks, and your scare call (hold Q) sends it away. The bank is yours for half a day.
+- **At night the owner sleeps.** That is a good time to steal.
+- **The map** marks the banks whose owner you have met. **New finds:** Stolen meal, Now it is mine. **New note:** Alone on its bank.
+- **Numbers to tune:** `BANK` in `src/58-grounds.js`, and Owners of a bank in the test menu.
+
 ## 2026-12-26, a screen of its own for hatching
 
 - **You see the inside of the egg.** The light grows, the hatchling moves, and a tear opens as the valley is worked out. At the end the shell gives way and you stand in the valley. It names the generation, what was passed on and what the valley is like now.

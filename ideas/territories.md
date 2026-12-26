@@ -2,7 +2,7 @@
 
 The best fishing and hunting places belong to someone. While you are small they drive you off. Once you are large, you drive them off.
 
-**Status:** open. Asked for by Philipp on 25 December 2026, for the normal game and strongest in its early and middle part. New mechanic: build it on the branch `idea/territories`.
+**Status:** first part done on 26 December 2026, in `src/58-grounds.js`: three banks, call, posture and attack on small ones, and a scare call that drives the owner off from 7.5 m on. Open: the contest of posture for 6 to 10 m, someone coming to try you on a bank you took, small side streams as a refuge, and hunting them.
 
 ## How it differs from the rivals
 
