@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-26, a sturdier Alamosaurus
+
+- **The back rises steeply** from low hips to high shoulders, on longer forelegs.
+- **The neck is much thicker** at its base and grows straight out of the shoulders. The tail is carried a little higher.
+- Young ones and hatchlings have the same new shape.
+
 ## 2026-12-26, Hard: a fourth difficulty level
 
 - **Less to eat:** about half the small animals of Normal, and a place you hunted in stays empty longer. A hatchling's first meals stay as easy as on Normal.
