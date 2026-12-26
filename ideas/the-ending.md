@@ -28,11 +28,15 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 
 ## In the game
 
-**1. The volcano, early in the last life.** You hatch in the ash. At about half your size, long before you are adult, Smoking Hill erupts once, announced over a day: the ground trembles, animals leave, the birds fly up. Then a column of ash, glowing blocks and a dark afternoon. You can fly out from under the cloud, or wait under a ledge. It is the rehearsal: it teaches that shelter saves you. Dying here is an ordinary death, back to your last rest.
+**1. The volcano, all through the last life.** Decided by Philipp on 26 December 2026: it erupts continuously in the background. From the day you hatch a column of ash stands above Smoking Hill, lit red from below, with lightning in it. At night glowing streaks run down the slopes. It is the picture of this level, seen from everywhere in the valley.
 
-**2. The sky clears** (suggested in the project, not confirmed by Philipp). Shortly before you are adult the ash settles. The first blue sky of this life, first green shoots, animals coming back. It feels as if the worst is past. And in the clear evening a new star stands above the valley. Every night it is brighter. Nobody says anything about it. The field note only asks a question.
+- **It comes closer now and then** (Claude's suggestion): every few minutes of play the mountain heaves. The ground trembles, animals run, birds fly up. Half a minute later thick ash and glowing pieces fall in one part of the valley. Under a ledge, in a gully or behind a waterfall you are safe. In the open you lose health, and the wind tells you which side is spared.
+- The first one is weak and near a good shelter. So you learn early that shelter saves you, and practise it until the impact. Dying here is an ordinary death, back to your last rest.
 
-- The star needs at least two clear nights before the strike. So partners return to the Dancing Bar only after the second one.
+**2. The star behind the ash** (the project's suggestion). On some nights the wind tears a gap into the ash cloud. There, for a minute, stands a new star. The next time it is brighter. Nobody says anything about it, and against the glow of the mountain it is easy to miss. The field note only asks a question.
+
+- At least two gaps before the strike. If you have not seen the star by the time you are adult, a gap opens on the evening when you first reach the Dancing Bar.
+- **The turn:** everyone watches the mountain, and the danger comes from the other side of the sky. The real cause of the end is not the volcano.
 
 **3. The strike, right when you have found your partner.** You dance, you are a pair, you greet each other. No eggs any more. Then a white flash at the horizon, silence. After some minutes the ground shakes. Then the sky turns red and hot.
 - **In the open:** the end, quickly and without gore. Your line stops here.
@@ -73,9 +77,21 @@ The label states what the scientists can know, and quietly gets some of it wrong
 - Reduced motion: no white flash, a slow glow instead.
 - Real bones rarely come this complete. The end titles may dream, but the field note says that the giant one is known only from a few wing bones.
 
+## What a constant eruption costs
+
+Read from the code, not measured yet:
+
+- **The column** can use what is there. Smoke and clouds share one set of 1,500 soft puffs, drawn in one go, and the ash years already use 60 of them for the steam. Some 200 to 250 for a real column are hardly more work for the processor.
+- **The risk is close up:** large see-through puffs drawn over each other cost time on phones. So few and large ones far away, and no column in the way when you fly past the crater.
+- **Glow, streaks on the slope and thrown blocks:** the glow above the crater exists as one picture. The streaks belong into the colouring of the ground there, and the blocks into one shared object. Two or three more things to draw in all.
+- **Falling ash** exists as well (1,800 flakes around the camera). A heavy fall needs perhaps double, for half a minute.
+- **No light source of its own.** A real light would touch the whole valley. The red shine comes through the colour of the sky and the haze.
+- Low graphics: half the puffs, no blocks. Measure on a phone before the second part is built.
+- **Sound:** a deep, very quiet rumble, fading with distance. Philipp wants sounds quiet.
+
 ## Order of work
 
-1. The volcano erupts, in the ash years, and the sky clears. It stands alone and is useful without the rest.
+1. The volcano erupts continuously in the ash years, first as a picture, then with falling ash and shelter. It stands alone and is useful without the rest.
 2. The fossil as end titles, first at the end of any line.
 3. The light and the strike.
 4. The wasteland.

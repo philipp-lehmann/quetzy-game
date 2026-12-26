@@ -21,7 +21,7 @@ One each. The usual goals stay, but in later generations they are only mentioned
 | 2 | Green valley | **Somebody was here first.** The good banks are taken, and packs watch your nest | Grow past the owner, or steal and get away. Lay bait for the pack | Bait and scare calls |
 | 3 | First drought, later Ferns | **One water for all.** Few pools are left, with crocodilians in them and hunters in the cover | Send someone else in first, feed the crocodilian, come when the herd drinks | Reading other animals |
 | 4 | Drylands | **Long ways.** Food and water are far apart, and the days are hot | Plan flights by the warm air, carry food, take a kill from the tyrannosaur with a trick | Carrying and tricking the big ones |
-| 5 | Ash years, then the impact | **The mountain, and then: stay or go.** Little food, dim light, an eruption that announces itself. The sky clears, you find a partner, and the impact comes | Watch the animals and find shelter in time. For the second part there is no solution | Shelter, and letting go |
+| 5 | Ash years, then the impact | **The mountain, and then: stay or go.** Little food, dim light, and a volcano that never stops. Ash and glowing pieces fall now and then. You find a partner, and the impact comes | Watch the animals and find shelter in time. For the second part there is no solution | Shelter, and letting go |
 
 ## Each problem, four ways
 
@@ -39,7 +39,7 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 ## Growing faster
 
 - Suggested growth compared with today: 1 ×, 1.15 ×, 1.3 ×, 1.5 ×, and 1.7 × in the last life.
-- Estimate with it: 30 to 40 minutes for the first, 25 to 30 for the next three, and 35 to 50 for the last: about 25 to grow up through the eruption, then the partner, the impact and 10 to 20 minutes in the wasteland. Whoever stays with the partner is done sooner. In all roughly 2.5 to 3 hours.
+- Estimate with it: 30 to 40 minutes for the first, 25 to 30 for the next three, and 35 to 50 for the last: about 25 to grow up under the eruption, then the partner, the impact and 10 to 20 minutes in the wasteland. Whoever stays with the partner is done sooner. In all roughly 2.5 to 3 hours.
 - The first generation stays as it is: there, growing up is the story.
 - In [Endless play](endless-play.md) growth stays as it is today.
 

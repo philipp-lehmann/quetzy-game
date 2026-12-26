@@ -39,7 +39,7 @@ A second way to play: you stay the same animal after your eggs have hatched. No 
 
 - Tasks give a story, not points. No daily duties and no timers.
 - Never harder just because you have played for long.
-- Everything that works in the story works here too, except the volcano's eruption with its hint and the strike.
+- Everything that works in the story works here too, except the constant eruption and the strike.
 - First slice: the choice, staying the adult after hatching, and three tasks. Second: young that leave and return. Third: changing years.
 
 ## Technical note
