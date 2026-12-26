@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-26, hide the display
+
+- **H switches the display** in three steps: everything, only what matters now, nothing. D-pad right does the same on a controller, and the pause menu has it under Display. The choice is remembered.
+- **Only what matters now** shows a bar when it runs low or fills up, speed and height near the ground or in rising air, a new goal for a moment, and prompts and warnings when they apply.
+- **Nothing** still shows the red edge when you are hurt, and whatever asks you to choose, such as a call or the dance.
+- **Phones keep their buttons.** Pause is no longer half covered by Call on a phone held sideways.
+
 ## 2026-12-26, test menu: place animals nearby
 
 - **New tab "Place"** (Shift+T) with a button for every animal, large and small, raptors, the mosasaur and other Quetzalcoatlus. The menu closes and the animal stands in front of you, or in the nearest water that suits it.

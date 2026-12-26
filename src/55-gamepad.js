@@ -3,8 +3,8 @@
    Reads the standard layout that Xbox controllers report. Buttons feed the same actions as the keys. */
 const BTN = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, view: 8, menu: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15 };
 /* What each action listens to: button numbers, or 'axis:rest:full' for triggers that some browsers report as an axis. */
-const ACTS = { flap: ['Vault and flap', [0]], act: ['Drink, feed, rest, court, nest', [1]], strike: ['Strike', [2]], run: ['Run, or tuck and dive', [7, 5]], stalk: ['Stalk', [4]], map: ['Map', [8]], notes: ['Field book', [3]], pause: ['Pause', [9]], photo: ['Photo mode', [11]], call: ['Call, then a direction', [6]] };
-const BNAME = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click', 'Up', 'Down', 'Left', 'Right', 'Xbox'];
+const ACTS = { flap: ['Vault and flap', [0]], act: ['Drink, feed, rest, court, nest', [1]], strike: ['Strike', [2]], run: ['Run, or tuck and dive', [7, 5]], stalk: ['Stalk', [4]], map: ['Map', [8]], notes: ['Field book', [3]], pause: ['Pause', [9]], photo: ['Photo mode', [11]], show: ['More or less display', [15]], call: ['Call, then a direction', [6]] };
+const BNAME = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Xbox'];
 const binds = a => { const s = settings.pad; if (s?.[a]?.length) return s[a]; if (!s) return ACTS[a][1]; const used = new Set(Object.values(s).flat()), f = ACTS[a][1].filter(c => !used.has(c)); return f.length ? f : [[6, 10, 5, 7, 4].find(c => !used.has(c)) ?? ACTS[a][1][0]]; }, codeName = c => typeof c === 'number' ? BNAME[c] || 'Button ' + c : 'Trigger ' + c.split(':')[0], bindName = a => codeName(binds(a)[0]);
 const level = (g, c) => { if (typeof c === 'number') { const b = g.buttons[c]; return b ? (b.pressed ? max(b.value, .5) : b.value) : 0; } const [i, r, f] = c.split(':').map(Number), v = g.axes[i]; return v === undefined || !pad.woke[i] ? 0 : clamp((v - r) / (f - r)); };
 function bindTo(a, c) { // whoever had this input gives it up, or takes over the old one
@@ -54,7 +54,7 @@ function pollPad(dt) {
     pad.px = damp(pad.px, air ? -rx * 2.6 : 0, 7, dt); pad.py = damp(pad.py, air ? -ry * .95 : 0, 7, dt); if (padUsed() && air) mouseFly = false;
     if (!air && (rx || ry)) { camYaw -= rx * 2.9 * settings.mouse * dt; camPitch = clamp(camPitch - ry * 1.9 * inv * settings.mouse * dt, -1.25, .95); lookT = 2.5; }
     if (dance?.duel) pad.keys.KeyW = on('up'); if (dance || calling) { for (const [b, k] of [['up', 'KeyW'], ['down', 'KeyS'], ['left', 'KeyA'], ['right', 'KeyD']]) if (hit(b)) hits.add(k); } else if (on('up') || on('down')) zoom = clamp(zoom * exp((on('down') ? 1 : -1) * 1.1 * dt), .6, 2.2);
-    if (mode !== 'dying') { if (did('strike') && mode === 'play') beginStrike(); if (did('pause')) openPanel('pause'); else if (did('map')) openPanel('map'); else if (did('notes')) openBook('Notes'); else if (did('photo')) startPhoto(); }
+    if (mode !== 'dying') { if (did('strike') && mode === 'play') beginStrike(); if (did('pause')) openPanel('pause'); else if (did('map')) openPanel('map'); else if (did('notes')) openBook('Notes'); else if (did('photo')) startPhoto(); else if (did('show') && !dance && !calling && mode === 'play') nextShow(); }
   }
   if (mode === 'title' || mode === 'panel' || mode === 'photo') { pad.keys = {}; stick.x = stick.y = 0; } pad.prev = held;
 }

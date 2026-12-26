@@ -105,11 +105,11 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
       <dt>Click or <kbd>F</kbd></dt><dd>Strike with the beak</dd>
       <dt><kbd>E</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
       <dt>Hold <kbd>Q</kbd></dt><dd>Call: attract, scare, celebrate</dd>
-      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, field book (notes, pictures), evolution, photo</dd>
+      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd> <kbd>H</kbd></dt><dd>Map, field book (notes, pictures), evolution, photo, hide the display</dd>
     </dl>
     <dl id="padkeys">
       <dt><kbd>Left stick</kbd></dt><dd>Walk, gently to stalk. Bank and pitch in the air</dd>
-      <dt><kbd>Right stick</kbd></dt><dd>Look around. Click for photo mode</dd>
+      <dt><kbd>Right stick</kbd></dt><dd>Look around. Click for photo mode. D-pad right hides the display</dd>
       <dt><kbd data-a="flap">A</kbd></dt><dd>Crouch and vault, then hold to flap</dd>
       <dt><kbd data-a="run">RT</kbd></dt><dd>Run, or tuck the wings and dive</dd>
       <dt><kbd data-a="strike">X</kbd></dt><dd>Strike with the beak</dd>
@@ -178,6 +178,12 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 .touch #touch{display:block}.touch #air{bottom:376px}.touch #mid{bottom:14px}
 .touch #needs{position:absolute;left:4px;bottom:236px}@media(max-height:480px){.touch #needs{left:144px;bottom:120px}}.pad #needs{position:static}
 .touch #found{bottom:auto;top:186px}@media(max-height:480px){.touch #found{top:auto;bottom:52px}}.pad #touch{display:none}.pad #air{bottom:22px}.pad #view{cursor:none}.pad :is(button,input,select):focus{outline:3px solid var(--ink);outline-offset:3px}.pad #title footer button:focus{outline-color:var(--pale)}
+/* a phone held sideways: keep Pause clear of the Call button */
+@media(max-height:480px){.touch:not(.pad) #sky{right:100px}}
+/* less display, see 57-display.js. calm: nothing to say right now. The pause button stays for touch */
+#hud :is(#goal,#compass,#sky,#sky .menu,#sky .menu button,#vit>*,#stam,#air,#ask){transition:opacity .4s,visibility .4s}
+#hud:is([data-show=some],[data-show=none]) :is(#compass,#clock,#clock+div,#size),#hud:not([data-show=all]) .menu,#hud[data-show=some] .calm:not(#ask),#hud[data-show=none] :is(#goal,#vit,#vit>*,#stam,#air,#tag,#threat,#say,#found,#ask.calm){opacity:0!important;visibility:hidden}
+.touch #hud:not([data-show=all]) .menu{opacity:1!important;visibility:visible}.touch #hud[data-show=none] :is(#b-map,#b-notes){display:none}
 .for-pad,.pad .for-keys{display:none}.pad .for-pad{display:inline}
 </style>
 <section id="hud" class="off" aria-hidden="true">
@@ -290,6 +296,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 <section class="panel" id="pause" hidden><div><h2>Paused</h2><div id="set">
   <label for="s-d">Difficulty</label><div><select id="s-d" aria-describedby="s-dw"><option value="hard">Hard</option><option value="normal">Normal</option><option value="easy">Easy</option><option value="invincible">Invincible</option></select><small id="s-dw"></small></div>
   <label for="s-q">Graphics</label><select id="s-q"><option value="auto">Automatic</option><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select>
+  <label for="s-h">Display</label><select id="s-h"><option value="all">Everything</option><option value="some">Only what matters now</option><option value="none">Nothing</option></select>
   <label for="s-v">Sound</label><input id="s-v" type="range" min="0" max="1" step=".05" value=".7">
   <label for="s-m">Look speed</label><input id="s-m" type="range" min=".3" max="2.5" step=".1" value="1">
   <label for="s-i">Invert pitch</label><input id="s-i" type="checkbox">

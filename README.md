@@ -34,6 +34,7 @@ You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small
 | Pictures in the field book | <kbd>K</kbd> | In the pause menu, or turn the page |
 | Turn the page in the field book | <kbd>←</kbd> <kbd>→</kbd> | Left stick, D-pad, <kbd>LB</kbd> <kbd>RB</kbd> |
 | Photo mode | <kbd>P</kbd> | Click the right stick |
+| Less display: only what matters, then nothing | <kbd>H</kbd> | D-pad right |
 
 <kbd>Shift</kbd> + <kbd>T</kbd> opens a test menu: day and time, your condition, how fast it changes, and how many animals there are.
 
@@ -102,7 +103,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Test menu: place animals nearby](ideas/spawn-nearby.md)
 - [x] [One field book with tabs](ideas/field-book.md)
 - [x] [A loading screen for hatching](ideas/hatching-screen.md)
-- [ ] [Hide the display](ideas/hide-hud.md)
+- [x] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)
 - [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): greeting first, then the male's choice of place
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
