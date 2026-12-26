@@ -7,9 +7,9 @@ Every generation is a level. Growing up from the start again and again gets repe
 ## How it works today
 
 - The climate changes with each generation, but the goals stay the same: drink, hunt, launch, grow, dance, nest.
-- To become adult at 10 m, a hatchling needs about 235 food beyond what it burns, worked out from the growth formula (`eat` in `src/50-game.js`). That is some 20 good catches. The young grow fastest.
+- To become adult at 8 m, an average hatchling has to eat about 275 food (`GROWTH` in `src/50-game.js`), about a fifth more than before growth was slowed on 26 December 2026. That is some 24 good catches. The young grow fastest.
 - The eggs take 150 seconds at Egg Island, 120 at the West Shore and 195 at High Shelf.
-- Nobody has timed a whole life yet. Rough estimate with today's growth: 30 to 40 minutes for each generation.
+- Nobody has timed a whole life yet. Rough estimate with today's growth: 35 to 45 minutes for each generation, 20 to 25 of them until you are adult.
 
 ## The problems
 
@@ -39,7 +39,7 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 ## Growing faster
 
 - Suggested growth compared with today: 1 ×, 1.15 ×, 1.3 ×, 1.5 ×, and 1.7 × in the last life.
-- Estimate with it: 30 to 40 minutes for the first, 25 to 30 for the next three, and 35 to 50 for the last: about 25 to grow up under the eruption, then the partner, the impact and 10 to 20 minutes in the wasteland. Whoever stays with the partner is done sooner. In all roughly 2.5 to 3 hours.
+- Estimate with it: 35 to 45 minutes for the first, 28 to 35 for the next three, and 40 to 55 for the last: about 25 to grow up under the eruption, then the partner, the impact and 10 to 20 minutes in the wasteland. Whoever stays with the partner is done sooner. In all roughly 2.5 to 3.5 hours. If that is too long, raise the growth factors, not the base.
 - The first generation stays as it is: there, growing up is the story.
 - In [Endless play](endless-play.md) growth stays as it is today.
 

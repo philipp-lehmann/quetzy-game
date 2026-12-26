@@ -66,5 +66,5 @@ Before each step, `idea/new-animals` is merged into this branch, so that the two
 ## Still open
 
 1. Whether every life leaves a fossil for a museum wall.
-2. How long a playthrough takes. Roughly 2.5 to 3 hours is an estimate, nobody has timed a whole life.
+2. How long a playthrough takes. Roughly 2.5 to 3.5 hours is an estimate, nobody has timed a whole life.
 3. Whether the storyline starts before or after the connected valley. Suggested: after.
