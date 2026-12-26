@@ -2,18 +2,21 @@
 
 Small hunters can be killed and eaten. Large ones too, in theory. A tyrannosaur should be the story you tell afterwards.
 
-**Status:** part done 2026-12-26: troodontids and raptors (`src/58-fight.js`). Crocodilians, pachycephalosaurs, Torosaurus and the tyrannosaur are open. Asked for by Philipp on 25 December 2026: you should be able to kill troodontids and in effect all dinosaurs, although it is almost impossible for some, such as T. rex.
+**Status:** part done 2026-12-26: troodontids, raptors, pachycephalosaurs and crocodilians (`src/58-fight.js`). Torosaurus, Alamosaurus and the tyrannosaur are open. Asked for by Philipp on 25 December 2026: you should be able to kill troodontids and in effect all dinosaurs, although it is almost impossible for some, such as T. rex.
 
 ## What is built
 
 - Courage and life are apart. A hurt troodontid or raptor still runs, but limps and is slower. It dies only if you follow it and strike again.
 - Strength grows with your span: nothing below 4.5 m, full from 6 m, double from 10 m. A troodontid takes two strikes at 6 m and one at 10 m. A raptor takes four and two.
 - After a leap a raptor needs a second to get up. A strike in that moment counts double.
-- The body stays for five minutes and can be eaten: 26 food for a troodontid, 20 for a raptor.
-- A dead one is missing for a day: fewer troodontids circle you that night, and no raptor follows you. Raids on the nest stay as they were.
-- Kills are counted in the saved life and named at its end. Two entries among the finds, one field note, one slider in the test menu.
+- A pachycephalosaur can only be struck while it is dazed, for six seconds after it has run into a tree. It takes seven strikes at 6 m and four at 10 m. Badly hurt it runs from you.
+- A crocodilian can be hurt on dry land, best at the head: eight strikes at 6 m, four at 10 m. Its back is armour. It walks for the water, and often snaps at whoever stands in front of its jaws. In the water nothing has changed.
+- Both heal within two and a half minutes if you leave them alone.
+- The body stays for five minutes and can be eaten: 26 food for a troodontid, 20 for a raptor, 60 for a pachycephalosaur, 45 for a crocodilian.
+- A dead one is missing for a day: fewer troodontids circle you that night, no raptor follows you, and a pachycephalosaur or crocodilian moves in again while you are elsewhere. Raids on the nest stay as they were.
+- Kills are counted in the saved life and named at its end. Four entries among the finds, one field note, one slider in the test menu.
 
-**Left open:** the second and third slice below, bodies that draw other hunters, and kills in the family tree.
+**Left open:** the third slice below, bodies that draw other hunters, and kills in the family tree.
 
 ## How it worked before
 

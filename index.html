@@ -5473,15 +5473,18 @@ function growBy(add) {
 function beginStrike() {
   if (P.shell) { if (P.mode === 'air') dropShell(); else if (P.mode === 'ground' && !P.strike && !(P.busy > 0) && !P.hold && !dance) throwShell(); return; }
   if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
-  const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...raptors, ...crocs, ...lizards, ...cliffLow()]) { if (c.off || c.jump) continue; const p = c.pos, d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); if (d < R && a < 1.25 && d / R + a * .5 < bs) { bs = d / R + a * .5; best = c; } }
-  if (best) P.yaw += clamp(angDiff(P.yaw, atan2(best.pos.x - P.pos.x, best.pos.z - P.pos.z)), -.7, .7); const g = best ? best.pos.clone().setY(best.pos.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; if (!best) irk(5, 2); snd.whoosh(.5);
+  const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...raptors, ...crocs, ...lizards, ...cliffLow(), ...openPachys()]) { if (c.off || c.jump) continue; const p = aimAt(c), d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); if (d < R && a < 1.25 && d / R + a * .5 < bs) { bs = d / R + a * .5; best = c; } }
+  const to = best && aimAt(best);
+  if (best) P.yaw += clamp(angDiff(P.yaw, atan2(to.x - P.pos.x, to.z - P.pos.z)), -.7, .7); const g = best ? to.clone().setY(to.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : best.c && best.kind === 'pachy' ? 1.3 * best.k : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; if (!best) irk(5, 2); snd.whoosh(.5);
 }
 /* A crab that has seen you has its claws up: 1 health for a small one, 2 for a large one. Never deadly */
 function pinch(c) { if (!(c.fleeing > 0 || c.aware > WARY) || P.invul > 0 || P.hp <= 3) return; hurt(c.food > 5 ? 2 : 1, 'A crab pinched you'); P.hurtT = .45; popup('It pinched you'); }
 function stepStrike(dt) {
-  const s = P.strike, k0 = kOf(); s.t += dt; if (s.c && s.t < .16) s.g.lerp(T0.copy(s.c.pos).setY(s.c.pos.y + .08), .5);
-  if (s.t > .2 && !s.done) { s.done = 1; const c = s.c; if (c?.kind === 'pachy') rouse(c); dust.puff(s.g.x, s.g.y, s.g.z, 6, { spread: .2, v: 1.2, size: .35 });
-    if (c?.kind === 'mon') peckLizard(c, 'you');
+  const s = P.strike, k0 = kOf(); s.t += dt; if (s.c && s.t < .16) s.g.lerp(T0.copy(aimAt(s.c)).setY(s.c.pos.y + (s.c.c && s.c.kind === 'pachy' ? 1.3 * s.c.k : .08)), .5);
+  if (s.t > .2 && !s.done) { s.done = 1; const c = s.c; if (c?.kind === 'pachy' && c.dino) rouse(c); dust.puff(s.g.x, s.g.y, s.g.z, 6, { spread: .2, v: 1.2, size: .35 });
+    if (c?.kind === 'pachy' && !c.dino) { if (hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z) < 5 * k0 + 1.5) strikePachy(c); }
+    else if (c?.kind === 'croc' && strikeCroc(c));
+    else if (c?.kind === 'mon') peckLizard(c, 'you');
     else if (c?.kind === 'cliff') { if (c.pos.distanceTo(P.pos) < 2.4 + 4 * k0) swatCliff(c); }
     else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { strikeHunter(c); } else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
   if (s.t > .52) P.strike = null;
@@ -5676,6 +5679,7 @@ function doCall(kind) {
 const crocs = [], bank = lerp(17, 42, CLIMATE.drop / 1.1); const waterSpot = (x, z, R) => { for (let i = 0; i < 700; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h < -.35 && h > -1.9 && [0, 1, 2, 3, 4, 5, 6, 7].some(q => heightAt(X + cos(q * .785) * bank, Z + sin(q * .785) * bank) > .05)) return [X, Z]; } return null; }; // within reach of a bank
 const bankSpot = (x, z, R) => { for (let i = 0; i < 160; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h > .08 && h < .5) return [X, Z]; } return null; };
 function stepCroc(r, dt) {
+  if (crocSnap(r, dt)) return;
   const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), h = heightAt(p.x, p.z), ph = heightAt(P.pos.x, P.pos.z), px = p.x, pz = p.z, prey = P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && ph < (r.heard > 0 ? 1 : .55) && P.pos.y - max(ph, 0) < 4 && !inShallows(P.pos.x, P.pos.z); r.heard = max(0, (r.heard || 0) - dt); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 11, dt); r.gape = 0; let limit = -.12;
   if (r.mode === 'lunge') { limit = r.heard > 0 ? 1.1 : .75; r.sink = 0; r.gape = r.t > .25 ? 1 : 0; r.np = damp(r.np, .16, 8, dt); r.walk(dt, P.pos.x, P.pos.z, 9, 3.2); r.v = max(r.v, 6.4); if (Math.random() < dt * 24) dust.puff(p.x + sin(r.yaw) * 1.4, .1, p.z + cos(r.yaw) * 1.4, 3, { water: 1, v: 3, up: 3.4, size: .6 });
     if (d < 1.75 * r.k + .75 * kOf() && prey) { hurt(lerp(58, 25, P.grow), 'A crocodilian pulled you under', 'caught'); P.invul = max(P.invul, 1.2); snd.chomp(); snd.splash(1); P.hold = null; if (P.grow < .6) { P.pos.x -= dx / (d || 1) * .9; P.pos.z -= dz / (d || 1) * .9; } P.busy = .35; r.mode = 'back'; r.t = 5; r.cool = lerp(16, 35, P.grow); } else if (r.t < 0) { r.mode = 'back'; r.t = 5; r.cool = 13; } }
@@ -5869,8 +5873,8 @@ function endCharge(r, cool) { r.mode = 'graze'; r.cool = cool; r.t = rand(2, 5);
 function stepPachy(r, dt) {
   const p = r.pos, px = p.x, pz = p.z, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), dir = atan2(dx, dz), near = P.mode === 'ground' && P.hp > 0 && mode === 'play' && !P.swim && P.invul <= 0 && !dance && abs(P.pos.y - me.hs * kOf() - p.y) < 4;
   r.pd = d; r.t -= dt; r.cool = max(0, r.cool - dt); r.angry = max(0, r.angry - dt);
-  if (r.mode !== 'graze') rise(r, dt); else if (pachyNight(r, dt)) { r.step(dt); return; }
-  if (r.mode === 'warn') { // turns to you, head low, scraping the ground. The line is fixed for the last third of a second
+  if (r.mode !== 'graze' || r.dazed > 0 || r.lame) rise(r, dt); else if (pachyNight(r, dt)) { r.step(dt); return; }
+  if (pachyHurt(r, dt, d, dir)); else if (r.mode === 'warn') { // turns to you, head low, scraping the ground. The line is fixed for the last third of a second
     r.v = damp(r.v, 0, 6, dt); r.np = damp(r.np, -.75 + .12 * sin(r.tm * 9), 6, dt); if (r.t > .33) r.yaw += clamp(angDiff(r.yaw, dir), -1, 1) * 4.5 * dt; if (Math.random() < dt * 7) dust.puff(p.x, p.y + .05, p.z, 2, { size: .5, spread: .3, v: 1 });
     if (!near || d > (r.angry > 0 ? 48 : 21)) endCharge(r, 3);
     else if (r.t < 0) { if (abs(angDiff(r.yaw, dir)) > .6 && d > 2) r.t = .5; else { r.mode = 'charge'; r.t = clamp(d / PACHY.speed + 1.2, 1.7, 6); r.line = r.yaw; snd.rustle(1); } }
@@ -5878,7 +5882,7 @@ function stepPachy(r, dt) {
     r.np = damp(r.np, -.95, 9, dt); r.v = max(r.v, 3.5); r.walk(dt, p.x + sin(r.line) * 30, p.z + cos(r.line) * 30, PACHY.speed, .6); if (Math.random() < dt * 14) dust.puff(p.x, p.y + .05, p.z, 1, { size: .7, spread: .3 });
     if (near && d < 1.15 * r.k + .85 * kOf() && abs(angDiff(r.yaw, dir)) < 1.2) { hurt(lerp(...PACHY.hurt, P.grow), 'A pachycephalosaur rammed you'); P.invul = max(P.invul, 1.5); P.gs = -4; snd.thud(1); dust.puff(P.pos.x, p.y + .4, P.pos.z, 10, { size: .7, v: 2 }); r.angry = 0; endCharge(r, 9); r.t = 14; r.tgt = [p.x - sin(dir) * 16, p.z - cos(dir) * 16]; } // turns round and leaves
     else if (r.t < 0) endCharge(r, r.angry > 0 ? 1.2 : 4);
-    trunksNear(p.x, p.z, 2, (x, y, z, s, R) => { if (r.mode === 'charge' && hypot(p.x - x, p.z - z) < R + .4 * r.k) { snd.thud(.8); dust.puff(x, p.y + .5, z, 8, { size: .6, v: 2 }); r.angry = 0; r.v = 0; endCharge(r, 8); if (d < 30) popup('It ran into a tree'); } });
+    trunksNear(p.x, p.z, 2, (x, y, z, s, R) => { if (r.mode === 'charge' && hypot(p.x - x, p.z - z) < R + .4 * r.k) { snd.thud(.8); dust.puff(x, p.y + .5, z, 8, { size: .6, v: 2 }); r.angry = 0; r.v = 0; endCharge(r, 8); daze(r); if (d < 30) popup('It ran into a tree'); } });
   } else {
     const R = P.gs > 3.4 * (.66 + .34 * kOf()) ? PACHY.run : P.gs > 1.4 && !(P.stalk > .5) ? PACHY.walk : PACHY.near, free = !pachys.some(o => o !== r && o.mode !== 'graze'); // one at a time
     if (near && free && r.cool <= 0 && (r.angry > 0 ? d < 46 : d < R)) warnYou(r, r.angry > 0 ? 1 : PACHY.wind);
@@ -5891,7 +5895,7 @@ function stepPachy(r, dt) {
   const h = heightAt(p.x, p.z), h0 = heightAt(px, pz); if ((h < -.3 && h < h0) || (h > h0 && h - h0 > 1.2 * hypot(p.x - px, p.z - pz))) { p.x = px; p.z = pz; if (r.mode === 'charge') endCharge(r, 5); else r.t = min(r.t, 0); r.v = 0; } r.step(dt);
 }
 function stepPachys(dt) {
-  for (const r of pachys) stepPachy(r, dt);
+  for (const r of [...pachys]) stepPachy(r, dt);
   for (const g of groups) { // young ones stay close to the adults, and a lost one is not replaced at once
     g.wait = max(0, g.wait - dt); if (g.wait > 0 || mode === 'title' || Math.random() > dt * test.prey.pachy || critters.filter(c => c.herd === g && !c.gone).length >= PACHY.young * test.prey.pachy) continue;
     const r = pick(pachys.filter(o => o.herd === g)); if (!r) continue; const a = rand(TAU), x = r.pos.x + cos(a) * 7, z = r.pos.z + sin(a) * 7, d = hypot(x - P.pos.x, z - P.pos.z); if (d > 35 && d < 135 && heightAt(x, z) > .3) addYoung(g, x, z);
@@ -7375,9 +7379,12 @@ $('b-tree').onclick = openTree;
    Its body stays where it falls, and you can eat it. Driving it off is worth as much to your nest.
    life: strikes it takes at six metres of span. food: what its body gives. blow: your strength against your span, as [metres, strength]: below the first a strike only startles.
    open: how much more a strike does while a raptor picks itself up after a leap, slip: how many seconds that takes. lame: how slow a badly hurt one still is.
+   Two larger ones take a trick. A pachycephalosaur is open to you only while it is dazed, after running into a tree. A crocodilian can be hurt on dry land, and only its head is soft.
+   daze: seconds after the tree. body: what a strike behind the head of a crocodilian is worth. scared: below this share of its life a pachycephalosaur runs. heal: seconds until all wounds are gone.
+   snap: a crocodilian on land snaps back, as [chance, seconds of warning, metres it reaches further, damage to a flapling, to a full-grown animal].
    back: days until another one lives in its place. lie: seconds a body stays, sink: seconds until it is gone, most: bodies at once. */
-const FIGHT = { life: { troo: 2, sauro: 4 }, food: { troo: 26, sauro: 20 }, blow: [[4.5, .5], [6, 1], [10, 2]], open: 2, slip: 1, lame: .5, back: 1, lie: 300, sink: 7, most: 5 };
-const PREYNAME = { troo: ['troodontid', 'troodontids'], sauro: ['raptor', 'raptors'] }, slain = []; // slain: the bodies
+const FIGHT = { life: { troo: 2, sauro: 4, pachy: 7, croc: 8 }, food: { troo: 26, sauro: 20, pachy: 60, croc: 45 }, blow: [[4.5, .5], [6, 1], [10, 2]], open: 2, slip: 1, lame: .5, daze: 6, body: .3, scared: .6, heal: 150, snap: [.6, .6, .7, 34, 16], back: 1, lie: 300, sink: 7, most: 5 };
+const PREYNAME = { troo: ['troodontid', 'troodontids'], sauro: ['raptor', 'raptors'], pachy: ['pachycephalosaur', 'pachycephalosaurs'], croc: ['crocodilian', 'crocodilians'] }, slain = []; // slain: the bodies
 test.use.blow = 1; TESTS['How strong you are'] = [factor(test.use, 'blow', 'Your strikes against hunters')];
 function blowNow() {
   const s = span(), B = FIGHT.blow; if (s < B[0][0]) return 0; let i = 1; while (i < B.length - 1 && s > B[i][0]) i++;
@@ -7388,8 +7395,48 @@ const missing = kind => { const t = P.flags.slain?.[kind], now = eggDay(); retur
 /* your strike lands on a troodontid or a raptor */
 function strikeHunter(c) {
   const open = c.slip > 0, b = blowNow() * (open ? FIGHT.open : 1), full = FIGHT.life[c.kind]; snd.squeal(); if (c.egg) { c.egg = 0; if (nest) nest.eggs++; }
-  c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; c.slip = 0; if (!b) return; c.life = (c.life ?? full) - b; snd.thud(.3); scratch(c); if (c.life <= 0) { slay(c); return; }
-  const left = c.life / full; c.lame = lerp(FIGHT.lame, .85, left); if (!c.told2) { c.told2 = 1; popup(left > .5 ? 'It is hurt' : 'It limps'); hint('limps', 'A hurt hunter is slow. Follow it and strike again, or let it go.', 60); }
+  c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; c.slip = 0; wear(c, b);
+}
+/* takes b from its life. True if that was the end of it */
+function wear(c, b) {
+  if (!b) return false; const full = FIGHT.life[c.kind]; c.life = (c.life ?? full) - b; snd.thud(.3); scratch(c); if (c.life <= 0) { slay(c); return true; }
+  const left = c.life / full; c.lame = lerp(FIGHT.lame, .85, left); if (!c.told2) { c.told2 = 1; popup(left > .5 ? 'It is hurt' : 'It limps'); hint('limps', 'A hurt hunter is slow. Follow it and strike again, or let it go.', 60); } return false;
+}
+/* wounds close again if you leave it alone */
+function healUp(dt) { for (const l of [pachys, crocs]) for (const r of l) if (r.life !== undefined) { const full = FIGHT.life[r.kind]; r.life += full / FIGHT.heal * dt; if (r.life >= full) { r.life = undefined; r.lame = 0; r.told2 = 0; } else r.lame = lerp(FIGHT.lame, .85, r.life / full); } }
+
+/* ── the dome-headed ones ── */
+const openPachys = () => pachys.filter(r => r.dazed > 0 || r.life !== undefined); // only these can be aimed at
+function strikePachy(r) {
+  if (!blowNow()) { popup('It does not even notice'); return; } snd.growl(.4); r.angry = 0;
+  if (!wear(r, blowNow() * (r.dazed > 0 ? 1 : .5)) && !(r.dazed > 0) && r.mode === 'graze') r.cool = max(r.cool, 1);
+}
+function daze(r) { r.dazed = FIGHT.daze; r.angry = 0; if (P.mode === 'ground' && r.pd < 40) hint('dazed', 'It is dazed. Strike now, before it clears its head.', 30); }
+/* true while it is dazed, or running from you */
+function pachyHurt(r, dt, d, dir) {
+  const p = r.pos;
+  if (r.dazed > 0) { r.dazed -= dt; r.v = damp(r.v, 0, 5, dt); r.np = damp(r.np, -.55 + .1 * sin(r.tm * 2.3), 4, dt); r.ny = damp(r.ny, .5 * sin(r.tm * 1.7), 4, dt); r.yaw += .25 * sin(r.tm * 1.3) * dt; if (r.dazed <= 0) { r.ny = 0; r.cool = max(r.cool, 2); } return true; }
+  if (r.life === undefined || r.life > FIGHT.life.pachy * FIGHT.scared || d > 45 || r.mode === 'charge' || P.hp <= 0) return false;
+  r.mode = 'graze'; r.np = damp(r.np, 0, 4, dt); r.walk(dt, p.x - sin(dir + (r.veer || 0)) * 20, p.z - cos(dir + (r.veer || 0)) * 20, 5.6, 2.2); return true;
+}
+
+/* ── crocodilians on land ── */
+const HEADP = V3();
+/* where a strike goes: the middle of an animal, or the head of a crocodilian on land if that is closer to you */
+function aimAt(c) {
+  if (c.kind !== 'croc' || !ashore(c)) return c.pos; const p = c.pos, x = p.x + sin(c.yaw) * 1.5 * c.k, z = p.z + cos(c.yaw) * 1.5 * c.k; return hypot(P.pos.x - x, P.pos.z - z) < hypot(P.pos.x - p.x, P.pos.z - p.z) + .3 ? HEADP.set(x, p.y, z) : p;
+}
+const ashore = r => heightAt(r.pos.x, r.pos.z) > -.15;
+function strikeCroc(r) { // false: it is in the water, where nothing has changed
+  if (!ashore(r) || !blowNow()) return false; const head = aimAt(r) !== r.pos;
+  if (!head) hint('hide', 'Its back is armour. Aim for the head, and watch the jaws.', 25); snd.rasp(.7); if (wear(r, blowNow() * (head ? 1 : FIGHT.body))) return true;
+  if (r.mode !== 'lunge') { r.mode = 'back'; r.t = 6; r.cool = 15; } if (head && !(r.snap > 0) && Math.random() < FIGHT.snap[0]) { r.snap = FIGHT.snap[1]; snd.hiss(.7); } return true;
+}
+/* true while it turns on you, mouth open */
+function crocSnap(r, dt) {
+  if (!(r.snap > 0)) return false; const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, dir = atan2(dx, dz), [, T, far, young, old] = FIGHT.snap; r.snap -= dt; r.jawA = damp(r.jawA, 1, 14, dt); r.np = damp(r.np, .22, 9, dt); r.v = damp(r.v, 0, 8, dt); r.yaw += clamp(angDiff(r.yaw, dir), -1.5 * dt, 1.5 * dt);
+  if (r.snap <= 0) { r.snap = 0; r.np = 0; snd.chomp(); if (P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && abs(angDiff(r.yaw, dir)) < .6 && hypot(dx, dz) < 1.75 * r.k + .75 * kOf() + far) { hurt(lerp(young, old, P.grow), 'A crocodilian bit you on the bank'); P.invul = max(P.invul, 1); } }
+  r.step(dt); return true;
 }
 /* a dark mark where the beak went in */
 function scratch(d) {
@@ -7398,16 +7445,24 @@ function scratch(d) {
   a.needsUpdate = true;
 }
 function slay(c) {
-  const list = c.kind === 'troo' ? raiders : raptors, i = list.indexOf(c); if (i >= 0) list.splice(i, 1); if (c.kind === 'sauro') raptorWait = rand(80, 150);
+  const list = { troo: raiders, sauro: raptors, pachy: pachys, croc: crocs }[c.kind], i = list.indexOf(c); if (i >= 0) list.splice(i, 1); if (c.kind === 'sauro') raptorWait = rand(80, 150);
+  if (HERDS[c.kind]) lost.push({ kind: c.kind, home: HERDS[c.kind].home(c), at: eggDay() }); if (c.kind === 'pachy') c.herd.wait = 90;
   slain.push({ d: c, kind: c.kind, food: FIGHT.food[c.kind], full: FIGHT.food[c.kind], t: 0, end: 0 }); if (slain.length > FIGHT.most) dropBody(slain.shift());
-  Object.assign(c, { dead: .01, v: 0, lame: 0, ny: 0, rear: 0, sw: 0, tm0: c.tm }); dust.puff(c.pos.x, max(c.pos.y, 0) + .1, c.pos.z, 8, { spread: .5, v: 1.2, size: .4, water: c.pos.y < -.05 });
+  Object.assign(c, { dead: .01, v: 0, lame: 0, dazed: 0, snap: 0, sit: 0, doze: 0, ny: 0, rear: 0, sw: 0, tm0: c.tm }); dust.puff(c.pos.x, max(c.pos.y, 0) + .1, c.pos.z, 8, { spread: .5, v: 1.2, size: .4, water: c.pos.y < -.05 });
   const s = (P.flags.slain ||= {}), k = (P.stats.kills ||= {}); s[c.kind] = [...(s[c.kind] || []).filter(d => eggDay() - d < FIGHT.back), eggDay()]; k[c.kind] = (k[c.kind] || 0) + 1;
-  say(`You killed a ${PREYNAME[c.kind][0]}`, k[c.kind] > 1 ? '' : 'Hold E beside it to eat.', 4); P.flags.hunted = 1; note('fight'); find(c.kind === 'troo' ? 'e-fight' : 'e-turned');
+  say(`You killed a ${PREYNAME[c.kind][0]}`, k[c.kind] > 1 ? '' : 'Hold E beside it to eat.', 4); P.flags.hunted = 1; note('fight'); find({ troo: 'e-fight', sauro: 'e-turned', pachy: 'e-dome', croc: 'e-bank' }[c.kind]);
   if (!nest) for (const r of raiders) if (hypot(r.pos.x - c.pos.x, r.pos.z - c.pos.z) < 30) { r.flee = max(r.flee, 9); r.t = rand(8, 14); } // the others have seen it
 }
 const dropBody = b => { scene.remove(b.d.g); b.d.f.geo.dispose(); };
-const clearSlain = () => { while (slain.length) dropBody(slain.pop()); };
+const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs]) { r.life = undefined; r.lame = r.dazed = r.snap = 0; } };
+/* another one moves in a day later, where you can't see it arrive */
+const lost = []; let lostT = 0;
+const comeBack = l => HERDS[l.kind].list.push(HERDS[l.kind].make(l.home));
+function stepLost(dt) {
+  if ((lostT -= dt) > 0) return; lostT = 2; for (let i = lost.length - 1; i >= 0; i--) { const l = lost[i], h = l.home.home || l.home, now = eggDay(); if (now < l.at) l.at = now; if (now - l.at >= FIGHT.back && hypot(h[0] - P.pos.x, h[1] - P.pos.z) > 170) { comeBack(l); lost.splice(i, 1); } }
+}
 function stepSlain(dt) {
+  healUp(dt); stepLost(dt);
   for (let i = slain.length - 1; i >= 0; i--) {
     const b = slain[i], d = b.d, eaten = 1 - clamp(b.food / b.full); b.t += dt; if (d.dead < 1) { d.dead = min(1, d.dead + dt * (1.2 + d.dead * 3)); if (d.dead === 1) { snd.thud(.25); d.jawA = .35; } }
     d.np = damp(d.np, -.45, 5, dt); d.tm = d.tm0; if (abs(eaten - (b.shown || 0)) > .04 || eaten === 1 && b.shown < 1) { b.shown = eaten; d.slim = lerp(1, .55, eaten); d.c.sp.forEach((q, j) => { const w = j > 1 && j < d.c.neck + 1 ? lerp(1, .5, eaten) : 1; d.rx[j] = q.rx * w; d.ry[j] = q.ry * w; }); d.posed = 0; }
@@ -7415,15 +7470,17 @@ function stepSlain(dt) {
   }
 }
 /* eating it, bite by bite */
-const mealAt = () => { const k = kOf(); let best = null, low = 1.4 + 2.6 * k; for (const b of slain) if (b.food > 0 && b.d.dead === 1) { const d = hypot(b.d.pos.x - P.pos.x, b.d.pos.z - P.pos.z); if (d < low) { low = d; best = b; } } return best; };
-function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, 5.5 * dt); b.food -= m; eat(m); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
+const mealAt = () => { const k = kOf(); let best = null, low = 1.4 + 2.6 * k; for (const b of slain) if (b.food > 0 && b.d.dead === 1) { const d = hypot(b.d.pos.x - P.pos.x, b.d.pos.z - P.pos.z) - (HERDS[b.kind] ? .9 : 0); if (d < low) { low = d; best = b; } } return best; };
+function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (HERDS[b.kind] ? 7 : 5.5) * dt); b.food -= m; eat(m); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
 const killWords = s => { const k = Object.entries(s?.kills || {}).filter(([id]) => PREYNAME[id]); return k.length ? k.map(([id, n]) => `${n} ${PREYNAME[id][n > 1 ? 1 : 0]}`).join(' and ') : ''; };
 /* its place in the lists */
-NOTES.fight = ['A fair fight', 'Studies see animals like Quetzalcoatlus as stalkers of small prey, which they swallowed whole. The jaws were poorly suited to anything large that struggles. Hunters of 35 kilos are at the upper end of what is thinkable, so killing them is a guess. Hatzegopteryx, a stocky relative from Romania with a short, strong neck, may have taken larger prey.', 'wn', 'hatz'];
+NOTES.fight = ['A fair fight', 'Studies see animals like Quetzalcoatlus as stalkers of small prey, which they swallowed whole. The jaws were poorly suited to anything large that struggles. Hunters of 35 kilos are at the upper end of what is thinkable, so killing them is a guess. Hatzegopteryx, a stocky relative from Romania with a short, strong neck, may have taken larger prey. Grown dome-heads and crocodilians are really out of reach, so the game asks for a tree or dry land.', 'wn', 'hatz'];
 LINK.hatz = ['Its discoverers on Hatzegopteryx', 'https://blogs.scientificamerican.com/tetrapod-zoology/some-azhdarchid-pterosaurs-were-robust-necked-top-tier-predators/'];
 const lying = (kind, o) => () => { const [g, off] = animal(kind, o)(), top = new THREE.Group(); g.rotation.z = 1.35; top.add(g); return [top, off]; };
 FINDS.Events.push(FIND['e-fight'] = ['e-fight', 'Fair fight', 'Kill a troodontid. Hurt ones limp.', group([lying('troo', { np: -.45, jaw: .35 }), 0, 0, 0], [flier({ stoop: .5 }, {}, .3), -1.1, 0, -.5, 1])]);
 FINDS.Events.push(FIND['e-turned'] = ['e-turned', 'The tables turned', 'Kill the raptor that follows you. After a leap it needs a moment to get up.', lying('sauro', { np: -.45, jaw: .35 })]);
+FINDS.Events.push(FIND['e-dome'] = ['e-dome', 'Harder than wood', 'Kill a pachycephalosaur. Let it run into a tree first.', lying('pachy', { np: -.45 })]);
+FINDS.Events.push(FIND['e-bank'] = ['e-bank', 'Out of its element', 'Kill a crocodilian on dry land.', animal('croc', { jaw: .8 })]);
 
 /* ───────── More fish ─────────
    A bowfin lies in the mud of the shallows. Only its bubbles show, and now and then it comes up for a gulp of air. Strike at the bubbles. It is slippery: it may wriggle free once and dig in again close by.

@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-26, fighting back, part two
+
+- **Pachycephalosaurs can be killed,** with a trick. Let one run into a tree. It is dazed for six seconds, and only then can you hurt it. Badly hurt it runs.
+- **Crocodilians can be killed on dry land.** Aim for the head and step away from the jaws: they snap back.
+- **Both are a big meal,** 60 and 45 food. Another one moves in a day later, and wounds heal if you leave them alone.
+- **New finds:** Harder than wood, and Out of its element.
+- **Numbers to tune:** `FIGHT` in `src/58-fight.js`.
+
 ## 2026-12-26, fighting back
 
 - **Troodontids and raptors can be killed.** The first strikes hurt them, and they run off limping. Follow and strike again, or let them go. Driving them off protects your nest just as well.

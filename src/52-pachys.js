@@ -41,8 +41,8 @@ function endCharge(r, cool) { r.mode = 'graze'; r.cool = cool; r.t = rand(2, 5);
 function stepPachy(r, dt) {
   const p = r.pos, px = p.x, pz = p.z, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), dir = atan2(dx, dz), near = P.mode === 'ground' && P.hp > 0 && mode === 'play' && !P.swim && P.invul <= 0 && !dance && abs(P.pos.y - me.hs * kOf() - p.y) < 4;
   r.pd = d; r.t -= dt; r.cool = max(0, r.cool - dt); r.angry = max(0, r.angry - dt);
-  if (r.mode !== 'graze') rise(r, dt); else if (pachyNight(r, dt)) { r.step(dt); return; }
-  if (r.mode === 'warn') { // turns to you, head low, scraping the ground. The line is fixed for the last third of a second
+  if (r.mode !== 'graze' || r.dazed > 0 || r.lame) rise(r, dt); else if (pachyNight(r, dt)) { r.step(dt); return; }
+  if (pachyHurt(r, dt, d, dir)); else if (r.mode === 'warn') { // turns to you, head low, scraping the ground. The line is fixed for the last third of a second
     r.v = damp(r.v, 0, 6, dt); r.np = damp(r.np, -.75 + .12 * sin(r.tm * 9), 6, dt); if (r.t > .33) r.yaw += clamp(angDiff(r.yaw, dir), -1, 1) * 4.5 * dt; if (Math.random() < dt * 7) dust.puff(p.x, p.y + .05, p.z, 2, { size: .5, spread: .3, v: 1 });
     if (!near || d > (r.angry > 0 ? 48 : 21)) endCharge(r, 3);
     else if (r.t < 0) { if (abs(angDiff(r.yaw, dir)) > .6 && d > 2) r.t = .5; else { r.mode = 'charge'; r.t = clamp(d / PACHY.speed + 1.2, 1.7, 6); r.line = r.yaw; snd.rustle(1); } }
@@ -50,7 +50,7 @@ function stepPachy(r, dt) {
     r.np = damp(r.np, -.95, 9, dt); r.v = max(r.v, 3.5); r.walk(dt, p.x + sin(r.line) * 30, p.z + cos(r.line) * 30, PACHY.speed, .6); if (Math.random() < dt * 14) dust.puff(p.x, p.y + .05, p.z, 1, { size: .7, spread: .3 });
     if (near && d < 1.15 * r.k + .85 * kOf() && abs(angDiff(r.yaw, dir)) < 1.2) { hurt(lerp(...PACHY.hurt, P.grow), 'A pachycephalosaur rammed you'); P.invul = max(P.invul, 1.5); P.gs = -4; snd.thud(1); dust.puff(P.pos.x, p.y + .4, P.pos.z, 10, { size: .7, v: 2 }); r.angry = 0; endCharge(r, 9); r.t = 14; r.tgt = [p.x - sin(dir) * 16, p.z - cos(dir) * 16]; } // turns round and leaves
     else if (r.t < 0) endCharge(r, r.angry > 0 ? 1.2 : 4);
-    trunksNear(p.x, p.z, 2, (x, y, z, s, R) => { if (r.mode === 'charge' && hypot(p.x - x, p.z - z) < R + .4 * r.k) { snd.thud(.8); dust.puff(x, p.y + .5, z, 8, { size: .6, v: 2 }); r.angry = 0; r.v = 0; endCharge(r, 8); if (d < 30) popup('It ran into a tree'); } });
+    trunksNear(p.x, p.z, 2, (x, y, z, s, R) => { if (r.mode === 'charge' && hypot(p.x - x, p.z - z) < R + .4 * r.k) { snd.thud(.8); dust.puff(x, p.y + .5, z, 8, { size: .6, v: 2 }); r.angry = 0; r.v = 0; endCharge(r, 8); daze(r); if (d < 30) popup('It ran into a tree'); } });
   } else {
     const R = P.gs > 3.4 * (.66 + .34 * kOf()) ? PACHY.run : P.gs > 1.4 && !(P.stalk > .5) ? PACHY.walk : PACHY.near, free = !pachys.some(o => o !== r && o.mode !== 'graze'); // one at a time
     if (near && free && r.cool <= 0 && (r.angry > 0 ? d < 46 : d < R)) warnYou(r, r.angry > 0 ? 1 : PACHY.wind);
@@ -63,7 +63,7 @@ function stepPachy(r, dt) {
   const h = heightAt(p.x, p.z), h0 = heightAt(px, pz); if ((h < -.3 && h < h0) || (h > h0 && h - h0 > 1.2 * hypot(p.x - px, p.z - pz))) { p.x = px; p.z = pz; if (r.mode === 'charge') endCharge(r, 5); else r.t = min(r.t, 0); r.v = 0; } r.step(dt);
 }
 function stepPachys(dt) {
-  for (const r of pachys) stepPachy(r, dt);
+  for (const r of [...pachys]) stepPachy(r, dt);
   for (const g of groups) { // young ones stay close to the adults, and a lost one is not replaced at once
     g.wait = max(0, g.wait - dt); if (g.wait > 0 || mode === 'title' || Math.random() > dt * test.prey.pachy || critters.filter(c => c.herd === g && !c.gone).length >= PACHY.young * test.prey.pachy) continue;
     const r = pick(pachys.filter(o => o.herd === g)); if (!r) continue; const a = rand(TAU), x = r.pos.x + cos(a) * 7, z = r.pos.z + sin(a) * 7, d = hypot(x - P.pos.x, z - P.pos.z); if (d > 35 && d < 135 && heightAt(x, z) > .3) addYoung(g, x, z);
