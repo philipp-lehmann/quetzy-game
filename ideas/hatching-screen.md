@@ -2,7 +2,7 @@
 
 When you hatch into a new valley, you see the inside of the egg opening, not the loading bar from the start of the game.
 
-**Status:** done on 26 December 2026. The drawing is `tripScreen` in `src/index.html`, its words come from `tripWords` in `src/58-valleys.js`.
+**Status:** done on 26 December 2026, and replaced the same day: the 3D valley now stands behind the words, like on the title screen. A new generation circles the nest, a new game flies over the valley. See `src/58-flights.js` and `src/09-land.js`. The page below describes the first version, the inside of an egg.
 
 ## How it works today
 

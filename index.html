@@ -30,65 +30,32 @@ kbd{font:600 13px/1 var(--ui);background:var(--pale);color:var(--deep);padding:5
 <canvas id="view" tabindex="0" aria-label="Game view"></canvas>
 
 <style>
-/* the way into another valley: the inside of an egg, or a calm view of the hills when nobody hatches. It covers the title while the land is worked out */
-#trip{position:fixed;inset:0;z-index:30;overflow:hidden;background:#1a0709;color:#ffe9d2}
-#trip canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:68% 33%}
-#trip.egg canvas{animation:breathe 2.6s ease-in-out infinite alternate}@keyframes breathe{from{transform:scale(1.03)}to{transform:scale(1.055) rotate(.5deg)}}
-#trip div{position:absolute;left:clamp(18px,3.4vw,52px);bottom:clamp(18px,3.4vw,52px);right:18px;text-shadow:0 1px 14px #14060a,0 0 3px #14060a99}
-#trip h2{margin:0 0 8px}#trip p{margin:0;font-size:18px;max-width:44ch}
-#trip.open{pointer-events:none;animation:gone 1.2s ease-in forwards}#trip.egg.open canvas{animation:burst 1.2s ease-in forwards}#trip.open div{opacity:0;transition:opacity .3s}
-@keyframes burst{to{transform:scale(5)}}@keyframes gone{35%{opacity:1}to{opacity:0}}
+/* the way into another valley: words and a thin line over the flight (58-flights.js). While the page reloads, the last picture of the old valley stands in, slowly coming closer */
+#trip{position:fixed;inset:0;z-index:30;overflow:hidden;color:#fff6ea}
+#trip i{position:absolute;inset:0;background:#1c1b2e center/cover;animation:nearer 14s cubic-bezier(.2,.6,.4,1) forwards}@keyframes nearer{to{transform:scale(1.07)}}
+#trip i.gone{opacity:0;transition:opacity 1.1s}
+#trip div{position:absolute;inset:auto 0 0;padding:26vh clamp(18px,3.4vw,52px) clamp(26px,4.4vw,64px);background:linear-gradient(#0000,#120e2459 55%,#120e24a6);text-shadow:0 1px 18px #120e2499;transition:opacity .9s}
+#trip h2{font-size:clamp(46px,8vw,104px);font-weight:250;line-height:1;letter-spacing:-.01em;margin:0 0 14px -.04em}#trip p{margin:0;font-size:clamp(17px,1.5vw,21px);max-width:46ch}
+#trip b{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#fff6ea;transform-origin:0 0;transform:scaleX(0);transition:transform .4s,opacity .6s}
+#trip.open{pointer-events:none}#trip.open b,#trip.quiet div{opacity:0}
+@media(prefers-reduced-motion:reduce){#trip i{animation:none}}
 </style>
-<section id="trip" hidden aria-live="polite"><canvas aria-hidden="true"></canvas><div><h2></h2><p></p></div></section>
+<section id="trip" hidden aria-live="polite"><i hidden></i><div><h2></h2><p></p></div><b></b></section>
 <script>
 /* Drawn before anything else on the page, so it cannot wait for the game's own script. See travel in 58-valleys.js.
-   t: { egg, title, line, seed, mood }. show(t) puts it up, at(p) follows the real progress from 0 to 1, open() ends it, hide() drops it at once */
+   show(words, still) puts it up, at(p) follows the real progress from 0 to 1, open(stay) uncovers the valley and, with stay, keeps the words for the flight in, quiet() fades the words, hide() drops it at once */
 var tripScreen = (() => {
-  const box = document.getElementById('trip'), cv = box.firstElementChild, g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let now = null, p = 0, skin = null, W = 0, H = 0;
-  const dice = s => () => { s = (s * 16807 + 11) % 2147483647; return s / 2147483647; }, mix = (a, b, t) => a + (b - a) * t, soft = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  /* veins and blotches of the shell, worked out once */
-  function shell() {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'), r = dice(now.seed * 7 + 77), blot = (x, y, R, col) => { const q = k.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, col); q.addColorStop(1, '#0000'); k.fillStyle = q; k.fillRect(x - R, y - R, R * 2, R * 2); };
-    for (let i = 0; i < 90; i++) blot(r() * W, r() * H, (.03 + r() * .14) * H, r() < .6 ? 'rgba(60,8,10,.22)' : 'rgba(255,190,120,.1)');
-    const vein = (x, y, a, w, n) => { for (let i = 0; i < n; i++) { const x1 = x + Math.cos(a) * H * .03, y1 = y + Math.sin(a) * H * .03; k.strokeStyle = 'rgba(88,8,14,.5)'; k.lineWidth = w; k.beginPath(); k.moveTo(x, y); k.lineTo(x1, y1); k.stroke(); x = x1; y = y1; a += (r() - .5) * .7; w *= .94; if (w > .8 && r() < .24) vein(x, y, a + (r() < .5 ? -.8 : .8), w * .62, n - i); } };
-    k.lineCap = 'round'; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.28 + r() * .4; vein(W * .5 + Math.cos(a) * W * .62, H * .5 + Math.sin(a) * H * .75, a + 3.14 + (r() - .5) * .7, H * .009, 24); }
-    return c;
-  }
-  /* the one inside, curled up, as a shadow in front of the light */
-  function chick(s, turn, reach) {
-    const line = (d, w) => { g.lineWidth = w; g.stroke(new Path2D(d)); }, shape = d => g.fill(new Path2D(d));
-    g.save(); g.translate(W * .5, H * .58); g.rotate(turn); g.scale(s, s); g.fillStyle = g.strokeStyle = g.shadowColor = '#240709'; g.shadowBlur = H * .012; g.lineCap = g.lineJoin = 'round';
-    g.beginPath(); g.ellipse(-.06, .15, .2, .125, .3, 0, 7); g.fill(); line('M-.15 .08C-.4 .06 -.4 -.24 -.17 -.24', .072); line('M-.18 .06C-.34 .06 -.36 -.1 -.3 -.16', .05);
-    line('M-.1 .2L.1 .29L-.1 .37L.06 .4', .03); g.globalAlpha = .62; shape('M-.12 .06L.14 .03L.33 -.07C.47 .1 .42 .3 .16 .42C.2 .3 .1 .24 .02 .24Z'); g.globalAlpha = 1; // leg, and the wing skin the light comes through
-    line('M-.12 .06L.14 .03', .055); line('M.14 .03L.33 -.07', .042); line('M.33 -.07C.47 .1 .42 .3 .16 .42', .026); line('M.33 -.07L.38 -.13M.33 -.07L.41 -.1M.33 -.07L.32 -.14', .013);
-    g.translate(-.16, -.24); g.rotate(-.12 - reach * .16); shape('M-.075 .0C-.08 -.05 -.04 -.07 .02 -.066C.05 -.12 .13 -.11 .15 -.05C.27 -.03 .4 .0 .53 .035C.4 .045 .24 .052 .1 .056C.02 .07 -.07 .06 -.075 .0Z'); // head with a small crest, and the beak
-    g.shadowBlur = 0; g.strokeStyle = '#7a2a1c'; line('M.035 -.012C.05 .004 .07 .004 .085 -.01', .007); g.restore();
-  }
-  function egg() {
-    const L = .2 + .8 * soft(0, 1, p), x = W * .5 + Math.min(H * .32, W * .26), y = H * .58 - Math.min(H * .25, W * .26), R = Math.hypot(W, H) * .62, q = g.createRadialGradient(x, y, 0, x, y, R), c = (r, a, b, k) => `rgb(${r * k | 0},${a * k ** 1.5 | 0},${b * k ** 1.8 | 0})`; q.addColorStop(0, c(255, 176, 98, L)); q.addColorStop(.3, c(222, 98, 48, L * .95)); q.addColorStop(.68, c(122, 32, 26, L * .85)); q.addColorStop(1, c(44, 12, 14, L * .8 + .2)); g.fillStyle = q; g.fillRect(0, 0, W, H); skin ||= shell(); g.drawImage(skin, 0, 0);
-    const kick = calm ? 0 : Math.sin(p * 41) * .045 * soft(.1, .3, p), t = soft(.25, 1, p);
-    if (t > 0) { // the tear. The shell was leathery, so it gives way along a seam and does not crack
-      const n = 16, r = dice(now.seed + 5), len = Math.min(H, W) * mix(.05, .36, t), wide = Math.min(H, W) * mix(.004, .085, t * t), up = [], low = []; for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, w = Math.pow(1 - u * u, .7) * wide, wave = Math.sin(u * 3.1 + 1) * len * .07; up.push([u * len, wave - w * (.75 + r() * .5)]); low.unshift([u * len, wave + w * (.75 + r() * .5)]); }
-      g.save(); g.translate(x, y); g.rotate(-.5); const path = () => { g.beginPath(); [...up, ...low].forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a)); g.closePath(); }; g.shadowColor = `rgba(255,222,170,${.5 + .5 * t})`; g.shadowBlur = H * (.04 + .14 * t); g.fillStyle = '#fff3da'; path(); g.fill(); g.fill(); g.shadowBlur = 0; g.lineWidth = H * .007; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,196,128,.9)'; g.stroke(); g.restore();
-    }
-    chick(Math.min(H * .92, W * .95), kick, soft(.3, .9, p) + kick * 4);
-  }
-  /* hills one behind the other in the colours of the hour, and one of your kind crossing them as the loading goes on */
-  function hills() {
-    const css = getComputedStyle(document.body), col = n => css.getPropertyValue('--' + n).trim(), r = dice(now.seed + 31), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, col('b')); sky.addColorStop(.7, col('a')); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    g.globalAlpha = .75; g.fillStyle = col('a'); g.beginPath(); g.arc(W * .7, H * mix(.42, .3, p), H * .08, 0, 7); g.fill();
-    for (let i = 0; i < 5; i++) { const y0 = H * (.46 + i * .115), a = H * (.1 - i * .012), f = [1.3 + r() * 2, 4 + r() * 3, 11 + r() * 6], s = [r() * 6, r() * 6, r() * 6]; g.globalAlpha = .28 + i * .16; g.fillStyle = i === 3 ? col('r1') : col('deep'); g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 4) { const u = x / W; g.lineTo(x, y0 - a * (Math.sin(u * f[0] * 3 + s[0]) * .6 + Math.sin(u * f[1] * 3 + s[1]) * .28 + Math.sin(u * f[2] * 3 + s[2]) * .09)); } g.lineTo(W, H); g.fill(); }
-    g.globalAlpha = 1; g.save(); g.translate(W * mix(.08, .94, p), H * (.3 - .06 * Math.sin(p * 5))); g.rotate(-.06); const s = H * .13; g.scale(s, s); g.fillStyle = col('deep'); g.beginPath(); g.moveTo(1.05, .03); g.quadraticCurveTo(.55, -.1, .32, .0); g.quadraticCurveTo(.12, -.5, -.42, -1.0); g.quadraticCurveTo(-.32, -.45, -.36, -.02); g.lineTo(-.55, .06); g.lineTo(-.3, .1); g.quadraticCurveTo(-.2, .45, .04, .72); g.quadraticCurveTo(.12, .4, .3, .12); g.quadraticCurveTo(.6, .06, 1.05, .03); g.fill(); g.restore();
-  }
-  function draw() { if (!now) return; const k = Math.min(1, 1100 / innerWidth), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k); if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; skin = null; } (now.egg ? egg : hills)(); }
-  addEventListener('resize', draw); addEventListener('error', () => api.hide()); addEventListener('unhandledrejection', () => api.hide()); // a game that cannot start says so on the title screen
+  const box = document.getElementById('trip'), [pic, , line] = box.children; let now = null;
+  addEventListener('error', () => api.hide()); addEventListener('unhandledrejection', () => api.hide()); // a game that cannot start says so on the title screen
   const api = {
-    show(t) { now = t; p = 0; skin = null; box.className = t.egg ? 'egg' : ''; box.hidden = false; box.querySelector('h2').textContent = t.title; box.querySelector('p').textContent = t.line; if (t.mood) document.body.dataset.mood = t.mood; draw(); },
-    at(v) { if (now) { p = v; draw(); } },
-    open() { if (!now) return; p = 1; draw(); box.classList.add('open'); setTimeout(api.hide, calm ? 0 : 1250); },
+    p: 0,
+    show(t, still, p = 0) { now = t; api.p = 0; box.className = ''; box.hidden = false; pic.hidden = still === undefined; pic.className = ''; pic.style.backgroundImage = still ? `url(${still})` : ''; box.querySelector('h2').textContent = t.title; box.querySelector('p').textContent = t.line; if (t.mood) document.body.dataset.mood = t.mood; api.at(p); },
+    at(v) { if (now) { api.p = Math.max(api.p, v); line.style.transform = `scaleX(${api.p})`; } },
+    open(stay) { if (!now) return; api.at(1); box.classList.add('open'); pic.className = 'gone'; if (!stay) { api.quiet(); setTimeout(api.hide, 1200); } },
+    quiet() { box.classList.add('quiet'); },
     hide() { now = null; box.hidden = true; },
   };
-  try { const t = JSON.parse(sessionStorage.getItem('quetzal-trip') || 'null'); if (t?.words) api.show(t.words); } catch (e) { }
+  try { const t = JSON.parse(sessionStorage.getItem('quetzal-trip') || 'null'); if (t?.words) api.show(t.words, t.still || '', t.p); } catch (e) { }
   return api;
 })();
 </script>
@@ -4285,6 +4252,34 @@ function cutFall(low, high, at) {
 }
 const creekAt = (x, z) => !!CREEK[clamp(floor((z + HALF) / CELL + .5), 0, N) * NV + clamp(floor((x + HALF) / CELL + .5), 0, N)];
 
+/* ───────── The land, made ahead ─────────
+   Working out a valley keeps the page busy for seconds. When a life moves on, a worker does it while the old valley is still in view (58-flights.js).
+   The worker runs the game's own source up to the renderer, so it lays down exactly the same land. The result waits in the browser's database for the reload, and is deleted once it is read. */
+const LANDSOURCE = (() => { const s = document.currentScript?.textContent || '', a = s.indexOf("'use strict';"), b = s.indexOf('/* ───────── 3. ' + 'Renderer'); return a < 0 || b < 0 ? '' : s.slice(a, b); })();
+const LANDPARTS = '{ H, bio, nrm, POOL, CREEK, flow, falls, shelves }'; // everything the files before the renderer work out slowly
+/* go: { n, seed } as in a trip. life: the saved life as text. Calls at(0 to 1) on the way. Fails if the browser cannot do it: then the next page does the work */
+function makeLand(go, life, at) {
+  return new Promise((done, fail) => {
+    if (!LANDSOURCE) throw new Error('no source');
+    const own = `'use strict'; (async () => { const node = { style: {}, firstElementChild: { style: {} } }, document = { getElementById: () => node }, tripScreen = { at: p => postMessage(p) }, THREE = { Vector3: class { constructor(x, y, z) { this.x = x; this.y = y; this.z = z; } } },
+      sessionStorage = { getItem: () => ${JSON.stringify(JSON.stringify(go))}, removeItem() { } }, localStorage = { getItem: k => k === 'quetzal-life-${go.n}' ? ${JSON.stringify(life)} : null };
+      ${LANDSOURCE}
+      const made = ${LANDPARTS}; postMessage(made, [H, bio, nrm, POOL, CREEK, flow].map(a => a.buffer)); })().catch(e => postMessage({ error: String(e) }));`;
+    const url = URL.createObjectURL(new Blob([own], { type: 'text/javascript' })), w = new Worker(url), end = () => { w.terminate(); URL.revokeObjectURL(url); };
+    w.onmessage = ({ data }) => { if (typeof data === 'number') { at(data); return; } end(); if (data.error) fail(new Error(data.error)); else done(data); };
+    w.onerror = e => { e.preventDefault(); end(); fail(new Error(e.message)); };
+  });
+}
+/* f gets the drawer the land lies in, and returns the request whose result counts */
+function landDrawer(f) {
+  return new Promise((done, fail) => {
+    const o = indexedDB.open('quetzal-land', 1); o.onupgradeneeded = () => o.result.createObjectStore('land'); o.onerror = o.onblocked = () => fail(o.error);
+    o.onsuccess = () => { const db = o.result, t = db.transaction('land', 'readwrite'), r = f(t.objectStore('land')); t.oncomplete = () => { db.close(); done(r.result); }; t.onerror = t.onabort = () => { db.close(); fail(t.error); }; };
+  });
+}
+const keepLand = (key, land) => landDrawer(s => { s.clear(); return s.put(land, key); });
+async function takeLand(key) { try { return await landDrawer(s => { const r = s.get(key); s.clear(); return r; }); } catch (e) { return null; } }
+
 /* ───────── Ledges on the cliffs ─────────
    A few level shelves, cut into high rock faces while the valley is laid down, the same for the same valley. Small pterosaurs nest on them (58-cliffers.js).
    n: how many at most. R: half their width in metres. apart: metres between two. high: least and most height. drop: metres of fall below, wall: metres of rock behind, both within 22 m. clear: metres from roosts and nests. */
@@ -4503,9 +4498,10 @@ function flaw() {
   for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }
 
-const H = new Float32Array(NV * NV), NB = 1024, bio = new Uint8Array(NB * NB * 4), nrm = new Uint8Array(N * N * 4), POOL = new Uint8Array(NV * NV);
-for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) { H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); POOL[j * NV + i] = F.pool > .5; } if (j % 64 === 0) await progress(.05 + .46 * j / NV, 'Laying down the valley'); }
-await progress(.52, 'Rain on the mountains'); erode(); await progress(.54); carveFalls(); cutLedges();
+const land = trip?.land ? await takeLand(trip.land) : null; // made ahead, see 09-land.js
+const H = land?.H || new Float32Array(NV * NV), NB = 1024, bio = land?.bio || new Uint8Array(NB * NB * 4), nrm = land?.nrm || new Uint8Array(N * N * 4), POOL = land?.POOL || new Uint8Array(NV * NV); if (land) { CREEK.set(land.CREEK); falls.push(...land.falls); shelves.push(...land.shelves); }
+if (!land) for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) { H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); POOL[j * NV + i] = F.pool > .5; } if (j % 64 === 0) await progress(.05 + .46 * j / NV, 'Laying down the valley'); }
+if (!land) { await progress(.52, 'Rain on the mountains'); erode(); await progress(.54); carveFalls(); cutLedges(); }
 const heightAt = (x, z) => {
   const fx = clamp((x + HALF) / CELL, 0, N - .001), fz = clamp((z + HALF) / CELL, 0, N - .001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * NV + i;
   return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NV] * (1 - u) + H[k + NV + 1] * u) * v;
@@ -4516,7 +4512,7 @@ const inBrook = (x, z) => { if (brookNear(x * CA + z * SA, -x * SA + z * CA) > 1
 const inShallows = (x, z) => inBrook(x, z) || !!POOL[clamp(floor((z + HALF) / CELL + .5), 0, N) * NV + clamp(floor((x + HALF) / CELL + .5), 0, N)] && heightAt(x, z) < .02;
 const gradAt = (x, z, e = 6) => [(heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)];
 const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) * CELL - HALF; return brookNear(x * CA + z * SA, -x * SA + z * CA) < 18; };
-{ // coarse mean height, for a cheap ambient occlusion
+if (!land) { // coarse mean height, for a cheap ambient occlusion
   const M = 128, st = N / M, A = new Float32Array((M + 1) ** 2);
   for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) { let s = 0, n = 0; for (let b = -8; b <= 8; b += 4) for (let a = -8; a <= 8; a += 4) { const x = clamp(i * st + a, 0, N), y = clamp(j * st + b, 0, N); s += H[y * NV + x]; n++; } A[j * (M + 1) + i] = s / n; }
   for (let j = 0; j < N; j++) {
@@ -4529,7 +4525,7 @@ const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) *
     if (j % 256 === 0) await progress(.55 + .12 * j / N);
   }
 }
-for (let j = 0; j < NB; j++) {
+if (!land) for (let j = 0; j < NB; j++) {
   for (let i = 0; i < NB; i++) {
     const x = (i + .5) / NB * HALF * 2 - HALF, z = (j + .5) / NB * HALF * 2 - HALF; world(x, z);
     const h = heightAt(x, z), [gx, gz] = gradAt(x, z, 8), hold = clamp(((heightAt(x + 14, z) + heightAt(x - 14, z) + heightAt(x, z + 14) + heightAt(x, z - 14)) / 4 - h) * .06, -.1, .16) + .14 * gn(x / 34, z / 34), /* plants hang on in hollows */ [f, g] = grows(x, z, h, max(0, hypot(gx, gz) - hold)), o = (j * NB + i) * 4;
@@ -4544,8 +4540,8 @@ const BASE = 760, wind = V3(3, 0, 1), thermals = [];
 /* ───────── Where the water runs ─────────
    A coarse map of the current, once per valley: which way and how fast the water runs, and how stony the ground is. The river runs along its bends, the side streams run into it, lakes stand still.
    The water shader draws waves along it (20-render.js), the ground and the stones in 32-stones.js read how stony it is. */
-const NF = 1024, flow = new Uint8Array(NF * NF * 4).fill(128); // red and green: the current, 128 is still. blue: stones, 0 to 255
-{
+const NF = 1024, flow = new Uint8Array(NF * NF * 4).fill(128); if (land) flow.set(land.flow); // red and green: the current, 128 is still. blue: stones, 0 to 255
+if (!land) {
   const D = HALF * 2 / NF; for (let i = 2; i < flow.length; i += 4) flow[i] = 0;
   const put = (k, x, z, s, stony) => { flow[k] = 128 + clamp(x * s, -1, 1) * 127; flow[k + 1] = 128 + clamp(z * s, -1, 1) * 127; flow[k + 2] = max(flow[k + 2], clamp(stony) * 255); };
   for (let j = 0; j < NF; j++) for (let i = 0; i < NF; i++) {
@@ -6814,6 +6810,7 @@ function pollPad(dt) {
 }
 /* title and panels: move the focus, press A */
 function padMenu(dt, hit, did, on, lx, ly, ry) {
+  if (voyage.on) { if (hit('a') || hit('b') || did('pause')) hurry(); return; }
   const box = mode === 'title' ? $('go') : openId && $(openId); if (!box) return; const list = stops(box).filter(e => e.tagName !== 'A' || BOOKS[openId]), i = list.indexOf(document.activeElement), e = list[i]; (box.querySelector('.page') || box).scrollTop += ry * 1100 * dt;
   const dx = (on('right') || lx > .55 ? 1 : 0) - (on('left') || lx < -.55 ? 1 : 0), dy = (on('down') || ly > .55 ? 1 : 0) - (on('up') || ly < -.55 ? 1 : 0), dir = dx + ',' + dy; pad.rep -= dt; const step = (dx || dy) && (dir !== pad.dir || pad.rep < 0); if (step) pad.rep = dir !== pad.dir ? .38 : .13; pad.dir = dir;
   if (hit('b') || (openId === 'pause' && did('pause')) || (openId === 'map' && did('map')) || (openId === 'book' && did('notes'))) { if (mode === 'panel') closePanel(); return; }
@@ -7743,6 +7740,52 @@ LINK.npsfish = ['Fossil fish in US national parks', 'https://npshistory.com/publ
 LINK.melv = ['Overview of Melvius', 'https://en.wikipedia.org/wiki/Melvius'];
 { const at = FINDS.Animals.findIndex(f => f[0] === 'minnow'); FINDS.Animals.splice(at + 1, 0, FIND.bowfin = ['bowfin', 'Bowfin', 'Lies in the mud of the shallows. Look for bubbles.', critter('bowfin')], FIND.melv = ['melv', 'Big bowfin', 'Patrols deeper water with its fin in the air. Pull against it.', critter('melv')]); }
 
+/* ───────── 17e. Flights on the way into another valley ─────────
+   Out: the old valley stays in view while the next one is made. A new generation: slowly around the nest and the parent beside it. Everything else: along the river behind a grown animal.
+   In: the new valley from above, or around the nest, down to where the camera stands when you play. Any key or touch hurries it.
+   least: shortest flight out in seconds. nest, valley: seconds of the flight in. */
+const FLIGHT = { least: 4.5, nest: 6.5, valley: 7.5, hurry: 7, speed: 24, high: 46 };
+const voyage = { on: '', kind: '', t: 0, T: 0, fast: 1, x: 0, z: 0, u: 0, from: 0, end: { p: V3(), q: V3() }, then: null }, calmEyes = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function flyOut(kind) {
+  Object.assign(voyage, { on: 'out', kind, t: 0, fast: 1, from: rand(TAU) }); mode = 'title'; dropPair(); P.death = null; camera.fov = 52; camera.updateProjectionMatrix();
+  freshLife({ grow: 1, max: TYPICAL, hour: kind === 'nest' ? 16.6 : 7.1, crest: P.crest, sex: P.sex, body: P.body, gen: 1, pos: P.pos.clone() }); $('hud').classList.add('off'); $('title').hidden = true;
+  if (kind === 'nest') {
+    const S = NESTS[bornAt]; P.pos.set(S.x - 3.1, 0, S.z + 1.2); P.yaw = 1.9; embody(); nestLook.base.geometry = nestLook.mounds[bornAt]; seat(nestG, S.x, S.z); nestG.children.forEach(c => { c.visible = true; }); nestLook.loads.forEach(l => { l.visible = true; }); voyage.x = S.x; voyage.z = S.z;
+  } else { embody(); me.air = 1; voyage.u = PLACES.start.u - 620; }
+}
+/* the camera must already stand where it will play from: begin() comes first */
+function flyIn(kind, then) {
+  if (calmEyes) { then(); return; } for (let i = 0; i < 40; i++) chase(.1);
+  const v = voyage, e = v.end; e.p.copy(camera.position); e.q.copy(camera.getWorldDirection(T0)).multiplyScalar(camDist).add(e.p); Object.assign(v, { on: 'in', kind, t: 0, T: FLIGHT[kind], fast: 1, then }); if (kind === 'nest') { const S = NESTS[bornAt]; v.x = S.x; v.z = S.z; }
+  mode = 'title'; $('hud').classList.add('off'); sayT = 0; $('say').classList.remove('on'); hits.clear();
+}
+function landHere() { const f = voyage.then; voyage.on = ''; voyage.then = null; tripScreen.hide(); mode = 'play'; $('hud').classList.remove('off'); hits.clear(); f?.(); }
+function hurry() { if (voyage.on === 'in') voyage.fast = FLIGHT.hurry; }
+function stepVoyage(dt) {
+  const v = voyage; v.t += dt * v.fast; const t = calmEyes ? 0 : v.t; if (v.on === 'in') flightIn(clamp(v.t / v.T)); else if (v.kind === 'nest') aroundNest(t, dt); else alongRiver(t, dt);
+  if (v.on === 'in') { P.gs = 0; animateMe(dt); if (v.t > v.T * .62) tripScreen.quiet(); if (v.t >= v.T) landHere(); }
+}
+const overGround = (p, h) => { p.y = max(p.y, max(0, heightAt(p.x, p.z)) + h); return p; };
+function aroundNest(t, dt) {
+  const v = voyage, y = heightAt(v.x, v.z), a = v.from + t * .11, d = 9.5 + 1.5 * cos(t * .13); P.hour = min(18.5, 16.6 + t * .1); P.gs = 0; animateMe(dt);
+  overGround(camera.position.set(v.x - 1 + sin(a) * d, y + 2.9 + .9 * sin(t * .17), v.z + cos(a) * d), 1); camera.lookAt(v.x - 1, y + 1.15, v.z + .4);
+}
+function alongRiver(t, dt) {
+  const u = voyage.u + t * FLIGHT.speed, at = w => toXZ(w, (riverV(w - 70) + riverV(w) + riverV(w + 70)) / 3), [x, z] = at(u), [x1, z1] = at(u + 8), [x2, z2] = at(u + 40), yaw = atan2(x1 - x, z1 - z), turn = angDiff(yaw, atan2(x2 - x1, z2 - z1));
+  P.mode = 'air'; P.nz = 1.1; P.V = 18; P.vel.set(0, 0, 0); P.agl = 40; P.pitch = .04; P.yaw = yaw; P.bank = damp(P.bank, clamp(-turn * 1.2, -.5, .5), 1.5, dt); P.flap = damp(P.flap, sin(t * .7 + .6) > .4 ? .8 : 0, 3, dt); P.pos.set(x, 0, z); P.pos.y = max(0, heightAt(x, z)) * .4 + FLIGHT.high + 5 * sin(t * .31); camYaw = yaw; animateMe(dt);
+  const tall = innerWidth < innerHeight, a = yaw + PI + (tall ? .3 : .75) * cos(t * .12), d = 19, far = tall ? 9 : 26; overGround(camera.position.set(x + sin(a) * d, P.pos.y + 6.5 + 1.5 * sin(t * .21), z + cos(a) * d), 6); T0.set(x + sin(yaw) * far, P.pos.y - 6, z + cos(yaw) * far); camera.lookAt(T0);
+}
+function flightIn(s) {
+  const v = voyage, e = v.end, k = smooth(0, 1, s), left = 1 - k, p = camera.position, dx = e.q.x - e.p.x, dz = e.q.z - e.p.z, l = hypot(dx, dz) || 1;
+  if (v.kind === 'nest') { // a turn around the nest that closes in on the one that hatched
+    const r = hypot(e.p.x - e.q.x, e.p.z - e.q.z), a = atan2(-dx, -dz) - 2.5 * left, R = lerp(r, 7.5, left), w = left * .8, cx = lerp(e.q.x, v.x, w), cz = lerp(e.q.z, v.z, w); p.set(cx + sin(a) * R, e.p.y + 1.7 * left, cz + cos(a) * R); T0.set(cx, e.q.y - .2 * left, cz);
+  } else { const far = left ** 1.25, side = 130 * sin(PI * .5 * left) * left; p.set(e.p.x - dx / l * 560 * far + dz / l * side, e.p.y + 118 * left ** 1.5, e.p.z - dz / l * 560 * far - dx / l * side); T0.copy(e.q); T0.x += dx / l * 90 * left; T0.z += dz / l * 90 * left; }
+  if (left > .02) overGround(p, v.kind === 'nest' ? .6 : min(9, 60 * left)); camera.fov = lerp(58, 52, left); camera.updateProjectionMatrix(); camera.lookAt(T0);
+}
+/* the last picture of the old valley, to look at while the page reloads */
+function lastLook() { try { camera.updateMatrixWorld(); renderer.render(scene, camera); const c = document.createElement('canvas'), k = min(1, 1600 / canvas.width); c.width = canvas.width * k; c.height = canvas.height * k; c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85); } catch (e) { return ''; } }
+for (const type of ['keydown', 'pointerdown']) addEventListener(type, e => { if (!voyage.on) return; e.stopPropagation(); if (e.code === 'Space' || e.code === 'Tab') e.preventDefault(); if (!e.repeat) hurry(); }, true);
+
 /* ───────── Other Quetzalcoatlus defend their grounds ─────────
    Three of the six others each hold a stretch of rich bank. Passing through and drinking are fine. Hunting there, or staying long, brings the owner: first a call, then it walks up and stands tall, and only then it attacks.
    Up to wingspan small it attacks. From there on it only stands tall, and your scare call sends it away: the bank is yours until it comes back. It never leaves its ground to follow you.
@@ -7858,7 +7901,7 @@ const lastLife = () => allLives().filter(l => l.s).sort((a, b) => (b.s.when || 0
 /* what belongs to one life must not follow you into the next */
 function partLives() { for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } P.mateQ = null; P.carc = false; P.lastGround = null; P.joy = 0; P.gut = 0; P.idle = 0; P.callT = 0; }
 function playLife(n) { const s = readLife(n); snd.init(); shutLives(); if (elsewhere(s) && travel(n, seedOf(s))) return; slotNow = n; load(s); begin(); }
-function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); const first = !best && allLives().every(l => !l.s); chooseSex(look => { newLife(n, look); if (!first) travel(n, newSeed(), 'start'); else if (VALLEY || CLIMATE_ID !== LADDER[0]) travel(n, 0, 'start'); }); } // the very first life begins in the valley laid out by hand
+function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); const first = !best && allLives().every(l => !l.s); chooseSex(look => { newLife(n, look); if (!first) travel(n, newSeed(), 'start'); else if (VALLEY || CLIMATE_ID !== LADDER[0]) travel(n, 0, 'start'); else overValley(); }); } // the very first life begins in the valley laid out by hand
 function shutLives() { slotAsk = 0; $('lives').hidden = true; if (openId === 'lives') openId = null; }
 function lifeFacts(s) {
   const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}` + (climateOf(s) === 'green' ? '' : ', ' + CLIMATES[climateOf(s)].name.toLowerCase()), `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase(); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
@@ -8498,25 +8541,35 @@ LINK.aguj = ['Study of small animals from the Aguja Formation', 'https://www.jsg
    The land is worked out once while the page loads, so moving to another valley means saving, reloading and living on there. */
 const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed || 0, elsewhere = s => seedOf(s) !== VALLEY || climateOf(s) !== CLIMATE_ID;
 /* born: where the life starts in the new valley, 'start' or a nest site. Returns false if the browser keeps nothing: then you stay here */
-/* what the screen on the way says: an egg if somebody hatches there, otherwise the hills. from: a climate chosen in the test menu */
+/* what the screen on the way says. from: a climate chosen in the test menu */
 function tripWords(s, seed, born, news, from) {
-  const land = CLIMATES[from || (born ? climateFor(s.p.gen) : climateOf(s))].name, name = s.p.name || 'Your life', common = { seed: seed % 1000, mood: moodOf(born ? 9 : s.p.hour) };
+  const land = CLIMATES[from || (born ? climateFor(s.p.gen) : climateOf(s))].name, name = s.p.name || 'Your life', common = { mood: moodOf(born ? 9 : s.p.hour) };
   if (from) return { ...common, title: land, line: `${name} moves to a new valley.` }; if (!born) return { ...common, title: name, line: (s.near ? `Back to ${s.near}, day ` : 'Day ') + s.p.day + '.' };
-  return { ...common, egg: 1, title: s.p.gen > 1 ? 'Generation ' + s.p.gen : 'A new egg', line: `${name} hatches${s.p.gen > 1 ? ', many thousands of years later' : ''}. ${news ? `Passed on: ${news.toLowerCase()}. ` : ''}${s.p.gen > 1 ? land + '.' : ''}` };
+  if (s.p.gen < 2) return { ...common, title: name, line: `A new life begins. ${land}.` };
+  return { ...common, title: 'Generation ' + s.p.gen, line: `${name} hatches, many thousands of years later. ${news ? `Passed on: ${news.toLowerCase()}. ` : ''}${land}.` };
 }
 function travel(n, seed, born, news, climate) {
-  let words;
+  let go, life;
   try {
-    const s = JSON.parse(localStorage.getItem(lifeKey(n)) || 'null'); if (!s) return false; words = tripWords(s, seed, born, news, climate); sessionStorage.setItem(TRIP, JSON.stringify({ n, seed, words }));
-    if (born) { Object.assign(s, { seed, born, news, climate: climate || climateFor(s.p.gen), map: '0'.repeat(s.map.length), seen: [], near: '' }); localStorage.setItem(lifeKey(n), JSON.stringify(s)); }
+    const s = JSON.parse(localStorage.getItem(lifeKey(n)) || 'null'); if (!s) return false; go = { n, seed, words: tripWords(s, seed, born, news, climate) }; sessionStorage.setItem(TRIP, JSON.stringify(go));
+    if (born) { Object.assign(s, { seed, born, news, climate: climate || climateFor(s.p.gen), map: '0'.repeat(s.map.length), seen: [], near: '' }); localStorage.setItem(lifeKey(n), JSON.stringify(s)); } life = JSON.stringify(s);
   } catch (e) { return false; }
-  mode = 'title'; openId = null; for (const p of document.querySelectorAll('.panel')) p.hidden = true; $('title').hidden = false; $('title').classList.add('load'); $('go').hidden = true; $('loading').hidden = false; $('bar').firstElementChild.style.width = 0; tripScreen.show(words); snd.hush(); setTimeout(() => location.reload(), born ? 900 : 50); return true;
+  openId = null; for (const p of document.querySelectorAll('.panel')) p.hidden = true; snd.hush(); tripScreen.show(go.words); flyOut(NESTS[born] ? 'nest' : 'valley'); leave(go, life); return true;
+}
+/* makes the land in the background, then reloads into it. If that fails, the next page works it out itself */
+async function leave(go, life) {
+  const t = performance.now(); try { const land = await makeLand({ n: go.n, seed: go.seed }, life, tripScreen.at); await new Promise(r => setTimeout(r, FLIGHT.least * 1000 - (performance.now() - t))); go.still = lastLook(); const key = String(Date.now()); await keepLand(key, land); go.land = key; } catch (e) { go.still ||= lastLook(); }
+  go.p = tripScreen.p; try { sessionStorage.setItem(TRIP, JSON.stringify(go)); } catch (e) { delete go.still; sessionStorage.setItem(TRIP, JSON.stringify(go)); } location.reload();
 }
 /* after a reload: straight on with the life that made the trip */
 function arrive() {
-  const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin();
-  if (s.born) { if (s.born === 'start') { P.seen.add('start'); notes.add('place'); say(CLIMATE.hello ? CLIMATE.name : 'Hatched', CLIMATE.hello || 'You are thirsty. The river is right in front of you.', 6); } else { if (s.born === 'isle') for (const k of ['isle', 'lake']) { P.seen.add(k); find('l-' + k); } say('Generation ' + P.gen, (s.news ? s.news + '. ' : '') + (CLIMATE.hello || 'A new valley, many thousands of years later.') + ' You are small again.', 9); } save(); }
+  const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin(); if (!s.born) return;
+  flyIn(NESTS[s.born] ? 'nest' : 'valley', () => {
+    if (s.born === 'start') { P.seen.add('start'); notes.add('place'); say(CLIMATE.hello ? CLIMATE.name : 'Hatched', CLIMATE.hello || 'You are thirsty. The river is right in front of you.', 6); } else { if (s.born === 'isle') for (const k of ['isle', 'lake']) { P.seen.add(k); find('l-' + k); } say('Generation ' + P.gen, (s.news ? s.news + '. ' : '') + (CLIMATE.hello || 'A new valley, many thousands of years later.') + ' You are small again.', 9); } save();
+  });
 }
+/* the very first life stays in this valley and still sees it from above */
+function overValley() { tripScreen.show(tripWords(readLife(slotNow), VALLEY, 'start')); tripScreen.open(true); flyIn('valley', () => say('Hatched', 'You are thirsty. The river is right in front of you.', 6)); if (!voyage.on) tripScreen.hide(); }
 /* from the test menu: this life in another climate */
 function tryClimate(id) { closePanel(); save(); travel(slotNow, newSeed(), 'start', '', id); }
 /* where a life begins that was born on the way here */
@@ -8789,7 +8842,7 @@ function world1(dt) { // everything that lives without you
   stepSolid(dt);
 }
 function tick(dt) {
-  if (mode === 'title') { stepTitle(dt); world1(dt); }
+  if (mode === 'title') { if (voyage.on) stepVoyage(dt); else stepTitle(dt); world1(dt); }
   else if (mode === 'play' || mode === 'sleep' || mode === 'dying') {
     if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate() * test.clock; if (P.hour >= 24) { P.hour -= 24; P.day++; } }
     if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepShells(dt); stepCritters(dt); stepFish(dt); stepTurtles(dt); stepNest(dt); if (mode !== 'dying') { survive(dt); stepGrow(dt); stepNeeds(dt); stepWounds(dt); }
@@ -8817,7 +8870,7 @@ function frame(now) { requestAnimationFrame(frame); const ms = now - last; last 
 
 await progress(.99, 'First light'); populate(); addDucks(); addLizards(); toTitle(); setHour(P.hour); { const mobile = matchMedia('(pointer:coarse)').matches; autoQ = mobile ? 0 : 2; quality(settings.q === 'auto' ? autoQ : +settings.q); }
 addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') { save(); openPanel('pause'); } } });
-for (let i = 0; i < 40; i++) { stepAir(.5); drawClouds(.5); } $('loading').hidden = true; $('go').hidden = false; $('title').classList.remove('load'); arrive(); tick(.016); draw(.016); tripScreen.open();
+for (let i = 0; i < 40; i++) { stepAir(.5); drawClouds(.5); } $('loading').hidden = true; $('go').hidden = false; $('title').classList.remove('load'); arrive(); tick(.016); draw(.016); tripScreen.open(!!voyage.on);
 requestAnimationFrame(t => { last = t; frame(t); });
 
 })();

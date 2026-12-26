@@ -196,9 +196,10 @@ function flaw() {
   for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }
 
-const H = new Float32Array(NV * NV), NB = 1024, bio = new Uint8Array(NB * NB * 4), nrm = new Uint8Array(N * N * 4), POOL = new Uint8Array(NV * NV);
-for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) { H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); POOL[j * NV + i] = F.pool > .5; } if (j % 64 === 0) await progress(.05 + .46 * j / NV, 'Laying down the valley'); }
-await progress(.52, 'Rain on the mountains'); erode(); await progress(.54); carveFalls(); cutLedges();
+const land = trip?.land ? await takeLand(trip.land) : null; // made ahead, see 09-land.js
+const H = land?.H || new Float32Array(NV * NV), NB = 1024, bio = land?.bio || new Uint8Array(NB * NB * 4), nrm = land?.nrm || new Uint8Array(N * N * 4), POOL = land?.POOL || new Uint8Array(NV * NV); if (land) { CREEK.set(land.CREEK); falls.push(...land.falls); shelves.push(...land.shelves); }
+if (!land) for (let j = 0; j < NV; j++) { for (let i = 0; i < NV; i++) { H[j * NV + i] = world(i * CELL - HALF, j * CELL - HALF); POOL[j * NV + i] = F.pool > .5; } if (j % 64 === 0) await progress(.05 + .46 * j / NV, 'Laying down the valley'); }
+if (!land) { await progress(.52, 'Rain on the mountains'); erode(); await progress(.54); carveFalls(); cutLedges(); }
 const heightAt = (x, z) => {
   const fx = clamp((x + HALF) / CELL, 0, N - .001), fz = clamp((z + HALF) / CELL, 0, N - .001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * NV + i;
   return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + NV] * (1 - u) + H[k + NV + 1] * u) * v;
@@ -209,7 +210,7 @@ const inBrook = (x, z) => { if (brookNear(x * CA + z * SA, -x * SA + z * CA) > 1
 const inShallows = (x, z) => inBrook(x, z) || !!POOL[clamp(floor((z + HALF) / CELL + .5), 0, N) * NV + clamp(floor((x + HALF) / CELL + .5), 0, N)] && heightAt(x, z) < .02;
 const gradAt = (x, z, e = 6) => [(heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)];
 const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) * CELL - HALF; return brookNear(x * CA + z * SA, -x * SA + z * CA) < 18; };
-{ // coarse mean height, for a cheap ambient occlusion
+if (!land) { // coarse mean height, for a cheap ambient occlusion
   const M = 128, st = N / M, A = new Float32Array((M + 1) ** 2);
   for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) { let s = 0, n = 0; for (let b = -8; b <= 8; b += 4) for (let a = -8; a <= 8; a += 4) { const x = clamp(i * st + a, 0, N), y = clamp(j * st + b, 0, N); s += H[y * NV + x]; n++; } A[j * (M + 1) + i] = s / n; }
   for (let j = 0; j < N; j++) {
@@ -222,7 +223,7 @@ const brookAtCell = (i, j) => { const x = (i + .5) * CELL - HALF, z = (j + .5) *
     if (j % 256 === 0) await progress(.55 + .12 * j / N);
   }
 }
-for (let j = 0; j < NB; j++) {
+if (!land) for (let j = 0; j < NB; j++) {
   for (let i = 0; i < NB; i++) {
     const x = (i + .5) / NB * HALF * 2 - HALF, z = (j + .5) / NB * HALF * 2 - HALF; world(x, z);
     const h = heightAt(x, z), [gx, gz] = gradAt(x, z, 8), hold = clamp(((heightAt(x + 14, z) + heightAt(x - 14, z) + heightAt(x, z + 14) + heightAt(x, z - 14)) / 4 - h) * .06, -.1, .16) + .14 * gn(x / 34, z / 34), /* plants hang on in hollows */ [f, g] = grows(x, z, h, max(0, hypot(gx, gz) - hold)), o = (j * NB + i) * 4;

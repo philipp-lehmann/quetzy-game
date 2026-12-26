@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-26, flights instead of loading screens
+
+- **A new generation:** the camera circles the nest with a parent beside the eggs. In the new valley it turns once around the broken shells and settles behind the one that hatched.
+- **A new game:** along the river behind a grown animal, then down over the new valley to where the life begins. The very first life gets this flight too.
+- **A saved life in another valley** and a new climate from the test menu use the flight along the river.
+- **The new valley is made in the background,** so the 3D scene keeps running. For the short reload at the end the last picture stays and slowly comes closer.
+- **Any key, touch or controller button** hurries the flight in. With reduced motion switched on there is no flight.
+- **Numbers to tune:** `FLIGHT` in `src/58-flights.js`.
+
 ## 2026-12-26, other Quetzalcoatlus defend their grounds
 
 - **Three of the best banks are taken.** Their owners stand in the shallows and fish. More small prey lives there than elsewhere.

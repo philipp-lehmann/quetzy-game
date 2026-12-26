@@ -158,6 +158,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | --- | --- |
 | `index.html` | Page, styles, title screen, HUD, panels |
 | `09-climate.js` | The climates and which generation gets which |
+| `09-land.js` | Makes the next valley in the background |
 | `09-erosion.js` | Gullies, ridges and the course of the waterfalls |
 | `09-ledges.js` | Level ledges in the cliffs, where small pterosaurs nest |
 | `10-core.js` | Maths, noise, valley terrain |
@@ -202,6 +203,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-nodosaur.js` | The nodosaur: armour, stamping, shoving, shelter from tyrannosaurs |
 | `58-lives.js` | Save slots |
 | `58-valleys.js` | Moving to a new valley with each generation |
+| `58-flights.js` | The flights on the way there: around the nest, along the river, down to the start |
 | `60-main.js` | Sound, input, HUD, camera, saving, main loop |
 
 New animals, plants, places or events also belong in the `FINDS` list in `56-finds.js`, so they show up in the field book. A new note in `NOTES` needs a hint in `NOTE_HINT` in `57-book.js`.

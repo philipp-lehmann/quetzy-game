@@ -1,8 +1,8 @@
 /* ───────── Where the water runs ─────────
    A coarse map of the current, once per valley: which way and how fast the water runs, and how stony the ground is. The river runs along its bends, the side streams run into it, lakes stand still.
    The water shader draws waves along it (20-render.js), the ground and the stones in 32-stones.js read how stony it is. */
-const NF = 1024, flow = new Uint8Array(NF * NF * 4).fill(128); // red and green: the current, 128 is still. blue: stones, 0 to 255
-{
+const NF = 1024, flow = new Uint8Array(NF * NF * 4).fill(128); if (land) flow.set(land.flow); // red and green: the current, 128 is still. blue: stones, 0 to 255
+if (!land) {
   const D = HALF * 2 / NF; for (let i = 2; i < flow.length; i += 4) flow[i] = 0;
   const put = (k, x, z, s, stony) => { flow[k] = 128 + clamp(x * s, -1, 1) * 127; flow[k + 1] = 128 + clamp(z * s, -1, 1) * 127; flow[k + 2] = max(flow[k + 2], clamp(stony) * 255); };
   for (let j = 0; j < NF; j++) for (let i = 0; i < NF; i++) {

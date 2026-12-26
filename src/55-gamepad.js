@@ -60,6 +60,7 @@ function pollPad(dt) {
 }
 /* title and panels: move the focus, press A */
 function padMenu(dt, hit, did, on, lx, ly, ry) {
+  if (voyage.on) { if (hit('a') || hit('b') || did('pause')) hurry(); return; }
   const box = mode === 'title' ? $('go') : openId && $(openId); if (!box) return; const list = stops(box).filter(e => e.tagName !== 'A' || BOOKS[openId]), i = list.indexOf(document.activeElement), e = list[i]; (box.querySelector('.page') || box).scrollTop += ry * 1100 * dt;
   const dx = (on('right') || lx > .55 ? 1 : 0) - (on('left') || lx < -.55 ? 1 : 0), dy = (on('down') || ly > .55 ? 1 : 0) - (on('up') || ly < -.55 ? 1 : 0), dir = dx + ',' + dy; pad.rep -= dt; const step = (dx || dy) && (dir !== pad.dir || pad.rep < 0); if (step) pad.rep = dir !== pad.dir ? .38 : .13; pad.dir = dir;
   if (hit('b') || (openId === 'pause' && did('pause')) || (openId === 'map' && did('map')) || (openId === 'book' && did('notes'))) { if (mode === 'panel') closePanel(); return; }
