@@ -23,7 +23,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Nights of the plant-eaters](plant-eater-nights.md) | Done 2026-12-25 | How dinosaurs slept is hardly known | Must be sneakable, and courtship at night still works |
 | [More fish](more-fish.md) | Done 2026-12-25 | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Rockier landscape](rockier-landscape.md) | Done: bare slopes, gullies, waterfalls, boulders. Dry fans and terraces left open | Supported at the valley's edge | The valley floor was flat |
-| [A small pterosaur in the mountains](small-pterosaur.md) | Open | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
+| [A small pterosaur in the mountains](small-pterosaur.md) | Done 2026-12-26 | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
 | [Fight back: every dinosaur can be killed](fight-back.md) | Open: on a branch, small hunters first, T. rex last | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
 | [Troodontids that live in the valley](roaming-troodontids.md) | Open: right after or with Fight back | Omnivores likely, day or night uncertain | You must be able to attack them, and days must not become a nuisance |
 | [Other Quetzalcoatlus defend their grounds](territories.md) | Open: on a branch, small ones first, hunting them last | Living alone suggested by finds, territories a guess | Always announced, and the dance stays peaceful |

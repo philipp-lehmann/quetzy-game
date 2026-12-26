@@ -2,7 +2,7 @@
 
 A small relative nests on the high ledges. Its eggs are food, but it defends them in the air and goes for your wings.
 
-**Status:** open. Asked for by Philipp on 24 December 2026. A peaceful colony on the river bank has [a page of its own](bird-colony.md) and comes first.
+**Status:** done 2026-12-26 (`src/58-cliffers.js`, ledges in `src/09-ledges.js`). Asked for by Philipp on 24 December 2026. A peaceful colony on the river bank has [a page of its own](bird-colony.md) and comes first.
 
 ## Science check
 
@@ -12,6 +12,17 @@ A small relative nests on the high ledges. Its eggs are food, but it defends the
 - **Unlikely, or at least unsupported:** nesting on cliffs. The known eggs were probably buried near water [3]. Ledges are borrowed from seabirds, and the field note must say so.
 - **Guess:** defending the nest together. Gulls and terns do it today.
 - **The name:** not "pterodactyl". Pterodactylus is a much older animal from the Jurassic of Europe. Suggested in the game: "small azhdarchoid", or a plain nickname.
+
+## What is built
+
+- Up to four ledges per valley, cut into rock faces in the mountains and at the southern escarpment, well away from the roosts and your nest sites. Pale droppings mark them. A flock of eight lives in the one closest to you.
+- Five nests per ledge. An egg gives 11 food, and an empty nest stays empty for that life.
+- They rise and call for seven seconds, then dive, two at a time at most. A hit costs stamina, some height and a little health. Five hits close together strain a wing for 20 seconds, and then they let you go.
+- Faster than about 23 m/s and you leave them behind. At night, in a storm or while stalking you get much closer before they notice. Close to full size the hits count half.
+- On the ground, three pecks that land make all of them give up for 40 seconds.
+- In years of ash the nests are empty and nobody lives there.
+
+**Left open:** they do not steal your eggs yet. Killing and eating them comes with "Fight back".
 
 ## In the game
 

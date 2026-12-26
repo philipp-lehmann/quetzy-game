@@ -110,6 +110,7 @@ function inSight(p, R, up = .5) { T0.set(p.x, p.y + up, p.z); const c = camera.p
 function checkFinds(dt) {
   const e = $('found'); foundT -= dt; if (foundT <= 0) { if (foundQ.length) { e.lastElementChild.textContent = foundQ.shift(); e.classList.add('on'); foundT = 3.4; } else e.classList.remove('on'); } else if (foundT < .5) e.classList.remove('on');
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
+  if (cliff.at && cliff.birds.length) see('cliff', cliff.birds, 150, .1);
   see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('pachy', pachys, 110, 1); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('sauro', raptors, 42); if (colony?.birds.length) see('bird', [V3(colony.x, colony.y, colony.z)], 95, 1); if (P.mode === 'ground' && finds.has('bird')) note('birds'); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);
   see('nodo', nodos, 110, 1);
   see('krito', ducks.list.filter(m => m.kind === 'krito'), 170, 1.8); for (const k of ['solo', 'lamb']) if (!finds.has(k)) see(k, ducks.list.filter(m => m.kind === k), 90, 1.8);

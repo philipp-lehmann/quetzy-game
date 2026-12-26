@@ -126,15 +126,16 @@ function growBy(add) {
 function beginStrike() {
   if (P.shell) { if (P.mode === 'air') dropShell(); else if (P.mode === 'ground' && !P.strike && !(P.busy > 0) && !P.hold && !dance) throwShell(); return; }
   if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
-  const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...raptors, ...crocs, ...lizards]) { if (c.off || c.jump) continue; const p = c.pos, d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); if (d < R && a < 1.25 && d / R + a * .5 < bs) { bs = d / R + a * .5; best = c; } }
+  const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...raptors, ...crocs, ...lizards, ...cliffLow()]) { if (c.off || c.jump) continue; const p = c.pos, d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); if (d < R && a < 1.25 && d / R + a * .5 < bs) { bs = d / R + a * .5; best = c; } }
   if (best) P.yaw += clamp(angDiff(P.yaw, atan2(best.pos.x - P.pos.x, best.pos.z - P.pos.z)), -.7, .7); const g = best ? best.pos.clone().setY(best.pos.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; if (!best) irk(5, 2); snd.whoosh(.5);
 }
 /* A crab that has seen you has its claws up: 1 health for a small one, 2 for a large one. Never deadly */
 function pinch(c) { if (!(c.fleeing > 0 || c.aware > WARY) || P.invul > 0 || P.hp <= 3) return; hurt(c.food > 5 ? 2 : 1, 'A crab pinched you'); P.hurtT = .45; popup('It pinched you'); }
 function stepStrike(dt) {
-  const s = P.strike; s.t += dt; if (s.c && s.t < .16) s.g.lerp(T0.copy(s.c.pos).setY(s.c.pos.y + .08), .5);
+  const s = P.strike, k0 = kOf(); s.t += dt; if (s.c && s.t < .16) s.g.lerp(T0.copy(s.c.pos).setY(s.c.pos.y + .08), .5);
   if (s.t > .2 && !s.done) { s.done = 1; const c = s.c; if (c?.kind === 'pachy') rouse(c); dust.puff(s.g.x, s.g.y, s.g.z, 6, { spread: .2, v: 1.2, size: .35 });
     if (c?.kind === 'mon') peckLizard(c, 'you');
+    else if (c?.kind === 'cliff') { if (c.pos.distanceTo(P.pos) < 2.4 + 4 * k0) swatCliff(c); }
     else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; snd.squeal(); if (c.egg) { c.egg = 0; nest && nest.eggs++; } } else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
   if (s.t > .52) P.strike = null;
 }
@@ -240,6 +241,7 @@ function populate() {
   addNodos();
   addTitans();
   addMosas();
+  addLedges();
 }
 const SITES = { dance: () => [PLACES.dance.x + rand(-38, 38), PLACES.dance.z + rand(-38, 38)], palm: () => openSpot(PLACES.palm.x + 330, PLACES.palm.z - 40, 90, .5, 8), lake: () => openSpot(PLACES.lake.x - 520, PLACES.lake.z + 60, 110, .5, 8), needle: () => [PLACES.needle.x + rand(-10, 10), PLACES.needle.z + rand(-10, 10)], isle: () => [PLACES.isle.x + 16, PLACES.isle.z + 8] };
 function stepToro(r, dt) {

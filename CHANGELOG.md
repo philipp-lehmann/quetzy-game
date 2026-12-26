@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-26, small pterosaurs on the ledges
+
+- **A small pterosaur** with a wingspan of 1.6 m nests on high ledges in the mountains and cliffs. Up to four ledges per valley, on the map once you have found them.
+- **Their eggs are food,** 11 each. A nest you have emptied stays empty.
+- **They defend them.** They rise and call first. Stay, and they dive at your wings: you tire and drop a little. Five hits close together strain a wing.
+- **What helps:** speed, night, storms, stalking on foot, or being nearly fully grown. On the ground, three pecks that land drive them off.
+- **New finds:** the animal, its egg, reaching a ledge and beating them off, with field notes.
+- **Numbers to tune:** `CLIFF` in `src/58-cliffers.js` and `LEDGE` in `src/09-ledges.js`. How often they attack is in the test menu.
+
 ## 2026-12-26, stones and waves in the rivers
 
 - **Pebbles and cobbles** lie on the banks and on the bed of the river, the side streams and the mountain streams. In dry years more of the stony bed lies open.

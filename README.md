@@ -93,7 +93,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Nights of the plant-eaters](ideas/plant-eater-nights.md)
 - [x] [More fish](ideas/more-fish.md)
 - [x] [Rockier landscape](ideas/rockier-landscape.md)
-- [ ] [A small pterosaur in the mountains](ideas/small-pterosaur.md)
+- [x] [A small pterosaur in the mountains](ideas/small-pterosaur.md)
 - [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): on a branch, small hunters first, T. rex last
 - [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): right after or with Fight back
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): on a branch, small ones first, hunting them last
@@ -158,6 +158,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `index.html` | Page, styles, title screen, HUD, panels |
 | `09-climate.js` | The climates and which generation gets which |
 | `09-erosion.js` | Gullies, ridges and the course of the waterfalls |
+| `09-ledges.js` | Level ledges in the cliffs, where small pterosaurs nest |
 | `10-core.js` | Maths, noise, valley terrain |
 | `19-flow.js` | Where the water runs, and where it leaves stones |
 | `20-render.js` | Renderer, light, ground, water, clouds |
@@ -185,6 +186,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
 | `58-evolve.js` | Evolution tree |
+| `58-cliffers.js` | Small pterosaurs on the ledges: eggs, warning, dives at your wings |
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
 | `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |

@@ -37,8 +37,8 @@ function barren(x, z, R) {
   const c = HALF * 2 / NB, i0 = floor((x + HALF) / c), j0 = floor((z + HALF) / c), n = Math.ceil((R + 14) / c); for (let j = j0 - n; j <= j0 + n; j++) for (let i = i0 - n; i <= i0 + n; i++) { if (i < 0 || j < 0 || i >= NB || j >= NB) continue; const k = smooth(R - 1, R + 11, hypot((i + .5) * c - HALF - x, (j + .5) * c - HALF - z)), o = (j * NB + i) * 4; bio[o] *= k; bio[o + 1] *= k; } G.uB.value.needsUpdate = true;
 }
 /* the pale crust of droppings, laid over the sand */
-function crust(x, z, spots) {
-  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), r = rng(31), R = BIRDS.R + 3; g.fillStyle = '#fff';
+function crust(x, z, spots, R = BIRDS.R + 3) {
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), r = rng(31); g.fillStyle = '#fff';
   for (let i = 0; i < 1700; i++) { const q = spots[floor(r() * spots.length)], a = r() * TAU, d = r() * r() * 1.7; g.globalAlpha = .1 + r() * .32; g.beginPath(); g.ellipse(((q[0] - x + cos(a) * d) / R * .5 + .5) * S, ((q[1] - z + sin(a) * d) / R * .5 + .5) * S, .4 + r() * 1.9, .4 + r() * 1.2, r() * 3, 0, TAU); g.fill(); }
   const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; const n = 34, p = [], uv = [], ix = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const X = x + (i / n * 2 - 1) * R, Z = z + (j / n * 2 - 1) * R; p.push(X, heightAt(X, Z) + .02, Z); uv.push(i / n, 1 - j / n); if (i < n && j < n && heightAt(X, Z) > .02) { const k = j * (n + 1) + i; ix.push(k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2); } }
   const G1 = new THREE.BufferGeometry(); G1.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G1.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G1.setIndex(ix); G1.computeVertexNormals();

@@ -66,7 +66,7 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
       if (t < f * .62) { const h = heightAt(X, Z); if (h < 1.2 - CLIMATE.rise) continue; world(X, Z); const n = gn(X / 210, Z / 210) + r() * .7 - .35; k = F.dl < 2 || CLIMATE.palms && h < 9 && r() < CLIMATE.palms ? (r() < .75 ? 2 : 3) : h > 90 ? (r() < .85 ? 0 : 3) : n > .12 ? 0 : r() < .18 ? 3 : 1; sc = .62 + r() * .62; }
       else if (CLIMATE.palms && (g > .12 || hypot(X - PLACES.isle.x, Z - PLACES.isle.z) < 175) && t < CLIMATE.palms * grove(X, Z)) { k = r() < .8 ? 2 : 3; sc = .6 + r() * .55; } // groves along the water
       else if (t < .012 && g > .2) { k = r() < .5 ? 3 : 1; sc = .6 + r() * .5; } else if (t < .02 && bad > .4 && r() < .5) { k = r() < .93 ? 4 : 5; sc = .4 + r() * r() * 2.4; } else if (t > .9965 && g > .1) { k = 4; sc = .4 + r() * .8; } else if (t > .9955 && f > .2) k = 5;
-      if (k < 0 || creekAt(X, Z)) continue; const y = heightAt(X, Z); if (k !== 4 && y < .9 - CLIMATE.rise) continue;
+      if (k < 0 || creekAt(X, Z) || shelves.some(l => hypot(X - l.x, Z - l.z) < LEDGE.R + 6)) continue; const y = heightAt(X, Z); if (k !== 4 && y < .9 - CLIMATE.rise) continue;
       e.set((r() - .5) * .1, r() * TAU, (r() - .5) * .1); q.setFromEuler(e); m.compose(p.set(X, y - .15, Z), q, s.set(sc, sc * (.88 + r() * .24), sc));
       cells[floor((Z + HALF) / CS) * NC + floor((X + HALF) / CS)][k].push(...m.elements); treeCount++;
     } if (floor(z / ST) % 100 === 0) await progress(.84 + .1 * (z + HALF) / HALF / 2);
@@ -74,7 +74,7 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
   // boulders: a few on the bare slopes, more where they came to rest below them
   const b = rng(57), keep = Object.values(PLACES).filter(p => p.flat);
   for (let z = -HALF + 40; z < HALF - 40; z += 12) for (let x = -HALF + 40; x < HALF - 40; x += 12) {
-    const X = x + b() * 12, Z = z + b() * 12, t = b(), size = b(), turn = b(), tip = b(); if (t > .36) continue; const h = heightAt(X, Z); if (h < 4 || bioAt(X, Z, 3) > .4 || creekAt(X, Z) || keep.some(p => hypot(X - p.x, Z - p.z) < p.flat[0] + 20)) continue;
+    const X = x + b() * 12, Z = z + b() * 12, t = b(), size = b(), turn = b(), tip = b(); if (t > .36) continue; const h = heightAt(X, Z); if (h < 4 || bioAt(X, Z, 3) > .4 || creekAt(X, Z) || shelves.some(l => hypot(X - l.x, Z - l.z) < LEDGE.R + 3) || keep.some(p => hypot(X - p.x, Z - p.z) < p.flat[0] + 20)) continue;
     const [gx, gz] = gradAt(X, Z, 6), sl = hypot(gx, gz), [ax, az] = sl > .06 ? gradAt(X + gx / sl * 26, Z + gz / sl * 26, 8) : [0, 0]; if (t > (sl > .45 && sl < 1 ? .03 : sl < .45 && hypot(ax, az) > STEEP.rock[0] ? .36 : 0) * smooth(-.3, .2, gn(X / 80, Z / 80))) continue;
     const s0 = .5 + size * size * size * 3; e.set((tip - .5) * .5, turn * TAU, (size - .5) * .5); q.setFromEuler(e); m.compose(p.set(X, h - .2 * s0, Z), q, s.set(s0, s0 * (.8 + tip * .5), s0)); cells[floor((Z + HALF) / CS) * NC + floor((X + HALF) / CS)][4].push(...m.elements);
   }
