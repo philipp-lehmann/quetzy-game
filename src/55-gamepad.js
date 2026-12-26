@@ -69,6 +69,6 @@ function padMenu(dt, hit, did, on, lx, ly, ry) {
     else if (dx && e.tagName === 'SELECT') { e.selectedIndex = clamp(e.selectedIndex + dx, 0, e.options.length - 1); e.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (list.length < 2) box.scrollBy({ top: (dy || dx) * 90 }); else { const n = list[(i + (dy || dx) + list.length) % list.length]; n.focus(); n.scrollIntoView({ block: 'nearest' }); }
   }
-  if (hit('a') && e.type !== 'range' && e.tagName !== 'SELECT') { e.click(); if (mode === 'play') setTimeout(() => { if (mode === 'play' && !snd.live()) popup('Click the game once to turn on sound'); }, 1500); }
+  if (hit('a') && !(openId === 'end' && tooSoon()) && e.type !== 'range' && e.tagName !== 'SELECT') { e.click(); if (mode === 'play') setTimeout(() => { if (mode === 'play' && !snd.live()) popup('Click the game once to turn on sound'); }, 1500); }
 }
 addEventListener('keydown', () => using('keys')); addEventListener('pointerdown', () => using('keys')); addEventListener('pointermove', e => { if (abs(e.movementX) + abs(e.movementY) > 4) using('keys'); });

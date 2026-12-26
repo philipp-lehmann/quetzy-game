@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-26, no more dying in a loop
+
+- **Keys you were still pressing chose "Go back to your last rest" for you.** Now the end screen takes keys and controller buttons only after a short pause. The mouse always works.
+- **Going back to your last rest** gives you five seconds in which nothing can hurt you, and the game no longer saves while a crocodilian is coming for you.
+
 ## 2026-12-26, troodontids live in the valley
 
 - **Small packs with a home.** They forage early and late, chase small animals, and sleep curled up at midday with one on watch.
