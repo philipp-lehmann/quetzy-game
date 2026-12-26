@@ -1,6 +1,6 @@
 # A forest floor of its own
 
-Under trees the ground looks different: darker, covered with fallen leaves and small branches, with patches of moss.
+Under trees the ground looks different: darker, covered with fallen leaves and small branches, with patches of moss. In dense forest, fallen trees lie across it.
 
 **Status:** open. Asked for by Philipp on 26 December 2026.
 
@@ -8,7 +8,7 @@ Under trees the ground looks different: darker, covered with fallen leaves and s
 
 - **Colour:** the ground already turns darker green where trees grow, but it is still green, as if something grew there. The line is `can` in `GROUND` (`src/20-render.js`). It reads the forest map (`bio`, red channel).
 - **Undergrowth:** ferns stand everywhere, tall ferns in the shade of the woods, bushes at the edge. They are entries in `carpets` in `src/30-life.js`.
-- **Missing:** nothing lies on the ground between them. Logs are single large ones, and there is no moss at all.
+- **Missing:** nothing lies on the ground between them. There is one kind of log, a bare grey trunk, and it is rare: about one spot in 200 where trees can grow. There is no moss at all.
 
 ## Science check
 
@@ -22,12 +22,15 @@ Under trees the ground looks different: darker, covered with fallen leaves and s
 - **Ground:** brown and dark under the trees, with a soft, patchy edge towards the meadow. Lighter spots where the crowns leave gaps.
 - **Twigs and leaves:** small branches, some forked, some with dry leaves, lying flat. Thicker under dense trees, a few at the edge.
 - **Moss patches:** bright, soft green cushions in the shade, on the north side of trunks, on logs and on stones by the small streams and waterfalls.
+- **Fallen trees, asked for by Philipp the same day:** only where the forest is dense. Whole trunks with a root plate at one end and broken branches at the other, some fresh with brown leaves, some old, sunken and mossy. Some lean on a neighbour. Often a small gap in the crowns above, with more light and more fern.
+- **What they are good for:** a place to hide behind from a hunter, a home for snails, lizards and small mammals, and a perch to look around from. You can hop over the thin ones and have to walk around the thick ones.
 - **By climate:** much moss in the wetlands, little in the drought, none in the drylands. In the ash years the ground is grey and moss is the first green to come back.
 - **Small extras, only if cheap:** twigs crack quietly when you run over them, and small animals notice that. Creeping makes no sound. This gives hunting in the woods its own feel.
 
 ## Rules for building it
 
 - Small prey, eggs, droppings and lizards must stay easy to see. Brown animals on brown ground are the risk: test it with a picture before and after.
+- Fallen trees must never trap you or block a launch: always a gap to walk through, none on nest sites or roosts, and none where a life begins.
 - It must not cost frame rate. Measure at every graphics level. On Low the colour alone has to do the job.
 - Keep the Dancing Bar, nest sites and river banks as they are.
 - Colour, twigs and moss use the same forest map, so that they always agree.
@@ -37,6 +40,8 @@ Under trees the ground looks different: darker, covered with fallen leaves and s
 - **First slice, the colour:** change `can` in `GROUND` from green to leaf litter, and add moss as a second noise pattern that needs shade and damp ground. No new triangles.
 - **Second slice, the twigs:** one more entry in `carpets`, built like fern and scrub but lying flat, growing where `bb.r` is high. Add it at the end, because `src/56-finds.js` uses `carpets` by number. `growNear` already switches off a carpet with nothing to show.
 - **Third slice, moss on things:** tint the lower part of trunks, logs and stones in the shader where the forest map is high.
+- **Fourth slice, fallen trees:** the trees are planted in the loop over `cells` in `src/30-life.js`, and `log` is already one of the `TYPES`. Add one or two better models and plant them where the forest value `f` is high. Decide it with a random number of its own, or every other tree in the valley moves.
+- **Solid:** `trunksNear` only looks at the first five types, so nobody bumps into logs today. A thick trunk needs a long shape to push against, not a circle. Large animals must find a way around, or simply step over.
 - The map colours stay as they are.
 
 ## Sources

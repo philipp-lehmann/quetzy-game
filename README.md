@@ -105,7 +105,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)
 - [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): greeting first, then the male's choice of place
-- [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs and moss
+- [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
 - [ ] [A picture-book look](ideas/picture-book-look.md): trial on a branch, pictures first
