@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-26, stones and waves in the rivers
+
+- **Pebbles and cobbles** lie on the banks and on the bed of the river, the side streams and the mountain streams. In dry years more of the stony bed lies open.
+- **Larger stones stand in the current,** and foam runs off behind them. Everything walks and swims around them.
+- **Running water has waves.** They drift with the current, and turn choppy and white over shallows. Lakes stay calm.
+- **Fewer reeds** where the current is strong, so the stones show.
+- **Numbers to tune:** `COBBLES` in `src/32-stones.js`. Where water runs is worked out in `src/19-flow.js`.
+
 ## 2026-12-26, rock and falling water
 
 - **Steep ground is bare.** Dry grass and stones first, then rock. Plants hold on in hollows and on flat steps, and the map shows rock too.

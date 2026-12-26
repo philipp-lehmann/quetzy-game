@@ -159,9 +159,11 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `09-climate.js` | The climates and which generation gets which |
 | `09-erosion.js` | Gullies, ridges and the course of the waterfalls |
 | `10-core.js` | Maths, noise, valley terrain |
+| `19-flow.js` | Where the water runs, and where it leaves stones |
 | `20-render.js` | Renderer, light, ground, water, clouds |
 | `30-life.js` | Plants, thermals, weather, particles |
 | `31-falls.js` | Waterfalls, pools and mountain streams: drawing, mist, drinking |
+| `32-stones.js` | Pebbles, stones in the river and the foam behind them |
 | `40-creatures.js` | Animal bodies and poses |
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
 | `51-rival.js` | A rival male before the dance |

@@ -106,14 +106,14 @@ function placeTrees(force) {
 function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= floor((z + R + HALF) / CS); j++) for (let i = floor((x - R + HALF) / CS); i <= floor((x + R + HALF) / CS); i++) { const c = cells[j * NC + i]; if (!c) continue; for (let k = 0; k < 5; k++) { const a = c[k]; for (let q = 0; q < a.length; q += 16) if (abs(a[q + 12] - x) < R && abs(a[q + 14] - z) < R) { const s = hypot(a[q], a[q + 1], a[q + 2]); f(a[q + 12], a[q + 13], a[q + 14], s, TREES[TYPES[k]][2] * s, k, a, q); } } } }
 
 /* Undergrowth: a fixed patch of clumps that wraps around the camera; the vertex shader finds the ground. */
-function carpet(name, geo, L, n, seed, dens, scl, mat) {
+function carpet(name, geo, L, n, seed, dens, scl, mat, look = { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW }) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const r = rng(seed), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = r() * L; a[i * 4 + 1] = r() * L; a[i * 4 + 2] = r() * TAU; a[i * 4 + 3] = r(); } g.setAttribute('aO', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
-  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform vec3 uNest,uBar;uniform sampler2D uB;varying float vT;` + HV,
+  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform vec3 uNest,uBar;uniform sampler2D uB,uFl;varying float vT;` + HV,
     '#include <beginnormal_vertex>': `float cs=cos(aO.z),sn=sin(aO.z);mat3 rm=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);vec3 objectNormal=rm*normal;`,
     '#include <begin_vertex>': `vec2 w=mod(aO.xy-cameraPosition.xz,${L.toFixed(1)})-${(L / 2).toFixed(1)};float wd=length(w);w+=cameraPosition.xz;float gy=qH(w);vec4 bb=texture2D(uB,w/${(HALF * 2).toFixed(1)}+.5);vT=aO.w;
       float s=${dens};s*=smoothstep(uNest.z,uNest.z+.9,distance(w,uNest.xy))*smoothstep(uBar.z-3.,uBar.z+4.,distance(w,uBar.xy));s*=${scl}*(.65+.7*fract(aO.w*7.7))*(1.-smoothstep(${(L * .36).toFixed(1)},${(L * .49).toFixed(1)},wd))*smoothstep(1.2,3.,distance(cameraPosition,vec3(w.x,gy+.4,w.y)));
       vec3 transformed=rm*position*s;transformed.xz+=uWind*.028*aSw*s*(sin(uTime*2.1+w.x*.35+w.y*.2)+.7);transformed+=vec3(w.x,gy-.04,w.y);if(s<.05)transformed=vec3(0.,-99.,0.);` },
-    { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW })); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; scene.add(m); return m;
+    look)); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; scene.add(m); return m;
 }
 /* Where the taller plants stand. The same two sums in GLSL (for drawing) and in JS (for the list of finds): change both.
    They keep off the sites where a clutch is laid, and grow in loose groups, so there is always a way between them. */
@@ -133,7 +133,7 @@ const carpets = (() => {
   const scrub = new Geo(), sc = C3('#a39a68'); for (let i = 0; i < 8; i++) { const a = i * 2.4 + r() * .4, e = .45 + (i % 3) * .38, L = .3 + r() * .12, x = cos(a) * cos(e) * L, y = sin(e) * L, z = sin(a) * cos(e) * L, q = L * .62; scrub.card([x, y + .02, z], [x, y, z], i % 2 ? [-sin(a) * q, 0, cos(a) * q] : [-cos(a) * sin(e) * q, cos(e) * q, -sin(a) * sin(e) * q], 1, tint(sc, .1), [0, -.2, 0], .3); }
   const mk = () => new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide });
   return [carpet('fern', g.build(), 140, 11000, 1, 'step(aO.w*.92+.06,bb.g*.95-.25*step(gy,' + (1.6 - CLIMATE.rise).toFixed(2) + '))', '.95+bb.r*.5', mk()),
-    carpet('reed', h.build(), 140, 9000, 2, 'step(-.75,gy)*step(gy,.75)*step(.5,bb.g*.0+h21(floor(w/7.))*.62+.38*aO.w)', '1.25', mk()),
+    carpet('reed', h.build(), 140, 9000, 2, 'step(-.75,gy)*step(gy,.75)*step(.5,bb.g*.0+h21(floor(w/7.))*.62+.38*aO.w)*step(texture2D(uFl,w/' + (HALF * 2).toFixed(1) + '+.5).b,.6+.75*aO.w)', '1.25', mk()),
     // tall fern in the shade of the woods, leafy bush at their edge and in the meadows, dry scrub towards the badlands. Sparse, so prey stays visible
     carpet('tallfern', tall.build(), 140, 2600, 3, `step(aO.w,.8*smoothstep(.38,.75,bb.r)*smoothstep(.25,.6,${GROUPS})*step(${(1.6 - CLIMATE.rise).toFixed(2)},gy)*${CLEAR})`, '1.1', mk()),
     carpet('bush', bush.build(), 140, 900, 4, `step(aO.w,(.8*smoothstep(.1,.3,bb.r)*(1.-smoothstep(.45,.7,bb.r))+.34*smoothstep(.5,.8,bb.g))*smoothstep(.55,.78,${GROUPS})*step(${(1.7 - CLIMATE.rise).toFixed(2)},gy)*${CLEAR})`, '1.15', mk()),
@@ -142,9 +142,9 @@ const carpets = (() => {
 /* Which of the carpets have anything to show here. The rest are not drawn at all: reeds need a shore, scrub needs dry ground. Looser than the sums above, so nothing pops up late. */
 const growing = carpets.map(() => true), growAt = { x: 1e9, z: 1e9 };
 function growNear() {
-  const { x, z } = camera.position; if (hypot(x - growAt.x, z - growAt.z) < 8) return; growAt.x = x; growAt.z = z; let lo = 1e9, hi = -1e9, wood = 0, green = 0, dry = 0;
-  for (let j = -80; j <= 80; j += 5) for (let i = -80; i <= 80; i += 5) { const h = heightAt(x + i, z + j); lo = min(lo, h); hi = max(hi, h); wood = max(wood, bioAt(x + i, z + j, 0)); green = max(green, bioAt(x + i, z + j, 1)); dry = max(dry, bioAt(x + i, z + j, 3)); }
-  growing[1] = lo < 1 && hi > -1; growing[2] = wood > .3; growing[3] = wood > .06 || green > .4; growing[4] = dry > .12;
+  const { x, z } = camera.position; if (hypot(x - growAt.x, z - growAt.z) < 8) return; growAt.x = x; growAt.z = z; let lo = 1e9, hi = -1e9, wood = 0, green = 0, dry = 0, stony = 0;
+  for (let j = -80; j <= 80; j += 5) for (let i = -80; i <= 80; i += 5) { const h = heightAt(x + i, z + j); lo = min(lo, h); hi = max(hi, h); wood = max(wood, bioAt(x + i, z + j, 0)); green = max(green, bioAt(x + i, z + j, 1)); dry = max(dry, bioAt(x + i, z + j, 3)); if (h > -1.5 && (h < 1.2 + CLIMATE.drop || h > 5)) stony = max(stony, currentAt(x + i, z + j)[2]); }
+  growing[1] = lo < 1 && hi > -1; growing[2] = wood > .3; growing[3] = wood > .06 || green > .4; growing[4] = dry > .12; growing[5] = stony > 0;
 }
 await progress(.95, 'Warming the air');
 

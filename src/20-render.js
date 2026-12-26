@@ -30,13 +30,14 @@ const G = { // uniforms shared by every material
   uH: { value: tex(H, NV, NV, THREE.RedFormat, THREE.FloatType, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter }) },
   uHs: { value: halfH }, uNm: { value: tex(nrm, N, N, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4 }) },
   uB: { value: tex(bio, NB, NB, THREE.RGBAFormat, THREE.UnsignedByteType) }, uTS: { value: shadeRT.texture }, uN: { value: noiseTex }, uBand: { value: bandTex },
+  uFl: { value: tex(flow, NF, NF, THREE.RGBAFormat, THREE.UnsignedByteType) }, // the current, 19-flow.js
   uSun: { value: V3(.5, .5, .5) }, uSunC: { value: C3(0) }, uZen: { value: C3(0) }, uHor: { value: C3(0) }, uGlow: { value: C3(0) }, uAmb: { value: C3(0) },
   uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 },
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
 uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet; uniform vec2 uDrift,uWind;
-uniform sampler2D uTS,uN,uB,uNm,uHs,uBand;
+uniform sampler2D uTS,uN,uB,uNm,uHs,uBand,uFl;
 varying vec3 vQ;
 vec3 qSky(vec3 d){
   float h=max(d.y,0.), s=max(dot(d,uSun),0.);
@@ -151,6 +152,8 @@ float rk=mix(smoothstep(.2,.38,steep+(a2.r-.5)*.16),smoothstep(${lean(STEEP.rock
 g=mix(g,rock,rk); g=mix(g,mix(${cl('#9a917f')},${cl('#77706a')},a2.g),smoothstep(360.,520.,hh+a1.r*90.)*(1.-rk)*.85);
 vec3 bas=mix(${cl('#4b4442')},${cl('#2f2a2b')},a2.r)*(.8+.4*a3.r); bas=mix(bas,${cl('#8a4a30')},smoothstep(430.,640.,hh)*a2.g); g=mix(g,bas,smoothstep(.15,.6,volc+(a2.r-.5)*.3));
 g=mix(g,mix(${cl('#6e6747')},${cl('#57583f')},a3.r),1.-smoothstep(-.6,.05,hh));
+float grv=texture2D(uFl,uvw).b*smoothstep(-1.5,-.7,hh)*max(1.-smoothstep(${f1(.35 + CLIMATE.drop)},${f1(.95 + CLIMATE.drop)},hh+(a2.r-.5)*.8),step(6.,hh)*(1.-rk))*smoothstep(.3,.55,a2.g*.6+a3.r*.4); // gravel where water runs or ran
+if(grv>.01){vec4 s1=texture2D(uN,vQ.xz*.83),s2=texture2D(uN,vQ.xz*2.3+.4);float pb=mix(.5,smoothstep(.36,.6,s1.g*.45+s2.g*.55),nr);g=mix(g,mix(${cl('#5b5146')},mix(${cl('#b3a48c')},${cl('#857a6e')},s1.r),pb),grv*.85);}
 g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh)); g*=1.-uWet*.32;
 g*=mix(1.,.82+.36*a4.g,nr);
 diffuseColor.rgb=g;
@@ -193,6 +196,10 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
   vec2 uvw=vQ.xz/QW+.5; float dep=max(abs(uvw.x-.5),abs(uvw.y-.5))>.499?1.5:-(texture2D(uNm,uvw).a-.5)*12.; if(dep<-.12)discard;
   float gd=length(vQ-cameraPosition); vec2 fl=vec2(uTime*.011,uTime*.007);
   vec2 rp=(texture2D(uN,vQ.xz*.06+fl).ba-.5)+(texture2D(uN,vQ.xz*.15-fl*1.7).ba-.5)*.8+(texture2D(uN,vQ.xz*.013+fl*.4).ba-.5)*1.1;
+  vec2 cu=(texture2D(uFl,uvw).rg-.50196)*2.; float run=min(length(cu),1.)*smoothstep(-.02,.12,dep), shal=1.-smoothstep(.15,1.1,dep), crest=0.; // running water: two looks that drift with the current and take turns, so neither is ever pulled too far
+  if(run>.04){float nearW=exp(-gd*.006); for(int i=0;i<2;i++){float t=fract(uTime*.32+float(i)*.5), w=1.-abs(t*2.-1.); vec2 o=vQ.xz-cu*(t-.5)*(5.+3.*shal)+float(i)*vec2(17.3,9.1);
+    vec4 b1=texture2D(uN,o*.085), b2=texture2D(uN,o*.27+b1.ba*.12); rp+=w*run*((b1.ba-.5)*2.4+(b2.ba-.5)*(1.7+1.5*shal)*nearW); crest+=w*(b1.g*.45+b2.g*.55);}
+    crest=smoothstep(.6-.09*shal,.74-.07*shal,crest)*run*(.25+.75*shal)*smoothstep(.03,.14,dep)*exp(-gd*.0035);}
   rp+=(texture2D(uN,vQ.xz*.9+fract(uTime*vec2(3.1,2.3))).ba-.5)*uWet*.9;
   float wk=0.; if(uWs.x>.01){vec2 r=vQ.xz-uWk.xy; float z=uWs.z, L=length(r); if(L<40.*z+6.){float a=-dot(r,uWk.zw), b=abs(r.x*uWk.w-r.y*uWk.z), sp=smoothstep(.2,1.8,uWs.y), wd=z*(.14+.05*max(a,0.)/z), q=(b-z*.45-a*.34)/wd;
     float arm=exp(-q*q)*step(0.,a+z*.6)*exp(-max(a,0.)/(3.5*z))*sp, ring=sin(L/z*4.5-uTime*4.)*exp(-L/(2.2*z))*(1.-.6*sp); vec2 od=r/max(L,.01); rp+=uWs.x*(od*ring*.5+vec2(uWk.w,-uWk.z)*sign(r.x*uWk.w-r.y*uWk.z)*-q*arm*.45);
@@ -205,7 +212,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
   vec3 wR=reflect(-wV,wN); wR.y=abs(wR.y)+.005; vec3 rf=qSky(wR); float t=14.; vec3 wM=reflect(-wV,wF); wM.y=max(abs(wM.y),.004); float hz=0.; vec3 hq=vec3(0.);
   for(int i=0;i<10;i++){vec3 p=vQ+wM*t; vec2 u=p.xz/QW+.5; float f=texture2D(uB,u).r; float h=texture2D(uHs,u).r+f*17.; float cv=smoothstep(-.5-t*.012,.5+t*.012,h-p.y)*step(0.,min(min(u.x,u.y),1.-max(u.x,u.y))); if(cv>hz){vec3 hc=mix(mix(${glC('#6f7436')},${glC('#a5736c')},texture2D(uB,u).a),${glC('#2f3f1f')},smoothstep(.1,.4,f));hq=qFog(hc*(uAmb*.8+uSunC*.28),p);hz=cv;if(cv>.98)break;} t*=1.62;} rf=mix(rf,hq,hz);
   float vis=qSun(vQ); vec3 gl=uSunC*vis*(pow(max(dot(wR,uSun),0.),260.)*2.6+pow(max(dot(wR,uSun),0.),40.)*.12);
-  float fo=smoothstep(.13,.0,abs(dep-.05-.04*sin(uTime*.9+vQ.x*.2+vQ.z*.13)))*smoothstep(.45,.6,texture2D(uN,vQ.xz*.22+fl).g); fo=max(fo,wk*.6);
+  float fo=smoothstep(.13,.0,abs(dep-.05-.04*sin(uTime*.9+vQ.x*.2+vQ.z*.13)))*smoothstep(.45,.6,texture2D(uN,vQ.xz*.22+fl).g); fo=max(fo,max(wk*.6,crest*.75));
   float a=clamp(max(al,fr)+fo*.5,0.,1.); vec3 wc=mix(outgoingLight,rf,clamp(fr/max(a,.01),0.,1.))+gl*(1.-fo)+(uAmb+uSunC*vis*.3)*fo*.4;
   outgoingLight=wc; diffuseColor.a=a*smoothstep(-.12,.02,dep);
   #include <opaque_fragment>`

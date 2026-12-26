@@ -10,6 +10,7 @@ More kinds of ground, with rocky areas and sharper changes in height.
 - **Erosion:** rain runs down the finished height map and cuts where much water comes together on steep ground. Cliffs get flutes and buttresses, the volcano gets rills, the mountains get valleys (`EROSION` and `erode` in `src/09-erosion.js`). It takes one to three seconds of loading, depending on the computer.
 - **Waterfalls:** up to six, two or three in dry and ash valleys. The same rain finds the places, so each stands where a stream would really reach a cliff, and runs on to the nearest river or lake (`FALLS` and `carveFalls`). They look different in every generated valley. The drawing, mist and sound are in `src/31-falls.js`.
 - **Fresh water:** you can drink from the pools and streams, and no crocodilian lives there. In dry valleys the stream seeps away after a while.
+- **Stony rivers:** pebbles on banks and beds, larger stones in the current with foam behind them, and waves that drift with it (`src/19-flow.js`, `src/32-stones.js`), asked for by Philipp. The river itself is supported; how stony it was is a guess, not checked against a source.
 - **Boulders** lie on bare slopes and more of them at the foot of cliffs.
 
 ## Left open
