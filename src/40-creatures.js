@@ -267,7 +267,7 @@ class Dino {
   // stand on the ground at pos, tilted to the slope for four-legged animals
   step(dt) {
     const p = this.pos, d = hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z); this.d = d; const h = heightAt(p.x, p.z), F = this.floats(); p.y = max(h, -F); this.afloat = -F > h + .1; if (this.c.swim) this.paddle(dt, -h / F); const f = 1.6 * this.k * this.c.stride, sx = sin(this.yaw), cz = cos(this.yaw), h1 = heightAt(p.x + sx * f, p.z + cz * f), h0 = heightAt(p.x - sx * f, p.z - cz * f);
-    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25) * (1 - (this.sw || 0)), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
+    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25) * (1 - (this.sw || 0)), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35 + (this.lame ? .16 * (1 - this.lame) * sin(this.wph * TAU) : 0)); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
     const vis = d < 2400 && !this.gone; this.g.visible = vis; if (!vis) return; this.acc = (this.acc || 0) + dt; box.min.set(p.x - this.c.len * this.k, p.y - 2, p.z - this.c.len * this.k); box.max.set(p.x + this.c.len * this.k, p.y + this.c.len * this.k, p.z + this.c.len * this.k);
     if ((frustum.intersectsBox(box) || !this.posed) && (this.dead < 1 || !this.posed || d < 40) && this.acc >= (d < 160 ? 0 : d < 500 ? .05 : .15)) { this.pose(this.acc); this.acc = 0; this.posed = 1; } else if (this.acc > .3) { this.acc = 0; if (this.was) this.was.on = 0; }
   }
@@ -279,7 +279,7 @@ class Dino {
     const p = this.pos, L = this.c.len * .3 * this.k, x = sin(this.yaw), z = cos(this.yaw); p.y += sin(this.tm * 3.2) * .025 * this.sw; if (Math.random() < dt * (4 + this.v * 3)) dust.puff(p.x - x * L, .02, p.z - z * L, 1, { water: 1, spread: .25, v: .5, up: .7, size: .32, a: .5 });
     if (this.d < 32 && Math.random() < dt * 1.3) snd.splash(.1 * (1 - this.d / 32));
   }
-  walk(dt, tx, tz, speed, turn = 1) { speed *= this.drag ?? 1; const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
+  walk(dt, tx, tz, speed, turn = 1) { speed *= (this.drag ?? 1) * (this.lame || 1); /* lame: hurt, see 58-fight.js */ const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
   headWorld(o) { return o.setFromMatrixPosition(this.head.matrixWorld); }
 }
 /* small animals, fixed shape */

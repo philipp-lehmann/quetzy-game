@@ -2,9 +2,20 @@
 
 Small hunters can be killed and eaten. Large ones too, in theory. A tyrannosaur should be the story you tell afterwards.
 
-**Status:** open. Asked for by Philipp on 25 December 2026: you should be able to kill troodontids and in effect all dinosaurs, although it is almost impossible for some, such as T. rex. Bigger feature: build it on the branch `idea/fight-back`.
+**Status:** part done 2026-12-26: troodontids and raptors (`src/58-fight.js`). Crocodilians, pachycephalosaurs, Torosaurus and the tyrannosaur are open. Asked for by Philipp on 25 December 2026: you should be able to kill troodontids and in effect all dinosaurs, although it is almost impossible for some, such as T. rex.
 
-## How it works today
+## What is built
+
+- Courage and life are apart. A hurt troodontid or raptor still runs, but limps and is slower. It dies only if you follow it and strike again.
+- Strength grows with your span: nothing below 4.5 m, full from 6 m, double from 10 m. A troodontid takes two strikes at 6 m and one at 10 m. A raptor takes four and two.
+- After a leap a raptor needs a second to get up. A strike in that moment counts double.
+- The body stays for five minutes and can be eaten: 26 food for a troodontid, 20 for a raptor.
+- A dead one is missing for a day: fewer troodontids circle you that night, and no raptor follows you. Raids on the nest stay as they were.
+- Kills are counted in the saved life and named at its end. Two entries among the finds, one field note, one slider in the test menu.
+
+**Left open:** the second and third slice below, bodies that draw other hunters, and kills in the family tree.
+
+## How it worked before
 
 - **Troodontids** flee for good after one hit, raptors after two. They run off and vanish. Nobody dies, and there is nothing to eat.
 - **Crocodilians** let go and back off when struck.

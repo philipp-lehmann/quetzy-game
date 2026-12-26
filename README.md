@@ -80,7 +80,7 @@ Each idea has its own page with a science check. The order is the building order
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
 - [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open
 - [ ] [A better T. rex](ideas/better-t-rex.md): part done: ambush, smell, naps and a young one in, a hunt on the herd and rivals open
-- [ ] [A colony on the river bank](ideas/bird-colony.md): part done: the colony and its eggs are in, catching birds in flight and small pterosaurs open
+- [ ] [A colony on the river bank](ideas/bird-colony.md): part done: the colony and its eggs are in, catching birds in flight open
 - [x] [Ankylosaur](ideas/ankylosaur.md)
 - [x] [Animals that don't cut through each other](ideas/solid-animals.md)
 - [ ] [A large herd of duckbills](ideas/duckbill-herd.md): part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open
@@ -94,7 +94,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [More fish](ideas/more-fish.md)
 - [x] [Rockier landscape](ideas/rockier-landscape.md)
 - [x] [A small pterosaur in the mountains](ideas/small-pterosaur.md)
-- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): on a branch, small hunters first, T. rex last
+- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): part done: troodontids and raptors in, crocodilians, pachycephalosaurs, Torosaurus and T. rex open
 - [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): right after or with Fight back
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): on a branch, small ones first, hunting them last
 - [ ] [Hard: a fourth difficulty level](ideas/harder-mode.md)
@@ -188,6 +188,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-evolve.js` | Evolution tree |
 | `58-cliffers.js` | Small pterosaurs on the ledges: eggs, warning, dives at your wings |
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
+| `58-fight.js` | Killing troodontids and raptors, their bodies, eating them |
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
 | `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |

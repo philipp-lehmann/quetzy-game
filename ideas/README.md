@@ -10,7 +10,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | --- | --- | --- | --- |
 | [A valley that changes with each generation](changing-valley.md) | Part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open | Warm phase and wet and dry times supported, the ladder a guess | Each climate harder than the last, but never a trap |
 | [A better T. rex](better-t-rex.md) | Part done: ambush, smell, naps and a young one in, a hunt on the herd and rivals open | Supported | It was slower than the one in the game |
-| [A colony on the river bank](bird-colony.md) | Part done: the colony and its eggs are in, catching birds in flight and small pterosaurs open | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
+| [A colony on the river bank](bird-colony.md) | Part done: the colony and its eggs are in, catching birds in flight open | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
 | [Ankylosaur](ankylosaur.md) | Done 2026-12-25, as a nodosaur | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Animals that don't cut through each other](solid-animals.md) | Done 2026-12-25: trees and rocks are left | Nothing to check | Nobody may get stuck, and bites and rams must still land |
 | [A large herd of duckbills](duckbill-herd.md) | Part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
@@ -24,7 +24,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [More fish](more-fish.md) | Done 2026-12-25 | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Rockier landscape](rockier-landscape.md) | Done: bare slopes, gullies, waterfalls, boulders. Dry fans and terraces left open | Supported at the valley's edge | The valley floor was flat |
 | [A small pterosaur in the mountains](small-pterosaur.md) | Done 2026-12-26 | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
-| [Fight back: every dinosaur can be killed](fight-back.md) | Open: on a branch, small hunters first, T. rex last | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
+| [Fight back: every dinosaur can be killed](fight-back.md) | Part done: troodontids and raptors in, crocodilians, pachycephalosaurs, Torosaurus and T. rex open | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
 | [Troodontids that live in the valley](roaming-troodontids.md) | Open: right after or with Fight back | Omnivores likely, day or night uncertain | You must be able to attack them, and days must not become a nuisance |
 | [Other Quetzalcoatlus defend their grounds](territories.md) | Open: on a branch, small ones first, hunting them last | Living alone suggested by finds, territories a guess | Always announced, and the dance stays peaceful |
 | [Hard: a fourth difficulty level](harder-mode.md) | Open | Nothing to check | Harder through choices, not through waiting |

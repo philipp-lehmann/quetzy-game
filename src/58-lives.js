@@ -17,6 +17,7 @@ function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (op
 function shutLives() { slotAsk = 0; $('lives').hidden = true; if (openId === 'lives') openId = null; }
 function lifeFacts(s) {
   const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}` + (climateOf(s) === 'green' ? '' : ', ' + CLIMATES[climateOf(s)].name.toLowerCase()), `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase(); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
+  if (killWords(p.stats)) out.push('Killed ' + killWords(p.stats));
   if (s.when) { const d = new Date(s.when), t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); out.push('Saved ' + (d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) + ', ' + t); } return out;
 }
 function drawLives(focus) {

@@ -17,17 +17,18 @@ function addRaptor() { // out of sight, in cover, on your level
 const quitRaptor = r => { r.mode = 'leave'; r.t = 25; r.flee = 0; };
 function stepRaptors(dt) {
   const ground = P.mode === 'ground' && P.hp > 0, ph = max(heightAt(P.pos.x, P.pos.z), 0), cover = coverAt(P.pos.x, P.pos.z), day = light > .45;
-  if (ground && day && mode === 'play' && P.flags.hunted && !nest && !dance && !raptors.length && cover > .5 && !homeSafe(P.pos.x, P.pos.z) && !rexes.some(q => q.mode !== 'roam')) { raptorWait -= dt * test.hunt.sauro * CLIMATE.herds; if (raptorWait < 0) raptorWait = addRaptor() ? rand(80, 150) * ease().raid : 4; }
+  if (ground && day && mode === 'play' && P.flags.hunted && !nest && !dance && !raptors.length && !missing('sauro') && cover > .5 && !homeSafe(P.pos.x, P.pos.z) && !rexes.some(q => q.mode !== 'roam')) { raptorWait -= dt * test.hunt.sauro * CLIMATE.herds; if (raptorWait < 0) raptorWait = addRaptor() ? rand(80, 150) * ease().raid : 4; }
   for (let i = raptors.length - 1; i >= 0; i--) {
     const r = raptors[i], p = r.pos, px = p.x, pz = p.z, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz), dir = atan2(dx, dz), young = P.grow < BOLD; r.t -= dt; r.cool = max(0, r.cool - dt); r.pd = d; r.jawA = damp(r.jawA, r.gape || 0, 12, dt); r.gape = 0;
     const seen = d < 34 && abs(angDiff(camYaw, dir)) < .75, level = abs(P.pos.y - me.hs * kOf() - p.y) < 5, wade = (P.depth || 0) > .4; if (d < 30 && seen) note('sauro');
     if (r.mode !== 'leave' && (!day || nest || dance || P.hp <= 0 || homeSafe(P.pos.x, P.pos.z) || rexes.some(q => q.mode !== 'roam' && hypot(q.pos.x - p.x, q.pos.z - p.z) < 75))) quitRaptor(r);
-    if (r.flee > 0) { r.flee -= dt; r.mode = 'shadow'; r.np = damp(r.np, .1, 6, dt); r.walk(dt, p.x + sin(dir) * 20, p.z + cos(dir) * 20, 8, 6); if (r.flee <= 0 || d > 45) { r.flee = 0; r.cool = rand(7, 11); if (r.hp <= 1) quitRaptor(r); } }
+    if (r.slip > 0) { r.slip -= dt; r.v = damp(r.v, 0, 7, dt); r.np = damp(r.np, -.5, 9, dt); } // it lands beside you and has to get up
+    else if (r.flee > 0) { r.flee -= dt; r.mode = 'shadow'; r.np = damp(r.np, .1, 6, dt); r.walk(dt, p.x + sin(dir) * 20, p.z + cos(dir) * 20, 8, 6); if (r.flee <= 0 || d > 45) { r.flee = 0; r.cool = rand(7, 11); if (r.hp <= 1) quitRaptor(r); } }
     else if (r.mode === 'leave') { r.np = damp(r.np, 0, 3, dt); r.walk(dt, p.x + sin(dir) * 30, p.z + cos(dir) * 30, 5.5, 3); if (d > 95 || (r.t < 0 && d > 45 && !seen)) { scene.remove(r.g); r.f.geo.dispose(); raptors.splice(i, 1); continue; } }
     else if (r.mode === 'rush') {
       if (r.wind > 0) { r.wind -= dt; r.gape = 1; r.v = damp(r.v, 0, 8, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 7 * dt; r.np = damp(r.np, .25, 10, dt); }
       else { r.np = damp(r.np, -.1, 6, dt); r.gape = d < 5 ? .9 : .2; r.walk(dt, P.pos.x, P.pos.z, 8.4, 4.5); if (Math.random() < dt * 9) dust.puff(p.x, p.y + .05, p.z, 1, { size: .4, spread: .2 }); }
-      if (d < 1.1 + .85 * kOf() && r.wind <= 0 && !(r.sw > .5)) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; if (r.bites > 2) r.hp = 1; }
+      if (d < 1.1 + .85 * kOf() && r.wind <= 0 && !(r.sw > .5)) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; r.slip = FIGHT.slip; if (r.bites > 2) r.hp = 1; }
       else if ((r.left -= dt) < 0 || !ground || !level || wade) { r.mode = 'shadow'; r.cool = 8; }
     } else { // shadow: keep behind you, freeze when looked at, wait for an opening
       r.stare = seen && d < 28 ? r.stare + dt : max(0, r.stare - dt * 2); r.open = cover < .25 || !ground || wade ? r.open + dt : 0;

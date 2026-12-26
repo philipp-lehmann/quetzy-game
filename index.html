@@ -5296,7 +5296,7 @@ class Dino {
   // stand on the ground at pos, tilted to the slope for four-legged animals
   step(dt) {
     const p = this.pos, d = hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z); this.d = d; const h = heightAt(p.x, p.z), F = this.floats(); p.y = max(h, -F); this.afloat = -F > h + .1; if (this.c.swim) this.paddle(dt, -h / F); const f = 1.6 * this.k * this.c.stride, sx = sin(this.yaw), cz = cos(this.yaw), h1 = heightAt(p.x + sx * f, p.z + cz * f), h0 = heightAt(p.x - sx * f, p.z - cz * f);
-    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25) * (1 - (this.sw || 0)), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
+    this.tilt = damp(this.tilt || 0, atan2(h1 - h0, 2 * f) * (this.L > 1 ? .85 : .25) * (1 - (this.sw || 0)), 3, dt); this.g.rotation.set(-this.tilt - (this.rear || 0) * .2, this.yaw, this.dead * 1.35 + (this.lame ? .16 * (1 - this.lame) * sin(this.wph * TAU) : 0)); this.g.position.set(p.x, p.y - (this.L < 2 ? .05 * this.k : 0) + this.dead * this.c.sp[this.c.tail].rx * this.k * .3, p.z);
     const vis = d < 2400 && !this.gone; this.g.visible = vis; if (!vis) return; this.acc = (this.acc || 0) + dt; box.min.set(p.x - this.c.len * this.k, p.y - 2, p.z - this.c.len * this.k); box.max.set(p.x + this.c.len * this.k, p.y + this.c.len * this.k, p.z + this.c.len * this.k);
     if ((frustum.intersectsBox(box) || !this.posed) && (this.dead < 1 || !this.posed || d < 40) && this.acc >= (d < 160 ? 0 : d < 500 ? .05 : .15)) { this.pose(this.acc); this.acc = 0; this.posed = 1; } else if (this.acc > .3) { this.acc = 0; if (this.was) this.was.on = 0; }
   }
@@ -5308,7 +5308,7 @@ class Dino {
     const p = this.pos, L = this.c.len * .3 * this.k, x = sin(this.yaw), z = cos(this.yaw); p.y += sin(this.tm * 3.2) * .025 * this.sw; if (Math.random() < dt * (4 + this.v * 3)) dust.puff(p.x - x * L, .02, p.z - z * L, 1, { water: 1, spread: .25, v: .5, up: .7, size: .32, a: .5 });
     if (this.d < 32 && Math.random() < dt * 1.3) snd.splash(.1 * (1 - this.d / 32));
   }
-  walk(dt, tx, tz, speed, turn = 1) { speed *= this.drag ?? 1; const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
+  walk(dt, tx, tz, speed, turn = 1) { speed *= (this.drag ?? 1) * (this.lame || 1); /* lame: hurt, see 58-fight.js */ const p = this.pos, a = atan2(tx - p.x, tz - p.z), d = angDiff(this.yaw, a); this.yaw += clamp(d, -turn * dt, turn * dt); this.v = damp(this.v, speed * (abs(d) > 1.2 ? .35 : 1), 2.2, dt); p.x += sin(this.yaw) * this.v * dt; p.z += cos(this.yaw) * this.v * dt; return hypot(tx - p.x, tz - p.z); }
   headWorld(o) { return o.setFromMatrixPosition(this.head.matrixWorld); }
 }
 /* small animals, fixed shape */
@@ -5483,7 +5483,7 @@ function stepStrike(dt) {
   if (s.t > .2 && !s.done) { s.done = 1; const c = s.c; if (c?.kind === 'pachy') rouse(c); dust.puff(s.g.x, s.g.y, s.g.z, 6, { spread: .2, v: 1.2, size: .35 });
     if (c?.kind === 'mon') peckLizard(c, 'you');
     else if (c?.kind === 'cliff') { if (c.pos.distanceTo(P.pos) < 2.4 + 4 * k0) swatCliff(c); }
-    else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; snd.squeal(); if (c.egg) { c.egg = 0; nest && nest.eggs++; } } else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
+    else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { strikeHunter(c); } else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over six metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
   if (s.t > .52) P.strike = null;
 }
 
@@ -5497,6 +5497,7 @@ function findAction() {
   if (P.mate && !nest && adult()) { const s = siteAct(); if (s) return s; }
   if (adult() && !P.mate) for (const q of peers) if (q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13 && q.coy <= 0 && (q.site === 'dance' || q.came) && suitor(q)) return ['Bow to the other', 'tap', () => startDance(q)];
   if (carcass.meat > 0 && hypot(carcass.d.pos.x - P.pos.x, carcass.d.pos.z - P.pos.z) < 3.4 + 3 * k) return ['Tear at the carcass', 'hold', 'feed'];
+  { const b = P.meal = mealAt(); if (b && P.food < 99.5) return [`Eat the ${PREYNAME[b.kind][0]}`, 'hold', 'meal']; }
   if ((hA < -.04 || freshAt(x, z)) && P.water < 97) return ['Drink', 'hold', 'drink']; if (hA < -.04 && P.depth > -.1 && !P.swim) return ['Probe the mud for shellfish', 'hold', 'probe'];
   const roost = roostAt(P.pos) && !nest; if (roost && !hunted()) return [P.hour > 17.5 || P.hour < 5.5 ? 'Roost until dawn' : 'Rest and preen', 'tap', () => sleep(true)];
   if (P.gs < 2 && !hunted()) { const d = dungAt(); if (d) return ['Look at the droppings', 'tap', () => readDung(d)]; }
@@ -5509,6 +5510,7 @@ function act(dt) {
   if (!down('KeyE')) { P.hold = null; return; } if (P.busy > 0) return; P.hold = fn; const k = kOf(); P.holdT = (P.holdT || 0) + dt;
   if (fn === 'drink') { P.water = min(100, P.water + 13 * dt); if (P.water > 60) P.flags.drank = 1; if (P.holdT > .7) { P.holdT = 0; snd.gulp(); } }
   if (fn === 'probe') { if (P.holdT > 1.5) { P.holdT = 0; probeMud(); dust.puff(P.probe?.x || P.pos.x, .02, P.probe?.z || P.pos.z, 3, { spread: .3, size: .3, water: 1 }); } }
+  if (fn === 'meal') eatSlain(dt);
   if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
@@ -5639,7 +5641,7 @@ const nestG = new THREE.Group(); nestG.visible = false; scene.add(nestG); // fil
 function layEggs() { const f = fwd(P.yaw, V3()), x = P.pos.x + f.x * 2.5, z = P.pos.z + f.z * 2.5; const k = siteAt(P.pos) || 'isle', s = NESTS[k]; bornAt = k; scraped = ''; nest = { x, z, site: k, eggs: 6, t: 0, T: NEST_T * s.T, next: 16, role: 'coming', fed: 1 }; if (P.mateQ && !matesNear()) mateToNest(); nestG.children.forEach(c => c.visible = true); seatNest(); note('nest'); say('Six eggs', s.lay + ' You and your mate take turns: one guards, one hunts.', 7); }
 const clearRaiders = () => { while (raiders.length) { const r = raiders.pop(); scene.remove(r.g); r.f.geo.dispose(); } };
 function stepRaiders(dt) {
-  const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length < 3 * test.hunt.troo && Math.random() < dt * .03 * test.hunt.troo / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = put(new Dino('troo', rand(.95, 1.15)), x, z); Object.assign(r, { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
+  const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length + missing('troo') < 3 * test.hunt.troo && Math.random() < dt * .03 * test.hunt.troo / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = put(new Dino('troo', rand(.95, 1.15)), x, z); Object.assign(r, { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
   for (let i = raiders.length - 1; i >= 0; i--) { const r = raiders[i], d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.flee > 0 || nest && r.egg) { r.flee -= dt; const o = nest || P.pos, a = atan2(r.pos.x - o.x, r.pos.z - o.z); r.walk(dt, r.pos.x + sin(a) * 20, r.pos.z + cos(a) * 20, 8, 5); if ((nest ? hypot(r.pos.x - nest.x, r.pos.z - nest.z) > (NESTS[nest.site].from || 58) + 6 : d > 90) || (r.flee <= 0 && r.hp <= 0)) { scene.remove(r.g); raiders.splice(i, 1); continue; } }
     else if (nest && !r.egg) { note('troo'); const l = r.walk(dt, nest.x, nest.z, 4.6, 4); if (l < 1.7) { r.v = 0; r.np = -.7; r.grab = (r.grab || 0) + dt; if (r.grab > 2.4) { r.egg = 1; nest.eggs--; r.flee = 20; popup('An egg is gone'); snd.squeal(); } } else r.np = 0; }
     else if (!nest) { if (r.t > 0) { r.a += dt * .5; r.walk(dt, P.pos.x + cos(r.a) * 15, P.pos.z + sin(r.a) * 15, 4, 4); } else { const l = r.walk(dt, P.pos.x, P.pos.z, 7, 5); if (l < 1.6 + kOf()) if (P.swim || r.sw > .5) r.t = rand(2, 5); else { hurt(7, 'Troodontids pulled you down'); r.flee = 1.6; r.t = rand(3, 7); } } if (P.mode === 'air' && d > 60 || light > .5) r.flee = 20; }
@@ -5915,17 +5917,18 @@ function addRaptor() { // out of sight, in cover, on your level
 const quitRaptor = r => { r.mode = 'leave'; r.t = 25; r.flee = 0; };
 function stepRaptors(dt) {
   const ground = P.mode === 'ground' && P.hp > 0, ph = max(heightAt(P.pos.x, P.pos.z), 0), cover = coverAt(P.pos.x, P.pos.z), day = light > .45;
-  if (ground && day && mode === 'play' && P.flags.hunted && !nest && !dance && !raptors.length && cover > .5 && !homeSafe(P.pos.x, P.pos.z) && !rexes.some(q => q.mode !== 'roam')) { raptorWait -= dt * test.hunt.sauro * CLIMATE.herds; if (raptorWait < 0) raptorWait = addRaptor() ? rand(80, 150) * ease().raid : 4; }
+  if (ground && day && mode === 'play' && P.flags.hunted && !nest && !dance && !raptors.length && !missing('sauro') && cover > .5 && !homeSafe(P.pos.x, P.pos.z) && !rexes.some(q => q.mode !== 'roam')) { raptorWait -= dt * test.hunt.sauro * CLIMATE.herds; if (raptorWait < 0) raptorWait = addRaptor() ? rand(80, 150) * ease().raid : 4; }
   for (let i = raptors.length - 1; i >= 0; i--) {
     const r = raptors[i], p = r.pos, px = p.x, pz = p.z, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz), dir = atan2(dx, dz), young = P.grow < BOLD; r.t -= dt; r.cool = max(0, r.cool - dt); r.pd = d; r.jawA = damp(r.jawA, r.gape || 0, 12, dt); r.gape = 0;
     const seen = d < 34 && abs(angDiff(camYaw, dir)) < .75, level = abs(P.pos.y - me.hs * kOf() - p.y) < 5, wade = (P.depth || 0) > .4; if (d < 30 && seen) note('sauro');
     if (r.mode !== 'leave' && (!day || nest || dance || P.hp <= 0 || homeSafe(P.pos.x, P.pos.z) || rexes.some(q => q.mode !== 'roam' && hypot(q.pos.x - p.x, q.pos.z - p.z) < 75))) quitRaptor(r);
-    if (r.flee > 0) { r.flee -= dt; r.mode = 'shadow'; r.np = damp(r.np, .1, 6, dt); r.walk(dt, p.x + sin(dir) * 20, p.z + cos(dir) * 20, 8, 6); if (r.flee <= 0 || d > 45) { r.flee = 0; r.cool = rand(7, 11); if (r.hp <= 1) quitRaptor(r); } }
+    if (r.slip > 0) { r.slip -= dt; r.v = damp(r.v, 0, 7, dt); r.np = damp(r.np, -.5, 9, dt); } // it lands beside you and has to get up
+    else if (r.flee > 0) { r.flee -= dt; r.mode = 'shadow'; r.np = damp(r.np, .1, 6, dt); r.walk(dt, p.x + sin(dir) * 20, p.z + cos(dir) * 20, 8, 6); if (r.flee <= 0 || d > 45) { r.flee = 0; r.cool = rand(7, 11); if (r.hp <= 1) quitRaptor(r); } }
     else if (r.mode === 'leave') { r.np = damp(r.np, 0, 3, dt); r.walk(dt, p.x + sin(dir) * 30, p.z + cos(dir) * 30, 5.5, 3); if (d > 95 || (r.t < 0 && d > 45 && !seen)) { scene.remove(r.g); r.f.geo.dispose(); raptors.splice(i, 1); continue; } }
     else if (r.mode === 'rush') {
       if (r.wind > 0) { r.wind -= dt; r.gape = 1; r.v = damp(r.v, 0, 8, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 7 * dt; r.np = damp(r.np, .25, 10, dt); }
       else { r.np = damp(r.np, -.1, 6, dt); r.gape = d < 5 ? .9 : .2; r.walk(dt, P.pos.x, P.pos.z, 8.4, 4.5); if (Math.random() < dt * 9) dust.puff(p.x, p.y + .05, p.z, 1, { size: .4, spread: .2 }); }
-      if (d < 1.1 + .85 * kOf() && r.wind <= 0 && !(r.sw > .5)) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; if (r.bites > 2) r.hp = 1; }
+      if (d < 1.1 + .85 * kOf() && r.wind <= 0 && !(r.sw > .5)) { if (ground && level && P.invul <= 0) { hurt(lerp(15, 6, clamp(P.grow / BOLD)), 'A Saurornitholestes brought you down', 'caught'); P.invul = max(P.invul, .8); snd.chomp(); r.bites++; } r.flee = 2.6; r.slip = FIGHT.slip; if (r.bites > 2) r.hp = 1; }
       else if ((r.left -= dt) < 0 || !ground || !level || wade) { r.mode = 'shadow'; r.cool = 8; }
     } else { // shadow: keep behind you, freeze when looked at, wait for an opening
       r.stare = seen && d < 28 ? r.stare + dt : max(0, r.stare - dt * 2); r.open = cover < .25 || !ground || wade ? r.open + dt : 0;
@@ -7367,6 +7370,61 @@ function treeMove(e, dx, dy) {
 function openTree() { const back = mode === 'panel' ? openId : null; if (back) closePanel(); treeBack = back; if (mode === 'panel') return; drawTree($('treebox')); openPanel('tree'); }
 $('b-tree').onclick = openTree;
 
+/* ───────── Fighting back ─────────
+   A strike always frightened small hunters off. Now it hurts them too. Courage (hp) and life are two things: a hurt animal runs, limping, and dies only if you follow it and strike again.
+   Its body stays where it falls, and you can eat it. Driving it off is worth as much to your nest.
+   life: strikes it takes at six metres of span. food: what its body gives. blow: your strength against your span, as [metres, strength]: below the first a strike only startles.
+   open: how much more a strike does while a raptor picks itself up after a leap, slip: how many seconds that takes. lame: how slow a badly hurt one still is.
+   back: days until another one lives in its place. lie: seconds a body stays, sink: seconds until it is gone, most: bodies at once. */
+const FIGHT = { life: { troo: 2, sauro: 4 }, food: { troo: 26, sauro: 20 }, blow: [[4.5, .5], [6, 1], [10, 2]], open: 2, slip: 1, lame: .5, back: 1, lie: 300, sink: 7, most: 5 };
+const PREYNAME = { troo: ['troodontid', 'troodontids'], sauro: ['raptor', 'raptors'] }, slain = []; // slain: the bodies
+test.use.blow = 1; TESTS['How strong you are'] = [factor(test.use, 'blow', 'Your strikes against hunters')];
+function blowNow() {
+  const s = span(), B = FIGHT.blow; if (s < B[0][0]) return 0; let i = 1; while (i < B.length - 1 && s > B[i][0]) i++;
+  return lerp(B[i - 1][1], B[i][1], clamp((s - B[i - 1][0]) / (B[i][0] - B[i - 1][0]))) * test.use.blow;
+}
+/* how many of a kind you have killed within the last day. Nobody has taken their place yet */
+const missing = kind => { const t = P.flags.slain?.[kind], now = eggDay(); return t ? t.filter(d => now >= d && now - d < FIGHT.back).length : 0; };
+/* your strike lands on a troodontid or a raptor */
+function strikeHunter(c) {
+  const open = c.slip > 0, b = blowNow() * (open ? FIGHT.open : 1), full = FIGHT.life[c.kind]; snd.squeal(); if (c.egg) { c.egg = 0; if (nest) nest.eggs++; }
+  c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; c.slip = 0; if (!b) return; c.life = (c.life ?? full) - b; snd.thud(.3); scratch(c); if (c.life <= 0) { slay(c); return; }
+  const left = c.life / full; c.lame = lerp(FIGHT.lame, .85, left); if (!c.told2) { c.told2 = 1; popup(left > .5 ? 'It is hurt' : 'It limps'); hint('limps', 'A hurt hunter is slow. Follow it and strike again, or let it go.', 60); }
+}
+/* a dark mark where the beak went in */
+function scratch(d) {
+  const a = d.f.geo.attributes.color, { n, m, o } = d.f.d[0], j0 = round(n * rand(.4, .62)), i0 = round(m * rand()), raw = C3('#4a1f1a');
+  for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = 0; i <= m; i++) { const far = min(abs(i - i0), m - abs(i - i0)) / m * 5 + abs(j - j0) * .45, f = .8 * (1 - smooth(.3, 1.2, far)), q = (o + clamp(j, 0, n - 1) * (m + 1) + i) * 3; a.array[q] = lerp(a.array[q], raw.r, f); a.array[q + 1] = lerp(a.array[q + 1], raw.g, f); a.array[q + 2] = lerp(a.array[q + 2], raw.b, f); }
+  a.needsUpdate = true;
+}
+function slay(c) {
+  const list = c.kind === 'troo' ? raiders : raptors, i = list.indexOf(c); if (i >= 0) list.splice(i, 1); if (c.kind === 'sauro') raptorWait = rand(80, 150);
+  slain.push({ d: c, kind: c.kind, food: FIGHT.food[c.kind], full: FIGHT.food[c.kind], t: 0, end: 0 }); if (slain.length > FIGHT.most) dropBody(slain.shift());
+  Object.assign(c, { dead: .01, v: 0, lame: 0, ny: 0, rear: 0, sw: 0, tm0: c.tm }); dust.puff(c.pos.x, max(c.pos.y, 0) + .1, c.pos.z, 8, { spread: .5, v: 1.2, size: .4, water: c.pos.y < -.05 });
+  const s = (P.flags.slain ||= {}), k = (P.stats.kills ||= {}); s[c.kind] = [...(s[c.kind] || []).filter(d => eggDay() - d < FIGHT.back), eggDay()]; k[c.kind] = (k[c.kind] || 0) + 1;
+  say(`You killed a ${PREYNAME[c.kind][0]}`, k[c.kind] > 1 ? '' : 'Hold E beside it to eat.', 4); P.flags.hunted = 1; note('fight'); find(c.kind === 'troo' ? 'e-fight' : 'e-turned');
+  if (!nest) for (const r of raiders) if (hypot(r.pos.x - c.pos.x, r.pos.z - c.pos.z) < 30) { r.flee = max(r.flee, 9); r.t = rand(8, 14); } // the others have seen it
+}
+const dropBody = b => { scene.remove(b.d.g); b.d.f.geo.dispose(); };
+const clearSlain = () => { while (slain.length) dropBody(slain.pop()); };
+function stepSlain(dt) {
+  for (let i = slain.length - 1; i >= 0; i--) {
+    const b = slain[i], d = b.d, eaten = 1 - clamp(b.food / b.full); b.t += dt; if (d.dead < 1) { d.dead = min(1, d.dead + dt * (1.2 + d.dead * 3)); if (d.dead === 1) { snd.thud(.25); d.jawA = .35; } }
+    d.np = damp(d.np, -.45, 5, dt); d.tm = d.tm0; if (abs(eaten - (b.shown || 0)) > .04 || eaten === 1 && b.shown < 1) { b.shown = eaten; d.slim = lerp(1, .55, eaten); d.c.sp.forEach((q, j) => { const w = j > 1 && j < d.c.neck + 1 ? lerp(1, .5, eaten) : 1; d.rx[j] = q.rx * w; d.ry[j] = q.ry * w; }); d.posed = 0; }
+    if (b.food <= 0 || b.t > FIGHT.lie) b.end += dt; d.step(dt); d.g.position.y -= .9 * smooth(0, FIGHT.sink, b.end); if (b.end > FIGHT.sink || b.t > 40 && d.d > 500) { dropBody(b); slain.splice(i, 1); }
+  }
+}
+/* eating it, bite by bite */
+const mealAt = () => { const k = kOf(); let best = null, low = 1.4 + 2.6 * k; for (const b of slain) if (b.food > 0 && b.d.dead === 1) { const d = hypot(b.d.pos.x - P.pos.x, b.d.pos.z - P.pos.z); if (d < low) { low = d; best = b; } } return best; };
+function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, 5.5 * dt); b.food -= m; eat(m); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
+const killWords = s => { const k = Object.entries(s?.kills || {}).filter(([id]) => PREYNAME[id]); return k.length ? k.map(([id, n]) => `${n} ${PREYNAME[id][n > 1 ? 1 : 0]}`).join(' and ') : ''; };
+/* its place in the lists */
+NOTES.fight = ['A fair fight', 'Studies see animals like Quetzalcoatlus as stalkers of small prey, which they swallowed whole. The jaws were poorly suited to anything large that struggles. Hunters of 35 kilos are at the upper end of what is thinkable, so killing them is a guess. Hatzegopteryx, a stocky relative from Romania with a short, strong neck, may have taken larger prey.', 'wn', 'hatz'];
+LINK.hatz = ['Its discoverers on Hatzegopteryx', 'https://blogs.scientificamerican.com/tetrapod-zoology/some-azhdarchid-pterosaurs-were-robust-necked-top-tier-predators/'];
+const lying = (kind, o) => () => { const [g, off] = animal(kind, o)(), top = new THREE.Group(); g.rotation.z = 1.35; top.add(g); return [top, off]; };
+FINDS.Events.push(FIND['e-fight'] = ['e-fight', 'Fair fight', 'Kill a troodontid. Hurt ones limp.', group([lying('troo', { np: -.45, jaw: .35 }), 0, 0, 0], [flier({ stoop: .5 }, {}, .3), -1.1, 0, -.5, 1])]);
+FINDS.Events.push(FIND['e-turned'] = ['e-turned', 'The tables turned', 'Kill the raptor that follows you. After a leap it needs a moment to get up.', lying('sauro', { np: -.45, jaw: .35 })]);
+
 /* ───────── More fish ─────────
    A bowfin lies in the mud of the shallows. Only its bubbles show, and now and then it comes up for a gulp of air. Strike at the bubbles. It is slippery: it may wriggle free once and dig in again close by.
    A big one patrols the wading depth of lakes and river, its long fin in the air. Strike it and it fights: pull against the way it swims until it is tired. It can slap you, tow a light animal along and call crocodilians by its splashing, but never kills.
@@ -7489,6 +7547,7 @@ function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (op
 function shutLives() { slotAsk = 0; $('lives').hidden = true; if (openId === 'lives') openId = null; }
 function lifeFacts(s) {
   const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [`Day ${p.day}, generation ${p.gen}` + (climateOf(s) === 'green' ? '' : ', ' + CLIMATES[climateOf(s)].name.toLowerCase()), `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase(); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
+  if (killWords(p.stats)) out.push('Killed ' + killWords(p.stats));
   if (s.when) { const d = new Date(s.when), t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); out.push('Saved ' + (d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) + ', ' + t); } return out;
 }
 function drawLives(focus) {
@@ -8245,7 +8304,7 @@ function animateMe(dt) {
   const fq = lerp(2.5, 1.35, k); const beat = air ? max(P.flap, P.tired ? 0 : .95 * P.brake) : 0; if (beat > .05) { const p0 = floor(m.fph / TAU + .25); m.fph += dt * TAU * fq * (P.boost > 0 ? 1.25 : 1); if (floor(m.fph / TAU + .25) > p0) { snd.flap(beat * .7); if (P.brake > .4 && P.agl < 1.3 * span()) dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 7, { spread: 2.2 * k, v: 2.4, up: .7, size: .9 * k + .25 }); } } else m.fph = damp(m.fph, round(m.fph / TAU) * TAU + .1, 4, dt); m.famp = damp(m.famp, beat * (P.boost > 0 ? .95 : .72), 8, dt); m.load = air ? clamp(P.nz || 1, -.5, 3) : 0; m.bank = P.bank;
   if (air) P.fl = damp(P.fl || 0, 0, 6, dt); m.swim = P.fl || 0; m.low = damp(m.low, 1 - smooth(5, 65, P.stam), 2, dt); m.push = damp(m.push, P.hop ? sin(PI * min(1, P.hop.t * 1.4)) : 0, 16, dt);
   m.spd = P.gs / k; const am = max(P.swim ? .35 : 0, smooth(.08, .7, abs(m.spd)), abs(P.turn || 0) > .1 && P.gs < 1 ? .5 : 0); m.wamp = damp(m.wamp, air ? 0 : am, 8, dt); const w0 = floor(m.wph * 2), f0 = fwd(P.yaw, V3()); m.wph += (P.back ? -1 : 1) * dt * (.55 + .2 * max(m.spd, .6)) / 1.15 * min(1, m.wamp * 3); if (floor(m.wph * 2) !== w0 && m.wamp > .3 && !air && P.swim) { snd.splash(.04 + .05 * k); if (P.gs > .5) dust.puff(P.pos.x - f0.x * 1.6 * k, .02, P.pos.z - f0.z * 1.6 * k, 2, { water: 1, spread: .4 * k, v: .6, up: .8, size: .3 * k + .1 }); } else if (floor(m.wph * 2) !== w0 && m.wamp > .3 && !air) { snd.thud(.05 + .07 * k); if (P.depth > -.05 || P.gs > 4) dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .05, P.pos.z, 3, { spread: .5 * k, size: .4 * k + .15 }); }
-  let ry = 0, gx = 0, gy = 0, gz = 0; const f = fwd(P.yaw, T3); if (P.strike) { const s = P.strike; ry = smooth(0, .18, s.t) * (1 - smooth(.28, .52, s.t)); gx = s.g.x; gy = s.g.y; gz = s.g.z; } else if (P.fight) { P.holdA = damp(P.holdA || 0, 1, 12, dt); fightAt(T0); gx = T0.x; gy = T0.y; gz = T0.z; } else if (P.hold) { P.holdA = damp(P.holdA || 0, 1, 6, dt); const b = P.hold === 'feed' ? carcass.d.pos : null, t = G.uTime.value; gx = b ? b.x : P.pos.x + f.x * 2.5 * k; gz = b ? b.z : P.pos.z + f.z * 2.5 * k; gy = b ? b.y + 1 + .5 * sin(t * 5) : P.hold === 'probe' ? heightAt(gx, gz) + .1 * abs(sin(t * 6)) : max(heightAt(gx, gz), -.06); if (P.hold === 'probe') { gx += sin(t * 1.7) * .4 * k; P.probe = { x: gx, z: gz }; } }
+  let ry = 0, gx = 0, gy = 0, gz = 0; const f = fwd(P.yaw, T3); if (P.strike) { const s = P.strike; ry = smooth(0, .18, s.t) * (1 - smooth(.28, .52, s.t)); gx = s.g.x; gy = s.g.y; gz = s.g.z; } else if (P.fight) { P.holdA = damp(P.holdA || 0, 1, 12, dt); fightAt(T0); gx = T0.x; gy = T0.y; gz = T0.z; } else if (P.hold) { P.holdA = damp(P.holdA || 0, 1, 6, dt); const b = P.hold === 'feed' ? carcass.d.pos : P.hold === 'meal' ? P.meal?.d.pos : null, t = G.uTime.value; gx = b ? b.x : P.pos.x + f.x * 2.5 * k; gz = b ? b.z : P.pos.z + f.z * 2.5 * k; gy = b ? P.hold === 'meal' ? b.y + .2 + .2 * abs(sin(t * 5)) : b.y + 1 + .5 * sin(t * 5) : P.hold === 'probe' ? heightAt(gx, gz) + .1 * abs(sin(t * 6)) : max(heightAt(gx, gz), -.06); if (P.hold === 'probe') { gx += sin(t * 1.7) * .4 * k; P.probe = { x: gx, z: gz }; } }
   if (!P.hold && !P.fight) P.holdA = damp(P.holdA || 0, 0, 7, dt); if (P.hold || P.fight) P.lastG = [gx, gy, gz]; else if (P.holdA > .02 && !P.strike && P.lastG)[gx, gy, gz] = P.lastG; const r = max(ry, P.holdA || 0); m.reach = r; if (r > .01) { const dx = (gx - P.pos.x) / k, dz = (gz - P.pos.z) / k, c = cos(P.yaw), s = sin(P.yaw); m.goal.set(dx * c - dz * s, (gy - (P.pos.y - m.hs * k)) / k, dx * s + dz * c); }
   let hy = air ? clamp(angDiff(P.yaw, camYaw), -.7, .7) * .5 : clamp(angDiff(P.yaw, camYaw), -1.1, 1.1) * .5 * (1 - (P.stalk || 0) * .6), hp = 0; if (P.near && !air && !P.strike) { const a = angDiff(P.yaw, atan2(P.near.pos.x - P.pos.x, P.near.pos.z - P.pos.z)); if (abs(a) < 1.4) hy = a * .7; } if (P.yawn > 0) hp = .45 * sin(P.yawn / 1.9 * PI); if (P.shell) hp = P.shell.slam ? 1 : P.shell.fly ? -1 : .3; if (P.catch) hp = 1.15 * smooth(.2, .6, P.catch.t); const cl = P.call?.kind; if (cl) hp = cl === 'cheer' ? .85 : cl === 'attract' ? -.2 : .05; if (dance) { hy = P.dy || 0; hp = P.dp || 0; } m.hy = damp(m.hy, hy, 5, dt); m.hp = damp(m.hp, hp, 7, dt); m.jawA = damp(m.jawA, P.strike && P.strike.t < .22 ? .8 : P.catch || P.fight || P.shell && !P.shell.fly ? .25 : P.hurtT > .5 ? .7 : P.yawn > 0 ? 1.1 * sin(P.yawn / 1.9 * PI) : cl === 'scare' ? .85 : cl === 'cheer' ? .22 + .22 * sin(G.uTime.value * 44) : 0, 18, dt); m.spread = damp(m.spread, (cl === 'scare' || duelTall()) && !air ? .85 : P.bask ? .72 : 0, cl === 'scare' || duelTall() ? 9 : P.bask ? 2 : m.spread > .1 && P.gs < .3 ? 4 : 9, dt); m.throat = damp(m.throat, cl === 'attract' ? .6 + .4 * sin(P.call.t * 7) : 0, 8, dt);
   if (!air) { m.feet ||= [0, 0, 0, 0]; const c = cos(P.yaw), s = sin(P.yaw), by = P.pos.y - m.hs * k; for (let w = 0; w < 2; w++) { const x = (w ? 1 : -1) * k; for (const [i, X, Z] of [[w * 2, x * .6, .8 * k], [w * 2 + 1, x * .26, -.4 * k]]) { const wx = P.pos.x + X * c + Z * s, wz = P.pos.z - X * s + Z * c; m.feet[i] = clamp((heightAt(wx, wz) - by) / k, -.7, .8); } } } else m.feet = null;
@@ -8263,7 +8322,7 @@ let treeHit = 0; function brush(dt) { treeHit -= dt; if (P.mode !== 'air' || P.a
 function sleep(safe) { mode = 'sleep'; P.lay = 0; P.sleepT = P.hour > 17.5 || P.hour < 5.5 ? 6.2 : (P.hour + 2.5) % 24; P.safe = safe; P.gs = 0; if (safe && roostAt(P.pos)) P.flags.roosted = 1; if (document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } }
 function wake(msg) { mode = 'play'; note('rest'); if (msg) say(msg, '', 3); hits.clear(); if (P.lay > 1) P.invul = 2; if (!hunted()) save(); } // no cover and no save from lying down in front of a hunter
 function stepSleep(dt) { P.lay += dt; P.hp = min(100, P.hp + dt * (P.safe ? 5 : 2)); P.stam = 100; let d = angDiff(P.hour / 24 * TAU, P.sleepT / 24 * TAU); if (d < 0) d += TAU; d = d / TAU * 24; const st = min(d, dt * 1.35); P.hour += st; P.slept = st; P.rest = min(100, P.rest + st * (P.safe ? 12.5 : 8)); if (P.hour >= 24) { P.hour -= 24; P.day++; } if (d < .05) { wake(P.hour < 9 ? 'Day ' + P.day : 'Rested'); } else if (tap('KeyE') && st > 0) wake(''); }
-const lifeLine = () => `You lived ${P.day} ${P.day === 1 ? 'day' : 'days'} and reached a wingspan of ${span().toFixed(1)} m. Highest flight: ${round(P.stats.top)} m. Longest glide: ${(P.stats.far / 1000).toFixed(1)} km.`;
+const lifeLine = () => `You lived ${P.day} ${P.day === 1 ? 'day' : 'days'} and reached a wingspan of ${span().toFixed(1)} m. Highest flight: ${round(P.stats.top)} m. Longest glide: ${(P.stats.far / 1000).toFixed(1)} km.${killWords(P.stats) && ` You killed ${killWords(P.stats)}.`}`;
 function endPanel(h, p, pick, btns) { mode = 'panel'; openId = 'end'; const e = $('end').firstElementChild; e.children[0].textContent = h; e.children[1].textContent = p; e.children[2].textContent = ''; e.children[3].textContent = ''; if (pick) drawTree(e.children[2], pick); for (const [l, f, c] of btns) { const b = document.createElement('button'); b.className = c; b.textContent = l; b.onclick = f; e.children[3].append(b); } if (document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } $('end').hidden = false; slideKey = ''; $('end').scrollTop = 0; ($('end').querySelector('.next') || $('end').querySelector('button'))?.focus({ preventScroll: true }); snd.hush(); }
 const shut = () => { $('end').hidden = true; openId = null; };
 function die() { if (mode === 'dying') return; mode = 'dying'; P.hp = 0; snd.cry(1, .8); if (dance) endDance(); startDeath(); }
@@ -8281,7 +8340,7 @@ function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) kee
 
 function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 3, seed: VALLEY, climate: CLIMATE_ID, home: bornAt, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow: min(1, grow + P.due), max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { partLives(); freshLife(s.p); bornAt = [s.born, s.home].find(k => NESTS[k]) || 'isle'; const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
-function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); calmMosas(); calmCliff(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
+function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); clearSlain(); calmMosas(); calmCliff(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
 function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }
@@ -8307,6 +8366,7 @@ function world1(dt) { // everything that lives without you
   stepNights(dt);
   stepDucks(dt);
   stepLizards(dt);
+  stepSlain(dt);
   stepSolid(dt);
 }
 function tick(dt) {

@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-26, fighting back
+
+- **Troodontids and raptors can be killed.** The first strikes hurt them, and they run off limping. Follow and strike again, or let them go. Driving them off protects your nest just as well.
+- **Your size counts.** Below a wingspan of 4.5 m a strike only startles. At ten metres one strike is enough for a troodontid.
+- **A raptor needs a moment after its leap.** Strike then, and it counts double.
+- **Their bodies stay, and you can eat them.** Hold E.
+- **A dead one is missing for a day,** so the night gets quieter. The life counts your kills.
+- **New finds:** Fair fight, and The tables turned.
+- **Numbers to tune:** `FIGHT` in `src/58-fight.js`. The strength of your strikes is in the test menu.
+
 ## 2026-12-26, small pterosaurs on the ledges
 
 - **A small pterosaur** with a wingspan of 1.6 m nests on high ledges in the mountains and cliffs. Up to four ledges per valley, on the map once you have found them.
