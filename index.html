@@ -65,7 +65,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
     <div>
       <p id="pitch">You hatch small in a Late Cretaceous river valley, 69 million years ago. Stalk, drink, ride the warm air, outlive the tyrannosaurs, and grow into the largest animal that ever flew.</p>
       <div id="loading"><div id="bar"><i></i></div><span id="loadmsg">Laying down the valley</span></div>
-      <div class="go" id="go" hidden><button class="main" id="b-cont" hidden>Continue this life</button><button class="main" id="b-new">Begin a life</button><button class="quiet" id="b-lives" hidden>Saves</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-how">How to survive</button></div>
+      <div class="go" id="go" hidden><button class="main" id="b-cont" hidden>Continue this life</button><button class="main" id="b-new">Begin a life</button><button class="quiet" id="b-lives" hidden>Saves</button><button class="quiet" data-finds>Field book</button><button class="quiet" id="b-how">How to survive</button></div>
     </div>
     <dl id="keys">
       <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk, S steps back slowly. In the air: pitch and bank</dd>
@@ -75,7 +75,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
       <dt>Click or <kbd>F</kbd></dt><dd>Strike with the beak</dd>
       <dt><kbd>E</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
       <dt>Hold <kbd>Q</kbd></dt><dd>Call: attract, scare, celebrate</dd>
-      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, notes, accomplishments, evolution, photo</dd>
+      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, notes, field book, evolution, photo</dd>
     </dl>
     <dl id="padkeys">
       <dt><kbd>Left stick</kbd></dt><dd>Walk, gently to stalk. Bank and pitch in the air</dd>
@@ -183,13 +183,15 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 .panel a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 #map canvas{display:block;width:min(100%,calc(100vh - 190px));aspect-ratio:1;margin:0 auto;background:color-mix(in srgb,var(--r1) 45%,var(--a))}
+#mapkey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px 14px;align-content:start;font-size:16px;line-height:1.2}#mapkey li{display:flex;align-items:center;gap:9px}#mapkey b{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font:600 13px/22px var(--ui);text-align:center}#mapkey small{font-size:15px;color:var(--dim)}
+@media(min-width:760px){.chart:has(#mapkey:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;align-items:start}.chart:has(#mapkey:not([hidden])) #mapkey{grid-template-columns:1fr}}@media(max-width:759px){#mapkey{margin-top:14px}}
 #map p{text-align:center;margin:12px auto 0}
-#notes ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:30px 34px}
-#notes li b{font:500 21px/1.15 var(--ui);display:block;margin-bottom:6px}
-#notes li p{font-size:16px;margin:0 0 6px}
-#notes li.no{color:var(--dim)}#notes li.no b{font-weight:400}
-#notes li a{font-size:15px}
-#testlist{columns:2 330px;column-gap:40px}#testlist section{break-inside:avoid;margin-bottom:26px}#testlist h3{font:500 21px/1.2 var(--ui);margin:0 0 10px}#testlist label{display:grid;grid-template-columns:minmax(0,1fr) 120px 62px;gap:0 12px;align-items:center;min-height:34px;font-size:16px;line-height:1.2}#testlist input{width:100%;accent-color:var(--acc)}#testlist output{font:500 16px/1 var(--ui);text-align:right;font-variant-numeric:tabular-nums}
+.notes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:30px 34px}
+.notes li b{font:500 21px/1.15 var(--ui);display:block;margin-bottom:6px}
+.notes li p{font-size:16px;margin:0 0 6px}
+.sofar{margin:34px 0 8px}.sofar b{display:block;font:300 32px/1.1 var(--ui);margin-bottom:8px}
+.notes li a{font-size:15px}
+#testlist{columns:2 330px;column-gap:40px}#testlist section{break-inside:avoid;margin-bottom:26px}:is(#testlist,#climates) h3{font:500 21px/1.2 var(--ui);margin:0 0 10px}#climates .row{margin-top:0;gap:8px}#climates h3{margin-top:14px}#testlist label:has([type=checkbox]){grid-template-columns:minmax(0,1fr) 24px;min-height:40px}#testlist input[type=checkbox]{width:24px;height:24px;}#testlist section>button{margin-top:10px}#testlist label{display:grid;grid-template-columns:minmax(0,1fr) 120px 62px;gap:0 12px;align-items:center;min-height:34px;font-size:16px;line-height:1.2}#testlist input{width:100%;accent-color:var(--acc)}#testlist output{font:500 16px/1 var(--ui);text-align:right;font-variant-numeric:tabular-nums}
 #set{display:grid;grid-template-columns:minmax(0,150px) minmax(0,280px);gap:14px 18px;align-items:center;margin:6px 0 10px;font-size:17px}
 #set select,#set input[type=range]{width:100%;font:450 17px var(--text);accent-color:var(--acc)}
 #set select{background:var(--card2);color:var(--ink);border:0;border-radius:0;height:44px;padding:0 10px}#set option{background:var(--a);color:var(--ink)}
@@ -220,15 +222,22 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 #lives li{background:var(--card);padding:20px;display:flex;flex-direction:column;min-height:216px}#lives li.on{background:var(--card2);box-shadow:inset 5px 0 var(--acc)}#lives li.no{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
 #lives>div{width:min(780px,calc(100vw - 2*clamp(10px,2.2vw,32px)))}#lives li{transition:box-shadow .2s}#lives li.sel{box-shadow:inset 0 0 0 2px var(--acc)}#lives li.on.sel{box-shadow:inset 5px 0 var(--acc),inset 0 0 0 2px var(--acc)}#lives li canvas{display:block;width:min(100%,230px);height:auto;margin:-6px auto 8px}
 #lives li b{font:500 26px/1.1 var(--ui);margin-bottom:8px}#lives li:not(.no) b{text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}#lives li small{font-size:16px;margin-bottom:8px}#lives li p{white-space:pre-line;font-size:16px;margin:0}#lives .row{margin-top:auto;padding-top:16px;gap:8px}#lives .row button{min-height:44px;padding:0 18px}
-@media(max-width:760px){#lives li{min-height:0}#finds h2{font-size:31px;padding-top:8px}#findsum{display:block;margin:8px 0 0!important}}
-#findsum{font:450 20px/1 var(--ui);color:var(--dim);margin-left:12px;white-space:nowrap}#findlist h3{font:300 32px/1.1 var(--ui);margin:38px 0 16px}#findlist h3 small{font:450 17px/1 var(--ui);color:var(--dim);margin-left:12px}
-#findlist ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,168px),1fr));gap:26px 20px}#findlist .pic{aspect-ratio:464/320;margin-bottom:8px}#findlist canvas{display:block;width:100%;height:100%}
-#findlist li b{display:block;font:500 18px/1.15 var(--ui)}#findlist li p{font-size:15px;line-height:1.35;margin:3px 0 0;color:var(--dim)}#findlist .once canvas{filter:grayscale(1)}#findlist .never b{font-weight:400;color:var(--dim)}
+@media(max-width:760px){#lives li{min-height:0}}
+/* tabs, for the field book and the test menu (see 57-book.js). The sheet keeps its height, only the page scrolls */
+.tabbed{overflow:hidden}.tabbed>div{height:min(900px,calc(100vh - 2*clamp(10px,2.2vw,32px)));height:min(900px,calc(100dvh - 2*clamp(10px,2.2vw,32px)));display:flex;flex-direction:column;padding-bottom:clamp(12px,2vw,26px)}
+.head{display:flex;justify-content:space-between;align-items:start;gap:16px}.tabbed>div>.row{margin-top:14px}
+.tabs{display:flex;gap:3px;margin-bottom:20px;flex:none}.tabs button{flex:1 1 0;position:relative;min-height:56px;padding:8px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:var(--card);line-height:1.1}
+.tabs small{font:450 14px/1 var(--text);opacity:.85}.tabs [aria-selected=true]{background:var(--acc);color:var(--on);font-weight:600}.tabs i{position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tabs button:focus-visible{outline-offset:-5px;outline-color:currentColor}.tabs button:hover:not([aria-selected=true]){background:var(--card2)}
+.page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--dim) #0000;padding:4px 6px 4px 4px;margin:0 -6px 0 -4px}.page>p:last-child{margin:26px 0 4px;font-size:16px}
+.page .new b::after{content:"New";display:inline-block;margin-left:8px;padding:3px 7px;font:600 13px/1 var(--ui);background:var(--acc);color:var(--on);vertical-align:2px}
+@media(max-width:560px){.tabs button{font-size:15px}.tabs small{font-size:13px}.tabbed>div{padding-inline:14px}.tabbed h2{font-size:30px}}@media(max-height:480px){.tabbed h2{font-size:24px;margin:0 0 8px}.tabs{margin-bottom:10px}.tabs button{min-height:44px;flex-direction:row}}
+.finds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,168px),1fr));gap:26px 20px}.finds .pic{aspect-ratio:464/320;margin-bottom:8px}.finds canvas{display:block;width:100%;height:100%}
+.finds li b{display:block;font:500 18px/1.15 var(--ui)}.finds li p{font-size:15px;line-height:1.35;margin:3px 0 0;color:var(--dim)}.finds .once canvas{filter:grayscale(1)}.finds .never b{font-weight:400;color:var(--dim)}
 #howto{columns:2 300px;column-gap:44px}#howto p{break-inside:avoid}#howto b{font:500 20px/1.2 var(--ui);display:block;margin-bottom:3px}
 #shot{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:color-mix(in srgb,var(--deep) 80%,#0000);color:var(--pale);padding:11px 18px;font:450 15px/1.3 var(--text);text-align:center}
 </style>
-<section class="panel" id="map" hidden><div><button class="x" data-close>Close</button><h2>The valley</h2><canvas width="900" height="900"></canvas><p>Ground you have flown over fills in. The higher you fly, the more you see.</p></div></section>
-<section class="panel" id="notes" hidden><div><button class="x" data-close>Close</button><h2>Field notes</h2><ul></ul><div class="row"><button class="quiet" data-finds>Accomplishments</button></div></div></section>
+<section class="panel" id="map" hidden><div><button class="x" data-close>Close</button><h2>The valley</h2><div class="chart"><canvas width="900" height="900"></canvas><ul id="mapkey" hidden></ul></div><p id="mapword"></p></div></section>
 <section class="panel" id="how" hidden><div><button class="x" data-close>Close</button><h2>How to survive</h2><div id="howto">
   <p><b>Choose how hard it is</b>Normal, Easy or Invincible, when a life begins. You can change it at any time in the pause menu.</p>
   <p><b>Eat on foot</b>You hunt like a stork, not a hawk. Hold C to stalk with your head low, close in, then strike. Snails on the wet sand and mussels in the shallows stay put, an easy first meal. Crabs pinch if they see you coming. Wade in for fish, or probe the mud with E.</p>
@@ -256,10 +265,10 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <label for="s-i">Invert pitch</label><input id="s-i" type="checkbox">
   <span>Controller</span><span id="s-p"></span>
   <label for="s-r">Rumble</label><input id="s-r" type="checkbox" checked>
-</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-tree">Evolution</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
+</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Field book</button><button class="quiet" id="b-tree">Evolution</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
 <section class="panel" id="born" hidden><div><button class="x" data-close>Close</button><h2>Who hatches?</h2><div id="levels" role="group" aria-label="Difficulty"></div><p id="levelmsg" role="status"></p><p>Choose who to be and the life begins. Both play the same. Partners need one of each.</p><div id="bornlist"></div></div></section>
-<section class="panel" id="test" hidden><div><button class="x" data-close>Close</button><h2>Test menu</h2><p>1 × is the normal value. Animals and speeds go back to normal when you reload the page. Your condition, the day and the time stay with this life.</p><div id="testlist"></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button><button class="quiet" id="b-wet">New wetlands</button><button class="quiet" id="b-green">New green valley</button><button class="quiet" id="b-drought">New first drought</button><button class="quiet" id="b-dry">New drylands</button><button class="quiet" id="b-ash">New ash years</button></div></div></section>
-<section class="panel" id="finds" hidden><div><button class="x" data-close>Close</button><h2>Accomplishments <span id="findsum"></span></h2><p id="findsmsg"></p><div id="findlist"></div></div></section>
+<section class="panel tabbed" id="test" hidden><div><div class="head"><h2>Test menu</h2><button class="x" data-close>Close</button></div><div class="tabs" role="tablist" aria-label="Test menu"></div><div class="page" id="testpage" role="tabpanel"><p id="testword"></p><div id="testlist"></div><div id="climates"><h3>This life in a new valley</h3><div class="row"><button class="quiet" id="b-wet">New wetlands</button><button class="quiet" id="b-green">New green valley</button><button class="quiet" id="b-drought">New first drought</button><button class="quiet" id="b-dry">New drylands</button><button class="quiet" id="b-ash">New ash years</button></div></div></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button></div></div></section>
+<section class="panel tabbed" id="book" hidden><div><div class="head"><h2>Field book</h2><button class="x" data-close>Close</button></div><div class="tabs" role="tablist" aria-label="Field book"></div><div class="page" id="bookpage" role="tabpanel"></div></div></section>
 <section class="panel" id="tree" hidden><div><button class="x" data-close>Close</button><h2>Evolution</h2><p>Each time your eggs hatch, your line inherits one more step. You choose which, then live on as one of your descendants, in a new valley.</p><div id="treebox"></div></div></section>
 <section class="panel" id="lives" hidden><div><button class="x" data-close>Close</button><h2>Saves</h2><p id="livesmsg"></p><ul></ul></div></section>
 <section class="panel" id="binds" hidden><div><button class="x" data-close>Done</button><h2>Controller buttons</h2><p>Choose an action, then press the button or pull the trigger you want for it. A row lights up when its button is pressed. In menus, A always confirms and B always goes back.</p><div id="bindlist"></div><p id="padsees" aria-live="off"></p><div class="row"><button class="quiet" id="b-rebind">Reset to defaults</button></div></div></section>
@@ -5737,7 +5746,7 @@ const NOTES = {
   dung: ['Droppings', 'A very large fossil dropping from Saskatchewan most likely came from a Tyrannosaurus. A third to half of it is broken bone. Droppings linked to pterosaurs are rare and come from other, much older kinds. None is known from Quetzalcoatlus, so its pale splash is borrowed from living birds.', 'cop', 'pco'],
   grown: ['The largest flier', 'Mass estimates for an adult mostly run from 200 to 250 kg. The game uses 230 for a wingspan of 10.5 m, and more for larger ones. How much adults varied is a guess here: 10 to 12.5 m.', 'wh'],
 };
-const notes = new Set(); function note(id) { if (notes.has(id) || mode === 'title') return; notes.add(id); setTimeout(() => popup('Field note: ' + NOTES[id][0]), 600); snd.chime(); }
+const notes = new Set(); function note(id) { if (notes.has(id) || mode === 'title') return; notes.add(id); fresh.add('n:' + id); setTimeout(() => popup('Field note: ' + NOTES[id][0]), 600); snd.chime(); }
 function stepSummit() { // first landing on the crater of Smoking Hill
   if (notes.has('summit') || P.mode !== 'ground' || P.hp <= 0 || hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > 150) return;
   note('summit'); P.joy = 15; say('Top of Smoking Hill', 'You reached the crater. New field note.', 6); save();
@@ -6734,15 +6743,16 @@ function pollPad(dt) {
     pad.px = damp(pad.px, air ? -rx * 2.6 : 0, 7, dt); pad.py = damp(pad.py, air ? -ry * .95 : 0, 7, dt); if (padUsed() && air) mouseFly = false;
     if (!air && (rx || ry)) { camYaw -= rx * 2.9 * settings.mouse * dt; camPitch = clamp(camPitch - ry * 1.9 * inv * settings.mouse * dt, -1.25, .95); lookT = 2.5; }
     if (dance?.duel) pad.keys.KeyW = on('up'); if (dance || calling) { for (const [b, k] of [['up', 'KeyW'], ['down', 'KeyS'], ['left', 'KeyA'], ['right', 'KeyD']]) if (hit(b)) hits.add(k); } else if (on('up') || on('down')) zoom = clamp(zoom * exp((on('down') ? 1 : -1) * 1.1 * dt), .6, 2.2);
-    if (mode !== 'dying') { if (did('strike') && mode === 'play') beginStrike(); if (did('pause')) openPanel('pause'); else if (did('map')) openPanel('map'); else if (did('notes')) openPanel('notes'); else if (did('photo')) startPhoto(); }
+    if (mode !== 'dying') { if (did('strike') && mode === 'play') beginStrike(); if (did('pause')) openPanel('pause'); else if (did('map')) openPanel('map'); else if (did('notes')) openBook('Notes'); else if (did('photo')) startPhoto(); }
   }
   if (mode === 'title' || mode === 'panel' || mode === 'photo') { pad.keys = {}; stick.x = stick.y = 0; } pad.prev = held;
 }
 /* title and panels: move the focus, press A */
 function padMenu(dt, hit, did, on, lx, ly, ry) {
-  const box = mode === 'title' ? $('go') : openId && $(openId); if (!box) return; const list = [...box.querySelectorAll('button,input,select')].filter(e => e.offsetParent), i = list.indexOf(document.activeElement), e = list[i]; box.scrollTop += ry * 1100 * dt;
+  const box = mode === 'title' ? $('go') : openId && $(openId); if (!box) return; const list = stops(box).filter(e => e.tagName !== 'A' || BOOKS[openId]), i = list.indexOf(document.activeElement), e = list[i]; (box.querySelector('.page') || box).scrollTop += ry * 1100 * dt;
   const dx = (on('right') || lx > .55 ? 1 : 0) - (on('left') || lx < -.55 ? 1 : 0), dy = (on('down') || ly > .55 ? 1 : 0) - (on('up') || ly < -.55 ? 1 : 0), dir = dx + ',' + dy; pad.rep -= dt; const step = (dx || dy) && (dir !== pad.dir || pad.rep < 0); if (step) pad.rep = dir !== pad.dir ? .38 : .13; pad.dir = dir;
-  if (hit('b') || (openId === 'pause' && did('pause')) || (openId === 'map' && did('map')) || (openId === 'notes' && did('notes'))) { if (mode === 'panel') closePanel(); return; }
+  if (hit('b') || (openId === 'pause' && did('pause')) || (openId === 'map' && did('map')) || (openId === 'book' && did('notes'))) { if (mode === 'panel') closePanel(); return; }
+  if (padTabs(hit, step, dx, dy, e)) return;
   if (!e) { if (list.length && (step || hit('a'))) (box.querySelector('.main:not([hidden])') || list[0]).focus(); return; }
   if (step && !treeMove(e, dx, dy)) {
     if (dx && e.type === 'range') { e.value = +e.value + dx * e.step * 2; e.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -6849,14 +6859,14 @@ const FINDS = {
 };
 const FIND = Object.fromEntries(Object.values(FINDS).flat().map(f => [f[0], f])), finds = new Set(), everFound = new Set(), EVER = 'quetzal-finds-1';
 try { for (const id of JSON.parse(localStorage.getItem(EVER) || '[]')) everFound.add(id); } catch (e) { }
-function find(id, quiet) { if (finds.has(id) || !FIND[id]) return; finds.add(id); if (everFound.has(id)) return; everFound.add(id); keepFinds(); if (!quiet) foundQ.push(FIND[id][1]); }
+function find(id, quiet) { if (finds.has(id) || !FIND[id]) return; finds.add(id); fresh.add(id); if (everFound.has(id)) return; everFound.add(id); keepFinds(); if (!quiet) foundQ.push(FIND[id][1]); }
 function keepFinds() { try { localStorage.setItem(EVER, JSON.stringify([...everFound])); } catch (e) { } }
 /* finds of a saved life; lives from before this page are filled in from their notes and progress */
 function lifeFinds(s) {
   const o = new Set(s?.finds || []); if (!s) return o; const p = s.p, n = new Set(s.notes || []), f = p.flags || {}, on = (id, yes) => yes && o.add(id);
   for (const id of ['kin', 'rex', 'toro', 'alamo', 'troo', 'sauro', 'croc', 'pachy']) on(id, n.has(id)); for (const k of s.seen || []) on('l-' + k, FIND['l-' + k]); on('e-catch', f.hunted); on('e-flight', f.launched); on('e-roost', f.roosted && p.gen < 2); on('e-warm', p.stats?.top >= 250); on('e-mate', p.mate || p.gen > 1); on('e-clutch', f.hatched || p.gen > 1); on('e-full', p.grow >= 1 || p.gen > 1); on('e-summit', n.has('summit')); return o;
 }
-function takeFinds(s) { finds.clear(); for (const id of lifeFinds(s)) finds.add(id); }
+function takeFinds(s) { finds.clear(); fresh.clear(); for (const id of lifeFinds(s)) finds.add(id); }
 function gatherFinds() { const n = everFound.size; for (const l of allLives()) if (l.s) for (const id of lifeFinds(l.s)) everFound.add(id); if (everFound.size > n) keepFinds(); }
 
 /* twice a second: what is in view, and what just happened */
@@ -6909,18 +6919,77 @@ function artFor(f, line) {
   if (line && !lineOf.has(id)) lineOf.set(id, outline(artOf.get(id))); return line ? lineOf.get(id) : artOf.get(id);
 }
 let artJob = 0;
-function drawFinds() {
-  gatherFinds(); const title = modeWas === 'title', here = title ? lifeFinds(readLife(slotNow)) : finds, box = $('findlist'), todo = [], job = ++artJob; box.textContent = ''; let n = 0, all = 0;
-  $('findsmsg').textContent = `Colour: seen in ${title && here.size ? 'life ' + slotNow : 'this life'}. Grey: seen in another life. Outline: not seen yet.`;
-  for (const [name, list] of Object.entries(FINDS)) {
-    const s = document.createElement('section'), h = document.createElement('h3'), c = document.createElement('small'), ul = document.createElement('ul'), got = list.filter(f => here.has(f[0])).length; n += got; all += list.length; h.textContent = name; c.textContent = `${got} of ${list.length}`; h.append(c); s.append(h, ul); box.append(s);
-    for (const f of list) { const li = document.createElement('li'), pic = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'), st = here.has(f[0]) ? 'now' : everFound.has(f[0]) ? 'once' : 'never'; li.className = st; pic.className = 'pic'; b.textContent = st === 'never' ? 'Not yet' : f[1]; p.textContent = st === 'now' ? '' : st === 'once' ? 'In another life' : f[2]; li.append(pic, b, p); ul.append(li); todo.push([f, st, pic]); }
-  }
-  $('findsum').textContent = `${n} of ${all}`;
-  const next = () => { if (job !== artJob || openId !== 'finds') return; const t0 = performance.now(); while (todo.length && performance.now() - t0 < 24) { const [f, st, pic] = todo.shift(), c = document.createElement('canvas'), src = artFor(f, st === 'never'); c.width = ART.w; c.height = ART.h; c.getContext('2d').drawImage(src, 0, 0); c.setAttribute('aria-hidden', 'true'); pic.append(c); } if (todo.length) setTimeout(next, 8); }; setTimeout(next, 30);
+function drawFinds(name) {
+  gatherFinds(); const title = modeWas === 'title', [here] = whoseBook(), box = $('bookpage'), todo = [], job = artJob, msg = document.createElement('p'), ul = document.createElement('ul'); box.textContent = ''; ul.className = 'finds';
+  msg.textContent = `Colour: seen in ${title && here.size ? 'life ' + slotNow : 'this life'}. Grey: seen in another life. Outline: not seen yet.`; box.append(ul, msg);
+  for (const f of FINDS[name]) { const li = document.createElement('li'), pic = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'), st = here.has(f[0]) ? 'now' : everFound.has(f[0]) ? 'once' : 'never'; li.className = st + (fresh.delete(f[0]) ? ' new' : ''); pic.className = 'pic'; b.textContent = st === 'never' ? 'Not yet' : f[1]; p.textContent = st === 'now' ? '' : st === 'once' ? 'In another life' : f[2]; li.append(pic, b, p); ul.append(li); todo.push([f, st, pic]); }
+  const next = () => { if (job !== artJob || openId !== 'book') return; const t0 = performance.now(); while (todo.length && performance.now() - t0 < 24) { const [f, st, pic] = todo.shift(), c = document.createElement('canvas'), src = artFor(f, st === 'never'); c.width = ART.w; c.height = ART.h; c.getContext('2d').drawImage(src, 0, 0); c.setAttribute('aria-hidden', 'true'); pic.append(c); } if (todo.length) setTimeout(next, 8); }; setTimeout(next, 30);
 }
-function openFinds() { const back = mode === 'panel' ? openId : null; if (back) closePanel(); findsBack = back; if (mode !== 'panel') openPanel('finds'); }
+
+/* ───────── 16c. Tabs: the field book and the test menu turn their pages the same way ─────────
+   A window with tabs is a .panel with the class tabbed, holding a .tabs row and a .page that scrolls.
+   tabs() lists the names, with a small count and a mark for something new. draw(name) fills the page. at is the open tab. */
+const PICTURED = ['Events', 'Animals', 'Plants', 'Places'], fresh = new Set(); // fresh: found since that page was last open, notes with n: in front
+const BOOKS = {
+  book: {
+    at: 'Events', tabs() { const [here, mine] = whoseBook(); return [...PICTURED.map(n => [n, `${FINDS[n].filter(f => here.has(f[0])).length} of ${FINDS[n].length}`, FINDS[n].some(f => fresh.has(f[0]))]), ['Notes', String(mine.length), [...fresh].some(k => k.startsWith('n:'))]]; },
+    draw(name) { artJob++; if (name === 'Notes') drawNotes(); else drawFinds(name); },
+  },
+};
+/* the finds and notes of the life you are in, or on the title screen those of the saved one */
+function whoseBook() { if (modeWas !== 'title') return [finds, [...notes]]; const s = readLife(slotNow); return [lifeFinds(s), (s?.notes || []).filter(id => NOTES[id])]; }
+function turnTo(id, name, focus) {
+  const b = BOOKS[id], row = $(id).querySelector('.tabs'), page = $(id).querySelector('.page'); b.at = name; row.textContent = '';
+  for (const [n, count, news] of b.tabs()) {
+    const t = document.createElement('button'), on = n === name; t.setAttribute('role', 'tab'); t.id = `${id}-${n.replace(/ /g, '-')}`; t.setAttribute('aria-selected', on); t.setAttribute('aria-controls', page.id); t.tabIndex = on ? 0 : -1; t.append(n);
+    if (count) { const s = document.createElement('small'); s.textContent = count; t.append(s); } if (news && !on) { const s = document.createElement('i'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'new'); t.append(s); }
+    t.onclick = () => turnTo(id, n, true); row.append(t); if (on) { page.setAttribute('aria-labelledby', t.id); if (focus) t.focus({ preventScroll: true }); }
+  }
+  b.draw(name); page.scrollTop = 0;
+}
+function turnPage(id, d) { const b = BOOKS[id], names = b.tabs().map(t => t[0]); turnTo(id, names[(names.indexOf(b.at) + d + names.length) % names.length], true); }
+/* J opens the notes, K the page with pictures you had open last. The same key closes the book again */
+function openBook(name) { const back = mode === 'panel' ? openId : null; if (back) closePanel(); if (mode === 'panel') return; findsBack = back; BOOKS.book.at = name; openPanel('book'); }
+const pictured = () => PICTURED.includes(BOOKS.book.at) ? BOOKS.book.at : 'Events';
+const openFinds = () => openBook(pictured());
 let findsBack = null;
+
+/* arrows: sideways turns the page, up and down scrolls the book and walks through the test menu. A slider keeps left and right for itself */
+const stops = box => [...box.querySelectorAll('button,input,select,a')].filter(e => e.offsetParent && e.tabIndex >= 0);
+function walkStops(box, d) { const list = stops(box), n = list[(list.indexOf(document.activeElement) + d + list.length) % list.length]; if (!n) return; n.focus({ preventScroll: true }); n.scrollIntoView({ block: n.tagName === 'A' ? 'center' : 'nearest' }); }
+addEventListener('keydown', e => {
+  if (mode !== 'panel' || !BOOKS[openId] || e.ctrlKey || e.metaKey || e.altKey) return; const page = $(openId).querySelector('.page'), side = { ArrowLeft: -1, ArrowRight: 1 }[e.code], down = { ArrowUp: -1, ArrowDown: 1 }[e.code], leaf = { PageUp: -1, PageDown: 1 }[e.code];
+  if (side) { if (e.target.type === 'range') return; turnPage(openId, side); } else if (down) { if (openId === 'test') walkStops($('test'), down); else page.scrollTop += down * 70; } else if (leaf) page.scrollTop += leaf * page.clientHeight * .85;
+  else if (openId === 'book' && !e.repeat && (e.code === 'KeyJ' || e.code === 'KeyK')) { const to = e.code === 'KeyJ' ? 'Notes' : pictured(); if (to === BOOKS.book.at) closePanel(); else turnTo('book', to, true); } else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+});
+/* the controller does the same, and its shoulder buttons always turn the page. Returns true when it has used the input */
+function padTabs(hit, step, dx, dy, e) {
+  if (mode !== 'panel' || !BOOKS[openId]) return false; const d = hit('rb') ? 1 : hit('lb') ? -1 : step && dx && e?.type !== 'range' ? dx : 0; if (d) { turnPage(openId, d); return true; }
+  if (!step || !dy) return false; if (openId === 'book' && !$('book').querySelector('.page a')) $('bookpage').scrollTop += dy * 90; else walkStops($(openId), dy); return true;
+}
+/* touch: a swipe to the side */
+{ let from = null; for (const id of ['book', 'test']) { const p = $(id); p.addEventListener('touchstart', e => { from = e.touches.length === 1 && e.target.type !== 'range' ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true }); p.addEventListener('touchend', e => { if (!from) return; const t = e.changedTouches[0], x = t.clientX - from[0], y = t.clientY - from[1]; from = null; if (abs(x) > 60 && abs(x) > abs(y) * 2) turnPage(id, x < 0 ? 1 : -1); }, { passive: true }); } }
+
+/* how to come by a note. Only one of the missing ones is given away each time */
+const NOTE_HINT = {
+  place: 'Hatch.', walk: 'Land on your own feet.', stalk: 'Catch prey on land.', skim: 'Try to strike while flying.', launch: 'Take off.', soar: 'Climb in a thermal.', probe: 'Feed in the shallows.', swim: 'Go where the water is too deep to stand.', brook: 'Stand in a small side stream.', fall: 'Follow falling water up into the hills.',
+  alamo: 'Get close to the herd.', rex: 'Be hunted.', toro: 'Get too close to horns.', pachy: 'Meet a thick skull head-on.', troo: 'Stay on the ground at night.', sauro: 'Walk through ferns or forest by day.', croc: 'Watch the water.', kin: 'Meet another of your kind.', dung: 'Look closely at what others leave behind.', multi: 'Catch something furry with round ears.', turtle: 'Open a turtle.',
+  krito: 'Look for a large herd on the move.', solo: 'Find a duckbill with a spike on its head.', lamb: 'Find a duckbill with a helmet.', nodo: 'Meet an animal in armour.', salta: 'Find small sauropods with armour.', opi: 'Watch a sauropod reach up into the trees.', trio: 'Find three young giants without a herd.', beds: 'Visit a herd at night.', mon: 'Look between warm rocks.', mosa: 'Swim where the river is deep.', birds: 'Walk through a colony of birds.', cliff: 'Look for small wings around the ledges.', cegg: 'Take an egg from a ledge.',
+  gecko: 'Look closely at the bark of a tree.', frog: 'Listen by the small streams.', bowfin: 'Catch something long in the mud.', melv: 'Fight the biggest fish in the river.', fight: 'Kill something that hunts you.',
+  nest: 'Lay eggs.', court: 'Win a mate.', rival: 'Stand your ground on the Dancing Bar.', sexes: 'Dance with another.', summit: 'Land on the crater of Smoking Hill.', carcass: 'Feed on something dead.', calls: 'Use your voice.', rest: 'Sleep.', warm: 'Get cold, or bask in the sun.', grown: 'Reach full size.',
+};
+let lastHint = '';
+function drawNotes() {
+  const box = $('bookpage'), [, mine] = whoseBook(), ul = document.createElement('ul'), end = document.createElement('div'), sum = document.createElement('b'), tip = document.createElement('p'), all = Object.keys(NOTES); box.textContent = ''; ul.className = 'notes'; end.className = 'sofar';
+  for (const id of mine.reverse()) {
+    const n = NOTES[id], li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('p'); b.textContent = n[0]; p.textContent = n[1]; li.append(b, p); if (fresh.has('n:' + id)) li.className = 'new';
+    n.slice(2).forEach((l, i) => { const a = document.createElement('a'); a.href = LINK[l][1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LINK[l][0]; if (i) li.append(document.createElement('br')); li.append(a); }); ul.append(li);
+  }
+  for (const k of fresh) if (k.startsWith('n:')) fresh.delete(k);
+  sum.textContent = `${mine.length} of ${all.length} discovered`; const left = all.filter(id => !mine.includes(id) && NOTE_HINT[id]), other = left.filter(id => id !== lastHint); lastHint = pick(other.length ? other : left) || '';
+  tip.textContent = modeWas === 'title' && !readLife(slotNow) ? 'Notes belong to a life. Begin one, and they gather here.' : lastHint ? 'One way to the next: ' + NOTE_HINT[lastHint].replace(/^./, c => c.toLowerCase()) : ''; end.append(sum, tip); if (mine.length) box.append(ul); box.append(end);
+}
 
 /* ───────── 16c. Droppings: animals leave them as they go, and you can read them ───────── */
 const DUNG_N = 48, dung = [], dungNew = { meat: 0, plant: 0, white: 0 };
@@ -7017,7 +7086,7 @@ function stepSolid(dt) {
 /* ───────── Test menu ─────────
    Shift+T while you play. Factors multiply the normal value, so 1 changes nothing. They last until the page is reloaded.
    Your condition, the day and the hour belong to the life and are saved with it. */
-const test = { prey: {}, hunt: { sauro: 1, troo: 1, mosa: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1 };
+const test = { prey: {}, hunt: { sauro: 1, troo: 1, mosa: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1, map: { open: false, all: false } };
 const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Sauropod hatchlings', gecko: 'Geckos', frog: 'Frogs', newt: 'Salamanders', bowfin: 'Bowfins', melv: 'Big bowfins' };
 for (const k in SMALL) test.prey[k] = 1;
 const preyOf = k => test.prey[k] * leanOf(k, CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
@@ -7039,6 +7108,7 @@ function setPrey(k, v) { test.prey[k] = v; if (!v) for (const c of critters) if 
 const times = v => v ? v + ' ×' : 'off', whole = v => String(round(v)), factor = (o, k, n, top = 5) => [n, 0, top, .25, () => o[k], v => { o[k] = v; }, times];
 const state = (k, n, lo = 0) => [n, lo, 100, 1, () => P[k], v => { P[k] = v; }, whole];
 const TESTS = {
+  Map: [['Show where all large animals are', () => test.map.all, v => { test.map.all = v; }], ['Uncover the whole map', () => test.map.open, v => { test.map.open = v; }]], // only shown, never saved with the life
   'Day and time': [
     ['Day', 1, 60, 1, () => P.day, v => { P.day = v; }, whole],
     ['Time', 0, 23.75, .25, () => P.hour, v => { P.hour = v; setHour(v); setMood(v); }, v => `${String(floor(v)).padStart(2, '0')}:${String(floor(v % 1 * 60)).padStart(2, '0')}`],
@@ -7051,17 +7121,39 @@ const TESTS = {
   'Hunters, how often': [factor(test.hunt, 'sauro', 'Raptors'), factor(test.hunt, 'troo', 'Troodontids'), factor(test.hunt, 'mosa', 'River mosasaur')],
   get 'Large animals, how many'() { return Object.entries(HERDS).map(([k, h]) => [h.n, 0, h.max || 30, 1, () => h.list.length, v => setHerd(k, v), whole]); }, // read when the menu opens, so later files can add theirs
 };
-function drawTest() {
-  herdInfo(); const box = $('testlist'); box.textContent = '';
-  for (const [title, rows] of Object.entries(TESTS)) {
+/* the tabs, and which parts stand on each */
+const TEST_TABS = { Valley: ['Map', 'Day and time'], You: ['Your condition', 'How fast it changes'], 'Small animals': ['Small animals, how often'], 'Large animals': ['Large animals, how many', 'Hunters, how often'] };
+const TEST_WORD = { Valley: 'The day and the time stay with this life. The rest goes back to normal when you reload the page.', You: 'Your condition stays with this life. The speeds go back to normal when you reload the page. 1 × is normal.', 'Small animals': '1 × is normal. All of it goes back to normal when you reload the page.', 'Large animals': 'All of it goes back to normal when you reload the page.' };
+BOOKS.test = { at: 'Valley', tabs: () => Object.keys(TEST_TABS).map(n => [n]), draw: drawTest };
+function drawTest(tab) {
+  herdInfo(); const box = $('testlist'); box.textContent = ''; $('testword').textContent = TEST_WORD[tab]; $('climates').hidden = tab !== 'Valley';
+  for (const title of TEST_TABS[tab]) {
     const s = document.createElement('section'), h = document.createElement('h3'); h.textContent = title; s.append(h);
-    for (const [name, lo, hi, step, get, put, text] of rows) { const l = document.createElement('label'), n = document.createElement('span'), i = document.createElement('input'), o = document.createElement('output'); n.textContent = name; Object.assign(i, { type: 'range', min: lo, max: hi, step, value: get() }); o.textContent = text(get()); i.oninput = () => { put(+i.value); o.textContent = text(get()); }; l.append(n, i, o); s.append(l); }
+    for (const [name, lo, hi, step, get, put, text] of TESTS[title]) {
+      const l = document.createElement('label'), n = document.createElement('span'), i = document.createElement('input'); n.textContent = name; l.append(n, i); s.append(l);
+      if (typeof lo === 'function') { i.type = 'checkbox'; i.checked = lo(); i.onchange = () => hi(i.checked); continue; } // a switch: label, read, write
+      const o = document.createElement('output'); Object.assign(i, { type: 'range', min: lo, max: hi, step, value: get() }); o.textContent = text(get()); i.oninput = () => { put(+i.value); o.textContent = text(get()); }; l.append(o);
+    }
+    if (title === 'Map') { const b = document.createElement('button'); b.className = 'quiet'; b.textContent = 'Open the map'; b.onclick = () => { closePanel(); openPanel('map'); }; s.append(b); }
     box.append(s);
   }
 }
-function resetTest() { for (const k in test.prey) test.prey[k] = 1; for (const k in test.hunt) test.hunt[k] = 1; for (const k in test.use) test.use[k] = 1; test.clock = 1; herdInfo(); for (const k in HERDS) setHerd(k, HERDS[k].was); drawTest(); }
+/* every large animal on the map: a dot each, and one name with the number for those that stand together */
+const HUNTERS = ['rex', 'croc', 'mon', 'troo'];
+function whereAll() {
+  const all = Object.entries(HERDS).flatMap(([k, h]) => h.list.map(r => [h.n, r.pos, HUNTERS.includes(k) ? '#c8402f' : '#3c7a45'])), add = (n, list, c) => { for (const r of list) all.push([n, r.pos, c]); };
+  add('Troodontids', raiders, '#c8402f'); add('Raptors', raptors, '#c8402f'); add('River mosasaur', mosas, '#c8402f'); add('Quetzalcoatlus', peers, '#6a4fb0'); add('Small pterosaurs', cliff.birds, '#6a4fb0'); return all.filter(a => a[1]);
+}
+/* numbered dots, with a key beside the map. Neighbours of one kind share a dot */
+function markAnimals(g, q, wide) {
+  const px = 900 / (wide || 900), R = 9.5 * px, all = whereAll(), kinds = [...new Set(all.map(a => a[0]))], dots = [], key = $('mapkey'); g.textBaseline = 'middle'; g.font = `600 ${12.5 * px}px Jost, sans-serif`;
+  for (const [n, p, c] of all) { const [x, y] = q(p.x, p.z), i = kinds.indexOf(n), o = dots.find(o => o.i === i && hypot(o.x - x, o.y - y) < R * 1.8); if (!o) dots.push({ i, c, x: clamp(x, R, 900 - R), y: clamp(y, R, 900 - R) }); }
+  for (const o of dots) { g.fillStyle = o.c; g.strokeStyle = '#fff6e6'; g.lineWidth = 2 * px; g.beginPath(); g.arc(o.x, o.y, R, 0, TAU); g.stroke(); g.fill(); g.fillStyle = '#fff'; g.fillText(o.i + 1, o.x, o.y + px * .8); }
+  g.textBaseline = 'alphabetic'; key.textContent = ''; kinds.forEach((n, i) => { const li = document.createElement('li'), b = document.createElement('b'), mine = all.filter(a => a[0] === n), k = document.createElement('small'); b.textContent = i + 1; b.style.background = mine[0][2]; k.textContent = mine.length; li.append(b, n, k); key.append(li); });
+}
+function resetTest() { for (const k in test.prey) test.prey[k] = 1; for (const k in test.hunt) test.hunt[k] = 1; for (const k in test.use) test.use[k] = 1; test.clock = 1; herdInfo(); for (const k in HERDS) setHerd(k, HERDS[k].was); turnTo('test', BOOKS.test.at); }
 $('b-untest').onclick = resetTest;
-addEventListener('keydown', e => { if (e.code !== 'KeyT' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; if (mode === 'panel' && openId === 'test') closePanel(); else if (mode === 'play' || mode === 'sleep') { drawTest(); openPanel('test'); } });
+addEventListener('keydown', e => { if (e.code !== 'KeyT' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; if (mode === 'panel' && openId === 'test') closePanel(); else if (mode === 'play' || mode === 'sleep') openPanel('test'); });
 
 /* ───────── Small pterosaurs on the ledges ─────────
    A few colonies nest on ledges high on the rock (09-ledges.js). Their eggs are rich food, and they defend them: they rise and call when you come close, and go for your
@@ -8351,9 +8443,9 @@ const stick = { x: 0, y: 0 }, view = { drag: false, moved: 0, x: 0, y: 0, id: nu
 const look = (dx, dy, k = 1) => { if (mode === 'photo') { photo.a -= dx * .005; photo.e = clamp(photo.e + dy * .004, -.4, 1.5); return; } const s = .0023 * settings.mouse * k; camYaw -= dx * s; camPitch = clamp(camPitch - dy * s * (settings.inv ? -1 : 1), -1.25, .95); if (P.mode === 'air') mouseFly = true; lookT = 2.5; };
 let lookT = 0;
 addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName) && e.code !== 'Escape') return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code) && mode !== 'title' && mode !== 'panel') e.preventDefault(); if (!e.repeat) { hits.add(e.code); keys[e.code] = true; }
-  if (e.repeat) return; if (mode === 'panel') { if (e.code === 'Escape' || (openId === 'map' && e.code === 'KeyM') || (openId === 'notes' && e.code === 'KeyJ') || (openId === 'finds' && e.code === 'KeyK') || (openId === 'tree' && e.code === 'KeyL')) closePanel(); return; }
+  if (e.repeat) return; if (mode === 'panel') { if (e.code === 'Escape' || (openId === 'map' && e.code === 'KeyM') || (openId === 'tree' && e.code === 'KeyL')) closePanel(); return; }
   if (mode === 'photo') { if (e.code === 'KeyP' || e.code === 'Escape') endPhoto(); return; } if (mode !== 'play' && mode !== 'sleep') return;
-  if (e.code === 'KeyM') openPanel('map'); else if (e.code === 'KeyJ') openPanel('notes'); else if (e.code === 'KeyK') openFinds(); else if (e.code === 'KeyL') openTree(); else if (e.code === 'Escape') openPanel('pause'); else if (e.code === 'KeyP') startPhoto(); else if (e.code === 'KeyF') beginStrike(); });
+  if (e.code === 'KeyM') openPanel('map'); else if (e.code === 'KeyJ') openBook('Notes'); else if (e.code === 'KeyK') openFinds(); else if (e.code === 'KeyL') openTree(); else if (e.code === 'Escape') openPanel('pause'); else if (e.code === 'KeyP') startPhoto(); else if (e.code === 'KeyF') beginStrike(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 canvas.addEventListener('pointerdown', e => { canvas.focus(); snd.init(); if (mode === 'title') return; view.drag = true; view.moved = 0; view.x = e.clientX; view.y = e.clientY; view.touch = e.pointerType === 'touch'; view.id = e.pointerId; if (view.touch) document.body.classList.add('touch'); if (document.pointerLockElement === canvas) { if (mode === 'play' && e.button === 0) beginStrike(); return; } if (view.touch || mode !== 'play' || noLock) { canvas.setPointerCapture?.(e.pointerId); return; } try { const r = canvas.requestPointerLock(); r?.catch?.(lockFail); } catch (_) { lockFail(); } });
@@ -8381,10 +8473,10 @@ let openId = null, modeWas = 'play';
 /* the menus take their colours from the hour: five moods, defined at the top of index.html */
 const moodOf = h => h < 5 || h >= 20 ? 'night' : h < 8.5 ? 'dawn' : h < 12 ? 'garden' : h < 16.5 ? 'lagoon' : 'desert';
 function setMood(h = P.hour) { const m = moodOf(h), b = document.body; if (b.dataset.mood === m) return; b.dataset.mood = m; lineOf.clear(); }
-function openPanel(id) { if (mode === 'panel') return; setMood(); modeWas = mode; mode = 'panel'; openId = id; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); if (id === 'notes') drawNotes(); if (id === 'finds') drawFinds(); if (id === 'lives') { slotAsk = 0; port.n = 0; drawLives(); } if (id === 'pause') { $('s-d').value = P.level; $('s-dw').textContent = ease().what; } if (id === 'how') howTo(); $(id).hidden = false; if (id === 'map') drawMap(); $(id).querySelector('button')?.focus(); snd.hush(); }
-function closePanel() { if (!openId || openId === 'end') return; const was = openId; $(openId).hidden = true; openId = null; mode = modeWas; if (was === 'binds') { pad.cap = null; openPanel('pause'); return; } if (was === 'finds') { artJob++; const b = findsBack; findsBack = null; if (b === 'pause' && mode !== 'title') { openPanel('pause'); return; } } if (was === 'tree') { const b = treeBack; treeBack = null; if (b === 'pause') { openPanel('pause'); return; } } if (was === 'lives') { if (mode === 'title') titleLives(); else { openPanel('pause'); return; } } if (mode !== 'title') { snd.wake(); canvas.focus(); } }
+function openPanel(id) { if (mode === 'panel') return; setMood(); modeWas = mode; mode = 'panel'; openId = id; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); if (BOOKS[id]) turnTo(id, BOOKS[id].at); if (id === 'lives') { slotAsk = 0; port.n = 0; drawLives(); } if (id === 'pause') { $('s-d').value = P.level; $('s-dw').textContent = ease().what; } if (id === 'how') howTo(); $(id).hidden = false; if (id === 'map') drawMap(); ($(id).querySelector('[role=tab][aria-selected=true]') || $(id).querySelector('button'))?.focus(); snd.hush(); }
+function closePanel() { if (!openId || openId === 'end') return; const was = openId; $(openId).hidden = true; openId = null; mode = modeWas; if (was === 'binds') { pad.cap = null; openPanel('pause'); return; } if (was === 'book') { artJob++; const b = findsBack; findsBack = null; if (b === 'pause' && mode !== 'title') { openPanel('pause'); return; } } if (was === 'tree') { const b = treeBack; treeBack = null; if (b === 'pause') { openPanel('pause'); return; } } if (was === 'lives') { if (mode === 'title') titleLives(); else { openPanel('pause'); return; } } if (mode !== 'title') { snd.wake(); canvas.focus(); } }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = closePanel;
-$('b-map').onclick = () => openPanel('map'); $('b-notes').onclick = () => openPanel('notes'); for (const b of document.querySelectorAll('[data-finds]')) b.onclick = openFinds; $('b-pause').onclick = () => openPanel('pause'); $('b-how').onclick = () => openPanel('how'); $('b-how2').onclick = () => { const m = modeWas; closePanel(); openPanel('how'); modeWas = m; }; $('b-binds').onclick = () => { closePanel(); openPanel('binds'); drawBinds(); }; $('b-rebind').onclick = () => { settings.pad = null; keep(); drawBinds(); }; $('b-quit').onclick = () => { save(); $('pause').hidden = true; openId = null; toTitle(); };
+$('b-map').onclick = () => openPanel('map'); $('b-notes').onclick = () => openBook('Notes'); for (const b of document.querySelectorAll('[data-finds]')) b.onclick = openFinds; $('b-pause').onclick = () => openPanel('pause'); $('b-how').onclick = () => openPanel('how'); $('b-how2').onclick = () => { const m = modeWas; closePanel(); openPanel('how'); modeWas = m; }; $('b-binds').onclick = () => { closePanel(); openPanel('binds'); drawBinds(); }; $('b-rebind').onclick = () => { settings.pad = null; keep(); drawBinds(); }; $('b-quit').onclick = () => { save(); $('pause').hidden = true; openId = null; toTitle(); };
 $('s-d').onchange = e => setLevel(e.target.value); $('s-q').onchange = e => { settings.q = e.target.value; quality(settings.q === 'auto' ? autoQ : +settings.q); keep(); }; $('s-v').oninput = e => { settings.vol = +e.target.value; snd.vol(settings.vol); keep(); }; $('s-m').oninput = e => { settings.mouse = +e.target.value; keep(); }; $('s-i').onchange = e => { settings.inv = e.target.checked; keep(); }; $('s-r').onchange = e => { settings.rumble = e.target.checked; keep(); if (settings.rumble) rumble(.5, .5, 200); };
 const KEYS2 = 'quetzal-settings-1', keep = () => { try { localStorage.setItem(KEYS2, JSON.stringify(settings)); } catch (e) { } };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(KEYS2) || '{}')); } catch (e) { } $('s-q').value = settings.q; $('s-v').value = settings.vol; $('s-m').value = settings.mouse; $('s-i').checked = settings.inv; $('s-r').checked = settings.rumble; padStatus(); drawBinds();
@@ -8393,20 +8485,20 @@ try { Object.assign(settings, JSON.parse(localStorage.getItem(KEYS2) || '{}')); 
 const EX = 80, seenMap = new Uint8Array(EX * EX); let mapBase = null;
 function reveal() { const R = 260 + min(P.agl || 0, 500) * 1.7, c = HALF * 2 / EX, i0 = (P.pos.x + HALF) / c, j0 = (P.pos.z + HALF) / c, r = R / c; for (let j = max(0, floor(j0 - r)); j <= min(EX - 1, j0 + r); j++) for (let i = max(0, floor(i0 - r)); i <= min(EX - 1, i0 + r); i++) if (hypot(i + .5 - i0, j + .5 - j0) < r) seenMap[j * EX + i] = 1; P.seen ||= new Set(); for (const [k, p] of Object.entries(PLACES)) if (!P.seen.has(k) && hypot(P.pos.x - p.x, P.pos.z - p.z) < 260 + min(P.agl || 0, 300)) { P.seen.add(k); if (k !== 'start') { say(p.name, p.roost ? 'A safe roost.' : '', 3.5); } } }
 function drawMap() {
-  const cv = $('map').querySelector('canvas'), g = cv.getContext('2d'), W = 900, MH = 4350, q = (x, z) => [(x + MH) / MH / 2 * W, (z + MH) / MH / 2 * W], cut = (img, S) => { const s = S * (1 - MH / HALF) / 2; g.drawImage(img, s, s, S - s * 2, S - s * 2, 0, 0, W, W); };
+  $('mapkey').hidden = !test.map.all; const cv = $('map').querySelector('canvas'), g = cv.getContext('2d'), W = 900, MH = 4350, q = (x, z) => [(x + MH) / MH / 2 * W, (z + MH) / MH / 2 * W], cut = (img, S) => { const s = S * (1 - MH / HALF) / 2; g.drawImage(img, s, s, S - s * 2, S - s * 2, 0, 0, W, W); };
   if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = W; const c = mapBase.getContext('2d'), im = c.createImageData(W, W), d = im.data; const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / W * HALF * 2 - HALF, z = (j + .5) / W * HALF * 2 - HALF, h = heightAt(x, z), k = (j * W + i) * 4; let p; const brook = creekAt(x, z) || !CLIMATE.drop && h > -.33 && h < 1.5 && brookNear(x * CA + z * SA, -x * SA + z * CA) < 10; if (h < 0 || brook) p = mix([124, 195, 181], [43, 111, 124], brook ? .7 : clamp(-h / 2)); else { const [gx, gz] = gradAt(x, z, 6), s = clamp(1 + (gx + gz) * .75, .35, 1.4); p = mix(CLIMATE.map[0], CLIMATE.map[1], bioAt(x, z, 1)); p = mix(p, CLIMATE.map[2], min(1, bioAt(x, z, 0) * 1.3)); p = mix(p, CLIMATE.ash ? [150, 142, 136] : [178, 158, 134], rockAt(x, z) * .85); p = mix(p, [205, 122, 128], bioAt(x, z, 3)); p = mix(p, [118, 72, 78], bioAt(x, z, 2)); p = mix(p, [228, 221, 240], smooth(300, 600, h) * .6); p = p.map(v => v * s); } d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; } c.putImageData(im, 0, 0); c.strokeStyle = "#3f8f97"; c.lineJoin = "round"; for (const F of falls) for (const [line, w] of [[F.up, 2], [F.down, 3]]) { c.lineWidth = w; c.beginPath(); for (const p of line) c.lineTo((p[0] + HALF) / HALF / 2 * W, (p[2] + HALF) / HALF / 2 * W); c.stroke(); } }
-  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, W); cut(mapBase, W); const m = document.createElement('canvas'); m.width = m.height = EX; const mg = m.getContext('2d'), mi = mg.createImageData(EX, EX); for (let i = 0; i < EX * EX; i++) { mi.data[i * 4 + 3] = seenMap[i] ? 255 : 14; } mg.putImageData(mi, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; cut(m, EX); g.globalCompositeOperation = 'source-over';
+  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, W); cut(mapBase, W); const m = document.createElement('canvas'); m.width = m.height = EX; const mg = m.getContext('2d'), mi = mg.createImageData(EX, EX); for (let i = 0; i < EX * EX; i++) { mi.data[i * 4 + 3] = seenMap[i] || test.map.open ? 255 : 14; } mg.putImageData(mi, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; cut(m, EX); g.globalCompositeOperation = 'source-over';
   g.textAlign = 'center'; g.lineJoin = 'round'; const px = max(1, 13 * 900 / (cv.clientWidth || 900) / 19), used = []; const label = (t, x, y, c = '#3a2440', s = 19) => { s *= px; const w = t.length * s * .31; for (const o of [0, 38 + s * .5, -s * 1.3]) if (!used.some(u => abs(u[0] - x) < u[2] + w && abs(u[1] - y - o) < s) || o < 0) { y += o; break; } used.push([x, y, w]); g.font = `600 ${s * 1.08}px Jost, sans-serif`; g.lineWidth = 5; g.strokeStyle = '#fff8ecdd'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
-  const goal = GOALS[P.goal]?.[3]; for (const [k, p] of Object.entries(PLACES)) { const [x, y] = q(p.x, p.z), on = P.seen?.has(k), gl = goal === k; if (!on && !gl) continue; g.fillStyle = gl ? '#d9503f' : '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); if (p.roost) { g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); } else g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label(p.name, clamp(x, 90, W - 90), y - 15, gl ? '#a8352a' : '#3a2440'); }
-  if (cliff.birds.length && finds.has('cliff')) for (const l of ledges) { const [x, y] = q(l.x, l.z); if (!seenMap[floor((l.z + HALF) / HALF / 2 * EX) * EX + floor((l.x + HALF) / HALF / 2 * EX)]) continue; g.fillStyle = '#e0662f'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.stroke(); g.fill(); label('Ledge colony', clamp(x, 90, W - 90), y - 13); }
-  if (colony && (finds.has('bird') || CLIMATE.ash && P.flags.colony)) { const [x, y] = q(colony.x, colony.z); g.fillStyle = '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label('Bird colony', clamp(x, 90, W - 90), y - 15); }
+  const goal = GOALS[P.goal]?.[3]; for (const [k, p] of Object.entries(PLACES)) { const [x, y] = q(p.x, p.z), on = P.seen?.has(k) || test.map.open, gl = goal === k; if (!on && !gl) continue; g.fillStyle = gl ? '#d9503f' : '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); if (p.roost) { g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); } else g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label(p.name, clamp(x, 90, W - 90), y - 15, gl ? '#a8352a' : '#3a2440'); }
+  if (cliff.birds.length && (finds.has('cliff') || test.map.open)) for (const l of ledges) { const [x, y] = q(l.x, l.z); if (!test.map.open && !seenMap[floor((l.z + HALF) / HALF / 2 * EX) * EX + floor((l.x + HALF) / HALF / 2 * EX)]) continue; g.fillStyle = '#e0662f'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.stroke(); g.fill(); label('Ledge colony', clamp(x, 90, W - 90), y - 13); }
+  if (colony && (finds.has('bird') || test.map.open || CLIMATE.ash && P.flags.colony)) { const [x, y] = q(colony.x, colony.z); g.fillStyle = '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label('Bird colony', clamp(x, 90, W - 90), y - 15); }
   for (const s of siteMarks()) { const [x, y] = q(s.x, s.z); g.fillStyle = '#d9503f'; g.strokeStyle = '#fff6e6'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.stroke(); g.fill(); const k = s === NESTS.isle ? 'isle' : s === NESTS.shelf ? 'shelf' : ''; if (!k || !P.seen?.has(k) && goal !== k) label(s.name, clamp(x, 90, W - 90), y - 15, '#a8352a'); }
+  $('mapword').textContent = test.map.all ? 'Red: hunters. Green: plant-eaters. Violet: pterosaurs. Switch this off in the test menu.' : 'Ground you have flown over fills in. The higher you fly, the more you see.';
+  if (test.map.all) markAnimals(g, q, cv.clientWidth);
   if (P.carc) { const [x, y] = q(carcass.d.pos.x, carcass.d.pos.z); if (carcass.meat > 0) label('Carcass', x, y, '#8a4a1c', 17); }
   const [x, y] = q(P.pos.x, P.pos.z); g.save(); g.translate(x, y); g.rotate(PI - P.yaw); g.fillStyle = '#d9503f'; g.strokeStyle = '#fff6e6'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -14); g.lineTo(22, 6); g.lineTo(3, 3); g.lineTo(0, 11); g.lineTo(-3, 3); g.lineTo(-22, 6); g.closePath(); g.stroke(); g.fill(); g.restore();
 }
-function drawNotes() { const ul = $('notes').querySelector('ul'); ul.textContent = ''; for (const [id, n] of Object.entries(NOTES)) { const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('p'); if (notes.has(id)) { b.textContent = n[0]; p.textContent = n[1]; li.append(b, p); n.slice(2).forEach((l, i) => { const a = document.createElement('a'); a.href = LINK[l][1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LINK[l][0]; if (i) li.append(document.createElement('br')); li.append(a); }); } else { li.className = 'no'; b.textContent = 'Not yet seen'; p.textContent = { place: '', walk: 'Land on your own feet.', stalk: 'Catch prey on land.', skim: 'Try to strike while flying.', launch: 'Take off.', soar: 'Climb in a thermal.', probe: 'Feed in the shallows.', alamo: 'Get close to the herd.', rex: 'Be hunted.', toro: 'Get too close to horns.', pachy: 'Meet a thick skull head-on.', troo: 'Stay on the ground at night.', dung: 'Look closely at what others leave behind.', multi: 'Catch something furry with round ears.', sauro: 'Walk through ferns or forest by day.', kin: 'Meet another of your kind.', nest: 'Lay eggs.', court: 'Win a mate.', summit: 'Land on the crater of Smoking Hill.', sexes: 'Dance with another.', carcass: 'Feed on something dead.', croc: 'Watch the water.', turtle: 'Open a turtle.', calls: 'Use your voice.', rest: 'Sleep.', warm: 'Get cold, or bask in the sun.', grown: 'Reach full size.' }[id]; li.append(b, p); } ul.append(li); } }
-
 /* HUD, about 12 times a second */
 const compass = $('compass'), cg = compass.getContext('2d'); let hudT = 0;
 const DIRS = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
@@ -8492,7 +8584,7 @@ function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) kee
 function save() { if (P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 3, seed: VALLEY, climate: CLIMATE_ID, home: bornAt, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow: min(1, grow + P.due), max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { partLives(); freshLife(s.p); bornAt = [s.born, s.home].find(k => NESTS[k]) || 'isle'; const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
 function embody() { me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); clearSlain(); calmPacks(); calmMosas(); calmCliff(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; }
-function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
+function newLife(n = slotNow, look = {}) { slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); fresh.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }
 $('b-new').onclick = () => { const n = freeSlot(); if (n) startLife(n); else openPanel('lives'); }; $('b-cont').onclick = () => playLife(slotNow); $('b-lives').onclick = () => openPanel('lives'); $('b-lives2').onclick = () => { save(); closePanel(); openPanel('lives'); };

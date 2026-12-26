@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-26, one field book with tabs
+
+- **Field notes and accomplishments are one book now,** with the tabs Events, Animals, Plants, Places and Notes. J opens the notes, K the pictures, and the same key closes it.
+- **Notes show only what you have discovered,** the newest first. At the end stands how many there are, and one hint to a missing one, a different one each time.
+- **Turn the page** with the left and right arrow keys, the stick, D-pad or shoulder buttons, or a swipe. Up and down scroll. A dot marks a tab with something new, and new entries say so.
+- **The test menu has the same tabs:** Valley, You, Small animals, Large animals. Up and down walk through the sliders, left and right move them.
+- **Test menu, map:** one switch shows where all large animals are, as numbered dots with a key. Another uncovers the whole map. Neither is saved with your life.
+
 ## 2026-12-26, no more dying in a loop
 
 - **Keys you were still pressing chose "Go back to your last rest" for you.** Now the end screen takes keys and controller buttons only after a short pause. The mouse always works.

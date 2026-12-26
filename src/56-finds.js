@@ -94,14 +94,14 @@ const FINDS = {
 };
 const FIND = Object.fromEntries(Object.values(FINDS).flat().map(f => [f[0], f])), finds = new Set(), everFound = new Set(), EVER = 'quetzal-finds-1';
 try { for (const id of JSON.parse(localStorage.getItem(EVER) || '[]')) everFound.add(id); } catch (e) { }
-function find(id, quiet) { if (finds.has(id) || !FIND[id]) return; finds.add(id); if (everFound.has(id)) return; everFound.add(id); keepFinds(); if (!quiet) foundQ.push(FIND[id][1]); }
+function find(id, quiet) { if (finds.has(id) || !FIND[id]) return; finds.add(id); fresh.add(id); if (everFound.has(id)) return; everFound.add(id); keepFinds(); if (!quiet) foundQ.push(FIND[id][1]); }
 function keepFinds() { try { localStorage.setItem(EVER, JSON.stringify([...everFound])); } catch (e) { } }
 /* finds of a saved life; lives from before this page are filled in from their notes and progress */
 function lifeFinds(s) {
   const o = new Set(s?.finds || []); if (!s) return o; const p = s.p, n = new Set(s.notes || []), f = p.flags || {}, on = (id, yes) => yes && o.add(id);
   for (const id of ['kin', 'rex', 'toro', 'alamo', 'troo', 'sauro', 'croc', 'pachy']) on(id, n.has(id)); for (const k of s.seen || []) on('l-' + k, FIND['l-' + k]); on('e-catch', f.hunted); on('e-flight', f.launched); on('e-roost', f.roosted && p.gen < 2); on('e-warm', p.stats?.top >= 250); on('e-mate', p.mate || p.gen > 1); on('e-clutch', f.hatched || p.gen > 1); on('e-full', p.grow >= 1 || p.gen > 1); on('e-summit', n.has('summit')); return o;
 }
-function takeFinds(s) { finds.clear(); for (const id of lifeFinds(s)) finds.add(id); }
+function takeFinds(s) { finds.clear(); fresh.clear(); for (const id of lifeFinds(s)) finds.add(id); }
 function gatherFinds() { const n = everFound.size; for (const l of allLives()) if (l.s) for (const id of lifeFinds(l.s)) everFound.add(id); if (everFound.size > n) keepFinds(); }
 
 /* twice a second: what is in view, and what just happened */
@@ -154,15 +154,9 @@ function artFor(f, line) {
   if (line && !lineOf.has(id)) lineOf.set(id, outline(artOf.get(id))); return line ? lineOf.get(id) : artOf.get(id);
 }
 let artJob = 0;
-function drawFinds() {
-  gatherFinds(); const title = modeWas === 'title', here = title ? lifeFinds(readLife(slotNow)) : finds, box = $('findlist'), todo = [], job = ++artJob; box.textContent = ''; let n = 0, all = 0;
-  $('findsmsg').textContent = `Colour: seen in ${title && here.size ? 'life ' + slotNow : 'this life'}. Grey: seen in another life. Outline: not seen yet.`;
-  for (const [name, list] of Object.entries(FINDS)) {
-    const s = document.createElement('section'), h = document.createElement('h3'), c = document.createElement('small'), ul = document.createElement('ul'), got = list.filter(f => here.has(f[0])).length; n += got; all += list.length; h.textContent = name; c.textContent = `${got} of ${list.length}`; h.append(c); s.append(h, ul); box.append(s);
-    for (const f of list) { const li = document.createElement('li'), pic = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'), st = here.has(f[0]) ? 'now' : everFound.has(f[0]) ? 'once' : 'never'; li.className = st; pic.className = 'pic'; b.textContent = st === 'never' ? 'Not yet' : f[1]; p.textContent = st === 'now' ? '' : st === 'once' ? 'In another life' : f[2]; li.append(pic, b, p); ul.append(li); todo.push([f, st, pic]); }
-  }
-  $('findsum').textContent = `${n} of ${all}`;
-  const next = () => { if (job !== artJob || openId !== 'finds') return; const t0 = performance.now(); while (todo.length && performance.now() - t0 < 24) { const [f, st, pic] = todo.shift(), c = document.createElement('canvas'), src = artFor(f, st === 'never'); c.width = ART.w; c.height = ART.h; c.getContext('2d').drawImage(src, 0, 0); c.setAttribute('aria-hidden', 'true'); pic.append(c); } if (todo.length) setTimeout(next, 8); }; setTimeout(next, 30);
+function drawFinds(name) {
+  gatherFinds(); const title = modeWas === 'title', [here] = whoseBook(), box = $('bookpage'), todo = [], job = artJob, msg = document.createElement('p'), ul = document.createElement('ul'); box.textContent = ''; ul.className = 'finds';
+  msg.textContent = `Colour: seen in ${title && here.size ? 'life ' + slotNow : 'this life'}. Grey: seen in another life. Outline: not seen yet.`; box.append(ul, msg);
+  for (const f of FINDS[name]) { const li = document.createElement('li'), pic = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'), st = here.has(f[0]) ? 'now' : everFound.has(f[0]) ? 'once' : 'never'; li.className = st + (fresh.delete(f[0]) ? ' new' : ''); pic.className = 'pic'; b.textContent = st === 'never' ? 'Not yet' : f[1]; p.textContent = st === 'now' ? '' : st === 'once' ? 'In another life' : f[2]; li.append(pic, b, p); ul.append(li); todo.push([f, st, pic]); }
+  const next = () => { if (job !== artJob || openId !== 'book') return; const t0 = performance.now(); while (todo.length && performance.now() - t0 < 24) { const [f, st, pic] = todo.shift(), c = document.createElement('canvas'), src = artFor(f, st === 'never'); c.width = ART.w; c.height = ART.h; c.getContext('2d').drawImage(src, 0, 0); c.setAttribute('aria-hidden', 'true'); pic.append(c); } if (todo.length) setTimeout(next, 8); }; setTimeout(next, 30);
 }
-function openFinds() { const back = mode === 'panel' ? openId : null; if (back) closePanel(); findsBack = back; if (mode !== 'panel') openPanel('finds'); }
-let findsBack = null;

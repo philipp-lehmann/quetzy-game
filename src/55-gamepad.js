@@ -54,15 +54,16 @@ function pollPad(dt) {
     pad.px = damp(pad.px, air ? -rx * 2.6 : 0, 7, dt); pad.py = damp(pad.py, air ? -ry * .95 : 0, 7, dt); if (padUsed() && air) mouseFly = false;
     if (!air && (rx || ry)) { camYaw -= rx * 2.9 * settings.mouse * dt; camPitch = clamp(camPitch - ry * 1.9 * inv * settings.mouse * dt, -1.25, .95); lookT = 2.5; }
     if (dance?.duel) pad.keys.KeyW = on('up'); if (dance || calling) { for (const [b, k] of [['up', 'KeyW'], ['down', 'KeyS'], ['left', 'KeyA'], ['right', 'KeyD']]) if (hit(b)) hits.add(k); } else if (on('up') || on('down')) zoom = clamp(zoom * exp((on('down') ? 1 : -1) * 1.1 * dt), .6, 2.2);
-    if (mode !== 'dying') { if (did('strike') && mode === 'play') beginStrike(); if (did('pause')) openPanel('pause'); else if (did('map')) openPanel('map'); else if (did('notes')) openPanel('notes'); else if (did('photo')) startPhoto(); }
+    if (mode !== 'dying') { if (did('strike') && mode === 'play') beginStrike(); if (did('pause')) openPanel('pause'); else if (did('map')) openPanel('map'); else if (did('notes')) openBook('Notes'); else if (did('photo')) startPhoto(); }
   }
   if (mode === 'title' || mode === 'panel' || mode === 'photo') { pad.keys = {}; stick.x = stick.y = 0; } pad.prev = held;
 }
 /* title and panels: move the focus, press A */
 function padMenu(dt, hit, did, on, lx, ly, ry) {
-  const box = mode === 'title' ? $('go') : openId && $(openId); if (!box) return; const list = [...box.querySelectorAll('button,input,select')].filter(e => e.offsetParent), i = list.indexOf(document.activeElement), e = list[i]; box.scrollTop += ry * 1100 * dt;
+  const box = mode === 'title' ? $('go') : openId && $(openId); if (!box) return; const list = stops(box).filter(e => e.tagName !== 'A' || BOOKS[openId]), i = list.indexOf(document.activeElement), e = list[i]; (box.querySelector('.page') || box).scrollTop += ry * 1100 * dt;
   const dx = (on('right') || lx > .55 ? 1 : 0) - (on('left') || lx < -.55 ? 1 : 0), dy = (on('down') || ly > .55 ? 1 : 0) - (on('up') || ly < -.55 ? 1 : 0), dir = dx + ',' + dy; pad.rep -= dt; const step = (dx || dy) && (dir !== pad.dir || pad.rep < 0); if (step) pad.rep = dir !== pad.dir ? .38 : .13; pad.dir = dir;
-  if (hit('b') || (openId === 'pause' && did('pause')) || (openId === 'map' && did('map')) || (openId === 'notes' && did('notes'))) { if (mode === 'panel') closePanel(); return; }
+  if (hit('b') || (openId === 'pause' && did('pause')) || (openId === 'map' && did('map')) || (openId === 'book' && did('notes'))) { if (mode === 'panel') closePanel(); return; }
+  if (padTabs(hit, step, dx, dy, e)) return;
   if (!e) { if (list.length && (step || hit('a'))) (box.querySelector('.main:not([hidden])') || list[0]).focus(); return; }
   if (step && !treeMove(e, dx, dy)) {
     if (dx && e.type === 'range') { e.value = +e.value + dx * e.step * 2; e.dispatchEvent(new Event('input', { bubbles: true })); }

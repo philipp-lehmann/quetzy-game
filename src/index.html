@@ -65,7 +65,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
     <div>
       <p id="pitch">You hatch small in a Late Cretaceous river valley, 69 million years ago. Stalk, drink, ride the warm air, outlive the tyrannosaurs, and grow into the largest animal that ever flew.</p>
       <div id="loading"><div id="bar"><i></i></div><span id="loadmsg">Laying down the valley</span></div>
-      <div class="go" id="go" hidden><button class="main" id="b-cont" hidden>Continue this life</button><button class="main" id="b-new">Begin a life</button><button class="quiet" id="b-lives" hidden>Saves</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-how">How to survive</button></div>
+      <div class="go" id="go" hidden><button class="main" id="b-cont" hidden>Continue this life</button><button class="main" id="b-new">Begin a life</button><button class="quiet" id="b-lives" hidden>Saves</button><button class="quiet" data-finds>Field book</button><button class="quiet" id="b-how">How to survive</button></div>
     </div>
     <dl id="keys">
       <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk, S steps back slowly. In the air: pitch and bank</dd>
@@ -75,7 +75,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
       <dt>Click or <kbd>F</kbd></dt><dd>Strike with the beak</dd>
       <dt><kbd>E</kbd></dt><dd>Drink, feed, rest, court, nest</dd>
       <dt>Hold <kbd>Q</kbd></dt><dd>Call: attract, scare, celebrate</dd>
-      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, notes, accomplishments, evolution, photo</dd>
+      <dt><kbd>M</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>P</kbd></dt><dd>Map, notes, field book, evolution, photo</dd>
     </dl>
     <dl id="padkeys">
       <dt><kbd>Left stick</kbd></dt><dd>Walk, gently to stalk. Bank and pitch in the air</dd>
@@ -183,13 +183,15 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 .panel a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 #map canvas{display:block;width:min(100%,calc(100vh - 190px));aspect-ratio:1;margin:0 auto;background:color-mix(in srgb,var(--r1) 45%,var(--a))}
+#mapkey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px 14px;align-content:start;font-size:16px;line-height:1.2}#mapkey li{display:flex;align-items:center;gap:9px}#mapkey b{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font:600 13px/22px var(--ui);text-align:center}#mapkey small{font-size:15px;color:var(--dim)}
+@media(min-width:760px){.chart:has(#mapkey:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;align-items:start}.chart:has(#mapkey:not([hidden])) #mapkey{grid-template-columns:1fr}}@media(max-width:759px){#mapkey{margin-top:14px}}
 #map p{text-align:center;margin:12px auto 0}
-#notes ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:30px 34px}
-#notes li b{font:500 21px/1.15 var(--ui);display:block;margin-bottom:6px}
-#notes li p{font-size:16px;margin:0 0 6px}
-#notes li.no{color:var(--dim)}#notes li.no b{font-weight:400}
-#notes li a{font-size:15px}
-#testlist{columns:2 330px;column-gap:40px}#testlist section{break-inside:avoid;margin-bottom:26px}#testlist h3{font:500 21px/1.2 var(--ui);margin:0 0 10px}#testlist label{display:grid;grid-template-columns:minmax(0,1fr) 120px 62px;gap:0 12px;align-items:center;min-height:34px;font-size:16px;line-height:1.2}#testlist input{width:100%;accent-color:var(--acc)}#testlist output{font:500 16px/1 var(--ui);text-align:right;font-variant-numeric:tabular-nums}
+.notes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:30px 34px}
+.notes li b{font:500 21px/1.15 var(--ui);display:block;margin-bottom:6px}
+.notes li p{font-size:16px;margin:0 0 6px}
+.sofar{margin:34px 0 8px}.sofar b{display:block;font:300 32px/1.1 var(--ui);margin-bottom:8px}
+.notes li a{font-size:15px}
+#testlist{columns:2 330px;column-gap:40px}#testlist section{break-inside:avoid;margin-bottom:26px}:is(#testlist,#climates) h3{font:500 21px/1.2 var(--ui);margin:0 0 10px}#climates .row{margin-top:0;gap:8px}#climates h3{margin-top:14px}#testlist label:has([type=checkbox]){grid-template-columns:minmax(0,1fr) 24px;min-height:40px}#testlist input[type=checkbox]{width:24px;height:24px;}#testlist section>button{margin-top:10px}#testlist label{display:grid;grid-template-columns:minmax(0,1fr) 120px 62px;gap:0 12px;align-items:center;min-height:34px;font-size:16px;line-height:1.2}#testlist input{width:100%;accent-color:var(--acc)}#testlist output{font:500 16px/1 var(--ui);text-align:right;font-variant-numeric:tabular-nums}
 #set{display:grid;grid-template-columns:minmax(0,150px) minmax(0,280px);gap:14px 18px;align-items:center;margin:6px 0 10px;font-size:17px}
 #set select,#set input[type=range]{width:100%;font:450 17px var(--text);accent-color:var(--acc)}
 #set select{background:var(--card2);color:var(--ink);border:0;border-radius:0;height:44px;padding:0 10px}#set option{background:var(--a);color:var(--ink)}
@@ -220,15 +222,22 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 #lives li{background:var(--card);padding:20px;display:flex;flex-direction:column;min-height:216px}#lives li.on{background:var(--card2);box-shadow:inset 5px 0 var(--acc)}#lives li.no{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
 #lives>div{width:min(780px,calc(100vw - 2*clamp(10px,2.2vw,32px)))}#lives li{transition:box-shadow .2s}#lives li.sel{box-shadow:inset 0 0 0 2px var(--acc)}#lives li.on.sel{box-shadow:inset 5px 0 var(--acc),inset 0 0 0 2px var(--acc)}#lives li canvas{display:block;width:min(100%,230px);height:auto;margin:-6px auto 8px}
 #lives li b{font:500 26px/1.1 var(--ui);margin-bottom:8px}#lives li:not(.no) b{text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}#lives li small{font-size:16px;margin-bottom:8px}#lives li p{white-space:pre-line;font-size:16px;margin:0}#lives .row{margin-top:auto;padding-top:16px;gap:8px}#lives .row button{min-height:44px;padding:0 18px}
-@media(max-width:760px){#lives li{min-height:0}#finds h2{font-size:31px;padding-top:8px}#findsum{display:block;margin:8px 0 0!important}}
-#findsum{font:450 20px/1 var(--ui);color:var(--dim);margin-left:12px;white-space:nowrap}#findlist h3{font:300 32px/1.1 var(--ui);margin:38px 0 16px}#findlist h3 small{font:450 17px/1 var(--ui);color:var(--dim);margin-left:12px}
-#findlist ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,168px),1fr));gap:26px 20px}#findlist .pic{aspect-ratio:464/320;margin-bottom:8px}#findlist canvas{display:block;width:100%;height:100%}
-#findlist li b{display:block;font:500 18px/1.15 var(--ui)}#findlist li p{font-size:15px;line-height:1.35;margin:3px 0 0;color:var(--dim)}#findlist .once canvas{filter:grayscale(1)}#findlist .never b{font-weight:400;color:var(--dim)}
+@media(max-width:760px){#lives li{min-height:0}}
+/* tabs, for the field book and the test menu (see 57-book.js). The sheet keeps its height, only the page scrolls */
+.tabbed{overflow:hidden}.tabbed>div{height:min(900px,calc(100vh - 2*clamp(10px,2.2vw,32px)));height:min(900px,calc(100dvh - 2*clamp(10px,2.2vw,32px)));display:flex;flex-direction:column;padding-bottom:clamp(12px,2vw,26px)}
+.head{display:flex;justify-content:space-between;align-items:start;gap:16px}.tabbed>div>.row{margin-top:14px}
+.tabs{display:flex;gap:3px;margin-bottom:20px;flex:none}.tabs button{flex:1 1 0;position:relative;min-height:56px;padding:8px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:var(--card);line-height:1.1}
+.tabs small{font:450 14px/1 var(--text);opacity:.85}.tabs [aria-selected=true]{background:var(--acc);color:var(--on);font-weight:600}.tabs i{position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tabs button:focus-visible{outline-offset:-5px;outline-color:currentColor}.tabs button:hover:not([aria-selected=true]){background:var(--card2)}
+.page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--dim) #0000;padding:4px 6px 4px 4px;margin:0 -6px 0 -4px}.page>p:last-child{margin:26px 0 4px;font-size:16px}
+.page .new b::after{content:"New";display:inline-block;margin-left:8px;padding:3px 7px;font:600 13px/1 var(--ui);background:var(--acc);color:var(--on);vertical-align:2px}
+@media(max-width:560px){.tabs button{font-size:15px}.tabs small{font-size:13px}.tabbed>div{padding-inline:14px}.tabbed h2{font-size:30px}}@media(max-height:480px){.tabbed h2{font-size:24px;margin:0 0 8px}.tabs{margin-bottom:10px}.tabs button{min-height:44px;flex-direction:row}}
+.finds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,168px),1fr));gap:26px 20px}.finds .pic{aspect-ratio:464/320;margin-bottom:8px}.finds canvas{display:block;width:100%;height:100%}
+.finds li b{display:block;font:500 18px/1.15 var(--ui)}.finds li p{font-size:15px;line-height:1.35;margin:3px 0 0;color:var(--dim)}.finds .once canvas{filter:grayscale(1)}.finds .never b{font-weight:400;color:var(--dim)}
 #howto{columns:2 300px;column-gap:44px}#howto p{break-inside:avoid}#howto b{font:500 20px/1.2 var(--ui);display:block;margin-bottom:3px}
 #shot{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:color-mix(in srgb,var(--deep) 80%,#0000);color:var(--pale);padding:11px 18px;font:450 15px/1.3 var(--text);text-align:center}
 </style>
-<section class="panel" id="map" hidden><div><button class="x" data-close>Close</button><h2>The valley</h2><canvas width="900" height="900"></canvas><p>Ground you have flown over fills in. The higher you fly, the more you see.</p></div></section>
-<section class="panel" id="notes" hidden><div><button class="x" data-close>Close</button><h2>Field notes</h2><ul></ul><div class="row"><button class="quiet" data-finds>Accomplishments</button></div></div></section>
+<section class="panel" id="map" hidden><div><button class="x" data-close>Close</button><h2>The valley</h2><div class="chart"><canvas width="900" height="900"></canvas><ul id="mapkey" hidden></ul></div><p id="mapword"></p></div></section>
 <section class="panel" id="how" hidden><div><button class="x" data-close>Close</button><h2>How to survive</h2><div id="howto">
   <p><b>Choose how hard it is</b>Normal, Easy or Invincible, when a life begins. You can change it at any time in the pause menu.</p>
   <p><b>Eat on foot</b>You hunt like a stork, not a hawk. Hold C to stalk with your head low, close in, then strike. Snails on the wet sand and mussels in the shallows stay put, an easy first meal. Crabs pinch if they see you coming. Wade in for fish, or probe the mud with E.</p>
@@ -256,10 +265,10 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <label for="s-i">Invert pitch</label><input id="s-i" type="checkbox">
   <span>Controller</span><span id="s-p"></span>
   <label for="s-r">Rumble</label><input id="s-r" type="checkbox" checked>
-</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Accomplishments</button><button class="quiet" id="b-tree">Evolution</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
+</div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" data-finds>Field book</button><button class="quiet" id="b-tree">Evolution</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div></div></section>
 <section class="panel" id="born" hidden><div><button class="x" data-close>Close</button><h2>Who hatches?</h2><div id="levels" role="group" aria-label="Difficulty"></div><p id="levelmsg" role="status"></p><p>Choose who to be and the life begins. Both play the same. Partners need one of each.</p><div id="bornlist"></div></div></section>
-<section class="panel" id="test" hidden><div><button class="x" data-close>Close</button><h2>Test menu</h2><p>1 × is the normal value. Animals and speeds go back to normal when you reload the page. Your condition, the day and the time stay with this life.</p><div id="testlist"></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button><button class="quiet" id="b-wet">New wetlands</button><button class="quiet" id="b-green">New green valley</button><button class="quiet" id="b-drought">New first drought</button><button class="quiet" id="b-dry">New drylands</button><button class="quiet" id="b-ash">New ash years</button></div></div></section>
-<section class="panel" id="finds" hidden><div><button class="x" data-close>Close</button><h2>Accomplishments <span id="findsum"></span></h2><p id="findsmsg"></p><div id="findlist"></div></div></section>
+<section class="panel tabbed" id="test" hidden><div><div class="head"><h2>Test menu</h2><button class="x" data-close>Close</button></div><div class="tabs" role="tablist" aria-label="Test menu"></div><div class="page" id="testpage" role="tabpanel"><p id="testword"></p><div id="testlist"></div><div id="climates"><h3>This life in a new valley</h3><div class="row"><button class="quiet" id="b-wet">New wetlands</button><button class="quiet" id="b-green">New green valley</button><button class="quiet" id="b-drought">New first drought</button><button class="quiet" id="b-dry">New drylands</button><button class="quiet" id="b-ash">New ash years</button></div></div></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button></div></div></section>
+<section class="panel tabbed" id="book" hidden><div><div class="head"><h2>Field book</h2><button class="x" data-close>Close</button></div><div class="tabs" role="tablist" aria-label="Field book"></div><div class="page" id="bookpage" role="tabpanel"></div></div></section>
 <section class="panel" id="tree" hidden><div><button class="x" data-close>Close</button><h2>Evolution</h2><p>Each time your eggs hatch, your line inherits one more step. You choose which, then live on as one of your descendants, in a new valley.</p><div id="treebox"></div></div></section>
 <section class="panel" id="lives" hidden><div><button class="x" data-close>Close</button><h2>Saves</h2><p id="livesmsg"></p><ul></ul></div></section>
 <section class="panel" id="binds" hidden><div><button class="x" data-close>Done</button><h2>Controller buttons</h2><p>Choose an action, then press the button or pull the trigger you want for it. A row lights up when its button is pressed. In menus, A always confirms and B always goes back.</p><div id="bindlist"></div><p id="padsees" aria-live="off"></p><div class="row"><button class="quiet" id="b-rebind">Reset to defaults</button></div></div></section>

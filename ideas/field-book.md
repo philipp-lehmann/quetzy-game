@@ -2,7 +2,7 @@
 
 Field notes and accomplishments in one window, with tabs to turn through: Events, Animals, Plants, Places, Notes.
 
-**Status:** open. Asked for by Philipp on 25 December 2026.
+**Status:** done on 26 December 2026. Tabs, notes and hints are in `src/57-book.js`, the test menu in `src/57-test.js`. Placing animals nearby is a page of its own.
 
 ## How it works today
 

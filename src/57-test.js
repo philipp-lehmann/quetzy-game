@@ -1,7 +1,7 @@
 /* ───────── Test menu ─────────
    Shift+T while you play. Factors multiply the normal value, so 1 changes nothing. They last until the page is reloaded.
    Your condition, the day and the hour belong to the life and are saved with it. */
-const test = { prey: {}, hunt: { sauro: 1, troo: 1, mosa: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1 };
+const test = { prey: {}, hunt: { sauro: 1, troo: 1, mosa: 1 }, use: { food: 1, water: 1, stam: 1, rest: 1, cold: 1, hurt: 1, starve: 1, heal: 1 }, clock: 1, map: { open: false, all: false } };
 const SMALL = { minnow: 'Small fish', fish: 'Gar', mussel: 'Mussels', snail: 'Snails', crab: 'Crabs', turtle: 'Turtles', lizard: 'Lizards', mammal: 'Small mammals', multi: 'Multituberculates', pachy: 'Young pachycephalosaurs', hatchling: 'Sauropod hatchlings', gecko: 'Geckos', frog: 'Frogs', newt: 'Salamanders', bowfin: 'Bowfins', melv: 'Big bowfins' };
 for (const k in SMALL) test.prey[k] = 1;
 const preyOf = k => test.prey[k] * leanOf(k, CLIMATE.prey[k] ?? 1), mostPrey = () => max(1, ...Object.keys(test.prey).map(preyOf));
@@ -23,6 +23,7 @@ function setPrey(k, v) { test.prey[k] = v; if (!v) for (const c of critters) if 
 const times = v => v ? v + ' ×' : 'off', whole = v => String(round(v)), factor = (o, k, n, top = 5) => [n, 0, top, .25, () => o[k], v => { o[k] = v; }, times];
 const state = (k, n, lo = 0) => [n, lo, 100, 1, () => P[k], v => { P[k] = v; }, whole];
 const TESTS = {
+  Map: [['Show where all large animals are', () => test.map.all, v => { test.map.all = v; }], ['Uncover the whole map', () => test.map.open, v => { test.map.open = v; }]], // only shown, never saved with the life
   'Day and time': [
     ['Day', 1, 60, 1, () => P.day, v => { P.day = v; }, whole],
     ['Time', 0, 23.75, .25, () => P.hour, v => { P.hour = v; setHour(v); setMood(v); }, v => `${String(floor(v)).padStart(2, '0')}:${String(floor(v % 1 * 60)).padStart(2, '0')}`],
@@ -35,14 +36,36 @@ const TESTS = {
   'Hunters, how often': [factor(test.hunt, 'sauro', 'Raptors'), factor(test.hunt, 'troo', 'Troodontids'), factor(test.hunt, 'mosa', 'River mosasaur')],
   get 'Large animals, how many'() { return Object.entries(HERDS).map(([k, h]) => [h.n, 0, h.max || 30, 1, () => h.list.length, v => setHerd(k, v), whole]); }, // read when the menu opens, so later files can add theirs
 };
-function drawTest() {
-  herdInfo(); const box = $('testlist'); box.textContent = '';
-  for (const [title, rows] of Object.entries(TESTS)) {
+/* the tabs, and which parts stand on each */
+const TEST_TABS = { Valley: ['Map', 'Day and time'], You: ['Your condition', 'How fast it changes'], 'Small animals': ['Small animals, how often'], 'Large animals': ['Large animals, how many', 'Hunters, how often'] };
+const TEST_WORD = { Valley: 'The day and the time stay with this life. The rest goes back to normal when you reload the page.', You: 'Your condition stays with this life. The speeds go back to normal when you reload the page. 1 × is normal.', 'Small animals': '1 × is normal. All of it goes back to normal when you reload the page.', 'Large animals': 'All of it goes back to normal when you reload the page.' };
+BOOKS.test = { at: 'Valley', tabs: () => Object.keys(TEST_TABS).map(n => [n]), draw: drawTest };
+function drawTest(tab) {
+  herdInfo(); const box = $('testlist'); box.textContent = ''; $('testword').textContent = TEST_WORD[tab]; $('climates').hidden = tab !== 'Valley';
+  for (const title of TEST_TABS[tab]) {
     const s = document.createElement('section'), h = document.createElement('h3'); h.textContent = title; s.append(h);
-    for (const [name, lo, hi, step, get, put, text] of rows) { const l = document.createElement('label'), n = document.createElement('span'), i = document.createElement('input'), o = document.createElement('output'); n.textContent = name; Object.assign(i, { type: 'range', min: lo, max: hi, step, value: get() }); o.textContent = text(get()); i.oninput = () => { put(+i.value); o.textContent = text(get()); }; l.append(n, i, o); s.append(l); }
+    for (const [name, lo, hi, step, get, put, text] of TESTS[title]) {
+      const l = document.createElement('label'), n = document.createElement('span'), i = document.createElement('input'); n.textContent = name; l.append(n, i); s.append(l);
+      if (typeof lo === 'function') { i.type = 'checkbox'; i.checked = lo(); i.onchange = () => hi(i.checked); continue; } // a switch: label, read, write
+      const o = document.createElement('output'); Object.assign(i, { type: 'range', min: lo, max: hi, step, value: get() }); o.textContent = text(get()); i.oninput = () => { put(+i.value); o.textContent = text(get()); }; l.append(o);
+    }
+    if (title === 'Map') { const b = document.createElement('button'); b.className = 'quiet'; b.textContent = 'Open the map'; b.onclick = () => { closePanel(); openPanel('map'); }; s.append(b); }
     box.append(s);
   }
 }
-function resetTest() { for (const k in test.prey) test.prey[k] = 1; for (const k in test.hunt) test.hunt[k] = 1; for (const k in test.use) test.use[k] = 1; test.clock = 1; herdInfo(); for (const k in HERDS) setHerd(k, HERDS[k].was); drawTest(); }
+/* every large animal on the map: a dot each, and one name with the number for those that stand together */
+const HUNTERS = ['rex', 'croc', 'mon', 'troo'];
+function whereAll() {
+  const all = Object.entries(HERDS).flatMap(([k, h]) => h.list.map(r => [h.n, r.pos, HUNTERS.includes(k) ? '#c8402f' : '#3c7a45'])), add = (n, list, c) => { for (const r of list) all.push([n, r.pos, c]); };
+  add('Troodontids', raiders, '#c8402f'); add('Raptors', raptors, '#c8402f'); add('River mosasaur', mosas, '#c8402f'); add('Quetzalcoatlus', peers, '#6a4fb0'); add('Small pterosaurs', cliff.birds, '#6a4fb0'); return all.filter(a => a[1]);
+}
+/* numbered dots, with a key beside the map. Neighbours of one kind share a dot */
+function markAnimals(g, q, wide) {
+  const px = 900 / (wide || 900), R = 9.5 * px, all = whereAll(), kinds = [...new Set(all.map(a => a[0]))], dots = [], key = $('mapkey'); g.textBaseline = 'middle'; g.font = `600 ${12.5 * px}px Jost, sans-serif`;
+  for (const [n, p, c] of all) { const [x, y] = q(p.x, p.z), i = kinds.indexOf(n), o = dots.find(o => o.i === i && hypot(o.x - x, o.y - y) < R * 1.8); if (!o) dots.push({ i, c, x: clamp(x, R, 900 - R), y: clamp(y, R, 900 - R) }); }
+  for (const o of dots) { g.fillStyle = o.c; g.strokeStyle = '#fff6e6'; g.lineWidth = 2 * px; g.beginPath(); g.arc(o.x, o.y, R, 0, TAU); g.stroke(); g.fill(); g.fillStyle = '#fff'; g.fillText(o.i + 1, o.x, o.y + px * .8); }
+  g.textBaseline = 'alphabetic'; key.textContent = ''; kinds.forEach((n, i) => { const li = document.createElement('li'), b = document.createElement('b'), mine = all.filter(a => a[0] === n), k = document.createElement('small'); b.textContent = i + 1; b.style.background = mine[0][2]; k.textContent = mine.length; li.append(b, n, k); key.append(li); });
+}
+function resetTest() { for (const k in test.prey) test.prey[k] = 1; for (const k in test.hunt) test.hunt[k] = 1; for (const k in test.use) test.use[k] = 1; test.clock = 1; herdInfo(); for (const k in HERDS) setHerd(k, HERDS[k].was); turnTo('test', BOOKS.test.at); }
 $('b-untest').onclick = resetTest;
-addEventListener('keydown', e => { if (e.code !== 'KeyT' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; if (mode === 'panel' && openId === 'test') closePanel(); else if (mode === 'play' || mode === 'sleep') { drawTest(); openPanel('test'); } });
+addEventListener('keydown', e => { if (e.code !== 'KeyT' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; if (mode === 'panel' && openId === 'test') closePanel(); else if (mode === 'play' || mode === 'sleep') openPanel('test'); });

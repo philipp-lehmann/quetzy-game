@@ -390,7 +390,7 @@ const NOTES = {
   dung: ['Droppings', 'A very large fossil dropping from Saskatchewan most likely came from a Tyrannosaurus. A third to half of it is broken bone. Droppings linked to pterosaurs are rare and come from other, much older kinds. None is known from Quetzalcoatlus, so its pale splash is borrowed from living birds.', 'cop', 'pco'],
   grown: ['The largest flier', 'Mass estimates for an adult mostly run from 200 to 250 kg. The game uses 230 for a wingspan of 10.5 m, and more for larger ones. How much adults varied is a guess here: 10 to 12.5 m.', 'wh'],
 };
-const notes = new Set(); function note(id) { if (notes.has(id) || mode === 'title') return; notes.add(id); setTimeout(() => popup('Field note: ' + NOTES[id][0]), 600); snd.chime(); }
+const notes = new Set(); function note(id) { if (notes.has(id) || mode === 'title') return; notes.add(id); fresh.add('n:' + id); setTimeout(() => popup('Field note: ' + NOTES[id][0]), 600); snd.chime(); }
 function stepSummit() { // first landing on the crater of Smoking Hill
   if (notes.has('summit') || P.mode !== 'ground' || P.hp <= 0 || hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > 150) return;
   note('summit'); P.joy = 15; say('Top of Smoking Hill', 'You reached the crater. New field note.', 6); save();

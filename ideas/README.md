@@ -29,7 +29,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Other Quetzalcoatlus defend their grounds](territories.md) | Open: on a branch, small ones first, hunting them last | Living alone suggested by finds, territories a guess | Always announced, and the dance stays peaceful |
 | [Hard: a fourth difficulty level](harder-mode.md) | Open | Nothing to check | Harder through choices, not through waiting |
 | [Test menu: place animals nearby](spawn-nearby.md) | Open | Nothing to check | Placed animals are never saved |
-| [One field book with tabs](field-book.md) | Open: same tabs for the test menu | Nothing to check | Hints for missing notes must not get lost, sliders in the test menu need the arrow keys too |
+| [One field book with tabs](field-book.md) | Done 2026-12-26 | Nothing to check | Hints for missing notes must not get lost, sliders in the test menu need the arrow keys too |
 | [A loading screen for hatching](hatching-screen.md) | Open | Soft shells supported in relatives, look of the egg a guess | The title must not flash up first |
 | [Hide the display](hide-hud.md) | Open | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Open | Courtship feeding known from birds, a guess here | A gift helps but is never needed |

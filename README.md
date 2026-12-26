@@ -31,7 +31,8 @@ You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small
 | Drink, feed, rest, court, nest | <kbd>E</kbd> | <kbd>B</kbd> |
 | Call: attract, scare, celebrate | Hold <kbd>Q</kbd> | Hold <kbd>LT</kbd> |
 | Map, field notes | <kbd>M</kbd>, <kbd>J</kbd> | <kbd>View</kbd>, <kbd>Y</kbd> |
-| Accomplishments | <kbd>K</kbd> | In the pause menu |
+| Pictures in the field book | <kbd>K</kbd> | In the pause menu, or turn the page |
+| Turn the page in the field book | <kbd>←</kbd> <kbd>→</kbd> | Left stick, D-pad, <kbd>LB</kbd> <kbd>RB</kbd> |
 | Photo mode | <kbd>P</kbd> | Click the right stick |
 
 <kbd>Shift</kbd> + <kbd>T</kbd> opens a test menu: day and time, your condition, how fast it changes, and how many animals there are.
@@ -99,7 +100,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): on a branch, small ones first, hunting them last
 - [ ] [Hard: a fourth difficulty level](ideas/harder-mode.md)
 - [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
-- [ ] [One field book with tabs](ideas/field-book.md): same tabs for the test menu
+- [x] [One field book with tabs](ideas/field-book.md)
 - [ ] [A loading screen for hatching](ideas/hatching-screen.md)
 - [ ] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)
@@ -181,7 +182,8 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
 | `54-shells.js` | Snails, mussels and stones, and cracking shells |
 | `55-gamepad.js` | Controller input, menu navigation, rumble |
-| `56-finds.js` | Accomplishments: list, detection, pictures |
+| `56-finds.js` | Accomplishments, the picture pages of the field book: list, detection, pictures |
+| `57-book.js` | Tabs, the field book, hints to missing notes |
 | `57-solid.js` | Large animals keep out of each other, and you out of them |
 | `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
@@ -201,6 +203,6 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-valleys.js` | Moving to a new valley with each generation |
 | `60-main.js` | Sound, input, HUD, camera, saving, main loop |
 
-New animals, plants, places or events also belong in the `FINDS` list in `56-finds.js`, so they show up under Accomplishments.
+New animals, plants, places or events also belong in the `FINDS` list in `56-finds.js`, so they show up in the field book. A new note in `NOTES` needs a hint in `NOTE_HINT` in `57-book.js`.
 
 `vendor/` holds three.js 0.170.0 (MIT) and the font Jost (OFL) with their licences. All animals, plants, terrain and sounds are made in code.

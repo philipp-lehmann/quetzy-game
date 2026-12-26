@@ -44,7 +44,7 @@ SMOKE = [
     ('js', "const bad=[];for(const h of Object.values(HERDS))for(const r of h.list){const d=r.body||r;if(!d.pose)continue;d.pose(.03);let low=9;for(let i=1;i<d.f.P.length;i+=3)low=Math.min(low,d.f.P[i]);if(!(low<.3*d.c.legs[0].y))bad.push(d.kind)}if(bad.length)throw new Error('no feet on the ground: '+bad);'every animal has legs'"),
     ('js', "const g=P.grow,x=P.pos.clone(),N=NESTS.isle;P.mate=1;P.mateQ=peers.find(q=>q.sex!==P.sex);P.pos.set(N.x,heightAt(N.x,N.z)+2,N.z);layEggs();sim(120);const n=api.nest?.eggs;P.mate=0;P.mateQ=null;api.embody();P.pos.copy(x);if(n!==6)throw new Error('no eggs: '+n);'six eggs'"),
     ('js', "P.pos.set(PLACES.dance.x,2,PLACES.dance.z);sim(20);K('Space');sim(120);const a=st();K();sim(150);[a,st()]"),
-    ('js', "['map','notes','how','pause','binds'].map(p=>{api.openPanel(p);const m=api.mode;api.closePanel();if(api.mode==='panel')api.closePanel();return p+':'+m})"),
+    ('js', "['map','book','test','how','pause','binds'].map(p=>{api.openPanel(p);const m=api.mode;api.closePanel();if(api.mode==='panel')api.closePanel();return p+':'+m})"),
     ('js', "P.mode='ground';P.hour=12;for(let i=0;i<8;i++){P.hour=(P.hour+3)%24;sim(40,.05)}draw(.03);st()"),
     ('js', "weather.kind=1;weather.storm=1;weather.next=99;fly(0,0,120,.9);sim(90);draw(.03);st()"),
     ('js', "api.save();P.invul=0;P.hp=1;P.food=0;P.water=0;sim(60);api.mode"),
