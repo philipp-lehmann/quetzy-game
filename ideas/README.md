@@ -34,6 +34,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Hide the display](hide-hud.md) | Open | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Open | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
 | [A fuller nesting cycle](nesting-cycle.md) | Open: greeting first, then the male's choice of place | Buried eggs and greetings known from relatives and birds, turning eggs doubtful | Never a duty, and at most a minute longer |
+| [A forest floor of its own](forest-floor.md) | Open: colour first, then twigs and moss | Woods and dead wood supported here, moss known elsewhere | Small prey must stay easy to see |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
 | [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
 | [A picture-book look](picture-book-look.md) | Open: trial on a branch, pictures first | Nothing to check | Hunters and water depth must stay readable |
