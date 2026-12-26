@@ -4,7 +4,7 @@ One file per idea. Each says what the fossils support, what is guesswork, and ho
 
 ## Queue
 
-The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order. Philipp agreed to this order on 24 December 2026. On 25 December 2026 Philipp put new animals first. On 26 December 2026 connecting what is there moved ahead of new animals. Solid animals, deeper water and rockier landscape stand among them because the animal after each one needs it: build only the part it needs, then go on. In "Better animal models" only Quetzalcoatlus comes before "Individuals"; after that, go on with the next row.
+The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order. Philipp agreed to this order on 24 December 2026. On 25 December 2026 Philipp put new animals first. On 26 December 2026 connecting what is there moved ahead of new animals, except the scorpions, which come first. The ending and endless play are built on `idea/storyline`, everything else on `idea/new-animals`. Solid animals, deeper water and rockier landscape stand among them because the animal after each one needs it: build only the part it needs, then go on. In "Better animal models" only Quetzalcoatlus comes before "Individuals"; after that, go on with the next row.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
@@ -33,10 +33,11 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A loading screen for hatching](hatching-screen.md) | Done 2026-12-26 | Soft shells supported in relatives, look of the egg a guess | The title must not flash up first |
 | [Hide the display](hide-hud.md) | Done 2026-12-26 | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Done 2026-12-26 | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
+| [Deadly scorpions](scorpions.md) | Open | Scorpions of that time supported in amber elsewhere, not here. A deadly sting is a guess | Always warned, and none where a life begins |
 | [A fuller nesting cycle](nesting-cycle.md) | Part done: greeting in, the male's choice of place next, then looking after the eggs and gathering | Buried eggs and greetings known from relatives and birds, turning eggs doubtful | Never a duty, and at most a minute longer |
 | [A valley that connects](connected-valley.md) | Open: food that draws hunters first | General reactions safe, each single one a guess | Never the only way, and you must be able to read it |
-| [The ending: a new light in the sky](the-ending.md) | On hold: idea for now, three questions for Philipp first | Strike and its effects supported, this valley is 3 million years older | Sad, not cruel, and endless play stays |
-| [Deadly scorpions](scorpions.md) | Open | Scorpions of that time supported in amber elsewhere, not here. A deadly sting is a guess | Always warned, and none where a life begins |
+| [The ending: a new light in the sky](the-ending.md) | Open, on the branch `idea/storyline`: the volcano's eruption first | Strike and its effects supported, this valley is 3 million years older | Sad, not cruel, and endless play stays |
+| [Endless play](endless-play.md) | Open, on the branch `idea/storyline` | Nesting many times likely, long care for the young unlikely | New tasks must not become duties |
 | [A forest floor of its own](forest-floor.md) | Open: colour first, then twigs, moss and fallen trees | Woods and dead wood supported here, moss known elsewhere | Small prey must stay easy to see |
 | [Effects you feel](screen-effects.md) | Open: rain on the lens and the jolt of a crash first | Nothing to check | The middle of the picture must stay clear, and it needs a setting |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |

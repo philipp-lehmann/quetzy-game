@@ -2,7 +2,13 @@
 
 The last of your line sees a new light in the sky. It grows, the strike comes, and what follows is a short, harsh chapter in the ash. The end titles show what is left of you 66 million years later: a fossil.
 
-**Status:** idea, not to be built before Philipp has answered the questions below. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano at some point, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It replaces step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
+**Status:** open, to be built on its own branch `idea/storyline`. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It replaces step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
+
+**Decided by Philipp, 26 December 2026:**
+- Generation 5 is the ash years, and the volcano erupts in them.
+- Generation 6 starts short, then the impact and the struggle to survive.
+- In the last life your partner dies.
+- Endless play is a play mode of its own, see [Endless play](endless-play.md).
 
 ## How it works today
 
@@ -25,11 +31,13 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 
 **1. The volcano, before the last life.** In the ash years Smoking Hill erupts once, announced over a day: the ground trembles, animals leave, the birds fly up. Then a column of ash, glowing blocks and a dark afternoon. You can fly out from under the cloud, or wait under a ledge. It is the rehearsal: it teaches that shelter saves you.
 
-**2. The light.** The last life begins on a green, peaceful day. A new star stands in the evening sky. Every night it is brighter. Nobody says anything about it. The field note only asks a question. This life can court and nest as always.
+**2. The light.** The last life starts short: you hatch half grown, or grow much faster than before, and are adult within 10 to 15 minutes. The valley is green and peaceful. A new star stands in the evening sky. Every night it is brighter. Nobody says anything about it. The field note only asks a question. You find a partner and nest as in every life before.
 
 **3. The strike.** At dusk or by day, on a day the player can work out from the light. A white flash at the horizon, silence. After some minutes the ground shakes. Then the sky turns red and hot.
 - **In the open:** the end, quickly and without gore. Your line stops here.
 - **In shelter** (deep gully, ledge, waterfall, under water): you live. The game never says where to go. Whoever took shelter from the volcano knows.
+
+**Your partner** (how and when is Claude's suggestion): when the light comes, your partner is on watch at the nest and stays with the eggs. You can't call it away, and you can't save it. If you live, you find it beside the nest under the ash. You can greet it. Nothing answers. The game says no word about it. It always happens, so nobody has to wonder whether they made a mistake.
 
 **4. The wasteland.** Grey light, cold, burnt trees, hardly any food, no thermals, no call that is answered. Carcasses at first, then hatchlings, turtles and fish in deep water. The tricks from the connected valley now decide over each day. You can't win. The only question is how many days.
 - **You are the last one.** You can still call, and nobody answers. Once, perhaps, an echo.
@@ -51,7 +59,8 @@ The label states what the scientists can know, and quietly gets some of it wrong
 - **Never by surprise for the save:** a line that has ended stays in the saves with its fossil and can be looked at again.
 - **Fair:** the light, the animals and the volcano before it give three hints. No text says "seek shelter".
 - **Short:** the wasteland is 10 to 20 minutes. It must not become a grind.
-- **Kind to those who don't want it:** endless play stays possible.
+- The partner's death is quiet and off to the side: no close-up, no struggle to watch.
+- **Kind to those who don't want it:** [Endless play](endless-play.md) has no strike.
 - Reduced motion: no white flash, a slow glow instead.
 - Real bones rarely come this complete. The end titles may dream, but the field note says that the giant one is known only from a few wing bones.
 
@@ -62,11 +71,9 @@ The label states what the scientists can know, and quietly gets some of it wrong
 3. The light and the strike.
 4. The wasteland.
 
-## Questions for Philipp
+## Open
 
-1. **When does it come?** Suggested: in the sixth life, after the five climates.
-2. **How does endless play go on?** Suggested: as a choice at the start of a line, "with an end" or "without".
-3. **May the last life still nest?** Suggested: yes. The eggs make the choice of shelter harder.
+- How the partner dies: with the eggs, as suggested above, or at another moment. The fossil could show both of you side by side.
 
 ## Sources
 
