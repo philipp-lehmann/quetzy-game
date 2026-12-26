@@ -40,6 +40,7 @@ The sixth life is short. The valley is green again, and a new star stands in the
 - End titles that reflect your life as a fossil (Philipp's own idea).
 - Endless play as a play mode: you stay the adult after your eggs hatch, with new tasks.
 - Individual tasks that nudge towards different lifestyles.
+- Lifestyle adds a bonus: you choose a step freely, and your strongest lifestyle adds half a step.
 - The ladder of climates and six lives in a line (24 and 25 December).
 
 **Suggested by Claude, not confirmed:**
@@ -64,7 +65,6 @@ Before each step, `idea/new-animals` is merged into this branch, so that the two
 
 ## Still open
 
-1. How lifestyle shapes what a line inherits: it shapes the offer (suggested), it decides alone, or it adds a bonus.
-2. Whether every life leaves a fossil for a museum wall.
-3. How long a playthrough takes. Roughly 3 hours is an estimate, nobody has timed a whole life.
-4. Whether the storyline starts before or after the connected valley. Suggested: after.
+1. Whether every life leaves a fossil for a museum wall.
+2. How long a playthrough takes. Roughly 3 hours is an estimate, nobody has timed a whole life.
+3. Whether the storyline starts before or after the connected valley. Suggested: after.
