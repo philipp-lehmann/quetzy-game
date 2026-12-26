@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-26, carry food
+
+- **Hold strike to carry a catch** in the beak, on the ground and in the air. Strike lets go of it, hold E swallows it. A short strike swallows by itself, as before.
+- **What you put down stays there** until you come back for it.
+- **Turtles can be carried** while they are shut, and dropped on rock to break them. You need a wingspan of about 6.7 m.
+- **A gift before the dance:** offer food with E. A good catch makes the dance a round shorter, a small one forgives a mistake, a feast does both. You never need one.
+- **Feed your mate at the nest** and it stays on watch, without a swap.
+- **With a full beak** you cannot strike, call or drink, and a heavy catch slows you down a little.
+- New: a field note on food as a gift, and two accomplishments.
+
 ## 2026-12-26, hide the display
 
 - **H switches the display** in three steps: everything, only what matters now, nothing. D-pad right does the same on a controller, and the pause menu has it under Display. The choice is remembered.

@@ -28,6 +28,7 @@ You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small
 | Run, or tuck and dive | <kbd>Shift</kbd> | <kbd>RT</kbd> |
 | Stalk | <kbd>C</kbd> | Left stick, gently |
 | Strike | Click or <kbd>F</kbd> | <kbd>X</kbd> |
+| Carry the catch, then let go | Hold strike, then strike again | Hold <kbd>X</kbd>, then <kbd>X</kbd> again |
 | Drink, feed, rest, court, nest | <kbd>E</kbd> | <kbd>B</kbd> |
 | Call: attract, scare, celebrate | Hold <kbd>Q</kbd> | Hold <kbd>LT</kbd> |
 | Map, field book | <kbd>M</kbd>, <kbd>J</kbd> | <kbd>View</kbd>, <kbd>Y</kbd> |
@@ -104,7 +105,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [One field book with tabs](ideas/field-book.md)
 - [x] [A loading screen for hatching](ideas/hatching-screen.md)
 - [x] [Hide the display](ideas/hide-hud.md)
-- [ ] [Carry food](ideas/carry-food.md)
+- [x] [Carry food](ideas/carry-food.md)
 - [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): greeting first, then the male's choice of place
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
@@ -181,6 +182,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-sites.js` | Where a female nests, and what each place is like |
 | `54-birds.js` | The bird colony: finding a sandbar, rising and settling, eggs |
+| `54-carry.js` | Carrying a catch, putting it down, gifts |
 | `54-forage.js` | How much small prey there is, and places that run low |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
 | `54-shells.js` | Snails, mussels and stones, and cracking shells |

@@ -47,7 +47,7 @@ function pollPad(dt) {
   if (mode === 'title' || mode === 'panel') padMenu(dt, hit, did, on, lx, ly, ry);
   else if (mode === 'photo') { photo.a -= (rx + lx) * 2 * dt; photo.e = clamp(photo.e + (ry + ly) * 1.4 * dt, -.4, 1.5); photo.d = clamp(photo.d * exp(((on('lt') ? 1 : 0) - (on('rt') ? 1 : 0)) * 1.4 * dt), 3, 90); if (hit('b') || did('photo') || did('pause')) endPhoto(); }
   else {
-    const air = P.mode === 'air', inv = settings.inv ? -1 : 1; pad.keys = { Space: does('flap'), KeyE: does('act'), KeyC: does('stalk'), KeyQ: does('call') }; if (did('flap')) hits.add('Space'); if (did('act')) hits.add('KeyE');
+    const air = P.mode === 'air', inv = settings.inv ? -1 : 1; pad.keys = { Space: does('flap'), KeyE: does('act'), KeyC: does('stalk'), KeyQ: does('call'), KeyF: does('strike') }; if (did('flap')) hits.add('Space'); if (did('act')) hits.add('KeyE');
     if (does('run')) { pad.rt = clamp(max(...binds('run').map(c => level(g, c)))); if (!air) pad.keys.ShiftLeft = pad.rt > .35; }
     if (lx || ly || pad.moved) { pad.moved = !!(lx || ly); const e = air ? Math.pow(hypot(lx, ly) || 1, .4) : 1; stick.x = lx * e; stick.y = -ly * e * (air ? inv : 1); }
     // right stick: turns the camera on foot; in the air it glances aside and springs back
