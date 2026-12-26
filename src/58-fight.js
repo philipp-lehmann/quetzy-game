@@ -70,7 +70,7 @@ function scratch(d) {
 }
 function slay(c) {
   const list = { troo: raiders.includes(c) ? raiders : troos, sauro: raptors, pachy: pachys, croc: crocs }[c.kind], i = list.indexOf(c); if (i >= 0) list.splice(i, 1); if (c.kind === 'sauro') raptorWait = rand(80, 150);
-  const home = HERDS[c.kind]?.home(c); if (home) lost.push({ kind: c.kind, home, at: eggDay() }); if (c.pack) c.pack.shy = eggDay() + PACK.shy; if (c.kind === 'pachy') c.herd.wait = 90;
+  const home = HERDS[c.kind]?.home(c); if (home && !c.placed) lost.push({ kind: c.kind, home, at: eggDay() }); if (c.pack) c.pack.shy = eggDay() + PACK.shy; if (c.kind === 'pachy') c.herd.wait = 90;
   slain.push({ d: c, kind: c.kind, food: FIGHT.food[c.kind], full: FIGHT.food[c.kind], t: 0, end: 0 }); if (slain.length > FIGHT.most) dropBody(slain.shift());
   Object.assign(c, { dead: .01, v: 0, lame: 0, dazed: 0, snap: 0, sit: 0, doze: 0, ny: 0, rear: 0, sw: 0, tm0: c.tm }); dust.puff(c.pos.x, max(c.pos.y, 0) + .1, c.pos.z, 8, { spread: .5, v: 1.2, size: .4, water: c.pos.y < -.05 });
   const s = (P.flags.slain ||= {}), k = (P.stats.kills ||= {}); s[c.kind] = [...(s[c.kind] || []).filter(d => eggDay() - d < FIGHT.back), eggDay()]; k[c.kind] = (k[c.kind] || 0) + 1;

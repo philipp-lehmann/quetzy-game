@@ -74,7 +74,8 @@ function stepTitan(r, i, dt) {
 }
 /* small animals run from under its feet when it comes down */
 function flushNear(r, x, z) { if (r.pd > 45 || light < .25) return; for (let i = 0; i < 2; i++) { const kind = pick(['lizard', 'mammal', 'multi']), a = rand(TAU), X = x + sin(a) * 2, Z = z + cos(a) * 2; if (Math.random() > preyOf(kind) || heightAt(X, Z) < .3) continue; const c = addCritter(kind, X, Z); c.yaw = a; c.fleeing = rand(1.4, 2.4); c.flushed = 1; } snd.rustle(.3); }
-function stepTitans(dt) { for (const id in titanGroups) { const g = titanGroups[id]; stepTitanGroup(g, dt); if (g.d > 420) { g.acc = (g.acc || 0) + dt; if (g.acc < .12) continue; } const q = g.acc > dt ? g.acc : dt; g.acc = 0; titans[id].forEach((r, i) => stepTitan(r, i, q)); } }
+const allTitanGroups = () => [...Object.values(titanGroups), ...new Set(Object.values(titans).flat().filter(r => r.group.placed).map(r => r.group))]; // the second part: placed from the test menu
+function stepTitans(dt) { for (const g of allTitanGroups()) { stepTitanGroup(g, dt); if (g.d > 420) { g.acc = (g.acc || 0) + dt; if (g.acc < .12) continue; } const q = g.acc > dt ? g.acc : dt; g.acc = 0; titans[g.id].forEach((r, i) => { if (r.group === g) stepTitan(r, i, q); }); } }
 /* its place in the lists */
 NOTES.salta = ['The armoured ones', 'Alamosaurus is the only sauropod known from North America at this time. Saltasaurus lived in Argentina: small for a sauropod, very broad, with bony studs in its skin. The ancestors of Alamosaurus may have come from the south, so a second southern kind is a guess, not a find. That adults close up around the young was suggested for Saltasaurus long ago, but nobody has seen it in the rocks.', 'salta'];
 LINK.salta = ['Wikipedia on Saltasaurus', 'https://en.wikipedia.org/wiki/Saltasaurus'];

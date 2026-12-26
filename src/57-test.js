@@ -43,7 +43,7 @@ BOOKS.test = { at: 'Valley', tabs: () => Object.keys(TEST_TABS).map(n => [n]), d
 function drawTest(tab) {
   herdInfo(); const box = $('testlist'); box.textContent = ''; $('testword').textContent = TEST_WORD[tab]; $('climates').hidden = tab !== 'Valley';
   for (const title of TEST_TABS[tab]) {
-    const s = document.createElement('section'), h = document.createElement('h3'); h.textContent = title; s.append(h);
+    if (typeof TESTS[title] === 'function') { TESTS[title](box); continue; } const s = document.createElement('section'), h = document.createElement('h3'); h.textContent = title; s.append(h);
     for (const [name, lo, hi, step, get, put, text] of TESTS[title]) {
       const l = document.createElement('label'), n = document.createElement('span'), i = document.createElement('input'); n.textContent = name; l.append(n, i); s.append(l);
       if (typeof lo === 'function') { i.type = 'checkbox'; i.checked = lo(); i.onchange = () => hi(i.checked); continue; } // a switch: label, read, write
@@ -66,6 +66,6 @@ function markAnimals(g, q, wide) {
   for (const o of dots) { g.fillStyle = o.c; g.strokeStyle = '#fff6e6'; g.lineWidth = 2 * px; g.beginPath(); g.arc(o.x, o.y, R, 0, TAU); g.stroke(); g.fill(); g.fillStyle = '#fff'; g.fillText(o.i + 1, o.x, o.y + px * .8); }
   g.textBaseline = 'alphabetic'; key.textContent = ''; kinds.forEach((n, i) => { const li = document.createElement('li'), b = document.createElement('b'), mine = all.filter(a => a[0] === n), k = document.createElement('small'); b.textContent = i + 1; b.style.background = mine[0][2]; k.textContent = mine.length; li.append(b, n, k); key.append(li); });
 }
-function resetTest() { for (const k in test.prey) test.prey[k] = 1; for (const k in test.hunt) test.hunt[k] = 1; for (const k in test.use) test.use[k] = 1; test.clock = 1; herdInfo(); for (const k in HERDS) setHerd(k, HERDS[k].was); turnTo('test', BOOKS.test.at); }
+function resetTest() { clearPlaced(); for (const k in test.prey) test.prey[k] = 1; for (const k in test.hunt) test.hunt[k] = 1; for (const k in test.use) test.use[k] = 1; test.clock = 1; herdInfo(); for (const k in HERDS) setHerd(k, HERDS[k].was); turnTo('test', BOOKS.test.at); }
 $('b-untest').onclick = resetTest;
 addEventListener('keydown', e => { if (e.code !== 'KeyT' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; if (mode === 'panel' && openId === 'test') closePanel(); else if (mode === 'play' || mode === 'sleep') openPanel('test'); });

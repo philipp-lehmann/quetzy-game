@@ -59,9 +59,9 @@ function pachyNight(r, dt) { return nightOf(r, dt, { id: 'pachy', list: pachys.f
 function alamoNight(r, dt) { const h = r.herd; return nightOf(r, dt, { id: 'alamo', list: alamos.filter(o => o.herd === h), bed: [h.x, h.z] }); }
 /* the herd walks to its bed and stays. True while it does */
 function herdNight(h, dt) { if (!dusk()) return false; const [x, z] = bedNear('alamo', h.x, h.z, 80, 24), l = hypot(x - h.x, z - h.z); if (l > .5) { h.x += (x - h.x) / l * min(l, 2.2 * dt); h.z += (z - h.z) / l * min(l, 2.2 * dt); } return true; }
-function titanGroupNight(g, dt) { if (!dusk() || g.guard > 0 || g.bolt > 0) return false; const b = bedNear(g.id, g.x, g.z, 45, NIGHT.flank[g.id] * 2.5), l = hypot(b[0] - g.x, b[1] - g.z); if (l > .3) { g.x += (b[0] - g.x) / l * min(l, 1.6 * dt); g.z += (b[1] - g.z) / l * min(l, 1.6 * dt); } g.to = [g.x, g.z]; return true; }
+function titanGroupNight(g, dt) { if (!dusk() || g.guard > 0 || g.bolt > 0) return false; const b = bedNear(g.id + (g.placed ? g.home : ''), g.x, g.z, 45, NIGHT.flank[g.id] * 2.5), l = hypot(b[0] - g.x, b[1] - g.z); if (l > .3) { g.x += (b[0] - g.x) / l * min(l, 1.6 * dt); g.z += (b[1] - g.z) / l * min(l, 1.6 * dt); } g.to = [g.x, g.z]; return true; }
 function titanNight(r, dt) {
-  const g = r.group, all = titans[g.id]; if (g.guard > 0 || g.bolt > 0 || r.tree) { rise(r, dt); return false; } if (!dusk()) { rise(r, dt); return false; } r.bip = damp(r.bip, 0, 3, dt); r.rear = damp(r.rear || 0, 0, 5, dt);
+  const g = r.group, all = titans[g.id].filter(o => o.group === g); if (g.guard > 0 || g.bolt > 0 || r.tree) { rise(r, dt); return false; } if (!dusk()) { rise(r, dt); return false; } r.bip = damp(r.bip, 0, 3, dt); r.rear = damp(r.rear || 0, 0, 5, dt);
   return nightOf(r, dt, { id: g.id, list: all.filter(o => !o.young), young: all.filter(o => o.young), bed: [g.x, g.z] });
 }
 /* Nodosaurs live in pairs. The second one keeps to the side of the first */

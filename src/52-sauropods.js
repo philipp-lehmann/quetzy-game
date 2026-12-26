@@ -69,9 +69,9 @@ function tailSweep(r, dt, a, d, ground) {
 const NURSERY = { n: 5, from: [7, 26], stay: 15, lost: 85, see: 320, pace: 1.7 };
 const nurseries = []; // { x, z, kind, k, n } and robbed() if the herd has its own answer
 const hatchlingsOf = h => critters.filter(c => c.src === h && !c.gone);
-function newHatchling(h) { // on dry ground or in the shallows, out of sight if there is such a place
-  let best = null, low = 1e9; for (let i = 0; i < 16; i++) { const a = rand(TAU), d = rand(...NURSERY.from), x = h.x + cos(a) * d, z = h.z + sin(a) * d, g = heightAt(x, z); if (g < -.18) continue; const off = (frustum.containsPoint(T0.set(x, g + .4, z)) ? max(0, 90 - hypot(x - P.pos.x, z - P.pos.z)) : 0) + (g < .1 ? 8 : 0) + rand(4); if (off < low) { low = off; best = [x, z]; } }
-  if (!best) return; const D = put(new Dino(h.kind, h.k * rand(.9, 1.15)), ...best); D.yaw = rand(TAU); critters.push({ kind: 'hatchling', dino: D, src: h, pos: D.pos.clone(), yaw: D.yaw, aware: 0, t: 1, v: 0, s: 1, ph: 0, stay: rand(.6, 1.3) * NURSERY.stay });
+function newHatchling(h, at) { // on dry ground or in the shallows, out of sight if there is such a place
+  let best = at || null, low = 1e9; for (let i = 0; !at && i < 16; i++) { const a = rand(TAU), d = rand(...NURSERY.from), x = h.x + cos(a) * d, z = h.z + sin(a) * d, g = heightAt(x, z); if (g < -.18) continue; const off = (frustum.containsPoint(T0.set(x, g + .4, z)) ? max(0, 90 - hypot(x - P.pos.x, z - P.pos.z)) : 0) + (g < .1 ? 8 : 0) + rand(4); if (off < low) { low = off; best = [x, z]; } }
+  if (!best) return; const D = put(new Dino(h.kind, h.k * rand(.9, 1.15)), ...best); D.yaw = rand(TAU); const c = { kind: 'hatchling', dino: D, src: h, pos: D.pos.clone(), yaw: D.yaw, aware: 0, t: 1, v: 0, s: 1, ph: 0, stay: rand(.6, 1.3) * NURSERY.stay }; critters.push(c); return c;
 }
 function keepUp(c, v, dt) { // walks after the herd
   const u = hatchlingNight(c, v, dt); if (u !== null) return u;

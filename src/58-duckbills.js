@@ -52,6 +52,7 @@ function due() { const rate = DUCKS.pace * 3600 / 84.7, lo = 90, span1 = ducks.L
 
 const spot = { x: 0, z: 0, dx: 0, dz: 1 };
 function placeOf(m) { // its own place in the herd, closer to the way where the ground is bad
+  if (m.stay) { [spot.x, spot.z, spot.dx, spot.dz] = m.stay; return spot; } // placed from the test menu: it stays there
   wayAt(ducks.s + m.ds, m.dw * m.in, spot); if ((m.look -= 1) < 0) { m.look = 40 + floor(rand(40)); const h = heightAt(spot.x, spot.z), [gx, gz] = gradAt(spot.x, spot.z, 5); m.in = clamp(m.in + (h < -.5 || hypot(gx, gz) > .45 ? -.25 : .1), 0, 1); } return spot;
 }
 const lacking = () => { let best = 'krito', top = -9; for (const k in DUCKS.mix) { const s = DUCKS.mix[k] * (ducks.list.length + 1) - ducks.list.filter(m => m.kind === k).length; if (s > top) { top = s; best = k; } } return best; };
@@ -112,8 +113,8 @@ function stepDuck(m, dt) {
   } else {
     const o = placeOf(m), D = ducks.dir, along = ((o.x - p.x) * o.dx + (o.z - p.z) * o.dz) * D, off = hypot(o.x - p.x, o.z - p.z), wary = on && !P.swim && mode === 'play' && d < 9 + 3 * kOf() && P.gs > 1.2 && !(P.stalk > .5);
     if (off > 26) { m.walkTo(dt, o.x, o.z, off > 60 ? 3 : 2.1, .9); m.np = damp(m.np, -.05, 1.5, dt); } // left behind, or on the way back
-    else if (ducks.going && !(m.t > 24)) { if (m.t < 0) m.t = rand(12, 27); m.walkTo(dt, o.x + o.dx * D * 14, o.z + o.dz * D * 14, clamp(DUCKS.pace + along * .11, .25, 2.4), .6); m.np = damp(m.np, -.12, 1.2, dt); } // now and then one stops for a bite, then catches up
-    else { if (m.t < 0) { m.t = rand(12, 34); m.jx = rand(-4, 4); m.jz = rand(-4, 4); } const l = hypot(o.x + m.jx - p.x, o.z + m.jz - p.z); if (!ducks.going && l > 3 && m.t > 5) { m.walkTo(dt, o.x + m.jx, o.z + m.jz, .8, .6); m.np = damp(m.np, -.3, 1.2, dt); } else { m.v = damp(m.v, 0, 2, dt); m.np = damp(m.np, wary || sin(m.tm * .23) > .82 ? .2 : m.c.graze + .06 * sin(m.tm * 2.1), wary ? 4 : 1.4, dt); } }
+    else if (ducks.going && !m.stay && !(m.t > 24)) { if (m.t < 0) m.t = rand(12, 27); m.walkTo(dt, o.x + o.dx * D * 14, o.z + o.dz * D * 14, clamp(DUCKS.pace + along * .11, .25, 2.4), .6); m.np = damp(m.np, -.12, 1.2, dt); } // now and then one stops for a bite, then catches up
+    else { if (m.t < 0) { m.t = rand(12, 34); m.jx = rand(-4, 4); m.jz = rand(-4, 4); } const l = hypot(o.x + m.jx - p.x, o.z + m.jz - p.z); if ((!ducks.going || m.stay) && l > 3 && m.t > 5) { m.walkTo(dt, o.x + m.jx, o.z + m.jz, .8, .6); m.np = damp(m.np, -.3, 1.2, dt); } else { m.v = damp(m.v, 0, 2, dt); m.np = damp(m.np, wary || sin(m.tm * .23) > .82 ? .2 : m.c.graze + .06 * sin(m.tm * 2.1), wary ? 4 : 1.4, dt); } }
     m.ny = damp(m.ny, wary ? clamp(angDiff(m.yaw, atan2(P.pos.x - p.x, P.pos.z - p.z)), -1, 1) : sin(m.tm * .4) * .2, 2, dt);
   }
   m.bip = damp(m.bip, m.mode === 'bolt' && m.v > 3.6 ? 1 : 0, 3, dt);

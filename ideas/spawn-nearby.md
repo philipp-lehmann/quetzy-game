@@ -2,7 +2,7 @@
 
 Pick an animal in the test menu and it appears close to you, so you don't have to look for it.
 
-**Status:** open. Asked for by Philipp on 25 December 2026. Small, fits into one run.
+**Status:** done on 26 December 2026. Asked for by Philipp on 25 December 2026.
 
 ## How it works today
 
@@ -26,6 +26,15 @@ Nothing to check: it is a tool, not part of the game.
 - Placed animals are gone after a reload and are never saved.
 - Every new animal gets its button without extra work: read the list from `HERDS` and `SMALL`.
 - Never place one on top of another animal, inside a tree, or in deep water if it can't swim.
+
+## As built
+
+- The tab "Place" in the test menu, `src/59-place.js`. Checked against the game of 26 December: still fits.
+- **Distance:** small animals stand about 11 m away, because at 25 m you can't make out a lizard. Large ones stand 20 to 60 m away, by length. Angry ones stand 22 m away, or a charge would end before it reaches you.
+- **Water animals** go to the nearest water within 190 m, small ones within 110 m. A crocodilian can be too far off to come for you: stand at the bank first.
+- Raptors leave at night and near roosts, as always. The menu says so.
+- Finds and field notes from placed animals count for the life you are in.
+- A placed animal that you kill is not replaced.
 
 ## Technical note
 

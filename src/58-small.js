@@ -42,9 +42,9 @@ function stepGecko(c, d, dt) {
   seatGecko(c); if (c.high && d < 3 && P.mode === 'ground') hint('gecko', 'A gecko, too high for you. Wait until it climbs down.', 40);
 }
 const geckoOut = (c, i) => c.tree.m[i] * cos(c.a) + c.tree.m[i + 8] * sin(c.a); // which way it faces, seen from above
-function addGecko() {
-  const found = []; trunksNear(P.pos.x, P.pos.z, 48, (x, y, z, s, R, k, a, q) => { const d = hypot(x - P.pos.x, z - P.pos.z); if (k > 3 || d < 9 || critters.some(c => c.tree && hypot(c.tree.m[12] - x, c.tree.m[14] - z) < 1)) return; found.push([a, q, s, k]); });
-  if (!found.length) return null; const [a, q, s, k] = pick(found); if (Math.random() < emptied(a[q + 12], a[q + 14])) return null; const m = Array.from(a.slice(q, q + 16)), sideways = (m[0] * m[10] - m[2] * m[8]) > 0 ? 1 : -1, top = min(TINY.gecko.high, TRUNKS[k].at(-1)[0] * s), c = addCritter('gecko', m[12], m[14]);
+function addGecko(sure) { // sure: from the test menu, on the nearest trunk
+  const found = []; trunksNear(P.pos.x, P.pos.z, sure ? 110 : 48, (x, y, z, s, R, k, a, q) => { const d = hypot(x - P.pos.x, z - P.pos.z); if (k > 3 || d < (sure ? 5 : 9) || critters.some(c => c.tree && hypot(c.tree.m[12] - x, c.tree.m[14] - z) < 1)) return; found.push([a, q, s, k, d]); });
+  if (!found.length) return null; const [a, q, s, k] = sure ? found.sort((a, b) => a[4] - b[4])[0] : pick(found); if (!sure && Math.random() < emptied(a[q + 12], a[q + 14])) return null; const m = Array.from(a.slice(q, q + 16)), sideways = (m[0] * m[10] - m[2] * m[8]) > 0 ? 1 : -1, top = min(TINY.gecko.high, TRUNKS[k].at(-1)[0] * s), c = addCritter('gecko', m[12], m[14]);
   Object.assign(c, { tree: { m, s, k, r: TRUNKS[k][1][3] * s, top, turn: sideways }, a: rand(TAU), h: rand(.25, min(top, 3.5)), up: pick([1, -1]) }); seatGecko(c); return c;
 }
 

@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-26, test menu: place animals nearby
+
+- **New tab "Place"** (Shift+T) with a button for every animal, large and small, raptors, the mosasaur and other Quetzalcoatlus. The menu closes and the animal stands in front of you, or in the nearest water that suits it.
+- **Calm or angry:** angry ones start closer and come at you, for the kinds that can be angry.
+- **Add a new one, or bring the nearest one.** One that was brought walks back to its herd afterwards.
+- **Remove placed animals** takes them away again. They are never saved, and gone with a reload or the next life.
+- New kinds of animals get their button without extra work (`src/59-place.js`).
+
 ## 2026-12-26, rounded hips and shoulders
 
 - **Limbs start inside the body** and swell into a rounded shoulder or hip, on every dinosaur, the crocodilians and the lizard. Before, the flat top of a leg could stick out of the flank.

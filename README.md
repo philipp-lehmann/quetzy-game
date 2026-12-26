@@ -99,7 +99,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): part done: packs that forage, rest, run from you and hunt at night in, egg thieves from the packs open
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): part done: banks with owners that warn and attack small ones, and a scare call that sends them off, in. The contest of posture and hunting them open
 - [x] [Hard: a fourth difficulty level](ideas/harder-mode.md)
-- [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
+- [x] [Test menu: place animals nearby](ideas/spawn-nearby.md)
 - [x] [One field book with tabs](ideas/field-book.md)
 - [x] [A loading screen for hatching](ideas/hatching-screen.md)
 - [ ] [Hide the display](ideas/hide-hud.md)
