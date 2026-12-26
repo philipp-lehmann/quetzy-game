@@ -2,6 +2,8 @@
 
 One file per idea. Each says what the fossils support, what is guesswork, and how it could work in the game.
 
+The storyline has an overview of its own: [The storyline](storyline.md).
+
 ## Queue
 
 The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order. Philipp agreed to this order on 24 December 2026. On 25 December 2026 Philipp put new animals first. On 26 December 2026 connecting what is there moved ahead of new animals, except the scorpions, which come first. The ending and endless play are built on `idea/storyline`, everything else on `idea/new-animals`. Solid animals, deeper water and rockier landscape stand among them because the animal after each one needs it: build only the part it needs, then go on. In "Better animal models" only Quetzalcoatlus comes before "Individuals"; after that, go on with the next row.
