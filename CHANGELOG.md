@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-26, mates greet each other
+
+- **Your mate greets you** when you meet again and before one of you flies off: head up and down, wings half open, bill clattering.
+- **Answer with any call** and it goes on longer. Both of you get a little strength back, and at the nest your mate watches better for a while. Ignoring it costs nothing, and danger ends it.
+- New: a field note about storks, and the accomplishment "Hello again".
+
 ## 2026-12-26, night like a wildlife camera
 
 - **Nights are nearly grey now,** bright close to you and dark further away. From up high you see further. Dawn and dusk keep their colours.

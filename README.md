@@ -106,7 +106,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [A loading screen for hatching](ideas/hatching-screen.md)
 - [x] [Hide the display](ideas/hide-hud.md)
 - [x] [Carry food](ideas/carry-food.md)
-- [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): greeting first, then the male's choice of place
+- [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): part done: greeting in, the male's choice of place next, then looking after the eggs and gathering
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Effects you feel](ideas/screen-effects.md): rain on the lens and the jolt of a crash first
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
@@ -191,6 +191,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `56-finds.js` | Accomplishments, the picture pages of the field book: list, detection, pictures |
 | `57-book.js` | Tabs, the field book, hints to missing notes |
 | `59-eyes.js` | Eyes that shine at night |
+| `58-greet.js` | Mates greet each other when they meet and part |
 | `57-solid.js` | Large animals keep out of each other, and you out of them |
 | `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |

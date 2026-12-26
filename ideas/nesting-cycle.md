@@ -2,14 +2,20 @@
 
 Between the dance and the hatching there is more to do together: choose a place, gather for the nest, look after the eggs, and greet each other.
 
-**Status:** open. Asked for by Philipp on 25 December 2026.
+**Status:** part done. Asked for by Philipp on 25 December 2026. The greeting is in since 26 December 2026, the rest is open.
+
+## What is built
+
+- **Greeting** (`src/58-greet.js`): your mate pumps its head up and down, half opens its wings and clatters when you meet again after more than seven seconds apart, at the nest or anywhere else. It also does so before it flies off to hunt, and when you take off beside it.
+- **Any call answers it.** Nothing else hears that call. You get some breath and health back, and a mate on watch gets a fifth of a meal's worth of patience. At most every 25 seconds.
+- It never holds you up, and an alarm ends it. A mate that was about to leave then stays.
 
 ## How it works today
 
 - **The place:** a female picks one of three: Egg Island, West Shore or High Shelf. She scrapes the ground, hears the strengths and weaknesses, and lays. A male always nests on Egg Island.
 - **The nest** is there at once. Twigs and leaves appear on its rim by themselves during the watch.
 - **The eggs** need two and a half minutes on Egg Island, less on the West Shore, more on High Shelf. You and your mate take turns: one guards, one hunts. Nobody touches the eggs.
-- **Your mate** arrives and leaves without a sign, apart from a short clatter when it comes back with food. If you are the one who flies off, it takes no notice.
+- **Your mate** arrives and leaves without a sign, apart from a short clatter when it comes back with food. If you are the one who flies off, it takes no notice. (Changed with the greeting.)
 
 ## Science check
 
