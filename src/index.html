@@ -30,6 +30,69 @@ kbd{font:600 13px/1 var(--ui);background:var(--pale);color:var(--deep);padding:5
 <canvas id="view" tabindex="0" aria-label="Game view"></canvas>
 
 <style>
+/* the way into another valley: the inside of an egg, or a calm view of the hills when nobody hatches. It covers the title while the land is worked out */
+#trip{position:fixed;inset:0;z-index:30;overflow:hidden;background:#1a0709;color:#ffe9d2}
+#trip canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:68% 33%}
+#trip.egg canvas{animation:breathe 2.6s ease-in-out infinite alternate}@keyframes breathe{from{transform:scale(1.03)}to{transform:scale(1.055) rotate(.5deg)}}
+#trip div{position:absolute;left:clamp(18px,3.4vw,52px);bottom:clamp(18px,3.4vw,52px);right:18px;text-shadow:0 1px 14px #14060a,0 0 3px #14060a99}
+#trip h2{margin:0 0 8px}#trip p{margin:0;font-size:18px;max-width:44ch}
+#trip.open{pointer-events:none;animation:gone 1.2s ease-in forwards}#trip.egg.open canvas{animation:burst 1.2s ease-in forwards}#trip.open div{opacity:0;transition:opacity .3s}
+@keyframes burst{to{transform:scale(5)}}@keyframes gone{35%{opacity:1}to{opacity:0}}
+</style>
+<section id="trip" hidden aria-live="polite"><canvas aria-hidden="true"></canvas><div><h2></h2><p></p></div></section>
+<script>
+/* Drawn before anything else on the page, so it cannot wait for the game's own script. See travel in 58-valleys.js.
+   t: { egg, title, line, seed, mood }. show(t) puts it up, at(p) follows the real progress from 0 to 1, open() ends it, hide() drops it at once */
+var tripScreen = (() => {
+  const box = document.getElementById('trip'), cv = box.firstElementChild, g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let now = null, p = 0, skin = null, W = 0, H = 0;
+  const dice = s => () => { s = (s * 16807 + 11) % 2147483647; return s / 2147483647; }, mix = (a, b, t) => a + (b - a) * t, soft = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  /* veins and blotches of the shell, worked out once */
+  function shell() {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'), r = dice(now.seed * 7 + 77), blot = (x, y, R, col) => { const q = k.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, col); q.addColorStop(1, '#0000'); k.fillStyle = q; k.fillRect(x - R, y - R, R * 2, R * 2); };
+    for (let i = 0; i < 90; i++) blot(r() * W, r() * H, (.03 + r() * .14) * H, r() < .6 ? 'rgba(60,8,10,.22)' : 'rgba(255,190,120,.1)');
+    const vein = (x, y, a, w, n) => { for (let i = 0; i < n; i++) { const x1 = x + Math.cos(a) * H * .03, y1 = y + Math.sin(a) * H * .03; k.strokeStyle = 'rgba(88,8,14,.5)'; k.lineWidth = w; k.beginPath(); k.moveTo(x, y); k.lineTo(x1, y1); k.stroke(); x = x1; y = y1; a += (r() - .5) * .7; w *= .94; if (w > .8 && r() < .24) vein(x, y, a + (r() < .5 ? -.8 : .8), w * .62, n - i); } };
+    k.lineCap = 'round'; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.28 + r() * .4; vein(W * .5 + Math.cos(a) * W * .62, H * .5 + Math.sin(a) * H * .75, a + 3.14 + (r() - .5) * .7, H * .009, 24); }
+    return c;
+  }
+  /* the one inside, curled up, as a shadow in front of the light */
+  function chick(s, turn, reach) {
+    const line = (d, w) => { g.lineWidth = w; g.stroke(new Path2D(d)); }, shape = d => g.fill(new Path2D(d));
+    g.save(); g.translate(W * .5, H * .58); g.rotate(turn); g.scale(s, s); g.fillStyle = g.strokeStyle = g.shadowColor = '#240709'; g.shadowBlur = H * .012; g.lineCap = g.lineJoin = 'round';
+    g.beginPath(); g.ellipse(-.06, .15, .2, .125, .3, 0, 7); g.fill(); line('M-.15 .08C-.4 .06 -.4 -.24 -.17 -.24', .072); line('M-.18 .06C-.34 .06 -.36 -.1 -.3 -.16', .05);
+    line('M-.1 .2L.1 .29L-.1 .37L.06 .4', .03); g.globalAlpha = .62; shape('M-.12 .06L.14 .03L.33 -.07C.47 .1 .42 .3 .16 .42C.2 .3 .1 .24 .02 .24Z'); g.globalAlpha = 1; // leg, and the wing skin the light comes through
+    line('M-.12 .06L.14 .03', .055); line('M.14 .03L.33 -.07', .042); line('M.33 -.07C.47 .1 .42 .3 .16 .42', .026); line('M.33 -.07L.38 -.13M.33 -.07L.41 -.1M.33 -.07L.32 -.14', .013);
+    g.translate(-.16, -.24); g.rotate(-.12 - reach * .16); shape('M-.075 .0C-.08 -.05 -.04 -.07 .02 -.066C.05 -.12 .13 -.11 .15 -.05C.27 -.03 .4 .0 .53 .035C.4 .045 .24 .052 .1 .056C.02 .07 -.07 .06 -.075 .0Z'); // head with a small crest, and the beak
+    g.shadowBlur = 0; g.strokeStyle = '#7a2a1c'; line('M.035 -.012C.05 .004 .07 .004 .085 -.01', .007); g.restore();
+  }
+  function egg() {
+    const L = .2 + .8 * soft(0, 1, p), x = W * .5 + Math.min(H * .32, W * .26), y = H * .58 - Math.min(H * .25, W * .26), R = Math.hypot(W, H) * .62, q = g.createRadialGradient(x, y, 0, x, y, R), c = (r, a, b, k) => `rgb(${r * k | 0},${a * k ** 1.5 | 0},${b * k ** 1.8 | 0})`; q.addColorStop(0, c(255, 176, 98, L)); q.addColorStop(.3, c(222, 98, 48, L * .95)); q.addColorStop(.68, c(122, 32, 26, L * .85)); q.addColorStop(1, c(44, 12, 14, L * .8 + .2)); g.fillStyle = q; g.fillRect(0, 0, W, H); skin ||= shell(); g.drawImage(skin, 0, 0);
+    const kick = calm ? 0 : Math.sin(p * 41) * .045 * soft(.1, .3, p), t = soft(.25, 1, p);
+    if (t > 0) { // the tear. The shell was leathery, so it gives way along a seam and does not crack
+      const n = 16, r = dice(now.seed + 5), len = Math.min(H, W) * mix(.05, .36, t), wide = Math.min(H, W) * mix(.004, .085, t * t), up = [], low = []; for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, w = Math.pow(1 - u * u, .7) * wide, wave = Math.sin(u * 3.1 + 1) * len * .07; up.push([u * len, wave - w * (.75 + r() * .5)]); low.unshift([u * len, wave + w * (.75 + r() * .5)]); }
+      g.save(); g.translate(x, y); g.rotate(-.5); const path = () => { g.beginPath(); [...up, ...low].forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a)); g.closePath(); }; g.shadowColor = `rgba(255,222,170,${.5 + .5 * t})`; g.shadowBlur = H * (.04 + .14 * t); g.fillStyle = '#fff3da'; path(); g.fill(); g.fill(); g.shadowBlur = 0; g.lineWidth = H * .007; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,196,128,.9)'; g.stroke(); g.restore();
+    }
+    chick(Math.min(H * .92, W * .95), kick, soft(.3, .9, p) + kick * 4);
+  }
+  /* hills one behind the other in the colours of the hour, and one of your kind crossing them as the loading goes on */
+  function hills() {
+    const css = getComputedStyle(document.body), col = n => css.getPropertyValue('--' + n).trim(), r = dice(now.seed + 31), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, col('b')); sky.addColorStop(.7, col('a')); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.globalAlpha = .75; g.fillStyle = col('a'); g.beginPath(); g.arc(W * .7, H * mix(.42, .3, p), H * .08, 0, 7); g.fill();
+    for (let i = 0; i < 5; i++) { const y0 = H * (.46 + i * .115), a = H * (.1 - i * .012), f = [1.3 + r() * 2, 4 + r() * 3, 11 + r() * 6], s = [r() * 6, r() * 6, r() * 6]; g.globalAlpha = .28 + i * .16; g.fillStyle = i === 3 ? col('r1') : col('deep'); g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 4) { const u = x / W; g.lineTo(x, y0 - a * (Math.sin(u * f[0] * 3 + s[0]) * .6 + Math.sin(u * f[1] * 3 + s[1]) * .28 + Math.sin(u * f[2] * 3 + s[2]) * .09)); } g.lineTo(W, H); g.fill(); }
+    g.globalAlpha = 1; g.save(); g.translate(W * mix(.08, .94, p), H * (.3 - .06 * Math.sin(p * 5))); g.rotate(-.06); const s = H * .13; g.scale(s, s); g.fillStyle = col('deep'); g.beginPath(); g.moveTo(1.05, .03); g.quadraticCurveTo(.55, -.1, .32, .0); g.quadraticCurveTo(.12, -.5, -.42, -1.0); g.quadraticCurveTo(-.32, -.45, -.36, -.02); g.lineTo(-.55, .06); g.lineTo(-.3, .1); g.quadraticCurveTo(-.2, .45, .04, .72); g.quadraticCurveTo(.12, .4, .3, .12); g.quadraticCurveTo(.6, .06, 1.05, .03); g.fill(); g.restore();
+  }
+  function draw() { if (!now) return; const k = Math.min(1, 1100 / innerWidth), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k); if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; skin = null; } (now.egg ? egg : hills)(); }
+  addEventListener('resize', draw); addEventListener('error', () => api.hide()); addEventListener('unhandledrejection', () => api.hide()); // a game that cannot start says so on the title screen
+  const api = {
+    show(t) { now = t; p = 0; skin = null; box.className = t.egg ? 'egg' : ''; box.hidden = false; box.querySelector('h2').textContent = t.title; box.querySelector('p').textContent = t.line; if (t.mood) document.body.dataset.mood = t.mood; draw(); },
+    at(v) { if (now) { p = v; draw(); } },
+    open() { if (!now) return; p = 1; draw(); box.classList.add('open'); setTimeout(api.hide, calm ? 0 : 1250); },
+    hide() { now = null; box.hidden = true; },
+  };
+  try { const t = JSON.parse(sessionStorage.getItem('quetzal-trip') || 'null'); if (t?.words) api.show(t.words); } catch (e) { }
+  return api;
+})();
+</script>
+<style>
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,3.4vw,52px);transition:background 1s;color:var(--ink);background:linear-gradient(color-mix(in srgb,var(--a) 92%,#0000),color-mix(in srgb,var(--a) 70%,#0000) 24%,#0000 50%),linear-gradient(#0000 48%,color-mix(in srgb,var(--deep) 78%,#0000) 78%,var(--deep))}
 #title.load{background:var(--a)}#title.load footer{color:var(--ink)}#title.load p{text-shadow:none}
 #title h1{margin:0 -.16em 0 0;font:300 min(7.8vw,132px)/1 var(--ui);text-transform:uppercase;letter-spacing:.16em;white-space:nowrap;width:max-content;animation:spread 2.2s cubic-bezier(.2,.7,.2,1)}

@@ -1,6 +1,6 @@
 /* ───────── 1. Basics ───────── */
 const $ = id => document.getElementById(id);
-const progress = async (p, msg) => { $('bar').firstElementChild.style.width = p * 100 + '%'; if (msg) $('loadmsg').textContent = msg; await new Promise(r => setTimeout(r)); };
+const progress = async (p, msg) => { tripScreen.at(p); $('bar').firstElementChild.style.width = p * 100 + '%'; if (msg) $('loadmsg').textContent = msg; await new Promise(r => setTimeout(r)); };
 
 const { PI, sin, cos, abs, min, max, sqrt, exp, floor, hypot, atan2, asin } = Math, TAU = PI * 2;
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;

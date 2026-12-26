@@ -221,5 +221,5 @@ function frame(now) { requestAnimationFrame(frame); const ms = now - last; last 
 
 await progress(.99, 'First light'); populate(); addDucks(); addLizards(); toTitle(); setHour(P.hour); { const mobile = matchMedia('(pointer:coarse)').matches; autoQ = mobile ? 0 : 2; quality(settings.q === 'auto' ? autoQ : +settings.q); }
 addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') { save(); openPanel('pause'); } } });
-for (let i = 0; i < 40; i++) { stepAir(.5); drawClouds(.5); } $('loading').hidden = true; $('go').hidden = false; $('title').classList.remove('load'); arrive(); tick(.016); draw(.016);
+for (let i = 0; i < 40; i++) { stepAir(.5); drawClouds(.5); } $('loading').hidden = true; $('go').hidden = false; $('title').classList.remove('load'); arrive(); tick(.016); draw(.016); tripScreen.open();
 requestAnimationFrame(t => { last = t; frame(t); });

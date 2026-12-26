@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-26, a screen of its own for hatching
+
+- **You see the inside of the egg.** The light grows, the hatchling moves, and a tear opens as the valley is worked out. At the end the shell gives way and you stand in the valley. It names the generation, what was passed on and what the valley is like now.
+- **Going back to a saved life in another valley,** or choosing a climate in the test menu, shows hills in the colours of the hour instead, with one of your kind flying across as loading goes on.
+- **Starting the game** still shows the title and the bar.
+
 ## 2026-12-26, one field book with tabs
 
 - **Field notes and accomplishments are one book now,** with the tabs Events, Animals, Plants, Places and Notes. J opens the notes, K the pictures, and the same key closes it.

@@ -2,7 +2,7 @@
 const canvas = $('view');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { $('loadmsg').textContent = 'This browser could not start WebGL 2, which the valley needs. Try another browser or turn on hardware acceleration.'; throw e; }
+catch (e) { tripScreen.hide(); $('loadmsg').textContent = 'This browser could not start WebGL 2, which the valley needs. Try another browser or turn on hardware acceleration.'; throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, .3, 16000);

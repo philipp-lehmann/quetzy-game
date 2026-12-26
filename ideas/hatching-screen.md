@@ -2,7 +2,7 @@
 
 When you hatch into a new valley, you see the inside of the egg opening, not the loading bar from the start of the game.
 
-**Status:** open. Asked for by Philipp on 25 December 2026.
+**Status:** done on 26 December 2026. The drawing is `tripScreen` in `src/index.html`, its words come from `tripWords` in `src/58-valleys.js`.
 
 ## How it works today
 

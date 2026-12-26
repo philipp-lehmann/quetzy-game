@@ -101,7 +101,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Hard: a fourth difficulty level](ideas/harder-mode.md)
 - [ ] [Test menu: place animals nearby](ideas/spawn-nearby.md)
 - [x] [One field book with tabs](ideas/field-book.md)
-- [ ] [A loading screen for hatching](ideas/hatching-screen.md)
+- [x] [A loading screen for hatching](ideas/hatching-screen.md)
 - [ ] [Hide the display](ideas/hide-hud.md)
 - [ ] [Carry food](ideas/carry-food.md)
 - [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): greeting first, then the male's choice of place
