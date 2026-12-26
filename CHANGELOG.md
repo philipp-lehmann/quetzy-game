@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-26, night like a wildlife camera
+
+- **Nights are nearly grey now,** bright close to you and dark further away. From up high you see further. Dawn and dusk keep their colours.
+- **The eyes of hunters shine at night** while they look your way: crocodilians red, troodontids and raptors golden, tyrannosaurs faintly orange. They blink, and eyes that sleep stay dark. Plant-eaters stay dark, so a glow always means careful.
+- Some stars drew small black dots, that is fixed.
+- **Troodontid packs and raptors notice food you carry**, not only what you are swallowing.
+
 ## 2026-12-26, carry food
 
 - **Hold strike to carry a catch** in the beak, on the ground and in the air. Strike lets go of it, hold E swallows it. A short strike swallows by itself, as before.

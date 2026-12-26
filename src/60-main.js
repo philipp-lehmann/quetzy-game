@@ -193,6 +193,7 @@ function world1(dt) { // everything that lives without you
   stepLizards(dt);
   stepSlain(dt);
   stepPacks(dt);
+  stepEyes(dt);
   stepGrounds(dt);
   stepSolid(dt);
 }

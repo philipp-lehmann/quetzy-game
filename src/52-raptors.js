@@ -32,7 +32,7 @@ function stepRaptors(dt) {
       else if ((r.left -= dt) < 0 || !ground || !level || wade) { r.mode = 'shadow'; r.cool = 8; }
     } else { // shadow: keep behind you, freeze when looked at, wait for an opening
       r.stare = seen && d < 28 ? r.stare + dt : max(0, r.stare - dt * 2); r.open = cover < .25 || !ground || wade ? r.open + dt : 0;
-      const weak = P.hp < 50 || P.tired || P.catch || P.hold, shy = !young && d < 16; r.a += clamp(angDiff(r.a, camYaw + PI + r.side * .7), -1, 1) * .5 * dt; const R = (young ? 15 : 27) + (cover < .4 ? 7 : 0), tx = P.pos.x + sin(r.a) * R, tz = P.pos.z + cos(r.a) * R, l = hypot(tx - p.x, tz - p.z);
+      const weak = P.hp < 50 || P.tired || P.catch || loaded() || P.hold, shy = !young && d < 16; r.a += clamp(angDiff(r.a, camYaw + PI + r.side * .7), -1, 1) * .5 * dt; const R = (young ? 15 : 27) + (cover < .4 ? 7 : 0), tx = P.pos.x + sin(r.a) * R, tz = P.pos.z + cos(r.a) * R, l = hypot(tx - p.x, tz - p.z);
       if (shy) { r.flee = 3; r.hp = 1; snd.rustle(.7); } else if (r.stare > .15 && r.stare < 4 && d > 7) { r.v = damp(r.v, 0, 9, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 2 * dt; r.np = damp(r.np, -.3, 5, dt); }
       else if (l > 2.5) { r.walk(dt, tx, tz, clamp(l * .5, 1.2, 6.2), 3); r.np = damp(r.np, -.2, 3, dt); if (d < 26 && Math.random() < dt * .7) snd.rustle(.55 * (1 - d / 30)); } else { r.v = damp(r.v, 0, 6, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 2 * dt; r.np = damp(r.np, .1, 2, dt); }
       if (d < 26 && !r.told) { r.told = 1; snd.rustle(1); hint('ferns', 'Something moves in the ferns', 40); }

@@ -32,11 +32,11 @@ const G = { // uniforms shared by every material
   uB: { value: tex(bio, NB, NB, THREE.RGBAFormat, THREE.UnsignedByteType) }, uTS: { value: shadeRT.texture }, uN: { value: noiseTex }, uBand: { value: bandTex },
   uFl: { value: tex(flow, NF, NF, THREE.RGBAFormat, THREE.UnsignedByteType) }, // the current, 19-flow.js
   uSun: { value: V3(.5, .5, .5) }, uSunC: { value: C3(0) }, uZen: { value: C3(0) }, uHor: { value: C3(0) }, uGlow: { value: C3(0) }, uAmb: { value: C3(0) },
-  uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 },
+  uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 }, uFade: { value: 0 }, uLift: { value: 1 }, uReach: { value: 90 },
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
-uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet; uniform vec2 uDrift,uWind;
+uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach; uniform vec2 uDrift,uWind;
 uniform sampler2D uTS,uN,uB,uNm,uHs,uBand,uFl;
 varying vec3 vQ;
 vec3 qSky(vec3 d){
@@ -50,13 +50,19 @@ float qSun(vec3 p){
   float c=texture2D(uN,q*.00021).r*.7+texture2D(uN,q*.0009).g*.3;
   return lit*mix(1.,1.-smoothstep(1.-uCover-.1,1.-uCover+.12,c)*.72,step(p.y,760.));
 }
+// Night, like the picture of a wildlife camera: colours go first and blue stays longest, a gamma curve (uLift) brightens the dark parts, and what is near is bright while the distance (L, in metres, up to uReach) sinks into the dark
+vec3 qFade(vec3 c,float L){
+  if(uFade<.001)return c;
+  c=pow(max(c,0.),vec3(uLift))*mix(1.,mix(1.3,.3,smoothstep(.06,1.,L/uReach)),uFade);
+  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(.96,1.06,1.26),uFade);
+}
 vec3 qFog(vec3 c,vec3 p){
   vec3 r=p-cameraPosition; float L=length(r); vec3 d=r/max(L,.001);
   float a=d.y/620.; float od=uFog*exp(-max(cameraPosition.y,0.)/620.)*(abs(a*L)<.001?L:(1.-exp(-a*L))/a);
   float b=d.y/26.; od+=uMist*exp(-clamp(cameraPosition.y/26.,-1.,20.))*(abs(b*L)<.001?L:(1.-exp(-clamp(b*L,-20.,20.)))/b);
   vec3 f=1.-exp(-max(od,0.)*vec3(.82,.98,1.2));
   c=mix(c,qSky(normalize(vec3(d.x,max(d.y,.015),d.z))),f);
-  return mix(c,uAmb*1.6+uSunC*.12,uWhite*(1.-exp(-L*.05)));
+  return qFade(mix(c,uAmb*1.6+uSunC*.12,uWhite*(1.-exp(-L*.05))),L);
 }`;
 const SC = THREE.ShaderChunk;
 SC.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vQ;\n#endif';
@@ -103,12 +109,12 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 20), new THREE.Sha
   fragmentShader: PARS + /* glsl */`uniform vec3 uMoon;
   void main(){vec3 d=normalize(vQ-cameraPosition);vec3 c=qSky(d);float up=smoothstep(-.01,.12,d.y);
     if(uStar>.01){vec3 q=d*170.;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.98,78.23,37.71)))*43758.5);float s=smoothstep(.36,.0,length(fract(q)-.5))*step(.985,r);
-      c+=vec3(.8,.88,1.)*s*uStar*up*(.4+.6*sin(uTime*3.+r*900.))*1.3; float m=dot(d,uMoon);c+=vec3(.9,.92,1.)*(smoothstep(.9995,.9997,m)*.95*(.75+.25*texture2D(uN,d.xy*9.).r)+pow(max(m,0.),300.)*.12)*uStar;}
+      c+=vec3(.8,.88,1.)*s*uStar*up*max(.1,.4+.6*sin(uTime*3.+r*900.))*1.3; float m=dot(d,uMoon);c+=vec3(.9,.92,1.)*(smoothstep(.9995,.9997,m)*.95*(.75+.25*texture2D(uN,d.xy*9.).r)+pow(max(m,0.),300.)*.12)*uStar;}
     float s=dot(d,uSun);c+=uSunC*(smoothstep(.99955,.9998,s)*4.+pow(max(s,0.),900.)*.5)*(1.-uStar)*smoothstep(-.02,.01,d.y);
     if(d.y>.01){vec2 p=d.xz/(d.y+.14)*.35+uDrift*.00006;float n=texture2D(uN,p*vec2(.5,1.1)).r*.62+texture2D(uN,p*2.3).r*.38;float k=smoothstep(.55-.35*uCover,.95,n)*smoothstep(.01,.25,d.y);
       c=mix(c,uAmb*1.1+uSunC*(.2+.35*pow(max(s,0.),6.)),k*(.35+.5*uCover));}
     c=mix(c,uAmb*1.6+uSunC*.12,uWhite);
-    gl_FragColor=vec4(c,1.);
+    gl_FragColor=vec4(qFade(c,uReach*.8),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }` }));

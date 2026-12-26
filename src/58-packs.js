@@ -49,7 +49,7 @@ function stepTroo(r, i, n, dt) {
   } else if (r.mode === 'flee') { rise(r, dt); r.np = damp(r.np, .05, 5, dt); r.walk(dt, p.x - sin(dir + (r.veer || 0)) * 20, p.z - cos(dir + (r.veer || 0)) * 20, 7.2, 5); if (r.t < 0 || d > 75) { r.mode = 'forage'; r.t = 0; } }
   else if (sees || g.angry > 0 && d < 40 && alive && onFoot) {
     if (!awake || g.up <= 0) { if (d < 40) snd.squeal(); alarm(g, 10); } alarm(g, 5); rise(r, dt); if (d < 60) note('troo');
-    const why = size === 0 && onFoot && P.invul <= 0 && !nest && !homeSafe(P.pos.x, P.pos.z) && !raptors.length && (P.catch || P.hp < 45 || P.limp > 0), mine = packLead(g) === r;
+    const why = size === 0 && onFoot && P.invul <= 0 && !nest && !homeSafe(P.pos.x, P.pos.z) && !raptors.length && (P.catch || loaded() || P.hp < 45 || P.limp > 0), mine = packLead(g) === r;
     if (size === 2 && g.angry <= 0 && (onFoot || low)) breakUp(g);
     else if ((g.angry > 0 || why) && g.wait <= 0 && mine && onFoot) { // a feint first, then a nip
       if (r.mode !== 'dash') { r.mode = 'dash'; r.wind = .7; snd.rasp(.8); rumble(.15, .2, 120); hint('nip', 'They test you. Strike, or hold Q to scare them.', 25); }
@@ -84,6 +84,6 @@ function stepPacks(dt) {
     const list = ofPack(g); list.forEach((r, i) => stepTroo(r, i, list.length, dt));
   }
 }
-NOTES.troo[1] = 'Known here only from scraps that nobody could name. Relatives from further north probably ate plants as well as small animals. Whether they were about by day or night is uncertain: eye bones hint at the night. Mei long, a small relative from China, was found curled up in its sleep like a bird, and so they sleep here. Living in packs, resting at midday and raiding nests are guesses. So is the swimming, though tracks show that other meat-eating dinosaurs swam.';
+NOTES.troo[1] = 'Known here only from scraps that nobody could name. Relatives from further north probably ate plants as well as small animals. Whether they were about by day or night is uncertain: eye bones hint at the night. The shine in their eyes is borrowed from crocodilians and night hunters of today. Mei long, a small relative from China, was found curled up in its sleep like a bird, and so they sleep here. Living in packs, resting at midday and raiding nests are guesses. So is the swimming, though tracks show that other meat-eating dinosaurs swam.';
 FIND.troo[2] = 'Lives in small packs under the trees. Out early and late, and at night.';
 FINDS.Events.push(FIND['e-siesta'] = ['e-siesta', 'Midday rest', 'Watch troodontids asleep in the shade without waking them.', animal('troo', { doze: 1 })]);

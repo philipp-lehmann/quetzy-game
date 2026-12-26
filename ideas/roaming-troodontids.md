@@ -12,6 +12,7 @@ You can watch them, avoid them and hunt them, by day too, instead of only meetin
 - **About their size:** both sides keep a distance. **Large** (from 7.5 m): they run.
 - Strike one and the others scatter. While you are small they turn on you instead.
 - **At night** the hunters come from a pack within 330 m, and go back to it at dawn. If none is near, they appear as before. After a kill that pack stays away from you for a day and a half.
+- Their eyes shine at night while they look your way (`src/59-eyes.js`), as those of crocodilians do, asked for by Philipp on 26 December 2026. Eyeshine is real in crocodilians and many night hunters, for troodontids it is a guess.
 - They run from tyrannosaurs, and birds go up when they come near the colony.
 
 **Left open:** egg thieves that come from the packs, a tyrannosaur's kill, flight from large herds, fruit.

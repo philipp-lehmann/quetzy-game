@@ -4598,11 +4598,11 @@ const G = { // uniforms shared by every material
   uB: { value: tex(bio, NB, NB, THREE.RGBAFormat, THREE.UnsignedByteType) }, uTS: { value: shadeRT.texture }, uN: { value: noiseTex }, uBand: { value: bandTex },
   uFl: { value: tex(flow, NF, NF, THREE.RGBAFormat, THREE.UnsignedByteType) }, // the current, 19-flow.js
   uSun: { value: V3(.5, .5, .5) }, uSunC: { value: C3(0) }, uZen: { value: C3(0) }, uHor: { value: C3(0) }, uGlow: { value: C3(0) }, uAmb: { value: C3(0) },
-  uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 },
+  uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 }, uFade: { value: 0 }, uLift: { value: 1 }, uReach: { value: 90 },
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
-uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet; uniform vec2 uDrift,uWind;
+uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach; uniform vec2 uDrift,uWind;
 uniform sampler2D uTS,uN,uB,uNm,uHs,uBand,uFl;
 varying vec3 vQ;
 vec3 qSky(vec3 d){
@@ -4616,13 +4616,19 @@ float qSun(vec3 p){
   float c=texture2D(uN,q*.00021).r*.7+texture2D(uN,q*.0009).g*.3;
   return lit*mix(1.,1.-smoothstep(1.-uCover-.1,1.-uCover+.12,c)*.72,step(p.y,760.));
 }
+// Night, like the picture of a wildlife camera: colours go first and blue stays longest, a gamma curve (uLift) brightens the dark parts, and what is near is bright while the distance (L, in metres, up to uReach) sinks into the dark
+vec3 qFade(vec3 c,float L){
+  if(uFade<.001)return c;
+  c=pow(max(c,0.),vec3(uLift))*mix(1.,mix(1.3,.3,smoothstep(.06,1.,L/uReach)),uFade);
+  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(.96,1.06,1.26),uFade);
+}
 vec3 qFog(vec3 c,vec3 p){
   vec3 r=p-cameraPosition; float L=length(r); vec3 d=r/max(L,.001);
   float a=d.y/620.; float od=uFog*exp(-max(cameraPosition.y,0.)/620.)*(abs(a*L)<.001?L:(1.-exp(-a*L))/a);
   float b=d.y/26.; od+=uMist*exp(-clamp(cameraPosition.y/26.,-1.,20.))*(abs(b*L)<.001?L:(1.-exp(-clamp(b*L,-20.,20.)))/b);
   vec3 f=1.-exp(-max(od,0.)*vec3(.82,.98,1.2));
   c=mix(c,qSky(normalize(vec3(d.x,max(d.y,.015),d.z))),f);
-  return mix(c,uAmb*1.6+uSunC*.12,uWhite*(1.-exp(-L*.05)));
+  return qFade(mix(c,uAmb*1.6+uSunC*.12,uWhite*(1.-exp(-L*.05))),L);
 }`;
 const SC = THREE.ShaderChunk;
 SC.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vQ;\n#endif';
@@ -4669,12 +4675,12 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 20), new THREE.Sha
   fragmentShader: PARS + /* glsl */`uniform vec3 uMoon;
   void main(){vec3 d=normalize(vQ-cameraPosition);vec3 c=qSky(d);float up=smoothstep(-.01,.12,d.y);
     if(uStar>.01){vec3 q=d*170.;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.98,78.23,37.71)))*43758.5);float s=smoothstep(.36,.0,length(fract(q)-.5))*step(.985,r);
-      c+=vec3(.8,.88,1.)*s*uStar*up*(.4+.6*sin(uTime*3.+r*900.))*1.3; float m=dot(d,uMoon);c+=vec3(.9,.92,1.)*(smoothstep(.9995,.9997,m)*.95*(.75+.25*texture2D(uN,d.xy*9.).r)+pow(max(m,0.),300.)*.12)*uStar;}
+      c+=vec3(.8,.88,1.)*s*uStar*up*max(.1,.4+.6*sin(uTime*3.+r*900.))*1.3; float m=dot(d,uMoon);c+=vec3(.9,.92,1.)*(smoothstep(.9995,.9997,m)*.95*(.75+.25*texture2D(uN,d.xy*9.).r)+pow(max(m,0.),300.)*.12)*uStar;}
     float s=dot(d,uSun);c+=uSunC*(smoothstep(.99955,.9998,s)*4.+pow(max(s,0.),900.)*.5)*(1.-uStar)*smoothstep(-.02,.01,d.y);
     if(d.y>.01){vec2 p=d.xz/(d.y+.14)*.35+uDrift*.00006;float n=texture2D(uN,p*vec2(.5,1.1)).r*.62+texture2D(uN,p*2.3).r*.38;float k=smoothstep(.55-.35*uCover,.95,n)*smoothstep(.01,.25,d.y);
       c=mix(c,uAmb*1.1+uSunC*(.2+.35*pow(max(s,0.),6.)),k*(.35+.5*uCover));}
     c=mix(c,uAmb*1.6+uSunC*.12,uWhite);
-    gl_FragColor=vec4(c,1.);
+    gl_FragColor=vec4(qFade(c,uReach*.8),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }` }));
@@ -4982,6 +4988,8 @@ const KEYS = [ // elevation in degrees: zenith, horizon, glow, light, sky fill, 
   [5, '#3a69ab', '#f0bd90', '#f08a45', '#ffa562', '#8a9fc4', '#7a5f4c', 2.4, 1.2], [16, '#3a78c0', '#dcd8c8', '#d8a868', '#ffd7a4', '#9fc0e0', '#8a7454', 3.4, 1.25],
   [40, '#2b6cbc', '#bfdae2', '#a89a80', '#fff0d8', '#a8cbe8', '#8f7f5a', 3.9, 1.3], [90, '#2464b4', '#b4d4e2', '#9a9484', '#fff6e8', '#a8cdea', '#8f7f5a', 4, 1.3]].map(k => [k[0], ...k.slice(1, 7).map(C3), k[7], k[8]]);
 const sunDir = V3(), moonDir = V3(), tmpC = C3(0), hazeC = C3(CLIMATE.haze[0]), dimC = C3(CLIMATE.dim[1]), grey = C3('#79838c'), greyD = C3('#4b545e'); let sunElev = 40, light = 1, lastShade = V3();
+const NIGHT_FADE = .85; // how much of the colour is gone in the dark: 0 none, 1 all of it. Dawn and dusk keep theirs
+const NIGHT_LIFT = .78; // gamma at night: 1 leaves it alone, smaller brightens the dark parts
 const wetAir = CLIMATE.mist - 1;
 function setHour(h) {
   const a = (h - 6) / 12 * PI; sunDir.set(cos(a), sin(a) * .87, sin(a) * .5).normalize(); moonDir.set(-sunDir.x, max(.25, -sunDir.y), -sunDir.z).normalize(); sunElev = asin(sunDir.y) * 180 / PI;
@@ -4989,7 +4997,7 @@ function setHour(h) {
   const mix = (u, k, g, m) => u.copy(A[k]).lerp(B[k], t).lerp(tmpC.copy(g).multiplyScalar(.12 + .88 * day), st * m);
   mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); G.uHor.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .92 * day), CLIMATE.haze[1] * day); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
   const moon = sunElev < -4; G.uSun.value.copy(moon ? moonDir : sunDir); if (!moon) G.uSun.value.y = max(G.uSun.value.y, .012);
-  sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * (.5 + .5 * day)); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
+  sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * (.5 + .5 * day)); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; { const dark = smooth(-3, -12, sunElev); G.uFade.value = NIGHT_FADE * dark; G.uLift.value = lerp(1, NIGHT_LIFT, dark); } renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
   G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey));
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
   const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6 + wetAir, 9.4 + wetAir * 1.4, h)); G.uMist.value = dawn * .0026 * (1 + .5 * wetAir) + wetAir * (.00012 + .0013 * smooth(17, 18.6, h) * (1 - smooth(21, 23, h))) + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35);
@@ -5817,7 +5825,7 @@ const NOTES = {
   kin: ['How big was it?', 'The first bones, found in 1971, came from one huge wing. Current estimates of the span sit around 10 to 12 m.', 'uc', 'wh'],
   nest: ['Eggs and flaplings', 'Pterosaur embryos show wing bones that hardened early, so hatchlings may have flown almost at once. A 2023 study argues the opposite for giant kinds: their young had short wings and needed care. That both parents took turns is a guess, and so are the places to nest: nobody has found a nest of this animal.', 'ud', 'yan'],
   turtle: ['Did it eat turtles?', 'Nothing shows it. Ravens and eagles get into turtles, and near Dallas crocodile relatives left tooth marks on turtle shells. The only turtle listed from these beds is a softshell, so this hard shell is a stretch.', 'nut'],
-  croc: ['Crocodilians', 'They lived in this valley, but no species has been named from here. In Alberta, the neck bone of a young giant pterosaur carries a puncture that a crocodilian probably made.', 'cr'],
+  croc: ['Crocodilians', 'They lived in this valley, but no species has been named from here. In Alberta, the neck bone of a young giant pterosaur carries a puncture that a crocodilian probably made. Their eyes really do shine at night: a mirror behind the retina sends the light back.', 'cr'],
   calls: ['What did it sound like?', 'No fossil tells us. Many birds and crocodilians call low with the mouth closed, so the boom is an educated guess. The beak clatter is borrowed from storks.', 'ri'],
   rest: ['Did it sleep on the wing?', 'Nobody knows. Frigatebirds do, but only while soaring or gliding: about 0.7 hours a day in the air, against 12.8 back on land. That this animal had to land for a proper sleep, and how long it could go without, is a guess. So is the yawn.', 'rat'],
   warm: ['Warm-blooded?', 'Debated. A 2022 study found high metabolic rates in early pterosaurs, a later reanalysis says its method cannot show that. The climate here was mild: soils point to about 18 °C over the year, and near 22 °C in warm spells. Basking with open wings, and young animals cooling faster, are guesses.', 'yal', 'ucd', 'nor'],
@@ -6032,7 +6040,7 @@ function stepRaptors(dt) {
       else if ((r.left -= dt) < 0 || !ground || !level || wade) { r.mode = 'shadow'; r.cool = 8; }
     } else { // shadow: keep behind you, freeze when looked at, wait for an opening
       r.stare = seen && d < 28 ? r.stare + dt : max(0, r.stare - dt * 2); r.open = cover < .25 || !ground || wade ? r.open + dt : 0;
-      const weak = P.hp < 50 || P.tired || P.catch || P.hold, shy = !young && d < 16; r.a += clamp(angDiff(r.a, camYaw + PI + r.side * .7), -1, 1) * .5 * dt; const R = (young ? 15 : 27) + (cover < .4 ? 7 : 0), tx = P.pos.x + sin(r.a) * R, tz = P.pos.z + cos(r.a) * R, l = hypot(tx - p.x, tz - p.z);
+      const weak = P.hp < 50 || P.tired || P.catch || loaded() || P.hold, shy = !young && d < 16; r.a += clamp(angDiff(r.a, camYaw + PI + r.side * .7), -1, 1) * .5 * dt; const R = (young ? 15 : 27) + (cover < .4 ? 7 : 0), tx = P.pos.x + sin(r.a) * R, tz = P.pos.z + cos(r.a) * R, l = hypot(tx - p.x, tz - p.z);
       if (shy) { r.flee = 3; r.hp = 1; snd.rustle(.7); } else if (r.stare > .15 && r.stare < 4 && d > 7) { r.v = damp(r.v, 0, 9, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 2 * dt; r.np = damp(r.np, -.3, 5, dt); }
       else if (l > 2.5) { r.walk(dt, tx, tz, clamp(l * .5, 1.2, 6.2), 3); r.np = damp(r.np, -.2, 3, dt); if (d < 26 && Math.random() < dt * .7) snd.rustle(.55 * (1 - d / 30)); } else { r.v = damp(r.v, 0, 6, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 2 * dt; r.np = damp(r.np, .1, 2, dt); }
       if (d < 26 && !r.told) { r.told = 1; snd.rustle(1); hint('ferns', 'Something moves in the ferns', 40); }
@@ -8424,7 +8432,7 @@ function stepTroo(r, i, n, dt) {
   } else if (r.mode === 'flee') { rise(r, dt); r.np = damp(r.np, .05, 5, dt); r.walk(dt, p.x - sin(dir + (r.veer || 0)) * 20, p.z - cos(dir + (r.veer || 0)) * 20, 7.2, 5); if (r.t < 0 || d > 75) { r.mode = 'forage'; r.t = 0; } }
   else if (sees || g.angry > 0 && d < 40 && alive && onFoot) {
     if (!awake || g.up <= 0) { if (d < 40) snd.squeal(); alarm(g, 10); } alarm(g, 5); rise(r, dt); if (d < 60) note('troo');
-    const why = size === 0 && onFoot && P.invul <= 0 && !nest && !homeSafe(P.pos.x, P.pos.z) && !raptors.length && (P.catch || P.hp < 45 || P.limp > 0), mine = packLead(g) === r;
+    const why = size === 0 && onFoot && P.invul <= 0 && !nest && !homeSafe(P.pos.x, P.pos.z) && !raptors.length && (P.catch || loaded() || P.hp < 45 || P.limp > 0), mine = packLead(g) === r;
     if (size === 2 && g.angry <= 0 && (onFoot || low)) breakUp(g);
     else if ((g.angry > 0 || why) && g.wait <= 0 && mine && onFoot) { // a feint first, then a nip
       if (r.mode !== 'dash') { r.mode = 'dash'; r.wind = .7; snd.rasp(.8); rumble(.15, .2, 120); hint('nip', 'They test you. Strike, or hold Q to scare them.', 25); }
@@ -8459,7 +8467,7 @@ function stepPacks(dt) {
     const list = ofPack(g); list.forEach((r, i) => stepTroo(r, i, list.length, dt));
   }
 }
-NOTES.troo[1] = 'Known here only from scraps that nobody could name. Relatives from further north probably ate plants as well as small animals. Whether they were about by day or night is uncertain: eye bones hint at the night. Mei long, a small relative from China, was found curled up in its sleep like a bird, and so they sleep here. Living in packs, resting at midday and raiding nests are guesses. So is the swimming, though tracks show that other meat-eating dinosaurs swam.';
+NOTES.troo[1] = 'Known here only from scraps that nobody could name. Relatives from further north probably ate plants as well as small animals. Whether they were about by day or night is uncertain: eye bones hint at the night. The shine in their eyes is borrowed from crocodilians and night hunters of today. Mei long, a small relative from China, was found curled up in its sleep like a bird, and so they sleep here. Living in packs, resting at midday and raiding nests are guesses. So is the swimming, though tracks show that other meat-eating dinosaurs swam.';
 FIND.troo[2] = 'Lives in small packs under the trees. Out early and late, and at night.';
 FINDS.Events.push(FIND['e-siesta'] = ['e-siesta', 'Midday rest', 'Watch troodontids asleep in the shade without waking them.', animal('troo', { doze: 1 })]);
 
@@ -8724,6 +8732,34 @@ function layDown(dt) { // after animateMe: rest on the slope or the water, never
   g.rotateZ(d.roll); g.updateMatrixWorld(); if (d.open) { m.spread = damp(m.spread, .8 * d.open, 14, dt); m.jawA = .8; } zoom = d.z0 * (1 + .55 * smooth(.6, 4, d.t)); camPitch = damp(camPitch, -.42, .9, dt); camYaw += dt * .07 * d.side;
 }
 const LAYQ = new THREE.Quaternion(), LAYI = new THREE.Quaternion();
+
+/* ───────── Eyes in the dark ─────────
+   At night the eyes of hunters throw back what light there is: crocodilians red, as they really do, troodontids and raptors golden and tyrannosaurs a faint orange, which are guesses. You see an eye only while it looks your way, and never one that is asleep or dead.
+   Plant-eaters stay dark, so that a glow always means: careful. dark: daylight between which they fade in, from nothing to full. size: metres across. least: the same for every metre of distance, so that they still show from afar. far: metres over which they fade out. blink: seconds between two blinks. reach: metres up to which you see well at night. From up high it is further. */
+const SHINE = { dark: [.42, .2], size: .2, least: .0125, far: [90, 170], reach: 110, blink: [2.5, 7] };
+/* at: where the right eye sits on the head. out: the way it looks. core, glow: colours. wide: how far round you still see it. size, most: larger or fainter than the others. Another animal needs nothing but a row here and a place in the list in stepEyes */
+const EYES = { troo: { at: [.068, .024, .068], out: [.75, .05, .65], core: '#ffe9a6', glow: '#e8a83c', wide: 0 }, croc: { at: [.1, .135, .09], out: [.6, .35, .7], core: '#ff8f5a', glow: '#f03a14', wide: -.35 },
+  sauro: { at: [.07, .032, .058], out: [.75, .05, .65], core: '#ffe9a6', glow: '#e8a83c', wide: 0 }, rex: { at: [.35, .28, .39], out: [.6, .02, .8], core: '#ffd9a0', glow: '#d9762b', wide: 0, size: 2.2, most: .5 } };
+const shineMap = (core, glow) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#ffffff'); r.addColorStop(.2, core); r.addColorStop(.38, glow + '66'); r.addColorStop(1, glow + '00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
+const shining = new Set();
+function addShine(r) {
+  const G1 = EYES[r.kind], map = G1.map ||= shineMap(G1.core, G1.glow);
+  r.shine = [-1, 1].map(s => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0 })); e.position.set(s * G1.at[0], G1.at[1], G1.at[2]); e.renderOrder = 5; /* after the water */ e.visible = false; r.head.add(e); return e; }); r.wink = rand(...SHINE.blink);
+}
+const eyeOut = V3(), eyeAt = V3(), toCam = V3();
+function stepEyes(dt) {
+  { const p = camera.position; G.uReach.value = SHINE.reach + 5 * max(0, p.y - max(0, heightAt(p.x, p.z)) - 4); }
+  const dark = smooth(...SHINE.dark, light), all = dark > 0 ? [...troos, ...raiders, ...crocs, ...raptors, ...rexes] : [];
+  for (const r of shining) if (!all.includes(r)) { for (const e of r.shine) e.visible = false; shining.delete(r); }
+  for (const r of all) {
+    const G1 = EYES[r.kind]; if (!G1) continue; if (!r.shine) addShine(r); shining.add(r); if ((r.wink -= dt) < 0) r.wink = rand(...SHINE.blink);
+    const awake = !r.dead && !(r.doze > .3) && !(r.nap > 0) && r.wink > .13; r.shine.forEach((e, i) => {
+      e.visible = false; if (!awake) return; eyeAt.copy(e.position).applyMatrix4(r.head.matrixWorld); toCam.copy(camera.position).sub(eyeAt); const d = toCam.length(); if (d > SHINE.far[1]) return;
+      eyeOut.set(i ? G1.out[0] : -G1.out[0], G1.out[1], G1.out[2]).transformDirection(r.head.matrixWorld); const a = dark * (G1.most || 1) * smooth(G1.wide, G1.wide + .45, eyeOut.dot(toCam) / d) * smooth(SHINE.far[1], SHINE.far[0], d); if (a < .02) return;
+      e.visible = true; e.material.opacity = a; e.scale.setScalar(max(SHINE.size * (G1.size || 1), d * SHINE.least) / r.k);
+    });
+  }
+}
 
 /* ───────── Test menu: place animals nearby ─────────
    One button for each animal. It appears in front of you, or in the nearest water that suits it, and the menu closes so that you see it.
@@ -9069,6 +9105,7 @@ function world1(dt) { // everything that lives without you
   stepLizards(dt);
   stepSlain(dt);
   stepPacks(dt);
+  stepEyes(dt);
   stepGrounds(dt);
   stepSolid(dt);
 }

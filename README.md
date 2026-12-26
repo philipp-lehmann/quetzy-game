@@ -189,6 +189,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `55-gamepad.js` | Controller input, menu navigation, rumble |
 | `56-finds.js` | Accomplishments, the picture pages of the field book: list, detection, pictures |
 | `57-book.js` | Tabs, the field book, hints to missing notes |
+| `59-eyes.js` | Eyes that shine at night |
 | `57-solid.js` | Large animals keep out of each other, and you out of them |
 | `57-test.js` | Test menu |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
