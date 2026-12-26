@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-26, rounded hips and shoulders
+
+- **Limbs start inside the body** and swell into a rounded shoulder or hip, on every dinosaur, the crocodilians and the lizard. Before, the flat top of a leg could stick out of the flank.
+- **The joint takes the colour of the flank** and passes into the colour of the leg.
+
 ## 2026-12-26, a sturdier Alamosaurus
 
 - **The back rises steeply** from low hips to high shoulders, on longer forelegs.
