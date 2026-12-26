@@ -211,6 +211,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `58-lives.js` | Save slots |
 | `58-valleys.js` | Moving to a new valley with each generation |
 | `58-flights.js` | The flights on the way there: around the nest, along the river, down to the start |
+| `59-scenes.js` | Test menu: situations to try out, without touching the saved life |
 | `60-main.js` | Sound, input, HUD, camera, saving, main loop |
 
 New animals, plants, places or events also belong in the `FINDS` list in `56-finds.js`, so they show up in the field book. A new note in `NOTES` needs a hint in `NOTE_HINT` in `57-book.js`.

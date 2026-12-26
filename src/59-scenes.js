@@ -1,0 +1,110 @@
+/* ───────── Test menu: scenes ─────────
+   One button for each situation in the game, so that it can be tried without waiting for it.
+   A scene borrows your animal. The life is saved first, and nothing that happens in a scene is saved: not the size, not a death, not what you find. "Back to your life" reads the save again.
+   A new scene needs one entry in SCENES: name, what to try, the wingspan (0 to 1), the hour, and what to set up. The setup returns false if this valley has no place for it. */
+const SCENES = {
+  Food: {
+    fish: ['Small fish scatter', 'Strike into the shoal. The rest should dart away.', .5, 10, () => atWater([-.55, -.25]) && placeSmall('minnow')],
+    turtle: ['Turtle and rock', 'Peck it open, or hold strike, fly up and drop it on the rock.', 1, 10, () => { const s = [...slabs].filter(s => heightAt(s.x, s.z) > .4 && !siteSafe(s.x, s.z)).sort((a, b) => b.r - a.r)[0]; if (!s) return false; standAt(...dryBy(s.x, s.z, s.r + 9), [s.x, s.z]); return ahead1('turtle', 5); }],
+    carry: ['Food in your bill', 'Take off with it, let it go, take it up again, or hold the action to swallow it.', 1, 10, () => { standAt(...openSpot(PLACES.start.x, PLACES.start.z, 40)); const c = ahead1('melv', 3); carry(c); return c; }],
+    kill: ['A Tyrannosaurus at its kill', 'Wait until it walks off, eat, and leave before it is back.', .8, 9, () => { P.pos.set(9e3, 0, 9e3); for (let i = 0; i < 25; i++) { newCarcass(); const c = carcass.d.pos; let trees = 0; trunksNear(c.x, c.z, 60, () => { trees++; }); if (trees < 3 && bioAt(c.x, c.z, 1) < .35) break; } const c = carcass.d.pos; standAt(...dryBy(c.x, c.z, 62), [c.x, c.z]); return true; }],
+  },
+  Hunters: {
+    rex: ['Tyrannosaurus attacks', 'Run, launch and get away.', .7, 10, () => open1() && angry(() => placeLarge('rex'))],
+    croc: ['Crocodilian at the bank', 'It creeps up on you. Leave the water\'s edge in time.', .5, 10, () => atWater([-1.8, -.4], [4, 5]) && angry(() => placeLarge('croc'))],
+    mosa: ['River mosasaur', 'You are swimming in its water. Reach the shallows, or launch, before the wake arrives.', .8, 10, () => { const pool = deepPools()[0], r = mosas[0]; if (!pool || !r) return false; const c = pool.find(c => heightAt(...c) < -MOSA.deep), o = pool.filter(o => { const d = hypot(o[0] - c[0], o[1] - c[1]); return d > 40 && d < 75; })[0]; if (!o) return false; standAt(...c, o); P.invul = 1; r.pool = pool; r.pos.set(o[0], -1.2, o[1]); r.tgt = o; r.mode = 'roam'; r.cool = 0; r.t = 30; return true; }],
+    raptor: ['Raptor by day', 'It circles you before it attacks. Drive it off or launch.', .6, 11, () => open1() && angry(() => placeLone('sauro'))],
+    pack: ['Angry troodontid pack', 'Strike back or take off.', .3, 9, () => open1() && angry(() => gang(4))],
+    eyes: ['Eyes in the dark', 'A pack circles you at night. Look for the shine of their eyes, then get away.', .6, 23, () => { if (!open1() || !gang(4)) return false; for (let i = 0; i < 3; i++) { const r = packHunter(); if (r) { r.t = 12 + i * 3; raiders.push(r); } } return true; }],
+  },
+  'Plant-eaters': {
+    alamo: ['Angry Alamosaurus', 'Keep away from its feet and its tail.', 1, 10, () => open1() && angry(() => placeLarge('alamo'))],
+    toro: ['Torosaurus charges', 'Step aside, or launch.', .8, 10, () => open1() && angry(() => placeLarge('toro'))],
+    beds: ['A sleeping huddle', 'Creep between them. If you walk or run, the one on watch wakes the rest.', .6, 22.5, () => { const h = toros[0]?.home; if (!h) return false; const all = toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]), bed = bedNear('toro' + h, ...h, 45, 9), old = all.filter(o => o.k > .7), kids = all.filter(o => o.k <= .7); all.forEach(r => { const kid = r.k <= .7, l = kid ? kids : old; laid(r, huddle(l.indexOf(r), old.length, bed, NIGHT.flank.toro, kid)); }); standAt(...dryBy(...bed, 24), bed); return true; }],
+    giants: ['Sleeping giants', 'The Alamosaurus herd lies in a round, one on watch.', .6, 22.5, () => { const h = alamos[0]?.herd; if (!h) return false; const list = alamos.filter(o => o.herd === h), bed = bedNear('alamo', h.x, h.z, 80, 24); [h.x, h.z] = bed; list.forEach((r, i) => laid(r, placeIn(i, list.length, bed, NIGHT.round * max(1, list.length / 5)))); standAt(...dryBy(...bed, 55), bed); return true; }],
+  },
+  'Others of your kind': {
+    owner: ['Trespass on a bank', 'You are small, and the owner wants you gone. Leave before it attacks.', .25, 10, () => onBank()],
+    drive: ['Take over a bank', 'You are full grown. Hold call and choose the scare call to drive the owner off.', 1, 10, () => onBank()],
+    court: ['Find a mate', 'Bow to it and mirror its dance.', 1, 10, () => suitorBy(11)],
+    gift: ['Food for courtship', 'You carry a fish. Give it to the other one and see how it answers.', 1, 10, () => { if (!suitorBy(9)) return false; const c = ahead1('melv', 3); carry(c); return c; }],
+    rival: ['A rival at the dance', 'Stand tall, and answer when he swings his head.', 1, 10, () => { P.sex = 'm'; relook(); const q = suitorBy(9), r = peers.find(o => o !== q && o.sex === 'm' && !o.mated && !o.land) || peers.find(o => o !== q && o.sex === 'm'); if (!q || !r) return false; P.flags.rival = 1; startDuel(q, r); return true; }],
+  },
+  Nest: {
+    site: ['Choose a nest site', 'You are a female with a mate, on Egg Island. Scrape the ground, then lay.', 1, 10, () => { P.sex = 'f'; relook(); return paired(); }],
+    watch: ['Swap the watch', 'Your mate is hungry. Swap at the nest: it says goodbye before it leaves.', 1, 10, () => { if (!clutch()) return false; nest.fed = .35; return true; }],
+    greet: ['Your mate comes back', 'It lands, greets you and takes over. Answer with any call.', 1, 10, () => { if (!clutch()) return false; const q = P.mateQ; sendOff(); q.pos.set(nest.x + 115, heightAt(nest.x, nest.z) + 19, nest.z + 75); Object.assign(q, { up: 0, vy: 0, v: 14, yaw: atan2(-115, -75) }); camYaw = PI + q.yaw; nest.away = 0; apartT = 60; greetWait = 0; return true; }],
+    raid: ['A raid on the nest', 'Troodontids come for the eggs. Help your mate.', 1, 10, () => { if (!clutch()) return false; nest.next = 1; nest.t = nest.T * .4; return true; }],
+    hatch: ['The eggs hatch', 'They hatch in a few seconds. Then you choose what to pass on.', 1, 10, () => { if (!clutch()) return false; nest.t = nest.T - 8; return true; }],
+  },
+  'In the air': {
+    high: ['High in the air', 'Room for glides, dives, a barrel roll and the tumble.', 1, 11, () => aloft(PLACES.start.x, PLACES.start.z, 320)],
+    storm: ['Flying in a storm', 'Dark clouds, rain and wind. Lightning strikes only high up.', 1, 15, () => { Object.assign(weather, { kind: 1, storm: 1, rain: 1, next: 200 }); return aloft(PLACES.start.x, PLACES.start.z, 160); }],
+    wing: ['A strained wing', 'You can\'t flap or launch until it has healed.', 1, 11, () => { open1(); P.wing = P.wingT = 25; P.limp = 25; P.told = 1; return true; }],
+    cliff: ['Small pterosaurs on a ledge', 'Come near their nests and they dive at you.', 1, 10, () => { const s = cliff.at?.spots[0]; if (!s) return false; let best = null, low = 1e9; for (let a = 0; a < TAU; a += .3) { const x = s[0] + sin(a) * 190, z = s[1] + cos(a) * 190, h = heightAt(x, z); if (h < low) { low = h; best = [x, z]; } } aloft(...best, heightAt(...s) + 40, s); return true; }],
+  },
+  Places: {
+    young: ['Just hatched', 'The smallest size, by the river, at first light.', 0, 7.4, () => { standAt(PLACES.start.x, PLACES.start.z); return true; }],
+    fall: ['Waterfall', 'Look at the water, the pool and the rock.', .8, 11, () => { const f = falls[0]; if (!f) return false; let best = null, top = -1e9; for (let a = 0; a < TAU; a += .2) for (const d of [30, 42]) { const x = f.x + sin(a) * d, z = f.z + cos(a) * d, h = heightAt(x, z), g = hypot(...gradAt(x, z, 3)); const s = -abs(h - heightAt(f.x, f.z)) - g * 14; if (s > top) { top = s; best = [x, z]; } } standAt(...best, [f.x, f.z]); return true; }],
+    birds: ['The bird colony', 'Walk in slowly, or run and see them all take off.', .5, 10, () => { if (!colony) return false; standAt(...dryBy(colony.x, colony.z, 40), [colony.x, colony.z]); return true; }],
+  },
+};
+const sceneOf = k => Object.values(SCENES).find(g => g[k])[k];
+
+/* where you stand, and what you look at */
+function standAt(x, z, to) { P.pos.set(x, max(heightAt(x, z), 0) + STAND * kOf(), z); if (to) P.yaw = atan2(to[0] - x, to[1] - z); camYaw = P.yaw - .25; return true; }
+/* dry and fairly level ground d metres from a point */
+function dryBy(x, z, d) { let best = [x + d, z], top = -1e9; for (let a = rand(1), i = 0; i < 40; i++, a += TAU / 40) { const X = x + sin(a) * d, Z = z + cos(a) * d, h = heightAt(X, Z); let s = -hypot(...gradAt(X, Z, 3)) * 10 - (h < .4 ? 30 : 0) - abs(h - heightAt(x, z)) * .3; trunksNear(X, Z, 5, () => { s -= 4; }); for (let u = .15; u < .95; u += .1) if (heightAt(lerp(X, x, u), lerp(Z, z, u)) > lerp(h + 2.5, heightAt(x, z) + 1, u)) { s -= 15; break; } /* a hill in the way */ if (s > top) { top = s; best = [X, Z]; } } return best; }
+/* open country away from the nests, with nobody else about */
+function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { const q = openSpot(i < 30 ? PLACES.start.x + 300 : 300, i < 30 ? PLACES.start.z : 300, 450, 1.5, 40); let s = -bioAt(...q, 1) * 6 - hypot(...gradAt(...q, 12)) * 20 - (siteSafe(...q) || homeSafe(...q) ? 99 : 0) - (groundAt(...q) || colony && hypot(colony.x - q[0], colony.z - q[1]) < 260 ? 20 : 0); trunksNear(...q, 22, () => { s -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - q[0], o.pos.z - q[1]) < 90) s -= 8; if (s > top) { top = s; best = q; } } P.yaw = rand(TAU); return standAt(...best); }
+/* the edge of a lake with water of a certain depth just ahead */
+function atWater([lo, hi], near = [7, 9, 11, 13]) {
+  for (const c of [PLACES.palm, PLACES.lake, ...LAKES]) for (let i = 0, a = rand(TAU); i < 48; i++, a += TAU / 48) for (let d = c.r * 1.5; d > 20; d -= 4) { const x = c.x + sin(a) * d, z = c.z + cos(a) * d, h = heightAt(x, z); if (h > .7) continue; if (h < .15) break; const fits = near.some(m => { const w = heightAt(x - sin(a) * m, z - cos(a) * m); return w > lo && w < hi; }); if (!fits || siteSafe(x, z) || groundAt(x, z) || inBrook(x, z)) break; standAt(x, z, [c.x, c.z]); camYaw = P.yaw; return true; } return false;
+}
+/* a small animal right in front of you */
+function ahead1(k, d) { const c = addCritter(k, P.pos.x + sin(P.yaw) * d, P.pos.z + cos(P.yaw) * d); c.placed = 1; placed.push(c); return c; }
+function angry(f) { placing.angry = true; try { return f(); } finally { placing.angry = false; } }
+/* a pack of n: the first one brings it, the others join */
+function gang(n) {
+  const r = placeLarge('troo'); if (!r) return false; const g = r.pack; for (let i = 1; i < n; i++) { const o = makeTroo(g), a = camYaw + [0, .42, .62, -.12][i % 4], d = 13 + i * 2, x = P.pos.x + sin(a) * d, z = P.pos.z + cos(a) * d; put(o, x, z); o.yaw = a + PI; o.tgt = [x, z]; o.placed = 1; troos.push(o); placed.push(o); } return r;
+}
+/* already in bed and asleep */
+function laid(r, [x, z, face]) { put(r, x, z); Object.assign(r, { yaw: face, v: 0, abed: 1, asleep: 1, doze: 1, woke: 0, late: 0, was: null, feet: null, posed: 0 }); if (r.body) r.body.yaw = face; }
+function onBank() { const o = grounds[0]; if (!o) return false; const q = o.q, d = 17; let at = dryBy(q.pos.x, q.pos.z, d); standAt(...at, [q.pos.x, q.pos.z]); o.anger = 1; P.invul = 1; return true; }
+const suitorNow = () => peers.find(q => suitor(q) && !q.land && q.site === 'dance') || peers.find(q => suitor(q) && !q.land) || peers.find(suitor);
+/* another one of your kind lands d metres away, on the Dancing Bar */
+function suitorBy(d) {
+  const q = suitorNow(), c = PLACES.dance; if (!q) return false; standAt(c.x, c.z, [c.x + 10, c.z + 4]); for (const o of peers) if (o !== q && o.pos.distanceTo(P.pos) < 60) flyOff(o);
+  const x = c.x + sin(P.yaw) * d, z = c.z + cos(P.yaw) * d; Object.assign(q, { mode: 'ground', site: 'dance', yaw: P.yaw + PI, v: 0, vy: 0, bank: 0, coy: 0, dest: null, spot: null, anchor: [x, z], t: 300, gift: null }); q.m.air = 0; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); return q;
+}
+/* you and your mate on Egg Island */
+function paired() {
+  const q = suitorNow(), c = NESTS.isle; if (!q) return false; q.mated = 1; P.mate = 1; P.mateQ = q; standAt(c.x, c.z, [c.x + 5, c.z + 3]); const x = c.x + 7, z = c.z - 3; Object.assign(q, { mode: 'ground', site: 'isle', v: 0, vy: 0, bank: 0, dest: null, spot: null, anchor: [x, z], asleep: 0 }); q.m.air = 0; q.pos.set(x, heightAt(x, z) + q.m.hs * q.k, z); greetWait = 20; return q;
+}
+/* with eggs, and your mate on watch. No raid comes on its own */
+function clutch() { if (!paired()) return false; layEggs(); Object.assign(nest, { role: 'guard', next: 90 }); P.flags.raid = 1; return true; }
+function aloft(x, z, up, to) { const h = max(heightAt(x, z), 0), y = to ? max(up, h + 40) : h + up; P.pos.set(x, y, z); P.yaw = to ? atan2(to[0] - x, to[1] - z) : 1; P.mode = 'air'; P.agl = y - h; P.vel.set(sin(P.yaw) * 17, 0, cos(P.yaw) * 17); P.V = 17; me.air = 1; camYaw = P.yaw; camPitch = -.12; return true; }
+/* your body again, after the sex has changed */
+function relook() { P.body = pick(SEX[P.sex].bodies); me.dispose(); me = new Quetz(myLook()); me.pose(.016); }
+
+function startScene(k) {
+  const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
+  const { max: size, name: who, crest, sex, body, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k };
+  freshLife({ max: size, name: who, crest, sex, body, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
+  P.invul = 1; const ok = set(); if (!ok) { leaveScene(); say('Not in this valley', `"${name}" finds no place here. Try it in another valley.`, 7); return; } setMood(hour); say(name, what, 9);
+}
+function leaveScene() {
+  if (!staged) return; const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); say('Back to your life', 'Nothing from the scene was kept.', 4);
+}
+
+/* the page in the test menu, and two buttons in the pause menu */
+TESTS.Scenes = drawScenes;
+{ const { ...rest } = TEST_TABS; for (const k in TEST_TABS) delete TEST_TABS[k]; Object.assign(TEST_TABS, { Scenes: ['Scenes'] }, rest); BOOKS.test.at = 'Scenes'; }
+TEST_WORD.Scenes = 'Pick a situation and it starts at once. Your life is saved first, and nothing that happens in a scene is kept.';
+function drawScenes(box) {
+  const button = (row, n, f, small) => { const b = document.createElement('button'); b.className = 'quiet'; b.textContent = n; if (small) { const s = document.createElement('small'); s.textContent = small; b.append(s); } b.onclick = f; row.append(b); return b; };
+  const part = title => { const s = document.createElement('section'), h = document.createElement('h3'), d = document.createElement('div'); s.className = 'places scenes'; h.textContent = title; d.className = 'row'; s.append(h, d); box.append(s); return d; };
+  if (staged) { const d = part('Now: ' + sceneOf(staged.k)[0]); d.parentNode.classList.add('now'); button(d, 'Start it again', () => startScene(staged.k)); button(d, 'Back to your life', leaveScene); }
+  for (const g in SCENES) { const d = part(g); for (const k in SCENES[g]) button(d, SCENES[g][k][0], () => startScene(k), SCENES[g][k][1]); }
+}
+$('b-again').onclick = () => startScene(staged.k); $('b-unstage').onclick = leaveScene; $('b-test').onclick = () => { $('pause').hidden = true; openId = null; mode = modeWas; openPanel('test'); };

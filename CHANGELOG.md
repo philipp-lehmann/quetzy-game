@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-26, scenes to try things out
+
+- **The test menu has a new tab, Scenes:** 31 situations at the press of a button, such as a Tyrannosaurus attack, a raid on the nest, a rival at the dance, a sleeping herd or a flight in a storm. Each one says what to try.
+- **Your life is safe.** It is saved before a scene starts, and nothing from a scene is kept, not even a death. "Start the scene again" and "Back to your life" are in the pause menu.
+- The pause menu now opens the test menu too, so it can be reached by touch and with a controller. Shift+T still works.
+- Fixed: a returning mate greets you as it lands, not only once it has walked up to you.
+
 ## 2026-12-26, mates greet each other
 
 - **Your mate greets you** when you meet again and before one of you flies off: head up and down, wings half open, bill clattering.

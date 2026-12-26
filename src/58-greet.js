@@ -3,7 +3,7 @@
    Answer with any call and it goes on longer: both of you get a little strength back, and at the nest your mate watches better for a while. Ignoring it costs nothing, and it never holds you up. Danger ends it at once.
    near: metres at which it begins. apart: metres and seconds after which you count as having been apart. again: seconds until the next one. long, bye: seconds a greeting and a farewell take. more: seconds an answer adds.
    beat: nods in a second. stam, hp, fed: what an answered greeting gives, to you and to your mate on watch (1 is a full meal). */
-const GREET = { near: 13, apart: [32, 7], again: 25, long: 2.8, bye: 1.7, more: 2.2, beat: 1.15, stam: 22, hp: 4, fed: .2 };
+const GREET = { near: 18, apart: [32, 7], again: 25, long: 2.8, bye: 1.7, more: 2.2, beat: 1.15, stam: 22, hp: 4, fed: .2 };
 let greet = null, apartT = 0, greetWait = 0, wasAir = false;
 const alarmed = () => hunted() || !!lizardRaider();
 const mayGreet = q => !!q && mode === 'play' && P.hp > 0 && q.mode === 'ground' && !q.asleep && !dance && !gift && !P.fight && !alarmed();
