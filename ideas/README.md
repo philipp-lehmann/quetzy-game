@@ -34,6 +34,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Hide the display](hide-hud.md) | Done 2026-12-26 | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Done 2026-12-26 | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
 | [A fuller nesting cycle](nesting-cycle.md) | Part done: greeting in, the male's choice of place next, then looking after the eggs and gathering | Buried eggs and greetings known from relatives and birds, turning eggs doubtful | Never a duty, and at most a minute longer |
+| [Deadly scorpions](scorpions.md) | Open | Scorpions of that time supported in amber elsewhere, not here. A deadly sting is a guess | Always warned, and none where a life begins |
 | [A forest floor of its own](forest-floor.md) | Open: colour first, then twigs, moss and fallen trees | Woods and dead wood supported here, moss known elsewhere | Small prey must stay easy to see |
 | [Effects you feel](screen-effects.md) | Open: rain on the lens and the jolt of a crash first | Nothing to check | The middle of the picture must stay clear, and it needs a setting |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |
