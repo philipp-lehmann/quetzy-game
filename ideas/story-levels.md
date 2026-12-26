@@ -2,7 +2,7 @@
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** open, to be built on the branch `idea/storyline`. On 26 December 2026 Philipp had the same thought: five times growing up could feel repetitive. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md) and [The ending](the-ending.md).
+**Status:** open, to be built on the branch `idea/storyline`. On 26 December 2026 Philipp had the same thought: five times growing up could feel repetitive. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
@@ -23,6 +23,19 @@ One each. The usual goals stay, but in later generations they are only mentioned
 | 4 | Drylands | **Long ways.** Food and water are far apart, and the days are hot | Plan flights by the warm air, carry food, take a kill from the tyrannosaur with a trick | Carrying and tricking the big ones |
 | 5 | Ash years | **The mountain.** Little food, dim light, and an eruption that announces itself | Watch the animals, find shelter before it starts, live from what the ash uncovers | Shelter |
 | 6 | Green again, then the strike | **Stay or go.** Afterwards everything you have learned, with almost nothing left to use it on | There is no solution | Letting go |
+
+## Each problem, four ways
+
+So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a second line plays differently from the first:
+
+| Generation | River hunter | Hill explorer | Scavenger | Puzzle solver |
+| --- | --- | --- | --- | --- |
+| 1 Get across | Wade and swim along the shallows, eating on the way | Find the steady thermal and glide over | Follow the birds to the next bank | Use the islets with the wind |
+| 2 Somebody was here first | Drive the owner off, or outgrow it | Nest high up, where no pack comes | Steal while the owner sleeps | Bait for the pack |
+| 3 One water for all | Take the fish trapped in the last pools | Find water nobody else reaches, high in the gullies | Wait for what dies at the edge | Send the herd in first |
+| 4 Long ways | Live at the deepest pool that is left | Ride the strong warm air from water to water | Go from kill to kill | Lead the tyrannosaur into the Torosaurus |
+| 5 The mountain | Shelter behind a waterfall | A ledge on the far side of the ridge | Follow the animals that flee | Read the signs a day earlier |
+| 6 Stay or go | There is only one question, and it is the same for all | | | |
 
 ## Growing faster
 

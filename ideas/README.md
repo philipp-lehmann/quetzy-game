@@ -37,6 +37,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A fuller nesting cycle](nesting-cycle.md) | Part done: greeting in, the male's choice of place next, then looking after the eggs and gathering | Buried eggs and greetings known from relatives and birds, turning eggs doubtful | Never a duty, and at most a minute longer |
 | [A valley that connects](connected-valley.md) | Open: food that draws hunters first | General reactions safe, each single one a guess | Never the only way, and you must be able to read it |
 | [Six levels, six problems](story-levels.md) | Open, on the branch `idea/storyline`: measure the length of a life first | Nothing to check | Always a second way, no quest list |
+| [Lifestyles](evolution-by-lifestyle.md) | Open, on the branch `idea/storyline`: count silently first | Selection yes, inheriting what a parent trained no. Scavenging as a main food unlikely | A nudge, not a class, and no grinding |
 | [The ending: a new light in the sky](the-ending.md) | Open, on the branch `idea/storyline`: the volcano's eruption first | Strike and its effects supported, this valley is 3 million years older | Sad, not cruel, and endless play stays |
 | [Endless play](endless-play.md) | Open, on the branch `idea/storyline` | Nesting many times likely, long care for the young unlikely | New tasks must not become duties |
 | [A forest floor of its own](forest-floor.md) | Open: colour first, then twigs, moss and fallen trees | Woods and dead wood supported here, moss known elsewhere | Small prey must stay easy to see |
@@ -52,7 +53,6 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
 | [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
 | [The evolution tree as a fossil skeleton](evolution-skeleton.md) | Open | Places on the skeleton supported, the steps a guess | Must stay as clear as the tree |
-| [Evolution by lifestyle](evolution-by-lifestyle.md) | On hold: for later | Selection yes, inheriting what a parent trained no | No grinding, and you keep a choice |
 | [Better walking and running for dinosaurs](dinosaur-movement.md) | Done 2026-12-25 | Tail and speed from models, details a guess | Feet must not slide |
 | [Turtles worth the risk](turtles-and-crocodilians.md) | Done 2026-12-25 | Crocodile relatives ate turtles, the rest a guess | Drinking must stay possible, the start kind |
 | [A nicer nesting spot](nicer-nest.md) | Done 2026-12-25 | Buried eggs on a lake shore known from a relative, the rest a guess | You must still see raiders coming |
