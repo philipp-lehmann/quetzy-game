@@ -1,0 +1,78 @@
+# The ending: a new light in the sky
+
+The last of your line sees a new light in the sky. It grows, the strike comes, and what follows is a short, harsh chapter in the ash. The end titles show what is left of you 66 million years later: a fossil.
+
+**Status:** idea, not to be built before Philipp has answered the questions below. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano at some point, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It replaces step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
+
+## How it works today
+
+- The climate ladder has five steps, from wetlands to ash years. After that a line goes on without end, always in ash years.
+- Smoking Hill smokes. In the ash years it glows, rumbles every one to two and a half minutes and sheds ash, but it never erupts.
+- When the eggs hatch, you live on as a descendant many thousands of years later. When you die, you go back to your last rest.
+
+## Science check
+
+- **Supported:** pterosaurs were still there at the end. Finds from Morocco show several groups in the last million years of the Cretaceous [1].
+- **Avoid as a fact:** Quetzalcoatlus itself at the strike. The rocks of this valley are about 3 million years older. The last chapter needs a jump in time and should say so openly.
+- **Avoid:** a light that grows over generations. Thousands of years pass between two lives here. In the best case, for a comet-like body, the object was visible to the naked eye for about a month, at first as a faint, almost still star. In its last two nights it outshone Venus. A dark one was seen only hours before [2]. So the light belongs to the last life alone.
+- **Supported:** what came first. Close to the crater the heat killed within seconds, hot debris fell after about eight minutes, then came near darkness [3].
+- **Our own estimate:** this valley lies about 1,650 km from the crater. The ground would shake after roughly five minutes, and the sound would arrive after about 80. The first flash stands at the horizon in the south-east.
+- **Supported:** a heat pulse from debris falling back, fires, then dust and sulphur that left perhaps a fifth of the sunlight, for months to years [4].
+- **Guess:** anyone of your kind living through the first day. Shelter in water, in a gully or behind a ridge would have helped against the heat. In the end all pterosaurs died out.
+- **Guess:** a large eruption of Smoking Hill. Ash beds in the rocks here support volcanoes. The date is free.
+
+## In the game
+
+**1. The volcano, before the last life.** In the ash years Smoking Hill erupts once, announced over a day: the ground trembles, animals leave, the birds fly up. Then a column of ash, glowing blocks and a dark afternoon. You can fly out from under the cloud, or wait under a ledge. It is the rehearsal: it teaches that shelter saves you.
+
+**2. The light.** The last life begins on a green, peaceful day. A new star stands in the evening sky. Every night it is brighter. Nobody says anything about it. The field note only asks a question. This life can court and nest as always.
+
+**3. The strike.** At dusk or by day, on a day the player can work out from the light. A white flash at the horizon, silence. After some minutes the ground shakes. Then the sky turns red and hot.
+- **In the open:** the end, quickly and without gore. Your line stops here.
+- **In shelter** (deep gully, ledge, waterfall, under water): you live. The game never says where to go. Whoever took shelter from the volcano knows.
+
+**4. The wasteland.** Grey light, cold, burnt trees, hardly any food, no thermals, no call that is answered. Carcasses at first, then hatchlings, turtles and fish in deep water. The tricks from the connected valley now decide over each day. You can't win. The only question is how many days.
+- **You are the last one.** You can still call, and nobody answers. Once, perhaps, an echo.
+- The end comes quietly: you lie down, and the picture stays.
+
+**5. The end titles.** Snow of ash covers you. Layers settle, the sea comes and goes, the camera rises through the rock while the years run by. Then wind, a dry hillside and a piece of bone, and a hand with a brush. The fossil tells your life:
+- your wingspan, from the bones of this line,
+- healed fractures for hard crashes, tooth marks for bites,
+- the last meal as remains beside the ribs,
+- eggs or a nest, if you left one,
+- the inherited steps, as in [The evolution tree as a fossil skeleton](evolution-skeleton.md),
+- your name on the label, with the generations of the line and the days after the strike.
+
+The label states what the scientists can know, and quietly gets some of it wrong. Only you know the rest.
+
+## Rules for building it
+
+- **Sad, not cruel.** No gore, no mocking, no score that calls a short chapter a failure.
+- **Never by surprise for the save:** a line that has ended stays in the saves with its fossil and can be looked at again.
+- **Fair:** the light, the animals and the volcano before it give three hints. No text says "seek shelter".
+- **Short:** the wasteland is 10 to 20 minutes. It must not become a grind.
+- **Kind to those who don't want it:** endless play stays possible.
+- Reduced motion: no white flash, a slow glow instead.
+- Real bones rarely come this complete. The end titles may dream, but the field note says that the giant one is known only from a few wing bones.
+
+## Order of work
+
+1. The volcano erupts, in the ash years. It stands alone and is useful without the rest.
+2. The fossil as end titles, first at the end of any line.
+3. The light and the strike.
+4. The wasteland.
+
+## Questions for Philipp
+
+1. **When does it come?** Suggested: in the sixth life, after the five climates.
+2. **How does endless play go on?** Suggested: as a choice at the start of a line, "with an end" or "without".
+3. **May the last life still nest?** Suggested: yes. The eggs make the choice of shelter harder.
+
+## Sources
+
+Read as excerpts and summaries, not full papers.
+
+1. University of Texas, Pterodactyls at dusk: https://www.jsg.utexas.edu/news/2018/03/pterodactyls-at-dusk/
+2. Big Think, How long before the strike it could be seen: https://bigthink.com/starts-with-a-bang/could-spot-extinction-level-asteroid/
+3. National Geographic, What happened on the day: https://www.nationalgeographic.com/animals/article/what-happened-day-dinosaurs-died-chicxulub-drilling-asteroid-science
+4. Vellekoop et al. 2014, Rapid short-term cooling after the Chicxulub impact: https://pmc.ncbi.nlm.nih.gov/articles/PMC4040585

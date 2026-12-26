@@ -107,6 +107,8 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Hide the display](ideas/hide-hud.md)
 - [x] [Carry food](ideas/carry-food.md)
 - [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): part done: greeting in, the male's choice of place next, then looking after the eggs and gathering
+- [ ] [A valley that connects](ideas/connected-valley.md): food that draws hunters first
+- [ ] [The ending: a new light in the sky](ideas/the-ending.md): on hold: idea for now, three questions for Philipp first
 - [ ] [Deadly scorpions](ideas/scorpions.md)
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Effects you feel](ideas/screen-effects.md): rain on the lens and the jolt of a crash first

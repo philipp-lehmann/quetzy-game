@@ -73,6 +73,8 @@ One step per generation, each harder than the one before.
 - **Never a trap:** the matching branch makes a climate easier. No branch is required.
 - **The start stays kind:** in the wetlands, crocodilians must not make the first days harder than today.
 
+**Now a page of its own since 26 December 2026:** [The ending](the-ending.md).
+
 **Apocalypse, a first thought:** the last generation has no nest and no heir. It begins as a quiet day. Then the light comes, and the only question is how long you last. The number of days is the result of the whole line. This needs a jump of 3 million years, which one sentence can carry.
 
 ## Open questions
