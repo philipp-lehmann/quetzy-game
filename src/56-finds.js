@@ -112,10 +112,9 @@ function takeFinds(s) { finds.clear(); fresh.clear(); for (const id of lifeFinds
 function gatherFinds() { const n = everFound.size; for (const l of allLives()) if (l.s) for (const id of lifeFinds(l.s)) everFound.add(id); if (everFound.size > n) keepFinds(); }
 
 /* twice a second: what is in view, and what just happened */
-const foundQ = []; let findT = 0, foundT = 0, chased = 0;
+let findT = 0, chased = 0;
 function inSight(p, R, up = .5) { T0.set(p.x, p.y + up, p.z); const c = camera.position, d = c.distanceTo(T0); if (d > R || p.distanceTo(P.pos) > R || !frustum.containsPoint(T0)) return false; for (let i = 1; i < 7; i++) { const t = i / 7; if (heightAt(lerp(c.x, T0.x, t), lerp(c.z, T0.z, t)) > lerp(c.y, T0.y, t) + .3) return false; } return true; }
 function checkFinds(dt) {
-  const e = $('found'); foundT -= dt; if (foundT <= 0) { if (foundQ.length) { e.lastElementChild.textContent = foundQ.shift(); e.classList.add('on'); foundT = 3.4; } else e.classList.remove('on'); } else if (foundT < .5) e.classList.remove('on');
   findT -= dt; if (findT > 0) return; findT = .5; const dim = lerp(.45, 1, light), see = (id, list, R, up) => { if (!finds.has(id) && list.some(r => inSight(r.pos || r, R * dim, up))) find(id); };
   if (cliff.at && cliff.birds.length) see('cliff', cliff.birds, 150, .1);
   see('rex', rexes, 170, 3); see('toro', toros, 130, 1.5); see('pachy', pachys, 110, 1); see('alamo', alamos, 260, 5); see('kin', peers, 130, 1.5); see('croc', crocs, 42, .2); see('troo', raiders, 60); see('troo', troos, 80); if (!finds.has('e-siesta') && P.mode === 'ground' && mode === 'play' && troos.some(r => r.doze > .8 && r.pd < 26 && inSight(r.pos, 26))) find('e-siesta'); see('sauro', raptors, 42); if (colony?.birds.length) see('bird', [V3(colony.x, colony.y, colony.z)], 95, 1); if (P.mode === 'ground' && finds.has('bird')) note('birds'); for (const k of ['minnow', 'multi', 'fish', 'turtle', 'crab', 'lizard', 'mammal', 'hatchling']) see(k, critters.filter(c => c.kind === k && !c.gone), k === 'hatchling' ? 45 : k === 'fish' ? 16 : 24, .1);

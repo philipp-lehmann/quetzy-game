@@ -98,7 +98,7 @@ function startle(x, z, R, loud) {
   if (ducks.wild > 0 || ducks.cool > (loud ? DUCKS.calm - 12 : 0) || !ducks.list.some(m => hypot(m.pos.x - x, m.pos.z - z) < R)) return false;
   let cx = 0, cz = 0; for (const m of ducks.list) { cx += m.pos.x / ducks.list.length; cz += m.pos.z / ducks.list.length; } const a0 = atan2(cx - x, cz - z);
   for (const m of ducks.list) { const dx = m.pos.x - x, dz = m.pos.z - z, d = hypot(dx, dz), a = atan2(dx, dz); m.mode = 'alarm'; m.wait = DUCKS.warn + d / 30 + rand(.25); m.line = a0 + clamp(angDiff(a0, a), -1.3, 1.3) * (d < 30 ? 1 : .5) + rand(-.15, .15); }
-  ducks.wild = 16; ducks.cool = DUCKS.calm; const d = nearDuck(P.pos); snd.honk(clamp(1.1 - d / 260)); if (d < 60 && P.mode === 'ground') hint('stampede', 'They are about to run. Launch, or get out of the way.', 12); return true;
+  ducks.wild = 16; ducks.cool = DUCKS.calm; uproar('stampede', x, z); const d = nearDuck(P.pos); snd.honk(clamp(1.1 - d / 260)); if (d < 60 && P.mode === 'ground') hint('stampede', 'They are about to run. Launch, or get out of the way.', 12); return true;
 }
 const nearDuck = p => { let d = 1e9; for (const m of ducks.list) d = min(d, hypot(m.pos.x - p.x, m.pos.z - p.z)); return d; };
 const badGround = (x, z) => heightAt(x, z) < -.9 || siteSafe(x, z) || hypot(x - PLACES.start.x, z - PLACES.start.z) < 45 || abs(x) > PLAY || abs(z) > PLAY;

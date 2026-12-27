@@ -29,7 +29,7 @@ function stepNeeds(dt) {
 /* one tip at a time, never over another message, never while something hunts you */
 let tipT = 0;
 function needTips(dt) {
-  tipT -= dt; if (tipT > 0 || askT > 0 || sayT > 0 || dance || P.hold || P.tired || hunted()) return; const tip = (id, m, gap) => { hint(id, m, gap); askT = 3.6; tipT = 12; };
+  tipT -= dt; if (tipT > 0 || talking() || dance || P.hold || P.tired || hunted()) return; const tip = (id, m, gap) => { hint(id, m, gap, 3.6); tipT = 12; };
   if (P.gen === 1 && P.day < 3 && P.hour > 19.6 && !P.flags.dusk) { P.flags.dusk = 1; tipT = 20; say('Night falls', 'Sleep at a roost, or on dry ground with E. You can also stay up: one night without sleep does no harm.', 7); return; }
   if (P.warm < COLD_AT && !P.bask) { note('warm'); if (tipDue('cold', 45)) tip('cold', coldTip(), 45); }
   if (tipT <= 0 && P.rest < SLEEPY && tipDue('sleepy', 70)) tip('sleepy', P.rest <= 0 ? 'Worn out. Take a nap.' : P.mode === 'air' ? 'Sleepy. Land at a roost.' : 'Sleepy. Find a roost.', 70);
@@ -41,7 +41,7 @@ const coldTip = () => 'Cold. ' + (P.swim ? 'Get out of the water.' : P.mode === 
 const calmLids = matchMedia('(prefers-reduced-motion:reduce)');
 function needHud() {
   const row = (id, on, v, low) => { const e = $(id), b = e.lastElementChild; e.hidden = !on; if (!on) return; b.firstElementChild.style.transform = `scaleX(${clamp(v / 100, .02)})`; b.classList.toggle('low', low); };
-  row('n-wing', P.wing > 0, 100 * (1 - P.wing / P.wingT), true); row('n-rest', P.rest < 45, P.rest, P.rest <= 0); const hot = P.warm > 60; row('n-warm', P.warm < 37 || P.warm > HOT_AT, P.warm, P.warm < 14); $('n-warm').classList.toggle('hot', hot); const l = hot ? 'Hot' : 'Cold', s = $('n-warm').firstElementChild; if (s.textContent !== l) s.textContent = l;
+  row('n-wing', P.wing > 0, 100 * (1 - P.wing / P.wingT), true); row('n-rest', P.rest < 45, P.rest, P.rest <= 0); const hot = P.warm > 60; row('n-warm', P.warm < 37 || P.warm > HOT_AT, P.warm, P.warm < 14); $('n-warm').classList.toggle('hot', hot); const l = hot ? 'Hot' : 'Cold', s = $('n-warm').querySelector('em'); if (s.textContent !== l) s.textContent = l;
 }
 function lids() {
   const e = $('lids'), d = mode === 'play' ? drowse() : 0, t = G.uTime.value; if (d <= 0) { if (!e.hidden) e.hidden = true; return; } e.hidden = false;

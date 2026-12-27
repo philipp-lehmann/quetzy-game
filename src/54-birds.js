@@ -62,7 +62,7 @@ function addColony() {
 const eggDay = () => P.day + P.hour / 24, robbedNest = i => { const t = P.flags.eggs?.[i], d = eggDay(); return t !== undefined && d >= t && d - t < BIRDS.empty; };
 /* everyone up, first those closest to what scared them */
 function flush(x, z, why) {
-  const c = colony; if (!c?.birds.length || c.up) { if (c) c.calm = 0; return; } c.up = 1; c.wave = 0; c.calm = 0; c.fear = 0; c.ox = x; c.oz = z; c.got = 0; c.drop = 5; const d = hypot(P.pos.x - c.x, P.pos.z - c.z); if (mode === 'title') return;
+  const c = colony; if (!c?.birds.length || c.up) { if (c) c.calm = 0; return; } c.up = 1; c.wave = 0; c.calm = 0; c.fear = 0; c.ox = x; c.oz = z; c.got = 0; c.drop = 5; const d = hypot(P.pos.x - c.x, P.pos.z - c.z); if (mode === 'title') return; uproar('colony', c.x, c.z);
   if (d < 320) { const v = (1 - d / 320) ** 1.5; for (let i = 0; i < 5; i++) setTimeout(() => snd.flutter(v * (1 - i * .15)), i * 130); }
   if (why === 'hunter' && d < 320 && P.hp > 0) hint('flushed', 'The birds go up. Something is close.', 60);
   if (why === 'you') for (const r of rexes) if (r.mode === 'roam' && !r.kill && hypot(r.pos.x - c.x, r.pos.z - c.z) < BIRDS.heard) { r.tgt = [c.x, c.z]; r.t = r.meal = r.pause = 0; hint('uproar', 'Hunters hear that uproar too', 60); }

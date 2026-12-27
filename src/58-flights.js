@@ -15,7 +15,7 @@ function flyOut(kind) {
 function flyIn(kind, then) {
   if (calmEyes) { then(); return; } for (let i = 0; i < 40; i++) chase(.1);
   const v = voyage, e = v.end; e.p.copy(camera.position); e.q.copy(camera.getWorldDirection(T0)).multiplyScalar(camDist).add(e.p); Object.assign(v, { on: 'in', kind, t: 0, T: FLIGHT[kind], fast: 1, then }); if (kind === 'nest') { const S = NESTS[bornAt]; v.x = S.x; v.z = S.z; }
-  mode = 'title'; $('hud').classList.add('off'); sayT = 0; $('say').classList.remove('on'); hits.clear();
+  mode = 'title'; $('hud').classList.add('off'); hushAll(); $('say').classList.remove('on'); hits.clear();
 }
 function landHere() { const f = voyage.then; voyage.on = ''; voyage.then = null; tripScreen.hide(); mode = 'play'; $('hud').classList.remove('off'); hits.clear(); f?.(); }
 function hurry() { if (voyage.on === 'in') voyage.fast = FLIGHT.hurry; }

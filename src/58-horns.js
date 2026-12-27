@@ -29,15 +29,15 @@ function stepCollide(dt) {
   if (mode === 'title') return; const run = [], close = r => hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < CRASH.near && r.v > CRASH.fast && !r.dead;
   for (const l of [toros, rexes, pachys]) for (const r of l) if (r.mode === 'charge' && close(r)) run.push(r); if (ducks.wild > 0) for (const m of ducks.list) if (m.mode === 'bolt' && m.k > .6 && close(m)) run.push(m);
   if (!run.length) return; const all = inTheWay();
-  for (const r of run) { const B = bodyOf(r.kind), x = r.pos.x + sin(r.yaw) * B.R * r.k, z = r.pos.z + cos(r.yaw) * B.R * r.k; for (const v of all) if (!herdMates(r, v) && !v.dead && (hypot(v.pos.x - x, v.pos.z - z) < B.r * r.k + bodyOf(v.kind).R * v.k * .7 || overlap(r, v))) { knock(v, CRASH.force[r.kind], r, x, z); if (r.kind === 'toro' && r.foe === v) { r.foe = null; r.mode = 'graze'; r.cool = CRASH.rest; r.t = 3; } } }
+  for (const r of run) { const B = bodyOf(r.kind), x = r.pos.x + sin(r.yaw) * B.R * r.k, z = r.pos.z + cos(r.yaw) * B.R * r.k; for (const v of all) if (!herdMates(r, v) && !v.dead && (hypot(v.pos.x - x, v.pos.z - z) < B.r * r.k + bodyOf(v.kind).R * v.k * .7 || overlap(r, v))) { if (r.kind === 'toro' && r.roused > 0 && r.foe === v && !v.kind.startsWith('rex')) scareRest(v); knock(v, CRASH.force[r.kind], r, x, z); if (r.kind === 'toro' && r.foe === v) { r.foe = null; r.mode = 'graze'; r.cool = CRASH.rest; r.t = 3; } } }
 }
 /* true while a Torosaurus faces a tyrannosaur */
 function toroStand(r, dt) {
   const p = r.pos; let v = r.foe;
-  if (!v) { if (r.k < .7 || r.mode !== 'charge' && r.cool > 0 || (r.look = (r.look || 0) - dt) > 0) return false; r.look = .25; if (hypot(p.x - P.pos.x, p.z - P.pos.z) > CRASH.near) return false;
-    v = rexes.find(o => (o.mode === 'charge' || o.mode === 'stalk' || o.reel > 0) && hypot(o.pos.x - p.x, o.pos.z - p.z) < CRASH.stand && toros.filter(t => t.foe === o).length < CRASH.most); if (!v) return false; r.foe = v; r.brace = CRASH.brace; r.mode = 'graze'; snd.growl(.7); note('toro'); hint('stand', 'Torosaurus lowers its horns at the tyrannosaur', 20); }
+  if (!v) { if (r.k < .7 || r.mode !== 'charge' && r.cool > 0 && !(r.roused > 0) || (r.look = (r.look || 0) - dt) > 0) return false; r.look = .25; if (hypot(p.x - P.pos.x, p.z - P.pos.z) > CRASH.near) return false;
+    v = rexes.find(o => (o.mode === 'charge' || o.mode === 'stalk' || o.reel > 0) && hypot(o.pos.x - p.x, o.pos.z - p.z) < CRASH.stand && toros.filter(t => t.foe === o).length < CRASH.most) || r.roused > 0 && intruder(r); if (!v) return false; r.foe = v; r.brace = CRASH.brace; r.mode = 'graze'; snd.growl(.7); note('toro'); hint('stand', `Torosaurus lowers its horns at the ${v.kind.startsWith('rex') ? 'tyrannosaur' : 'hunters'}`, 20); }
   const a = atan2(v.pos.x - p.x, v.pos.z - p.z), d = hypot(v.pos.x - p.x, v.pos.z - p.z);
-  if (v.dead || !rexes.includes(v) || d > CRASH.stand + 14 || r.brace <= 0 && (r.t -= dt) < 0) { r.foe = null; r.mode = 'graze'; r.cool = 6; r.t = 3; return false; }
+  rise(r, dt); if (v.dead || ![rexes, raiders, troos, raptors].some(l => l.includes(v)) || d > CRASH.stand + 14 || r.brace <= 0 && (r.t -= dt) < 0) { r.foe = null; r.mode = 'graze'; r.cool = 6; r.t = 3; return false; }
   r.ny = 0; if (r.brace > 0) { r.brace -= dt; r.v = damp(r.v, 0, 5, dt); r.yaw += clamp(angDiff(r.yaw, a), -1, 1) * 3 * dt; r.np = damp(r.np, -.3 + .12 * sin(r.tm * 8), 6, dt); if (r.brace <= 0) { r.mode = 'charge'; r.t = CRASH.give; } }
   else { r.np = damp(r.np, -.35, 6, dt); r.walk(dt, v.pos.x, v.pos.z, CRASH.run, 1.9); if (Math.random() < dt * 9) dust.puff(p.x, p.y + .1, p.z, 1, { size: 1.1, spread: .7, v: 1 }); }
   return true;

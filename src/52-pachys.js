@@ -55,6 +55,7 @@ function stepPachy(r, dt) {
     const R = P.gs > 3.4 * (.66 + .34 * kOf()) ? PACHY.run : P.gs > 1.4 && !(P.stalk > .5) ? PACHY.walk : PACHY.near, free = !pachys.some(o => o !== r && o.mode !== 'graze'); // one at a time
     if (near && free && r.cool <= 0 && (r.angry > 0 ? d < 46 : d < R)) warnYou(r, r.angry > 0 ? 1 : PACHY.wind);
     else if (near && d < R + 6) { r.v = damp(r.v, 0, 4, dt); r.np = damp(r.np, .12, 4, dt); r.yaw += clamp(angDiff(r.yaw, dir), -1, 1) * 1.2 * dt; } // looks up first
+    else if (watches(r, dt, true));
     else if (r.t < 0) { r.t = rand(6, 18); r.tgt = openSpot(...r.herd.home, 50, .8); }
     else if (r.t > 4 && hypot(r.tgt[0] - p.x, r.tgt[1] - p.z) > 3) { r.walk(dt, r.tgt[0], r.tgt[1], 1.2, .9); r.np = damp(r.np, 0, 1.5, dt); }
     else { r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, r.c.graze + sin(r.tm * 1.9) * .06, 1.3, dt); }

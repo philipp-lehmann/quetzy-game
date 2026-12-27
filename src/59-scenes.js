@@ -14,6 +14,8 @@ const SCENES = {
     croc: ['Crocodilian at the bank', 'It creeps up on you. Leave the water\'s edge in time.', .5, 10, () => atWater([-1.8, -.4], [4, 5]) && angry(() => placeLarge('croc'))],
     mosa: ['River mosasaur', 'You are swimming in its water. Reach the shallows, or launch, before the wake arrives.', .8, 10, () => { const pool = deepPools()[0], r = mosas[0]; if (!pool || !r) return false; const c = pool.find(c => heightAt(...c) < -MOSA.deep), o = pool.filter(o => { const d = hypot(o[0] - c[0], o[1] - c[1]); return d > 40 && d < 75; })[0]; if (!o) return false; standAt(...c, o); P.invul = 1; r.pool = pool; r.pos.set(o[0], -1.2, o[1]); r.tgt = o; r.mode = 'roam'; r.cool = 0; r.t = 30; return true; }],
     raptor: ['Raptor by day', 'It circles you before it attacks. Drive it off or launch.', .6, 11, () => open1() && angry(() => placeLone('sauro'))],
+    hark: ['Birds against a raptor', 'A raptor is behind you. Run towards the birds: when they go up, it looks away.', .3, 11, () => { if (!settled()) return false; standAt(...dryBy(colony.x, colony.z, 48), [colony.x, colony.z]); P.flags.hunted = 0; if (!angry(() => placeLone('sauro'))) return false; standAt(P.pos.x, P.pos.z, [colony.x, colony.z]); const r = raptors[0], a = P.yaw + PI; put(r, P.pos.x + sin(a) * 19, P.pos.z + cos(a) * 19); r.yaw = P.yaw; return true; }],
+    drive: ['Food on the run', 'A raptor hides in the ferns. Small animals run from it, towards you. Catch one.', .35, 11, () => { if (!open1() || !placeLone('sauro')) return false; const r = raptors[0], a = P.yaw; put(r, P.pos.x + sin(a) * 22, P.pos.z + cos(a) * 22); Object.assign(r, { mode: 'shadow', a: a, cool: 20, burst: .8, bursts: 0, yaw: a + PI, t: 60 }); for (const c of critters) c.driven = 0; return true; }],
     pack: ['Angry troodontid pack', 'Strike back or take off.', .3, 9, () => open1() && angry(() => gang(4))],
     cross: ['Drink beside a crocodilian', 'You carry a fish. Drop it at the edge of the water, move along the bank, and drink while it eats.', .5, 10, () => { if (!atWater([-1.8, -.4], [4, 5])) return false; const r = placeLarge('croc'); if (!r) return false; r.cool = 14; P.water = 35; carry(ahead1('melv', 3)); return true; }],
     share: ['Shake off a pack', 'They want what you carry. Let it go, and leave while they eat.', .2, 9, () => { if (!open1() || !gang(3)) return false; carry(ahead1('fish', 2)); if (P.shell.c.food < 8) P.shell.c.food = 8; return true; }],
@@ -25,7 +27,9 @@ const SCENES = {
     alamo: ['Angry Alamosaurus', 'Keep away from its feet and its tail.', 1, 10, () => open1() && angry(() => placeLarge('alamo'))],
     horns: ['Lead it to the horns', 'A tyrannosaur is behind you. Run past the Torosaurus herd and let them deal with it.', .7, 10, () => herdAhead()],
     feet: ['Let the giant do it', 'A pack and an angry Alamosaurus. Make sure its foot lands on them, not on you.', .4, 10, () => { if (!open1()) return false; const r = angry(() => placeLarge('alamo')); if (!r) return false; angry(() => gang(3)); P.invul = 2; return true; }],
+    warn: ['The herd sees it first', 'The herd looks past you. A tyrannosaur creeps up from behind. Get away before it charges.', .7, 10, () => herdWarns()],
     toro: ['Torosaurus charges', 'Step aside, or launch.', .8, 10, () => open1() && angry(() => placeLarge('toro'))],
+    wake: ['Wake-up call', 'A pack circles you, and Torosaurus sleep close by. Peck at the turtle: the noise wakes the herd.', .35, 22.5, () => { if (!sceneOf('beds')[4]()) return false; const s = toros.filter(o => o.asleep || o.doze > 0).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos))[0]; if (s) standAt(...dryBy(s.pos.x, s.pos.z, 17), [s.pos.x, s.pos.z]); const c = ahead1('turtle', 2.2); c.shut = PECK.shut; c.hits = 0; c.m.geometry = small.shut0; for (let i = 0; i < 3; i++) { const [x, z] = dryBy(P.pos.x, P.pos.z, 15 + i), r = Object.assign(put(new Dino('troo', rand(.95, 1.15)), x, z), { hp: 1, flee: 0, t: 14 + i * 2, a: rand(TAU), placed: 1 }); raiders.push(r); placed.push(r); } P.invul = 3; return true; }],
     beds: ['A sleeping huddle', 'Creep between them. If you walk or run, the one on watch wakes the rest.', .6, 22.5, () => { const h = toros[0]?.home; if (!h) return false; const all = toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]), bed = bedNear('toro' + h, ...h, 45, 9), old = all.filter(o => o.k > .7), kids = all.filter(o => o.k <= .7); all.forEach(r => { const kid = r.k <= .7, l = kid ? kids : old; laid(r, huddle(l.indexOf(r), old.length, bed, NIGHT.flank.toro, kid)); }); standAt(...dryBy(...bed, 24), bed); return true; }],
     giants: ['Sleeping giants', 'The Alamosaurus herd lies in a round, one on watch.', .6, 22.5, () => { const h = alamos[0]?.herd; if (!h) return false; const list = alamos.filter(o => o.herd === h), bed = bedNear('alamo', h.x, h.z, 80, 24); [h.x, h.z] = bed; list.forEach((r, i) => laid(r, placeIn(i, list.length, bed, NIGHT.round * max(1, list.length / 5)))); standAt(...dryBy(...bed, 55), bed); return true; }],
   },
@@ -56,7 +60,7 @@ const SCENES = {
   Places: {
     young: ['Just hatched', 'The smallest size, by the river, at first light.', 0, 7.4, () => { standAt(PLACES.start.x, PLACES.start.z); return true; }],
     fall: ['Waterfall', 'Look at the water, the pool and the rock.', .8, 11, () => { const f = falls[0]; if (!f) return false; let best = null, top = -1e9; for (let a = 0; a < TAU; a += .2) for (const d of [30, 42]) { const x = f.x + sin(a) * d, z = f.z + cos(a) * d, h = heightAt(x, z), g = hypot(...gradAt(x, z, 3)); const s = -abs(h - heightAt(f.x, f.z)) - g * 14; if (s > top) { top = s; best = [x, z]; } } standAt(...best, [f.x, f.z]); return true; }],
-    birds: ['The bird colony', 'Walk in slowly, or run and see them all take off.', .5, 10, () => { if (!colony) return false; standAt(...dryBy(colony.x, colony.z, 40), [colony.x, colony.z]); return true; }],
+    birds: ['The bird colony', 'Walk in slowly, or run and see them all take off.', .5, 10, () => { if (!settled()) return false; standAt(...dryBy(colony.x, colony.z, 40), [colony.x, colony.z]); return true; }],
   },
 };
 const sceneOf = k => Object.values(SCENES).find(g => g[k])[k];
@@ -72,6 +76,8 @@ function atWater([lo, hi], near = [7, 9, 11, 13]) {
   for (const c of [PLACES.palm, PLACES.lake, ...LAKES]) for (let i = 0, a = rand(TAU); i < 48; i++, a += TAU / 48) for (let d = c.r * 1.5; d > 20; d -= 4) { const x = c.x + sin(a) * d, z = c.z + cos(a) * d, h = heightAt(x, z); if (h > .7) continue; if (h < .15) break; const fits = near.some(m => { const w = heightAt(x - sin(a) * m, z - cos(a) * m); return w > lo && w < hi; }); if (!fits || siteSafe(x, z) || groundAt(x, z) || inBrook(x, z)) break; standAt(x, z, [c.x, c.z]); camYaw = P.yaw; return true; } return false;
 }
 /* a small animal right in front of you */
+/* the bird colony, all of it on the ground */
+function settled() { const c = colony; if (!c?.birds.length) return false; if (c.up) { c.up = 0; c.wave = 99; c.fear = 0; c.birds.forEach(perch); } return true; }
 function ahead1(k, d) { const c = addCritter(k, P.pos.x + sin(P.yaw) * d, P.pos.z + cos(P.yaw) * d); c.placed = 1; placed.push(c); return c; }
 function angry(f) { placing.angry = true; try { return f(); } finally { placing.angry = false; } }
 /* a pack of n: the first one brings it, the others join */
@@ -82,6 +88,11 @@ function gang(n) {
 function laid(r, [x, z, face]) { put(r, x, z); Object.assign(r, { yaw: face, v: 0, abed: 1, asleep: 1, doze: 1, woke: 0, late: 0, was: null, feet: null, posed: 0 }); if (r.body) r.body.yaw = face; }
 function onBank() { const o = grounds[0]; if (!o) return false; const q = o.q, d = 17; let at = dryBy(q.pos.x, q.pos.z, d); standAt(...at, [q.pos.x, q.pos.z]); o.anger = 1; P.invul = 1; return true; }
 /* the Torosaurus herd in front of you and a tyrannosaur behind */
+/* you beside a herd, a tyrannosaur that creeps up from behind */
+function herdWarns() {
+  if (!herdAhead()) return false; const r = rexes.find(r => !r.young), all = toros.filter(o => o.home[0] === toros[0].home[0] && o.home[1] === toros[0].home[1]); let x = 0, z = 0; for (const o of all) { x += o.pos.x / all.length; z += o.pos.z / all.length; }
+  const at = dryBy(x, z, 18), a = atan2(x - at[0], z - at[1]); standAt(...at, [x, z]); put(r, at[0] - sin(a) * 50, at[1] - cos(a) * 50); hunt(r, 50, 0, 0); Object.assign(r, { yaw: a, v: 0, lair: null, posed: 0 }); return true;
+}
 function herdAhead() {
   const h = toros[0]?.home, r = rexes.find(r => !r.young); if (!h || !r) return false; const [x, z] = openSpot(...h, 60); toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]).forEach((o, i) => { put(o, x + cos(i * 2.4) * (i ? 13 : 0), z + sin(i * 2.4) * (i ? 13 : 0)); Object.assign(o, { mode: 'graze', t: 4, cool: 3, foe: null, tgt: [o.pos.x, o.pos.z], v: 0, posed: 0 }); });
   const at = dryBy(x, z, 34), a = atan2(at[0] - x, at[1] - z); standAt(...at, [x, z]); put(r, at[0] + sin(a) * 42, at[1] + cos(a) * 42); Object.assign(r, { reel: 0, sore: 0, lame: 0, kill: 0, meal: 0, nap: 0, sip: 0, v: 0, posed: 0, yaw: a + PI }); charge(r); r.t = 40; return true;
@@ -106,10 +117,10 @@ function startScene(k) {
   const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
   const { max: size, name: who, crest, sex, body, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k };
   freshLife({ max: size, name: who, crest, sex, body, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
-  P.invul = 1; const ok = set(); if (!ok) { leaveScene(); say('Not in this valley', `"${name}" finds no place here. Try it in another valley.`, 7); return; } setMood(hour); say(name, what, 9);
+  P.invul = 1; const ok = set(); if (!ok) { leaveScene(); hushAll(); say('Not in this valley', `"${name}" finds no place here. Try it in another valley.`, 7); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
 function leaveScene() {
-  if (!staged) return; const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); say('Back to your life', 'Nothing from the scene was kept.', 4);
+  if (!staged) return; const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
 }
 
 /* the page in the test menu, and two buttons in the pause menu */

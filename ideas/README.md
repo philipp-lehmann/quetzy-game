@@ -37,12 +37,13 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Carry food](carry-food.md) | Done 2026-12-26 | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
 | [Deadly scorpions](scorpions.md) | Done 2026-12-27: turning stones over is left, together with the salamanders | Scorpions of that time supported in amber elsewhere, not here. A deadly sting is a guess | Always warned, and none where a life begins |
 | [A fuller nesting cycle](nesting-cycle.md) | Done 2026-12-27: a free choice of place for a female is left | Buried eggs and greetings known from relatives and birds, turning eggs doubtful | Never a duty, and at most a minute longer |
-| [A valley that connects](connected-valley.md) | Part done: bait, and big animals that hit others are in, alarm next | General reactions safe, each single one a guess | Never the only way, and you must be able to read it |
+| [A valley that connects](connected-valley.md) | Done 2026-12-27: bait for raptors, lizard and tyrannosaur, open carcasses, and the puzzles at the ledges and in dry years are left | General reactions safe, each single one a guess | Never the only way, and you must be able to read it |
 | [Five levels, five problems](story-levels.md) | Open, on the branch `idea/storyline`: measure the length of a life first | Nothing to check | Always a second way, no quest list |
 | [Lifestyles](evolution-by-lifestyle.md) | Open, on the branch `idea/storyline`: count silently first | Selection yes, inheriting what a parent trained no. Scavenging as a main food unlikely | A nudge, not a class, and no grinding |
 | [The ending: a new light in the sky](the-ending.md) | Open, on the branch `idea/storyline`: the volcano's eruption first | Strike and its effects supported, this valley is 3 million years older | Sad, not cruel, and endless play stays |
 | [Cimi, the neighbour in the burrow](burrow-neighbour.md) | Open, on the branch `idea/storyline` | *Cimolestes* supported at the end of the Cretaceous, not here. The burrow is borrowed from other mammals | Never needed, and no pet |
 | [Endless play](endless-play.md) | Open, on the branch `idea/storyline` | Nesting many times likely, long care for the young unlikely | New tasks must not become duties |
+| [A calmer display on phones](mobile-display.md) | Done 2026-12-27 | Nothing to check | A warning must never wait behind another message |
 | [A forest floor of its own](forest-floor.md) | Open: colour first, then twigs, moss and fallen trees | Woods and dead wood supported here, moss known elsewhere | Small prey must stay easy to see |
 | [Effects you feel](screen-effects.md) | Open: rain on the lens and the jolt of a crash first | Nothing to check | The middle of the picture must stay clear, and it needs a setting |
 | [Scavenge cadavers](scavenge-cadavers.md) | Open | Unlikely as main food | Hunt what gathers at the carcass instead of the carcass |

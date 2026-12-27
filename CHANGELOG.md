@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-27, a calmer display
+
+- **Phones:** Map, Field book and Pause are icons. Health, food and water stand at the top with small signs, and the controls move down into the corners.
+- **One place for messages,** at the top, on every screen. News, hints, finds and goals take turns, and nothing is said twice at once. What hunts you comes first.
+- **The Act button says what it does:** Drink, Sleep, Scrape.
+- On phones the goal goes away after a while. You find it again in the pause menu.
+
+## 2026-12-27, hunters are feared
+
+- **Watch where a herd looks.** Torosaurus and pachycephalosaurs lift their heads and turn to a hunter that comes near, often before you notice it. Young ones back away.
+- **Small animals run from hunters.** When a tyrannosaur or a raptor creeps up on you, lizards and small mammals may break cover in front of it and run your way. Catch them, or take the hint and leave.
+- Small animals no longer appear right beside a hunter.
+- New: a field note, the accomplishments "They saw it first" and "Driven your way", and two scenes in the test menu.
+
+## 2026-12-27, alarm spreads
+
+- **Noise is heard by everyone.** A cracking shell, your scare call, a charging tyrannosaur, a stampede and the rising bird colony wake sleeping herds, and one can set off the next.
+- **Wake a Torosaurus herd** and it goes for the small hunters around it. Once it has hit one, the others run.
+- **Hunters look up.** A raptor or troodontid that is after you stops for a moment and looks to where the noise came from. The same one falls for it again after 25 seconds.
+- New: a field note, the accomplishments "Wake-up call" and "What was that?", and two scenes in the test menu.
+
 ## 2026-12-27, review of the branch
 
 - **"Got away"** is no longer handed out for leaving a scene, or starting a new life, in the middle of a tyrannosaur's charge.
