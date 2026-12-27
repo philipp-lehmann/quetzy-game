@@ -5,6 +5,7 @@ const SHINE = { dark: [.42, .2], size: .2, least: .0125, far: [90, 170], reach: 
 /* at: where the right eye sits on the head. out: the way it looks. core, glow: colours. wide: how far round you still see it. size, most: larger or fainter than the others. Another animal needs nothing but a row here and a place in the list in stepEyes */
 const EYES = { troo: { at: [.068, .024, .068], out: [.75, .05, .65], core: '#ffe9a6', glow: '#e8a83c', wide: 0 }, croc: { at: [.1, .135, .09], out: [.6, .35, .7], core: '#ff8f5a', glow: '#f03a14', wide: -.35 },
   sauro: { at: [.07, .032, .058], out: [.75, .05, .65], core: '#ffe9a6', glow: '#e8a83c', wide: 0 }, rex: { at: [.35, .28, .39], out: [.6, .02, .8], core: '#ffd9a0', glow: '#d9762b', wide: 0, size: 2.2, most: .5 } };
+EYES.rexy = { ...EYES.rex, size: 1.5 }; // the young one has the same head, only smaller
 const shineMap = (core, glow) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#ffffff'); r.addColorStop(.2, core); r.addColorStop(.38, glow + '66'); r.addColorStop(1, glow + '00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 const shining = new Set();
 function addShine(r) {

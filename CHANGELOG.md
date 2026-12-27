@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-27, review of the branch
+
+- **"Got away"** is no longer handed out for leaving a scene, or starting a new life, in the middle of a tyrannosaur's charge.
+- **A staggering or limping tyrannosaur** no longer carries its injury into your next life.
+- **Young tyrannosaurs** have shining eyes at night too, like the grown ones.
+- Prompts with two sentences keep their capital letter.
+- README brought up to date, with new pictures. `tools/screenshots.py` works with the field book again.
+
 ## 2026-12-27, let them fight each other
 
 - **Big animals hit whoever is in the way.** A charge, the stamp and the tail of Alamosaurus and a stampede now strike hunters too, not only you.
