@@ -2,7 +2,18 @@
 
 Small screens get crowded. Icons instead of words, the bars at the top, and only one place where messages appear.
 
-**Status:** open. Asked for by Philipp on 27 December 2026.
+**Status:** done on 27 December 2026, on the branch `idea/mobile-display`. Asked for by Philipp the same day.
+
+## What was built
+
+- **Narrow layout** (class `compact` on the page): on touch screens, and in windows up to 760 pixels wide or 480 high. Not with a controller on a large screen.
+- **Icons** for Map, Field book and Pause, 44 × 44 pixels. The words stay for screen readers.
+- **Health, food and water** at the top left with a heart, a fish and a drop. Wing, rest and cold appear beside them when they matter. Day and wind are at the top right.
+- **Controls** moved down into the corners, about 90 pixels, since nothing stands below them any more.
+- **One place for messages** (`src/57-message.js`), on large screens too. In this order: a dance or a fight, what was just said, warnings about your state, finds, then the goal. Larger news stays at least 2.2 seconds, unless something hunts you, and comes back after a short line.
+- **The goal** stays on large screens. On phones it goes away after 12 seconds and stands in the pause menu. A nest always stays.
+- **The Act button** shows what it does, with "hold Act" below when you have to hold it.
+- **Checked** at 320 × 568, 390 × 844, 740 × 360 and 1280 × 720, in a simulated browser, not on a real phone yet.
 
 ## What Philipp asked for
 
@@ -10,7 +21,7 @@ Small screens get crowded. Icons instead of words, the bars at the top, and only
 - Health, food and water at the top.
 - Only one position for messages. Today the same text sometimes stands at the top left and in the middle at once.
 
-## How it works today
+## How it was before
 
 Measured on 27 December 2026 at 390 × 844 (upright) and 740 × 360 (sideways), in `#hud` in `src/index.html`.
 

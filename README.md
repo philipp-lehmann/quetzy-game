@@ -120,7 +120,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
 - [ ] [Endless play](ideas/endless-play.md): on the branch `idea/storyline`
-- [ ] [A calmer display on phones](ideas/mobile-display.md): icons, bars at the top and no double text first
+- [x] [A calmer display on phones](ideas/mobile-display.md)
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Effects you feel](ideas/screen-effects.md): rain on the lens and the jolt of a crash first
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
@@ -226,6 +226,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `57-book.js` | Tabs, the field book, hints to missing notes |
 | `57-display.js` | Showing less of the display |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
+| `57-message.js` | The one place for messages, the narrow layout for phones, the words on the Act button |
 | `57-solid.js` | Large animals keep out of each other, and you out of them |
 | `57-test.js` | Test menu: valley, condition and numbers of animals |
 | `58-bait.js` | Food on the ground that attracts hunters |
