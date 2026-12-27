@@ -34,6 +34,7 @@ const SCENES = {
   },
   Nest: {
     site: ['Choose a nest site', 'You are a female with a mate, on Egg Island. Scrape the ground, then lay.', 1, 10, () => { P.sex = 'f'; relook(); return paired(); }],
+    own: ['Nest wherever you like', 'You are a male with a mate. Go anywhere, stand still and scrape the ground. Your mate comes and has a look.', 1, 10, () => { P.sex = 'm'; relook(); const q = paired(); if (!q || !open1()) return false; const x = P.pos.x + 9, z = P.pos.z + 5; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); q.anchor = [x, z]; greetWait = 6; return true; }],
     watch: ['Swap the watch', 'Your mate is hungry. Swap at the nest: it says goodbye before it leaves.', 1, 10, () => { if (!clutch()) return false; nest.fed = .35; return true; }],
     greet: ['Your mate comes back', 'It lands, greets you and takes over. Answer with any call.', 1, 10, () => { if (!clutch()) return false; const q = P.mateQ; sendOff(); q.pos.set(nest.x + 115, heightAt(nest.x, nest.z) + 19, nest.z + 75); Object.assign(q, { up: 0, vy: 0, v: 14, yaw: atan2(-115, -75) }); camYaw = PI + q.yaw; nest.away = 0; apartT = 60; greetWait = 0; return true; }],
     raid: ['A raid on the nest', 'Troodontids come for the eggs. Help your mate.', 1, 10, () => { if (!clutch()) return false; nest.next = 1; nest.t = nest.T * .4; return true; }],

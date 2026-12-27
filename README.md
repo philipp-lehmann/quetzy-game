@@ -107,7 +107,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Hide the display](ideas/hide-hud.md)
 - [x] [Carry food](ideas/carry-food.md)
 - [x] [Deadly scorpions](ideas/scorpions.md)
-- [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): part done: greeting in, the male's choice of place next, then looking after the eggs and gathering
+- [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): part done: greeting and the male's choice of place in, looking after the eggs next, then gathering
 - [ ] [A valley that connects](ideas/connected-valley.md): food that draws hunters first
 - [ ] [Six levels, six problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first

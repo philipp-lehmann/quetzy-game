@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-27, a male nests where he likes
+
+- **As a male you choose the place:** anywhere on open ground. Stand still, scrape with E, and one line tells you what matters there: warm sand, cold heights, a pack close by, water all around, the way to food.
+- **Your mate comes and has a look.** It nods or shakes its head. You decide.
+- High up few raiders come but the eggs take longer, on warm sand it is the other way round. No place is perfectly safe.
+- The three named places are now open to males too.
+- New: the accomplishment "Your own choice" and the scene "Nest wherever you like".
+
 ## 2026-12-27, deadly scorpions
 
 - **Scorpions live under flat stones** in the Mauve Badlands, and everywhere in the open once a valley is dry or full of ash. At night they walk about with a faint blue shine.

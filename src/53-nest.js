@@ -29,7 +29,7 @@ const nestLook = (() => {
 })();
 /* onto the ground, tilted with it, and nothing grows through it */
 function seat(g, x, z) { const [gx, gz] = gradAt(x, z, 3); g.position.set(x, heightAt(x, z), z); g.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-gx, 1, -gz).normalize()); g.visible = true; G.uNest.value.set(x, z, NESTLOOK.bare); }
-function seatNest() { nestLook.old.visible = false; nestLook.base.geometry = nestLook.mounds[nest.site]; seat(nestG, nest.x, nest.z); nest.twigs = 0; nestLook.loads.forEach(l => { l.visible = false; }); }
+function seatNest() { nestLook.old.visible = false; nestLook.base.geometry = nestLook.mounds[NESTS[nest.site].soil || nest.site]; seat(nestG, nest.x, nest.z); nest.twigs = 0; nestLook.loads.forEach(l => { l.visible = false; }); }
 /* the heir begins beside the nest it came from */
 function seatOld() { G.uNest.value.set(0, 0, -9); nestLook.old.visible = false; if (!(P.gen > 1)) return; const s = NESTS[bornAt]; nestLook.oldBase.geometry = nestLook.mounds[bornAt]; seat(nestLook.old, s.x, s.z); }
 function stepNestLook(dt) {

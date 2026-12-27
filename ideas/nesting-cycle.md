@@ -2,7 +2,7 @@
 
 Between the dance and the hatching there is more to do together: choose a place, gather for the nest, look after the eggs, and greet each other.
 
-**Status:** part done. Asked for by Philipp on 25 December 2026. The greeting is in since 26 December 2026, the rest is open.
+**Status:** part done. Asked for by Philipp on 25 December 2026. The greeting is in since 26 December 2026, the male's choice of place since 27 December. Looking after the eggs and gathering are open.
 
 ## What is built
 
@@ -10,9 +10,16 @@ Between the dance and the hatching there is more to do together: choose a place,
 - **Any call answers it.** Nothing else hears that call. You get some breath and health back, and a mate on watch gets a fifth of a meal's worth of patience. At most every 25 seconds.
 - It never holds you up, and an alarm ends it. A mate that was about to leave then stays.
 
+- **A male nests anywhere** (`judge`, `noNest` and `tryHere` in `src/53-sites.js`): stand still on open ground and press E to scrape it. After four seconds the offer changes back to resting. Too wet, too steep, under trees or at the dance: it says so.
+- **The ground decides.** Height makes the eggs slow and raids rare, warm sand and the warm ground of the volcano make them quick, a pack or a wood close by brings more raids, water all around makes raiders swim, and the distance to water sets how long your mate hunts. The two that matter most are said in one line.
+- **Your mate has a look.** It nods, or shakes its head at really poor ground, about one place in eight. You may stay all the same.
+- **Checked:** 42 random places in two valleys, a green one and one in the ash years. A raider reached the eggs at every one of them, up to 215 m high.
+- The three named places are there for both sexes now, with the same test. The next life begins at the named place most like yours, because the valley is a new one.
+- Accomplishment "Your own choice", scene "Nest wherever you like".
+
 ## How it works today
 
-- **The place:** a female picks one of three: Egg Island, West Shore or High Shelf. She scrapes the ground, hears the strengths and weaknesses, and lays. A male always nests on Egg Island.
+- **The place:** a female picks one of three: Egg Island, West Shore or High Shelf. She scrapes the ground, hears the strengths and weaknesses, and lays. A male always nests on Egg Island. (Changed: he nests where he likes.)
 - **The nest** is there at once. Twigs and leaves appear on its rim by themselves during the watch.
 - **The eggs** need two and a half minutes on Egg Island, less on the West Shore, more on High Shelf. You and your mate take turns: one guards, one hunts. Nobody touches the eggs.
 - **Your mate** arrives and leaves without a sign, apart from a short clatter when it comes back with food. If you are the one who flies off, it takes no notice. (Changed with the greeting.)
