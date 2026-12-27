@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-27, food draws hunters
+
+- **Drop what you carry, and hunters go for it.** Troodontids and crocodilians notice food on the ground, from further away downwind. They lift their heads, look, then go and eat.
+- **Use it as bait:** raiders that have eaten leave your eggs alone, a pack stops testing you, and the water is safe while the crocodilian has its mouth full. Don't step beside its jaws.
+- New: a field note, the accomplishments "Not my problem any more" and "A safe drink", and three scenes in the test menu.
+
 ## 2026-12-27, look after your eggs
 
 - **Hold E at the nest** to uncover the eggs, feel them with your beak and cover them again. Cold and rain ask for more cover, a hot midday for less. Eggs that are just right hatch sooner, and raiders have to dig for them.

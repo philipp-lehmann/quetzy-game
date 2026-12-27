@@ -5750,6 +5750,7 @@ const clearRaiders = () => { while (raiders.length) { const r = raiders.pop(); i
 function stepRaiders(dt) {
   const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length + missing('troo') < 3 * test.hunt.troo && Math.random() < dt * .03 * test.hunt.troo / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = packHunter() || Object.assign(put(new Dino('troo', rand(.95, 1.15)), x, z), { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
   for (let i = raiders.length - 1; i >= 0; i--) { const r = raiders[i], d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.flee > 0 || nest && r.egg) { r.flee -= dt; const o = nest || P.pos, a = atan2(r.pos.x - o.x, r.pos.z - o.z); r.walk(dt, r.pos.x + sin(a) * 20, r.pos.z + cos(a) * 20, 8, 5); if ((nest ? hypot(r.pos.x - nest.x, r.pos.z - nest.z) > (NESTS[nest.site].from || 58) + 6 : d > 90) || (r.flee <= 0 && r.hp <= 0)) { raiders.splice(i, 1); if (!backToPack(r)) scene.remove(r.g); continue; } }
+    else if (raiderLured(r, dt)) note('troo');
     else if (nest && !r.egg) { note('troo'); const l = r.walk(dt, nest.x, nest.z, 4.6, 4); if (l < 1.7) { r.v = 0; r.np = -.7; r.grab = (r.grab || 0) + dt; if (r.grab > digTime()) { r.egg = 1; nest.eggs--; r.flee = 20; popup('An egg is gone'); snd.squeal(); } } else r.np = 0; }
     else if (!nest) { if (r.t > 0) { r.a += dt * .5; r.walk(dt, P.pos.x + cos(r.a) * 15, P.pos.z + sin(r.a) * 15, d > 30 ? 7 : 4, 4); } else { const l = r.walk(dt, P.pos.x, P.pos.z, 7, 5); if (l < 1.6 + kOf()) if (P.swim || r.sw > .5) r.t = rand(2, 5); else { hurt(7, 'Troodontids pulled you down'); r.flee = 1.6; r.t = rand(3, 7); } } if (P.mode === 'air' && d > 60 || light > .5) r.flee = 20; }
     r.step(dt); }
@@ -5786,7 +5787,7 @@ function doCall(kind) {
 const crocs = [], bank = lerp(17, 42, CLIMATE.drop / 1.1); const waterSpot = (x, z, R) => { for (let i = 0; i < 700; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h < -.35 && h > -1.9 && [0, 1, 2, 3, 4, 5, 6, 7].some(q => heightAt(X + cos(q * .785) * bank, Z + sin(q * .785) * bank) > .05)) return [X, Z]; } return null; }; // within reach of a bank
 const bankSpot = (x, z, R) => { for (let i = 0; i < 160; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h > .08 && h < .5) return [X, Z]; } return null; };
 function stepCroc(r, dt) {
-  if (crocSnap(r, dt)) return;
+  if (crocSnap(r, dt) || crocLured(r, dt)) return;
   const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), h = heightAt(p.x, p.z), ph = heightAt(P.pos.x, P.pos.z), px = p.x, pz = p.z, prey = P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && ph < (r.heard > 0 ? 1 : .55) && P.pos.y - max(ph, 0) < 4 && !inShallows(P.pos.x, P.pos.z); r.heard = max(0, (r.heard || 0) - dt); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 11, dt); r.gape = 0; let limit = -.12;
   if (r.mode === 'lunge') { limit = r.heard > 0 ? 1.1 : .75; r.sink = 0; r.gape = r.t > .25 ? 1 : 0; r.np = damp(r.np, .16, 8, dt); r.walk(dt, P.pos.x, P.pos.z, 9, 3.2); r.v = max(r.v, 6.4); if (Math.random() < dt * 24) dust.puff(p.x + sin(r.yaw) * 1.4, .1, p.z + cos(r.yaw) * 1.4, 3, { water: 1, v: 3, up: 3.4, size: .6 });
     if (d < 1.75 * r.k + .75 * kOf() && prey) { hurt(lerp(58, 25, P.grow), 'A crocodilian pulled you under', 'caught'); P.invul = max(P.invul, 1.2); snd.chomp(); snd.splash(1); P.hold = null; if (P.grow < .6) { P.pos.x -= dx / (d || 1) * .9; P.pos.z -= dz / (d || 1) * .9; } P.busy = .35; r.mode = 'back'; r.t = 5; r.cool = lerp(16, 35, P.grow); } else if (r.t < 0) { r.mode = 'back'; r.t = 5; r.cool = 13; } }
@@ -7239,7 +7240,7 @@ const NOTE_HINT = {
   alamo: 'Get close to the herd.', rex: 'Be hunted.', toro: 'Get too close to horns.', pachy: 'Meet a thick skull head-on.', troo: 'Stay on the ground at night.', sauro: 'Walk through ferns or forest by day.', croc: 'Watch the water.', kin: 'Meet another of your kind.', dung: 'Look closely at what others leave behind.', multi: 'Catch something furry with round ears.', turtle: 'Open a turtle.',
   krito: 'Look for a large herd on the move.', solo: 'Find a duckbill with a spike on its head.', lamb: 'Find a duckbill with a helmet.', nodo: 'Meet an animal in armour.', salta: 'Find small sauropods with armour.', opi: 'Watch a sauropod reach up into the trees.', trio: 'Find three young giants without a herd.', beds: 'Visit a herd at night.', mon: 'Look between warm rocks.', mosa: 'Swim where the river is deep.', birds: 'Walk through a colony of birds.', cliff: 'Look for small wings around the ledges.', cegg: 'Take an egg from a ledge.',
   gecko: 'Look closely at the bark of a tree.', frog: 'Listen by the small streams.', bowfin: 'Catch something long in the mud.', melv: 'Fight the biggest fish in the river.', fight: 'Kill something that hunts you.',
-  nest: 'Lay eggs.', care: 'Hold E beside your eggs.', court: 'Win a mate.', gift: 'Bring food to another.', greet: 'Answer your mate when you meet again.', rival: 'Stand your ground on the Dancing Bar.', sexes: 'Dance with another.', summit: 'Land on the crater of Smoking Hill.', carcass: 'Feed on something dead.', calls: 'Use your voice.', rest: 'Sleep.', warm: 'Get cold, or bask in the sun.', grown: 'Reach full size.',
+  nest: 'Lay eggs.', care: 'Hold E beside your eggs.', bait: 'Drop food where a hunter can smell it.', court: 'Win a mate.', gift: 'Bring food to another.', greet: 'Answer your mate when you meet again.', rival: 'Stand your ground on the Dancing Bar.', sexes: 'Dance with another.', summit: 'Land on the crater of Smoking Hill.', carcass: 'Feed on something dead.', calls: 'Use your voice.', rest: 'Sleep.', warm: 'Get cold, or bask in the sun.', grown: 'Reach full size.',
 };
 let lastHint = '';
 function drawNotes() {
@@ -7442,6 +7443,56 @@ function markAnimals(g, q, wide) {
 function resetTest() { clearPlaced(); for (const k in test.prey) test.prey[k] = 1; for (const k in test.hunt) test.hunt[k] = 1; for (const k in test.use) test.use[k] = 1; test.clock = 1; herdInfo(); for (const k in HERDS) setHerd(k, HERDS[k].was); turnTo('test', BOOKS.test.at); }
 $('b-untest').onclick = resetTest;
 addEventListener('keydown', e => { if (e.code !== 'KeyT' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; if (mode === 'panel' && openId === 'test') closePanel(); else if (mode === 'play' || mode === 'sleep') openPanel('test'); });
+
+/* ───────── Food draws ─────────
+   What you let go of on the ground (c.lies, see 54-carry.js) attracts whoever eats it. The animal lifts its head and looks there first, then it goes, eats, and has had enough for a while. So a catch can buy you time: at the nest, at the water, or with a pack behind you.
+   A new hunter needs a line in DRAWS and a call to `lured` in its step.
+   nose: metres at which it notices food, times `wind` straight downwind of it and `up` straight upwind. look: seconds it looks first. pace: metres per second on the way. bite: seconds for each point of food. eat: shortest and longest meal. full: food from which it leaves you or the eggs alone afterwards. */
+const DRAWS = {
+  troo: { nose: 27, wind: 1.8, up: .6, look: .9, pace: 5, turn: 4, bite: .7, eat: [4, 14], full: 4, reach: .75, high: 1e9 },
+  croc: { nose: 34, wind: 1.3, up: .8, look: 1.1, pace: 3, turn: 1.7, bite: 1, eat: [7, 18], full: 3, reach: 1.7, high: 1.1, rest: 25, guard: 1.1 },
+};
+/* the best piece of food within reach of its nose */
+function smelled(r) {
+  const D = DRAWS[r.kind]; let best = null, top = 0;
+  for (const c of critters) {
+    if (!c.lies || c.gone || c.caught || c === r.spurned) continue; const x = r.pos.x - c.pos.x, z = r.pos.z - c.pos.z, d = hypot(x, z), w = wind.x * x + wind.z * z, s = d * hypot(wind.x, wind.z) || 1, reach = D.nose * (w > 0 ? lerp(1, D.wind, w / s) : lerp(1, D.up, -w / s)); if (d > reach || heightAt(c.pos.x, c.pos.z) > D.high) continue;
+    if (D.guard && crocs.some(o => o !== r && o.bait === c)) continue; const v = (1 - d / reach + .1) * (4 + c.food); if (v > top) { top = v; best = c; }
+  } return best;
+}
+/* moves the animal and returns true while food has its attention. done(c): it has eaten it. foe: it was after you or your eggs */
+function lured(r, dt, foe, done) {
+  const D = DRAWS[r.kind], p = r.pos; let c = r.bait;
+  if (c?.gone && r.meal > 0 && c.food >= D.full * 2) { r.bait = null; r.np = r.gape = r.meal = 0; done?.(c, true); return true; } // enough for everyone who ate
+  if (c && (c.gone || c.caught || !critters.includes(c))) { r.bait = c = null; r.np = 0; }
+  if (!c) { if ((r.nosing = (r.nosing ?? rand(.4)) - dt) > 0) return false; r.nosing = .4; c = smelled(r); if (!c) return false; Object.assign(r, { bait: c, baitT: D.look, meal: 0, tries: 0, near: 1e9 }); r.lured = foe ? 1 : 0; if (foe) hint('lured', r.kind === 'croc' ? 'The crocodilian has noticed the food' : 'They have smelled the food', 20); }
+  const dx = c.pos.x - p.x, dz = c.pos.z - p.z, l = hypot(dx, dz), dir = atan2(dx, dz), reach = D.reach * r.k + .15;
+  if (r.baitT > 0) { r.baitT -= dt; r.v = damp(r.v, 0, 7, dt); r.yaw += clamp(angDiff(r.yaw, dir), -1, 1) * D.turn * dt; r.np = damp(r.np, .35, 8, dt); r.ny = 0; return true; } // head up, looking there
+  if (!r.meal && l > reach) { r.np = damp(r.np, -.1, 4, dt); r.ny = 0; r.walk(dt, c.pos.x, c.pos.z, l < reach + 1.5 ? min(D.pace, 1.6) : D.pace, D.turn); if (l < r.near - .1) { r.near = l; r.tries = 0; } if ((r.tries += dt) > 4) { /* it can't get there */ r.spurned = c; r.bait = null; return false; } return true; }
+  if (!r.meal) r.meal = clamp(c.food * D.bite, ...D.eat);
+  r.v = damp(r.v, 0, 8, dt); r.yaw += clamp(angDiff(r.yaw, dir), -1, 1) * 3 * dt; r.ny = 0; const gulp = sin(r.tm * 5); r.np = damp(r.np, r.kind === 'croc' ? .05 + .15 * gulp : -1.2 + .22 * gulp, 9, dt); r.gape = gulp > 0 ? .7 : .1;
+  if (r.lured) { find('e-bait'); note('bait'); }
+  if ((r.meal -= dt) <= 0) { c.gone = 1; r.bait = null; r.np = 0; r.gape = 0; snd.gulp(); done?.(c, c.food >= D.full); } return true;
+}
+/* raiders at the nest, and the hunters that circle you at night */
+const raiderLured = (r, dt) => !r.egg && !((r.grab || 0) > .3) && lured(r, dt, 1, (c, full) => { r.grab = 0; if (full) { r.flee = nest ? 20 : 12; r.t = 20; } else r.t = max(r.t, 3); });
+/* a pack in the valley. Angry animals don't care about food, and nobody eats with a grown one standing beside it */
+function packLured(r, g, dt, near) {
+  if (g.angry > 0 || r.doze > .3 || near) { r.bait = null; return false; } const hungry = r.mode === 'dash' || r.mode === 'look'; if (!lured(r, dt, hungry, (c, full) => { g.wait = max(g.wait, full ? PACK.again * 2 : 12); r.mode = 'forage'; r.t = 4; r.tgt = [r.pos.x, r.pos.z]; })) return false; if (hungry || g.up > 0) alarm(g, 5); r.mode = 'bait'; return true;
+}
+/* a crocodilian comes for it as far as it comes for you. While it eats, the water is free, but not right beside its jaws */
+function crocLured(r, dt) {
+  if (r.mode === 'lunge') { r.bait = null; return false; } const p = r.pos, px = p.x, pz = p.z, h = heightAt(px, pz), after = r.mode === 'creep' || P.mode === 'ground' && hypot(P.pos.x - px, P.pos.z - pz) < 34;
+  if (!lured(r, dt, after, () => { r.mode = 'back'; r.t = 8; r.tgt = r.home; r.cool = DRAWS.croc.rest; })) { if (r.mode === 'bait') { r.mode = 'back'; r.t = 3; } return false; }
+  if (r.mode !== 'bait') { r.mode = 'bait'; note('croc'); } r.sink = damp(r.sink || 0, r.meal ? 0 : .04, 3, dt); r.jawA = damp(r.jawA, r.gape || 0, 11, dt); r.gape = 0; r.cool = max(r.cool, 2);
+  const nh = heightAt(p.x, p.z); if (nh > DRAWS.croc.high + .1 && nh > h) { p.x = px; p.z = pz; r.tries += dt * 3; }
+  if (r.meal > 0) { const d = hypot(P.pos.x - p.x, P.pos.z - p.z); if (d < DRAWS.croc.guard + 1.75 * r.k && P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && !(r.snap > 0)) { r.snap = FIGHT.snap[1]; snd.hiss(.8); } if (P.hold === 'drink' && d < 32) find('e-sip'); if (nh < 0 && Math.random() < dt * 5) dust.puff(p.x + sin(r.yaw) * 1.4, .05, p.z + cos(r.yaw) * 1.4, 2, { water: 1, v: 1, up: 1.4, size: .4 }); }
+  r.step(dt); return true;
+}
+NOTES.bait = ['Bait', 'Some herons drop bread, insects or feathers on the water and catch the fish that come to look. It is one of the few cases where a bird uses something like a tool. Meat-eaters of today find food by its smell and give up a hunt for an easy meal. Whether a pterosaur ever laid out bait is not known, so this is a guess.', 'heron'];
+LINK.heron = ['Bird Observer on bait-fishing birds', 'https://sora.unm.edu/sites/default/files/BirdObserver26.3_Page139-143_Bait-fishing%20by%20Birds%20-%20A%20Fascinating%20Example%20of%20Tool%20Use_William%20E.%20Davis,%20Jr.,%20Julie%20Zickefoose.pdf'];
+FIND['e-bait'] = ['e-bait', 'Not my problem any more', 'Drop food so that a hunter goes for it instead of you or your eggs.', group([animal('troo', { np: -1.1 }), 0, 0, 0, 1.2])]; FINDS.Events.push(FIND['e-bait']);
+FIND['e-sip'] = ['e-sip', 'A safe drink', 'Drink while a crocodilian eats what you dropped.', animal('croc', { jaw: .7 })]; FINDS.Events.push(FIND['e-sip']);
 
 /* ───────── Small pterosaurs on the ledges ─────────
    A few colonies nest on ledges high on the rock (09-ledges.js). Their eggs are rich food, and they defend them: they rise and call when you come close, and go for your
@@ -8567,6 +8618,7 @@ function stepTroo(r, i, n, dt) {
   if (r.flee > 0 || rex) { // struck, scared by a call, or a tyrannosaur
     r.flee -= dt; rise(r, dt); r.np = damp(r.np, 0, 5, dt); r.walk(dt, p.x - sin(from + (r.veer || 0)) * 20, p.z - cos(from + (r.veer || 0)) * 20, 7.6, 5); r.mode = 'forage'; r.t = 0; r.tgt = g.home.slice(); if (r.flee > 0 && d > 60) r.flee = 0; if (rex) alarm(g, 8);
   } else if (r.mode === 'flee') { rise(r, dt); r.np = damp(r.np, .05, 5, dt); r.walk(dt, p.x - sin(dir + (r.veer || 0)) * 20, p.z - cos(dir + (r.veer || 0)) * 20, 7.2, 5); if (r.t < 0 || d > 75) { r.mode = 'forage'; r.t = 0; } }
+  else if (packLured(r, g, dt, size === 2 && sees)) { if (d < 60) note('troo'); }
   else if (sees || g.angry > 0 && d < 40 && alive && onFoot) {
     if (!awake || g.up <= 0) { if (d < 40) snd.squeal(); alarm(g, 10); } alarm(g, 5); rise(r, dt); if (d < 60) note('troo');
     const why = size === 0 && onFoot && P.invul <= 0 && !nest && !homeSafe(P.pos.x, P.pos.z) && !raptors.length && (P.catch || loaded() || P.hp < 45 || P.limp > 0), mine = packLead(g) === r;
@@ -9157,6 +9209,8 @@ const SCENES = {
     mosa: ['River mosasaur', 'You are swimming in its water. Reach the shallows, or launch, before the wake arrives.', .8, 10, () => { const pool = deepPools()[0], r = mosas[0]; if (!pool || !r) return false; const c = pool.find(c => heightAt(...c) < -MOSA.deep), o = pool.filter(o => { const d = hypot(o[0] - c[0], o[1] - c[1]); return d > 40 && d < 75; })[0]; if (!o) return false; standAt(...c, o); P.invul = 1; r.pool = pool; r.pos.set(o[0], -1.2, o[1]); r.tgt = o; r.mode = 'roam'; r.cool = 0; r.t = 30; return true; }],
     raptor: ['Raptor by day', 'It circles you before it attacks. Drive it off or launch.', .6, 11, () => open1() && angry(() => placeLone('sauro'))],
     pack: ['Angry troodontid pack', 'Strike back or take off.', .3, 9, () => open1() && angry(() => gang(4))],
+    cross: ['Drink beside a crocodilian', 'You carry a fish. Drop it at the edge of the water, move along the bank, and drink while it eats.', .5, 10, () => { if (!atWater([-1.8, -.4], [4, 5])) return false; const r = placeLarge('croc'); if (!r) return false; r.cool = 14; P.water = 35; carry(ahead1('melv', 3)); return true; }],
+    share: ['Shake off a pack', 'They want what you carry. Let it go, and leave while they eat.', .2, 9, () => { if (!open1() || !gang(3)) return false; carry(ahead1('fish', 2)); if (P.shell.c.food < 8) P.shell.c.food = 8; return true; }],
     scorp: ['A scorpion at night', 'Small as you are, its sting kills. Hold C to stalk round behind it, then click to strike.', .17, 22.5, () => { if (!dens.length) return false; const d = pick(dens); standAt(...dryBy(d.x, d.z, 7), [d.x, d.z]); return true; }],
     stung: ['Stung by a scorpion', 'Reach water within a minute, then rest.', .17, 15, () => { if (!dens.length) return false; const d = pick(dens), w = waterBy(d.x, d.z, SCORP.water + 14); standAt(d.x, d.z + 2, w); P.invul = 0; const c = addCritter('scorp', d.x, d.z); c.den = d; d.c = c; dressScorp(c); c.out = 1; scorpSting(c); return true; }],
     eyes: ['Eyes in the dark', 'A pack circles you at night. Look for the shine of their eyes, then get away.', .6, 23, () => { if (!open1() || !gang(4)) return false; for (let i = 0; i < 3; i++) { const r = packHunter(); if (r) { r.t = 12 + i * 3; raiders.push(r); } } return true; }],
@@ -9182,6 +9236,7 @@ const SCENES = {
     watch: ['Swap the watch', 'Your mate is hungry. Swap at the nest: it says goodbye before it leaves.', 1, 10, () => { if (!clutch()) return false; nest.fed = .35; return true; }],
     greet: ['Your mate comes back', 'It lands, greets you and takes over. Answer with any call.', 1, 10, () => { if (!clutch()) return false; const q = P.mateQ; sendOff(); q.pos.set(nest.x + 115, heightAt(nest.x, nest.z) + 19, nest.z + 75); Object.assign(q, { up: 0, vy: 0, v: 14, yaw: atan2(-115, -75) }); camYaw = PI + q.yaw; nest.away = 0; apartT = 60; greetWait = 0; return true; }],
     raid: ['A raid on the nest', 'Troodontids come for the eggs. Help your mate.', 1, 10, () => { if (!clutch()) return false; nest.next = 1; nest.t = nest.T * .4; return true; }],
+    bait: ['Bait for the raiders', 'Your mate is away and raiders come downwind. Drop your fish on their way, and they forget the eggs.', 1, 10, () => { if (!clutch()) return false; sendOff(); nest.away = 90; nest.next = 200; nest.t = nest.T * .3; const a = atan2(wind.x, wind.z); standAt(nest.x + sin(a) * 8, nest.z + cos(a) * 8); P.yaw = a; camYaw = a; carry(ahead1('melv', 3)); for (const s of [-1, 1]) { const r = Object.assign(put(new Dino('troo', 1), nest.x + sin(a + s * .1) * 74, nest.z + cos(a + s * .1) * 74), { hp: 1, flee: 0, t: 0 }); raiders.push(r); } return true; }],
     hatch: ['The eggs hatch', 'They hatch in a few seconds. Then you choose what to pass on.', 1, 10, () => { if (!clutch()) return false; nest.t = nest.T - 8; return true; }],
   },
   'In the air': {

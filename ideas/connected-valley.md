@@ -2,20 +2,30 @@
 
 Animals react to each other, to food and to noise, not only to you. Then the valley itself sets the puzzles, and you solve them with what you already know.
 
-**Status:** open. On 26 December 2026 Philipp said the game has reached a certain amount of content and suggested connecting its mechanics and adding puzzles. No separate puzzle level: the valley is the puzzle. The examples are Claude's suggestions. Comes before new animals.
+**Status:** part done, 27 December 2026. In: food draws troodontids and crocodilians. Next: big animals hit others, with the free kill. Then alarm, then fear of hunters. Still open for food: raptors, the lizard and the tyrannosaur, and open carcasses. On 26 December 2026 Philipp said the game has reached a certain amount of content and suggested connecting its mechanics and adding puzzles. No separate puzzle level: the valley is the puzzle. The examples are Claude's suggestions. Comes before new animals.
+
+## What is built
+
+- **Food draws** (`src/58-bait.js`, table `DRAWS`): what you let go of is noticed up to 27 m away by troodontids and 34 m by crocodilians, further downwind, less upwind. They lift their heads, look, go and eat. A bigger catch keeps them longer.
+- **At the nest:** a raider that has eaten enough gives up the raid. One that is already digging stays.
+- **At the water:** a crocodilian eats for 7 to 18 seconds and rests after that. Come right beside its jaws and it snaps.
+- **A pack behind you:** drop what you carry and they eat instead of testing you. Not while they are angry because you struck one, and not beside a grown Quetzalcoatlus.
+- Field note "Bait", accomplishments "Not my problem any more" and "A safe drink", scenes "Bait for the raiders", "Drink beside a crocodilian" and "Shake off a pack".
+- **Checked:** without bait, two raiders took two eggs within 40 seconds. With one fish dropped on their way they took none.
+- The four rules did not need a shared list of events yet. Food lies in the world already, so the animals look for it themselves.
 
 ## How it works today
 
 - Nearly every animal looks only at you. Exceptions: the tyrannosaur that follows the duckbills and sets off their stampede, small fish and turtles that flee from crocodilians, and other Quetzalcoatlus that send troodontids away from their nest.
-- You can carry food, drop it, and crack turtles on rock. Dropped food just lies there. Only you take it up again.
-- Raptors and packs notice food in your bill, but not on the ground.
+- You can carry food, drop it, and crack turtles on rock. Dropped food attracts troodontids and crocodilians, nobody else.
+- Raptors notice food in your bill, but not on the ground.
 - Noise counts against you (running, cracking shells, calls), but nobody else's noise counts, and yours can't be used to draw someone somewhere.
 - The tyrannosaur smells you downwind, with blood on your beak from further away.
 
 ## Science check
 
 - **Supported:** animals that respond to carcasses, to alarm and to each other. It holds for almost all living birds and reptiles, so the general idea is safe.
-- **Guess:** every single reaction here. No fossil shows a Quetzalcoatlus luring anyone. Herons that put bait on the water to catch fish are a living example of the skill. A source has to be looked up when the field note is written.
+- **Guess:** every single reaction here. No fossil shows a Quetzalcoatlus luring anyone. Herons that put bait on the water to catch fish are a living example of the skill. Source in the field note: Davis and Zickefoose, Bird Observer 26, on bait-fishing birds.
 
 ## Four rules everything shares
 
