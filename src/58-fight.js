@@ -98,7 +98,7 @@ function stepSlain(dt) {
 }
 /* eating it, bite by bite */
 const mealAt = () => { const k = kOf(); let best = null, low = 1.4 + 2.6 * k; for (const b of slain) if (b.food > 0 && b.d.dead === 1) { const d = hypot(b.d.pos.x - P.pos.x, b.d.pos.z - P.pos.z) - (FIGHT.food[b.kind] > 40 ? .9 : 0); if (d < low) { low = d; best = b; } } return best; };
-function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (FIGHT.food[b.kind] > 40 ? 7 : 5.5) * dt); b.food -= m; eat(m); if (b.by) find('e-free'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
+function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (FIGHT.food[b.kind] > 40 ? 7 : 5.5) * dt); b.food -= m; eat(m); if (b.by) { find('e-free'); way('scav', 'carcass', m / TALLY.food, m); } if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
 const killWords = s => { const k = Object.entries(s?.kills || {}).filter(([id]) => PREYNAME[id]); return k.length ? k.map(([id, n]) => `${n} ${PREYNAME[id][n > 1 ? 1 : 0]}`).join(' and ') : ''; };
 /* its place in the lists */
 NOTES.fight = ['A fair fight', 'Studies see animals like Quetzalcoatlus as stalkers of small prey, which they swallowed whole. The jaws were poorly suited to anything large that struggles. Hunters of 35 kilos are at the upper end of what is thinkable, so killing them is a guess. Hatzegopteryx, a stocky relative from Romania with a short, strong neck, may have taken larger prey. Grown dome-heads and crocodilians are really out of reach, so the game asks for a tree or dry land.', 'wn', 'hatz'];

@@ -2,14 +2,19 @@
 
 How you live gives you tasks of your own and decides what your line becomes. River hunter, hill explorer, scavenger or puzzle solver: the game notices, you never pick a class.
 
-**Status:** open, to be built on the branch `idea/storyline`. Asked for by Philipp on 24 December 2026 as evolution by lifestyle and put aside for later. Taken up again on 26 December 2026: "Individual tasks. Maybe we can nudge the players to different lifestyles. River hunters, hill explorers, scavengers, puzzle solvers". The tasks and the mapping to branches are Claude's suggestions. Goes with [Five levels, five problems](story-levels.md).
+**Status:** part done on the branch `idea/storyline`: counted silently (28 December 2026), without any effect. Asked for by Philipp on 24 December 2026 as evolution by lifestyle and put aside for later. Taken up again on 26 December 2026: "Individual tasks. Maybe we can nudge the players to different lifestyles. River hunters, hill explorers, scavengers, puzzle solvers". The tasks and the mapping to branches are Claude's suggestions. Goes with [Five levels, five problems](story-levels.md).
 
 ## How it works today
 
 - After hatching you pick one free step on the evolution tree, on any of five branches. How you lived makes no difference.
 - The goals are the same for everybody (`GOALS` in `src/50-game.js`).
 - The accomplishments already cover the four styles in part, such as "Top of Smoking Hill", "Takeaway", "Stolen meal" and "From up high". They only record, they don't suggest anything.
-- Counted today: food eaten, highest flight, longest glide, animals killed. Not counted: where you hunt, what you eat, how far you travel, which tricks you used.
+- Counted since 28 December 2026 (`P.stats.ways` in `src/58-tally.js`), for this life only, shown in the test menu under "You". The points are Claude's suggestion, at most 12 a day for each lifestyle:
+  - **River hunter:** 1 for 10 food from the water, 1 for 100 m walked in water.
+  - **Hill explorer:** 2 for a landmark, 1 for each kilometre in a straight line from launch to landing, 1 for a flight above 300 m, 3 for a night at a roost.
+  - **Scavenger:** 1 for 10 food from eggs or from carcasses you did not kill yourself, 2 for a catch stolen from an owned bank.
+  - **Puzzle solver:** 2 for each trick that worked: bait, a dropped shell, a hunter led into another animal, noise, a safe drink, prey driven to you.
+- Not counted yet: the nest site, and catches taken out of another animal's bill, which the game does not have.
 
 ## Science check
 
@@ -48,7 +53,7 @@ How you live gives you tasks of your own and decides what your line becomes. Riv
 - **All four carry you through a life.** None is the right one, and each works in every valley, only more or less comfortably. Scavenging stays the hardest.
 - No grinding: flapping in circles must not pay. Count what succeeded (prey caught, distance covered, nights survived), with a limit per day.
 - Hunger must not reward starving yourself on purpose.
-- First slice: count silently and show the lean on the evolution screen, without any effect. Then see whether it matches how a life felt.
+- First slice: count silently and show the lean in the test menu (done, the evolution screen comes later), without any effect. Then see whether it matches how a life felt.
 
 ## Technical note
 

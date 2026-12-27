@@ -2,13 +2,14 @@
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** open, to be built on the branch `idea/storyline`. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
+**Status:** part done on the branch `idea/storyline`: the time played in each generation is counted (28 December 2026). On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
 - The climate changes with each generation, but the goals stay the same: drink, hunt, launch, grow, dance, nest.
 - To become adult at 8 m, an average hatchling has to eat about 275 food (`GROWTH` in `src/50-game.js`), about a fifth more than before growth was slowed on 26 December 2026. That is some 24 good catches. The young grow fastest.
 - The eggs take 150 seconds at Egg Island, 120 at the West Shore and 195 at High Shelf.
+- The seconds played in each generation are counted silently since 28 December 2026 (`P.stats.lived` in `src/58-tally.js`), in the valley or asleep, not in menus or scenes. They stand in the test menu under "You". Lives from before start at zero.
 - Nobody has timed a whole life yet. Rough estimate with today's growth: 35 to 45 minutes for each generation, 20 to 25 of them until you are adult.
 
 ## The difficulty, level by level
@@ -76,4 +77,4 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 - **Always a second way.** Whoever ignores the trick needs more time or patience, but gets through.
 - Each problem prepares the next one, and the volcano prepares the strike in the same life.
 - A scene in the test menu for each of the five.
-- First slice: measure. Count the time played in every generation (`P.stats`), show it with the saves, and set the growth from real lives instead of guesses. Second: faster growth. Third: one problem at a time, starting with the second valley.
+- First slice: measure. Count the time played in every generation (`P.stats`), show it in the test menu (done, showing it with the saves is left), and set the growth from real lives instead of guesses. Second: faster growth. Third: one problem at a time, starting with the second valley.

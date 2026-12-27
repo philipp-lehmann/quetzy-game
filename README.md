@@ -251,6 +251,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-scorpion.js` | Scorpions: their stones, the warning, the sting and the venom |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
+| `58-tally.js` | Counts time played and lifestyle silently, for the test menu |
 | `58-valleys.js` | Moving to a new valley with each generation |
 | `59-death.js` | Dying |
 | `59-eyes.js` | Eyes that shine at night |

@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-28, counted silently
+
+- **Time played** is counted for each generation, and **how you live** for this life: river hunter, hill explorer, scavenger or puzzle solver. Both change nothing yet. They stand in the test menu under "You".
+
 ## 2026-12-27, a calmer display
 
 - **Phones:** Map, Field book and Pause are icons. Health, food and water stand at the top with small signs, and the controls move down into the corners.

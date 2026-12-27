@@ -173,7 +173,7 @@ function act(dt) {
   if (fn === 'tend' && nest) tendEggs(dt);
   if (fn === 'meal') eatSlain(dt);
   if (fn === 'gulp') gulpLoad();
-  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
+  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); way('scav', 'carcass', m / TALLY.food, m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
 /* ───────── 12. Prey ───────── */
@@ -217,7 +217,7 @@ function stepCritters(dt) {
 }
 function stepCatch(dt) { // prey in the beak, head up, down it goes
   const c = P.catch; c.t += dt; me.tipWorld(T0); const m = c.c.m || c.c.dino.g; m.position.copy(T0).lerp(T1.copy(me.head.position).applyMatrix4(me.g.matrixWorld), clamp((c.t - .75) * 2.6)); m.rotation.set(1.2, P.yaw + 1.4, sin(c.t * 24) * .25 * (1 - smooth(.5, .9, c.t))); if (c.c.dino) c.c.dino.pos.copy(m.position);
-  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; if (c.c.driven > G.uTime.value) { find('e-drive'); note('fear'); } foraged(c.c, f); eat(f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
+  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; if (c.c.driven > G.uTime.value) { find('e-drive'); note('fear'); } foraged(c.c, f); eat(f); wayFood(c.c, f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
 }
 
 /* ───────── 13. The big animals ───────── */

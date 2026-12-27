@@ -101,7 +101,7 @@ const FINDS = {
 };
 const FIND = Object.fromEntries(Object.values(FINDS).flat().map(f => [f[0], f])), finds = new Set(), everFound = new Set(), EVER = 'quetzal-finds-1';
 try { for (const id of JSON.parse(localStorage.getItem(EVER) || '[]')) everFound.add(id); } catch (e) { }
-function find(id, quiet) { if (finds.has(id) || !FIND[id]) return; finds.add(id); fresh.add(id); if (everFound.has(id) || staged) return; everFound.add(id); keepFinds(); if (!quiet) foundQ.push(FIND[id][1]); }
+function find(id, quiet) { wayFind(id); if (finds.has(id) || !FIND[id]) return; finds.add(id); fresh.add(id); if (everFound.has(id) || staged) return; everFound.add(id); keepFinds(); if (!quiet) foundQ.push(FIND[id][1]); }
 function keepFinds() { try { localStorage.setItem(EVER, JSON.stringify([...everFound])); } catch (e) { } }
 /* finds of a saved life; lives from before this page are filled in from their notes and progress */
 function lifeFinds(s) {
