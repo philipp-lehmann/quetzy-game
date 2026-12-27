@@ -260,7 +260,7 @@ function populate() {
 const SITES = { dance: () => [PLACES.dance.x + rand(-38, 38), PLACES.dance.z + rand(-38, 38)], palm: () => openSpot(PLACES.palm.x + 330, PLACES.palm.z - 40, 90, .5, 8), lake: () => openSpot(PLACES.lake.x - 520, PLACES.lake.z + 60, 110, .5, 8), needle: () => [PLACES.needle.x + rand(-10, 10), PLACES.needle.z + rand(-10, 10)], isle: () => [PLACES.isle.x + 16, PLACES.isle.z + 8] };
 function stepToro(r, dt) {
   const d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z), g = P.mode === 'ground'; r.t -= dt; r.cool = max(0, r.cool - dt);
-  if (toroNight(r, dt)) { r.step(dt); return; }
+  if (toroNight(r, dt) || toroStand(r, dt)) { r.step(dt); return; }
   if (r.mode === 'charge') { r.walk(dt, P.pos.x, P.pos.z, 7, 1.6); r.np = damp(r.np, -.35, 6, dt); if (d < 3.4 * r.k + kOf() && P.pos.y - r.pos.y < 4) { hurt(24, 'A Torosaurus gored you'); P.gs = -2; r.mode = 'graze'; r.cool = 6; snd.thud(1); } if (r.t < 0 || !g || d > 26) { r.mode = 'graze'; r.cool = 5; } }
   else if (g && d < 11 && r.cool <= 0 && r.k > .7) { r.v = damp(r.v, 0, 4, dt); r.yaw += clamp(angDiff(r.yaw, atan2(P.pos.x - r.pos.x, P.pos.z - r.pos.z)), -1, 1) * 1.8 * dt; r.np = sin(r.tm * 5) * .28; note('toro'); hint('toro', 'Torosaurus. Back away slowly.', 25); if (d < 6.5) { r.mode = 'charge'; r.t = 4; snd.growl(.7); } }
   else if (r.t < 0) { r.t = rand(6, 20); r.tgt = openSpot(...r.home, 75); } else if (r.t > 5 && hypot(r.tgt[0] - r.pos.x, r.tgt[1] - r.pos.z) > 4) { r.walk(dt, r.tgt[0], r.tgt[1], 1.1, .6); r.np = damp(r.np, 0, 1, dt); } else { r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, -.42 + sin(r.tm * 1.7) * .05, 1.2, dt); } r.step(dt);

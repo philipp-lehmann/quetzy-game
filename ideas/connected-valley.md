@@ -2,7 +2,7 @@
 
 Animals react to each other, to food and to noise, not only to you. Then the valley itself sets the puzzles, and you solve them with what you already know.
 
-**Status:** part done, 27 December 2026. In: food draws troodontids and crocodilians. Next: big animals hit others, with the free kill. Then alarm, then fear of hunters. Still open for food: raptors, the lizard and the tyrannosaur, and open carcasses. On 26 December 2026 Philipp said the game has reached a certain amount of content and suggested connecting its mechanics and adding puzzles. No separate puzzle level: the valley is the puzzle. The examples are Claude's suggestions. Comes before new animals.
+**Status:** part done, 27 December 2026. In: food draws troodontids and crocodilians, and big animals hit others. Next: alarm. Then fear of hunters. Still open for food: raptors, the lizard and the tyrannosaur, and open carcasses. On 26 December 2026 Philipp said the game has reached a certain amount of content and suggested connecting its mechanics and adding puzzles. No separate puzzle level: the valley is the puzzle. The examples are Claude's suggestions. Comes before new animals.
 
 ## What is built
 
@@ -11,12 +11,17 @@ Animals react to each other, to food and to noise, not only to you. Then the val
 - **At the water:** a crocodilian eats for 7 to 18 seconds and rests after that. Come right beside its jaws and it snaps.
 - **A pack behind you:** drop what you carry and they eat instead of testing you. Not while they are angry because you struck one, and not beside a grown Quetzalcoatlus.
 - Field note "Bait", accomplishments "Not my problem any more" and "A safe drink", scenes "Bait for the raiders", "Drink beside a crocodilian" and "Shake off a pack".
+- **Big ones clear their space** (`src/58-horns.js`, table `CRASH`): a charge, the stamp and tail of Alamosaurus and a stampede hit whoever stands in the way. Small hunters die of it or limp off, dome-heads are dazed.
+- **Torosaurus takes on a tyrannosaur** that hunts within 27 m of it. The first hit makes it stagger and give you up for over a minute. A second hit while it staggers kills it, so it matters how close the herd stands.
+- **Free meal:** what others kill can be eaten. A new hunter moves in a day later, as after your own kills. It does not count as your kill.
+- Only within 150 m of you, so the valley does not run empty.
+- Field note "Horns against teeth", accomplishments "Someone else's fight" and "A free meal", scenes "Lead it to the horns" and "Let the giant do it".
 - **Checked:** without bait, two raiders took two eggs within 40 seconds. With one fish dropped on their way they took none.
 - The four rules did not need a shared list of events yet. Food lies in the world already, so the animals look for it themselves.
 
 ## How it works today
 
-- Nearly every animal looks only at you. Exceptions: the tyrannosaur that follows the duckbills and sets off their stampede, small fish and turtles that flee from crocodilians, and other Quetzalcoatlus that send troodontids away from their nest.
+- Many animals look only at you. Exceptions, besides what is built above: the tyrannosaur that follows the duckbills and sets off their stampede, small fish and turtles that flee from crocodilians, and other Quetzalcoatlus that send troodontids away from their nest.
 - You can carry food, drop it, and crack turtles on rock. Dropped food attracts troodontids and crocodilians, nobody else.
 - Raptors notice food in your bill, but not on the ground.
 - Noise counts against you (running, cracking shells, calls), but nobody else's noise counts, and yours can't be used to draw someone somewhere.
@@ -25,6 +30,7 @@ Animals react to each other, to food and to noise, not only to you. Then the val
 ## Science check
 
 - **Supported:** animals that respond to carcasses, to alarm and to each other. It holds for almost all living birds and reptiles, so the general idea is safe.
+- **Supported in part:** a Triceratops horn bitten off by a tyrannosaur had healed, so horned dinosaurs and tyrannosaurs did fight (Smithsonian, on work by John Happ).
 - **Guess:** every single reaction here. No fossil shows a Quetzalcoatlus luring anyone. Herons that put bait on the water to catch fish are a living example of the skill. Source in the field note: Davis and Zickefoose, Bird Observer 26, on bait-fishing birds.
 
 ## Four rules everything shares

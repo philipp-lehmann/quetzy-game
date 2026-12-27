@@ -23,6 +23,8 @@ const SCENES = {
   },
   'Plant-eaters': {
     alamo: ['Angry Alamosaurus', 'Keep away from its feet and its tail.', 1, 10, () => open1() && angry(() => placeLarge('alamo'))],
+    horns: ['Lead it to the horns', 'A tyrannosaur is behind you. Run past the Torosaurus herd and let them deal with it.', .7, 10, () => herdAhead()],
+    feet: ['Let the giant do it', 'A pack and an angry Alamosaurus. Make sure its foot lands on them, not on you.', .4, 10, () => { if (!open1()) return false; const r = angry(() => placeLarge('alamo')); if (!r) return false; angry(() => gang(3)); P.invul = 2; return true; }],
     toro: ['Torosaurus charges', 'Step aside, or launch.', .8, 10, () => open1() && angry(() => placeLarge('toro'))],
     beds: ['A sleeping huddle', 'Creep between them. If you walk or run, the one on watch wakes the rest.', .6, 22.5, () => { const h = toros[0]?.home; if (!h) return false; const all = toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]), bed = bedNear('toro' + h, ...h, 45, 9), old = all.filter(o => o.k > .7), kids = all.filter(o => o.k <= .7); all.forEach(r => { const kid = r.k <= .7, l = kid ? kids : old; laid(r, huddle(l.indexOf(r), old.length, bed, NIGHT.flank.toro, kid)); }); standAt(...dryBy(...bed, 24), bed); return true; }],
     giants: ['Sleeping giants', 'The Alamosaurus herd lies in a round, one on watch.', .6, 22.5, () => { const h = alamos[0]?.herd; if (!h) return false; const list = alamos.filter(o => o.herd === h), bed = bedNear('alamo', h.x, h.z, 80, 24); [h.x, h.z] = bed; list.forEach((r, i) => laid(r, placeIn(i, list.length, bed, NIGHT.round * max(1, list.length / 5)))); standAt(...dryBy(...bed, 55), bed); return true; }],
@@ -79,6 +81,11 @@ function gang(n) {
 /* already in bed and asleep */
 function laid(r, [x, z, face]) { put(r, x, z); Object.assign(r, { yaw: face, v: 0, abed: 1, asleep: 1, doze: 1, woke: 0, late: 0, was: null, feet: null, posed: 0 }); if (r.body) r.body.yaw = face; }
 function onBank() { const o = grounds[0]; if (!o) return false; const q = o.q, d = 17; let at = dryBy(q.pos.x, q.pos.z, d); standAt(...at, [q.pos.x, q.pos.z]); o.anger = 1; P.invul = 1; return true; }
+/* the Torosaurus herd in front of you and a tyrannosaur behind */
+function herdAhead() {
+  const h = toros[0]?.home, r = rexes.find(r => !r.young); if (!h || !r) return false; const [x, z] = openSpot(...h, 60); toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]).forEach((o, i) => { put(o, x + cos(i * 2.4) * (i ? 13 : 0), z + sin(i * 2.4) * (i ? 13 : 0)); Object.assign(o, { mode: 'graze', t: 4, cool: 3, foe: null, tgt: [o.pos.x, o.pos.z], v: 0, posed: 0 }); });
+  const at = dryBy(x, z, 34), a = atan2(at[0] - x, at[1] - z); standAt(...at, [x, z]); put(r, at[0] + sin(a) * 42, at[1] + cos(a) * 42); Object.assign(r, { reel: 0, sore: 0, lame: 0, kill: 0, meal: 0, nap: 0, sip: 0, v: 0, posed: 0, yaw: a + PI }); charge(r); r.t = 40; return true;
+}
 const suitorNow = () => peers.find(q => suitor(q) && !q.land && q.site === 'dance') || peers.find(q => suitor(q) && !q.land) || peers.find(suitor);
 /* another one of your kind lands d metres away, on the Dancing Bar */
 function suitorBy(d) {

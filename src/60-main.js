@@ -196,6 +196,7 @@ function world1(dt) { // everything that lives without you
   stepPacks(dt);
   stepEyes(dt);
   stepGrounds(dt);
+  stepCollide(dt);
   stepSolid(dt);
 }
 function tick(dt) {

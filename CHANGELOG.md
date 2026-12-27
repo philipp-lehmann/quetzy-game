@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-27, let them fight each other
+
+- **Big animals hit whoever is in the way.** A charge, the stamp and the tail of Alamosaurus and a stampede now strike hunters too, not only you.
+- **Lead a tyrannosaur past a Torosaurus herd** and they lower their horns. One hit makes it stagger and limp away. A second one kills it.
+- **Free meal:** eat what others have killed for you.
+- New: a field note, the accomplishments "Someone else's fight" and "A free meal", and two scenes in the test menu.
+
 ## 2026-12-27, food draws hunters
 
 - **Drop what you carry, and hunters go for it.** Troodontids and crocodilians notice food on the ground, from further away downwind. They lift their heads, look, then go and eat.

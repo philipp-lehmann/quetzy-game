@@ -49,7 +49,7 @@ function alamoMood(r, dt, d) {
   r.up += dt; const u = clamp(r.up / GIANT.wind), [x, z] = r.hit; r.v = damp(r.v, 0, 5, dt); r.np = damp(r.np, .7, 5, dt); r.rear = smooth(0, .75, u) * (1 - smooth(.9, 1, u)); { const k = kOf(), m = lerp(.7, GIANT.r0 + .4 * k, u), R = GIANT.r1 + .4 * k; footMark.scale.setScalar(m); footMark.children[0].scale.setScalar(R / m); footMark.material.opacity = .35 + .35 * u; footMark.children[0].material.opacity = (.35 + .5 * u) * lerp(.35, 1, light); }
   if ((r.puff -= dt) < 0) { r.puff = .16; for (let i = 0; i < 7; i++) { const b = i / 7 * TAU + r.up * 2, X = x + cos(b) * GIANT.r1, Z = z + sin(b) * GIANT.r1; dust.puff(X, heightAt(X, Z) + .1, Z, 1, { spread: .2, v: .5, up: .8, size: 1, a: .6, life: .8 }); } }
   if (u < 1) return true;
-  footMark.visible = false; r.mood = 'angry'; r.wait = GIANT.rest; r.rear = 0; snd.thud(1); snd.step(1); rumble(1, .6, 350); shake = max(shake, .7); dust.puff(x, heightAt(x, z) + .1, z, 26, { spread: 1.4, v: 4, up: 1.8, size: 1.4 });
+  footMark.visible = false; r.mood = 'angry'; r.wait = GIANT.rest; r.rear = 0; snd.thud(1); snd.step(1); rumble(1, .6, 350); shake = max(shake, .7); dust.puff(x, heightAt(x, z) + .1, z, 26, { spread: 1.4, v: 4, up: 1.8, size: 1.4 }); crush(x, z, GIANT.r1, CRASH.force.stamp, r);
   const k = kOf(), l = hypot(P.pos.x - x, P.pos.z - z); if (P.pos.y - max(heightAt(x, z), 0) < 2.2 + me.hs * k && l < GIANT.r1 + .4 * k) { hurt(l < GIANT.r0 + .4 * k ? GIANT.full : GIANT.edge, 'An Alamosaurus stamped on you'); P.gs = 0; } return true;
 }
 /* the tail: it swings out to one side, then low across everything behind the animal */
@@ -57,6 +57,7 @@ function tailSweep(r, dt, a, d, ground) {
   const from = r.side * (TAIL.half + .2), was = r.swipe || 0; r.up += dt; r.v = damp(r.v, 0, 5, dt); r.np = damp(r.np, .3, 3, dt);
   if (r.up < TAIL.wind) { const u = r.up / TAIL.wind; r.swipe = from * smooth(0, .8, u); r.low = smooth(.2, .9, u); const l = lerp(.35, 1, light); tailMark[0].material.opacity = (.1 + .25 * u) * l; tailMark[1].material.opacity = (.35 + .5 * u) * l; return; }
   const u = clamp((r.up - TAIL.wind) / TAIL.sweep); if (!r.swept) { r.swept = 1; hideFan(); snd.whoosh(1); rumble(.5, .5, 300); } r.low = 1; r.swipe = lerp(from, -from, smooth(0, 1, u));
+  if (u > .5 && was * from > 0) swept(r); // halfway across
   const b = r.yaw + PI - r.swipe, l = TAIL.reach * r.k * .85; if (Math.random() < dt * 40) { const x = r.pos.x + sin(b) * l, z = r.pos.z + cos(b) * l; dust.puff(x, heightAt(x, z) + .1, z, 3, { spread: .6, v: 2, up: 1, size: 1 }); }
   const at = -angDiff(r.yaw + PI, a), k = kOf(); if (!r.caught && ground && d < TAIL.reach * r.k + .4 * k && (at - was) * (at - r.swipe) <= 0 && P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < TAIL.clear + STAND * k) {
     r.caught = 1; const s = r.side, x = cos(a) * s * .8 + sin(a) * .6, z = -sin(a) * s * .8 + cos(a) * .6; Object.assign(shove, { x: x * TAIL.push, z: z * TAIL.push }); hurt(TAIL.hurt, 'An Alamosaurus struck you with its tail'); P.gs = 0; P.busy = max(P.busy || 0, .8); snd.thud(.9); shake = max(shake, .6); popup('The tail throws you over'); dust.puff(P.pos.x, P.pos.y, P.pos.z, 14, { spread: .6, v: 2.5, up: 1.2, size: .9 }); }

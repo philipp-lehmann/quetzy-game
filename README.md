@@ -108,7 +108,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Carry food](ideas/carry-food.md)
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
-- [ ] [A valley that connects](ideas/connected-valley.md): part done: food draws troodontids and crocodilians, big animals that hit others next
+- [ ] [A valley that connects](ideas/connected-valley.md): part done: bait, and big animals that hit others are in, alarm next
 - [ ] [Six levels, six problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
@@ -198,6 +198,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `57-book.js` | Tabs, the field book, hints to missing notes |
 | `59-eyes.js` | Eyes that shine at night |
 | `58-bait.js` | Food on the ground that attracts hunters |
+| `58-horns.js` | Charges, stamps and stampedes that hit other animals |
 | `58-greet.js` | Mates greet each other when they meet and part |
 | `57-solid.js` | Large animals keep out of each other, and you out of them |
 | `57-test.js` | Test menu |
