@@ -229,7 +229,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
 water.receiveShadow = true; water.renderOrder = 1; scene.add(water);
 
 /* Clouds: soft puffs in clumps. Those over thermals are the tops of the rising air. */
-const puffGeo = new THREE.InstancedBufferGeometry(), NP = CLIMATE.ash ? 1720 : 1500, puffP = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage), puffS = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage);
+const puffGeo = new THREE.InstancedBufferGeometry(), NP = CLIMATE.ash ? 1770 : 1500, puffP = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage), puffS = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage);
 puffGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); puffGeo.setIndex([0, 1, 2, 0, 2, 3]); puffGeo.setAttribute('aP', puffP); puffGeo.setAttribute('aS', puffS);
 const clouds = new THREE.Mesh(puffGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: G,
   vertexShader: `attribute vec4 aP,aS;varying vec3 vQ,vR,vU;varying vec2 vv;varying vec4 vS;void main(){vv=position.xy;vS=aS;vR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);vU=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);

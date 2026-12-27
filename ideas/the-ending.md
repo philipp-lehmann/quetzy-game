@@ -2,7 +2,7 @@
 
 The last of your line sees a new light in the sky. It grows, the strike comes, and what follows is a short, harsh chapter in the ash. The end titles show what is left of you 66 million years later: a fossil.
 
-**Status:** part done on its own branch `idea/storyline`: the eruption as a picture (28 December 2026). Falling ash that hurts and shelter come next. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
+**Status:** part done on its own branch `idea/storyline`: the eruption, falling ash that hurts, and shelter (28 December 2026). The star, the strike, the wasteland and the fossil are open. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
 
 **Decided by Philipp, 26 December 2026:**
 - The story has five generations. The last one is the ash years with the erupting volcano, and the impact comes in the same life, right when you have found your partner. The separate short sixth life, decided earlier the same day, is dropped.
@@ -12,7 +12,11 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 ## How it works today
 
 - The climate ladder has five steps, from wetlands to ash years, and the story keeps them. After that a line goes on without end, always in ash years.
-- Smoking Hill smokes. In the ash years it erupts all the time since 28 December 2026 (`src/53-ash.js`, `src/19-lava.js`): a column of ash lit red from below, lightning in it, glowing streaks on the slopes, thrown blocks and a deep, quiet rumble. It is only a picture so far: nothing of it hurts you. A stronger rumble comes every one to two and a half minutes.
+- Smoking Hill smokes. In the ash years it erupts all the time since 28 December 2026 (`src/53-ash.js`, `src/19-lava.js`): a column of ash lit red from below, lightning in it, glowing streaks on the slopes, thrown blocks and a deep, quiet rumble. A stronger rumble comes every one to two and a half minutes.
+- Every three to five minutes of play the mountain heaves (`src/53-ashfall.js`). Half a minute later hot ash falls on a circle of 430 m radius for about half a minute. Staying in the open the whole time costs about a third of your health on Normal and half on Hard. The first fall has 40 % of that strength, comes after four minutes of life at the earliest, and waits up to seven minutes for you to be within 110 m of shelter.
+- **Shelter** is read from the land: a gully or the foot of a rock wall that hides 30 % of the sky, where the side the ash comes from counts more, one of the ledges, or behind a waterfall. In deep water you duck under. In the air there is none, but you can fly out against the wind.
+- **Small animals show the way:** they run to the closest shelter, or against the wind if there is none. The bird colony is empty in the ash years, so small fliers rise from near you instead.
+- **Enough shelter?** Measured in twelve ash valleys on 28 December 2026, from random dry places: half of them lie within about 180 to 240 m of shelter or deep water, a good tenth have none within 600 m. Around the start it is always there within 170 m. Without water, on the flat land, rock is far: half the places are more than 300 to 420 m away. So the edge of the fall is always placed so that you can walk or fly out in time.
 - When the eggs hatch, you live on as a descendant many thousands of years later. When you die, you go back to your last rest.
 
 ## Science check
@@ -89,7 +93,9 @@ The label states what the scientists can know, and quietly gets some of it wrong
 | 950 m from the crater | 4.1 ms | 5.3 ms | 2.7 ms | 3.2 ms |
 | 420 m from the crater | 2.9 to 3.2 ms | 5.3 ms | 2.1 ms | 3.0 ms |
 
-Not measured on a phone yet. The plan before building, read from the code:
+**A fall,** measured the same day on the same machine at the start, by day: 6.1 to 6.7 ms before and after it, 6.0 ms inside it, 6.3 ms with the cloud ahead on high graphics, and 3.6 to 3.7 ms in every case on low. Slower single pictures, up to 11 ms, came with and without it.
+
+Not measured on a phone yet, neither the column nor a fall. The plan before building, read from the code:
 
 - **The column** can use what is there. Smoke and clouds share one set of 1,500 soft puffs, drawn in one go, and the ash years already use 60 of them for the steam. Some 200 to 250 for a real column are hardly more work for the processor.
 - **The risk is close up:** large see-through puffs drawn over each other cost time on phones. So few and large ones far away, and no column in the way when you fly past the crater.
@@ -101,7 +107,7 @@ Not measured on a phone yet. The plan before building, read from the code:
 
 ## Order of work
 
-1. The volcano erupts continuously in the ash years, first as a picture (done 28 December 2026), then with falling ash and shelter. It stands alone and is useful without the rest.
+1. The volcano erupts continuously in the ash years, first as a picture, then with falling ash and shelter (both done 28 December 2026). It stands alone and is useful without the rest.
 2. The fossil as end titles, first at the end of any line.
 3. The light and the strike.
 4. The wasteland.

@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-28, the mountain heaves
+
+- **Every few minutes in the ash years the ground trembles,** small animals run and birds go up. Half a minute later hot ash and glowing pieces fall in one part of the valley. In the open you slowly lose health.
+- **There are places where it does not reach you,** and ways out of it. The first fall is weak. The game does not tell you where to go: watch the animals, the sky and the wind.
+- If you sleep in the open, you wake up in time.
+- With reduced motion the ground does not shake, and the mountain's other rumbles no longer shake the picture either.
+- New: a field note and two scenes in the test menu, "The mountain heaves" and "Caught in the open". Both work in the ash years only.
+
 ## 2026-12-28, Smoking Hill erupts
 
 - **In the ash years the mountain erupts all the time.** A column of ash stands above it, lit red from below, and leans with the wind. Lightning flickers in it, glowing streaks run down the slopes, and blocks fly out of the crater. You hear a deep, very quiet rumble when you come closer.

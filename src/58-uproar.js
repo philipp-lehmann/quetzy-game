@@ -3,18 +3,19 @@
    A herd of Torosaurus that has been woken goes for the small hunters around it. So a noise in the right place can rid you of a pack.
    A new noise needs a line in UPROAR and a call to `uproar`. The numbers are metres, 0 means that this one does not care:
    wake: sleeping herds get up. run: the duckbills stampede. birds: the colony rises. pack: troodontids wake, or run from it if it is in `flight`. hark: hunters after you stop and look that way. prey: small animals run.
-   listen: seconds a hunter looks. deaf: seconds until the same one falls for it again. cool: seconds a raptor waits after that. angry: seconds a woken Torosaurus looks for somebody to chase. chase: metres at which it takes on a small hunter. scatter: metres at which the others run once one has been hit. */
+   listen: seconds a hunter looks. deaf: seconds until the same one falls for it again. cool: seconds a raptor waits after that. angry: seconds a woken Torosaurus looks for somebody to chase. chase: metres at which it takes on a small hunter. scatter: metres at which the others run once one has been hit. still: nobody looks for somebody to chase. */
 const UPROAR = {
   crack: { wake: 34, run: 24, birds: 40, pack: 40, hark: 38, prey: 0 },
   call: { wake: 45, run: 0, birds: 0, pack: 50, hark: 0, prey: 0 },
   roar: { wake: 100, run: 0, birds: 90, pack: 90, hark: 0, prey: 30, flight: 1 },
   stampede: { wake: 110, run: 0, birds: 110, pack: 70, hark: 60, prey: 40, flight: 1 },
+  heave: { wake: 260, run: 260, birds: 0, pack: 260, hark: 0, prey: 0, flight: 1, still: 1 }, // the mountain (53-ashfall.js)
   colony: { wake: 90, run: 60, birds: 0, pack: 90, hark: 75, prey: 0 },
 };
 const HARK = { listen: 3.6, deaf: 25, cool: 12, angry: 14, chase: 32, scatter: 32 };
 function uproar(kind, x, z) {
   if (mode === 'title') return; const U = UPROAR[kind], within = (o, R) => R > 0 && hypot(o.pos.x - x, o.pos.z - z) < R;
-  for (const l of [toros, alamos, pachys, nodos, ...Object.values(titans)]) for (const r of l) if (within(r, U.wake)) { if (r.abed || r.doze > 0) r.woke = max(r.woke || 0, rand(...NIGHT.up)); r.ear = [x, z]; if (r.kind === 'toro' && r.k > .7) { r.roused = HARK.angry; r.look = 0; } }
+  for (const l of [toros, alamos, pachys, nodos, ...Object.values(titans)]) for (const r of l) if (within(r, U.wake)) { if (r.abed || r.doze > 0) r.woke = max(r.woke || 0, rand(...NIGHT.up)); r.ear = [x, z]; if (r.kind === 'toro' && r.k > .7 && !U.still) { r.roused = HARK.angry; r.look = 0; } }
   for (const g of packs) if (ofPack(g).some(r => within(r, U.pack))) { if (U.flight) breakUp(g); else alarm(g, 12); }
   for (const l of [raptors, raiders, troos]) for (const r of l) if (within(r, U.hark) && !(r.deaf > G.uTime.value)) Object.assign(r, { hark: HARK.listen + rand(-.4, .4), harkAt: [x, z], deaf: G.uTime.value + HARK.deaf });
   if (U.prey) for (const c of critters) if (!c.lies && !c.caught && !KIND[c.kind].still && within(c, U.prey)) c.aware = 2;

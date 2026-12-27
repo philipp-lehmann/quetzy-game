@@ -159,6 +159,7 @@ function findAction() {
   if (carcass.meat > 0 && hypot(carcass.d.pos.x - P.pos.x, carcass.d.pos.z - P.pos.z) < 3.4 + 3 * k) return ['Tear at the carcass', 'hold', 'feed'];
   { const b = P.meal = mealAt(); if (b && P.food < 99.5) return [`Eat the ${PREYNAME[b.kind][0]}`, 'hold', 'meal']; }
   if ((hA < -.04 || freshAt(x, z)) && P.water < 97) return ['Drink', 'hold', 'drink']; if (hA < -.04 && P.depth > -.1 && !P.swim) return ['Probe the mud for shellfish', 'hold', 'probe'];
+  if (ashOnYou()) return null;
   const roost = roostAt(P.pos) && !nest; if (roost && !hunted()) return [P.hour > 17.5 || P.hour < 5.5 ? 'Roost until dawn' : 'Rest and preen', 'tap', () => sleep(true)];
   if (P.gs < 2 && !hunted()) { const d = dungAt(); if (d) return ['Look at the droppings', 'tap', () => readDung(d)]; }
   const night = P.hour > 19.5 || P.hour < 4.8; if (P.gs > .2) return null; if (mayTry()) return ['Scrape the ground, to nest here', 'tap', tryHere]; return [(night ? 'Sleep here, in the open' : P.rest < SLEEPY ? 'Nap here, in the open' : 'Rest here') + (rustling() ? '. Something rustles' : ''), 'tap', () => sleep(!!roost), !night && P.rest >= SLEEPY && !(P.still > 3)]; // always possible. The last one: works, but is not offered yet

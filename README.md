@@ -74,7 +74,7 @@ Every generation grows up in a new valley: other hills, another river, another c
 | **1. Wetlands.** Water and small prey everywhere, weak warm air over water. | **1. Wetlands at dawn.** Mist lies over the shallows. |
 | ![Green valley with one clear river](docs/screenshots/climate-green.jpg) | ![First drought: paler ground and a narrower river](docs/screenshots/climate-drought.jpg) |
 | **2. Green valley.** Everything in balance. | **3. First drought.** The streams are dry, the river still flows. |
-| ![Drylands: sandy ground and pools left in the river bed](docs/screenshots/climate-dry.jpg) | ![Ash years: grey ground under a dim sky](docs/screenshots/climate-ash.jpg) |
+| ![Drylands: sandy ground and pools left in the river bed](docs/screenshots/climate-dry.jpg) | ![Ash years: Smoking Hill erupts above grey ground](docs/screenshots/climate-ash.jpg) |
 | **4. Drylands.** Water is far apart, days are hot and nights cold, warm air is strong. | **5 and later. Ash years.** Dim light, little food, weak lift. |
 
 ## How true is it?
@@ -118,7 +118,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [A valley that connects](ideas/connected-valley.md)
 - [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted, faster growth and the problems open
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
-- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption is in as a picture, falling ash and shelter next
+- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash and shelter are in, the light and the strike are not
 - [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): on the branch `idea/storyline`
 - [ ] [Endless play](ideas/endless-play.md): on the branch `idea/storyline`
 - [x] [A calmer display on phones](ideas/mobile-display.md)
@@ -211,6 +211,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `52-rex.js` | Tyrannosaurs: smell, ambush, naps, the young one |
 | `52-sauropods.js` | Alamosaurus that warn, attack and give up, and their hatchlings |
 | `53-ash.js` | The ash years: falling ash, and the eruption: column, lightning, thrown blocks, rumbles |
+| `53-ashfall.js` | The mountain heaves: warning, hot ash, glowing pieces, and the test for shelter |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-nest.js` | What the nest looks like |
 | `53-sites.js` | Where to nest: three places for a female, any open ground for a male |

@@ -4822,7 +4822,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
 water.receiveShadow = true; water.renderOrder = 1; scene.add(water);
 
 /* Clouds: soft puffs in clumps. Those over thermals are the tops of the rising air. */
-const puffGeo = new THREE.InstancedBufferGeometry(), NP = CLIMATE.ash ? 1720 : 1500, puffP = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage), puffS = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage);
+const puffGeo = new THREE.InstancedBufferGeometry(), NP = CLIMATE.ash ? 1770 : 1500, puffP = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage), puffS = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage);
 puffGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); puffGeo.setIndex([0, 1, 2, 0, 2, 3]); puffGeo.setAttribute('aP', puffP); puffGeo.setAttribute('aS', puffS);
 const clouds = new THREE.Mesh(puffGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: G,
   vertexShader: `attribute vec4 aP,aS;varying vec3 vQ,vR,vU;varying vec2 vv;varying vec4 vS;void main(){vv=position.xy;vS=aS;vR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);vU=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
@@ -5005,9 +5005,9 @@ const cloudList = []; { const r = rng(64); for (let i = 0; i < 58; i++) { const 
 function drawClouds(dt) {
   const cp = camera.position, P = puffP.array, S = puffS.array; let n = 0;
   for (const c of cloudList) { if (c.th) { const lean = (BASE - c.th.y) * .35 / 3; c.x = c.th.x + wind.x * lean; c.z = c.th.z + wind.z * lean; c.k = damp(c.k, c.th.k, .3, dt); c.y = BASE; } else { c.x += wind.x * dt * 1.4; c.z += wind.z * dt * 1.4; if (c.x > 6500) c.x -= 13000; if (c.x < -6500) c.x += 13000; if (c.z > 6500) c.z -= 13000; if (c.z < -6500) c.z += 13000; c.k = damp(c.k, .25 + .75 * smooth(.2, .8, G.uCover.value), .2, dt) * smooth(6500, 5600, max(abs(c.x), abs(c.z))); } c.d = (c.x - cp.x) ** 2 + (c.y - cp.y) ** 2 + (c.z - cp.z) ** 2; }
-  cloudList.sort((a, b) => b.d - a.d); let white = 0, col = CLIMATE.ash ? plumeFar(cp) : 1e12; // the column of ash takes its turn among the clouds, by distance
-  for (const c of cloudList) { if (c.d < col && CLIMATE.ash) { n = plume(n); col = -1; } if (c.k < .03 || CLIMATE.ash && c.th?.volcano) continue; const g = (.55 + .45 * c.k) * c.s * (1 + weather.storm * .5); for (const p of c.ps) { if (n >= NP) break; const x = c.x + p[0] * g, y = c.y + p[1] * g, z = c.z + p[2] * g, r = p[3] * g, d = hypot(x - cp.x, y - cp.y, z - cp.z); if (d < r) white = max(white, (1 - d / r) * c.k); P[n * 4] = x; P[n * 4 + 1] = y; P[n * 4 + 2] = z; P[n * 4 + 3] = r; S[n * 4] = p[4]; S[n * 4 + 1] = p[5]; S[n * 4 + 2] = smooth(.02, .5, c.k) * smooth(r * .5, r * 1.6, d) * .96; S[n * 4 + 3] = max(weather.storm, CLIMATE.grey); n++; } }
-  if (CLIMATE.ash) { if (col >= 0) n = plume(n); } else { // the volcano breathes steam
+  cloudList.sort((a, b) => b.d - a.d); let white = 0, col = CLIMATE.ash ? plumeFar(cp) : 1e12, veil = CLIMATE.ash ? veilFar(cp) : 1e12; // the column of ash takes its turn among the clouds, by distance
+  for (const c of cloudList) { if (c.d < veil && veil < 1e12 && veil >= 0) { n = ashVeil(n); veil = -1; } if (c.d < col && CLIMATE.ash) { n = plume(n); col = -1; } if (c.k < .03 || CLIMATE.ash && c.th?.volcano) continue; const g = (.55 + .45 * c.k) * c.s * (1 + weather.storm * .5); for (const p of c.ps) { if (n >= NP) break; const x = c.x + p[0] * g, y = c.y + p[1] * g, z = c.z + p[2] * g, r = p[3] * g, d = hypot(x - cp.x, y - cp.y, z - cp.z); if (d < r) white = max(white, (1 - d / r) * c.k); P[n * 4] = x; P[n * 4 + 1] = y; P[n * 4 + 2] = z; P[n * 4 + 3] = r; S[n * 4] = p[4]; S[n * 4 + 1] = p[5]; S[n * 4 + 2] = smooth(.02, .5, c.k) * smooth(r * .5, r * 1.6, d) * .96; S[n * 4 + 3] = max(weather.storm, CLIMATE.grey); n++; } }
+  if (CLIMATE.ash) { if (veil >= 0 && veil < 1e12 && veil > col) { n = ashVeil(n); veil = -1; } if (col >= 0) n = plume(n); if (veil >= 0 && veil < 1e12) n = ashVeil(n); } else { // the volcano breathes steam
     const v = PLACES.volcano, N = 26, big = 1; for (let i = 0; i < N && n < NP; i++) { const t = (i / N + G.uTime.value * .012) % 1, y = 672 + t * 420 * big, d = (y - 672) * .5; P[n * 4] = v.x + wind.x * d * .5 + sin(i * 9) * 20 * t; P[n * 4 + 1] = y; P[n * 4 + 2] = v.z + wind.z * d * .5 + cos(i * 7) * 20 * t; P[n * 4 + 3] = 18 + t * 125 * big; S[n * 4] = i * .37 % 1; S[n * 4 + 1] = .7; S[n * 4 + 2] = smooth(0, .1, t) * (1 - t) * .7; S[n * 4 + 3] = .25; n++; } }
   G.uWhite.value = damp(G.uWhite.value, clamp(white * 1.8), 4, dt); puffGeo.instanceCount = n; for (const a of [puffP, puffS]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }
 }
@@ -5028,9 +5028,10 @@ function setHour(h) {
   mix(G.uZen.value, 1, greyD, .85); mix(G.uHor.value, 2, grey, .8); G.uHor.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .92 * day), CLIMATE.haze[1] * day); mix(G.uGlow.value, 3, greyD, .9).multiplyScalar(1 - .8 * st); mix(sun.color, 4, grey, .5); mix(hemi.color, 5, grey, .6); mix(hemi.groundColor, 6, greyD, .5);
   const moon = sunElev < -4; G.uSun.value.copy(moon ? moonDir : sunDir); if (!moon) G.uSun.value.y = max(G.uSun.value.y, .012);
   sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * (.5 + .5 * day)); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; { const dark = smooth(-3, -12, sunElev); G.uFade.value = NIGHT_FADE * dark; G.uLift.value = lerp(1, NIGHT_LIFT, dark); } renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
+  if (heave.dim > .01) { sun.intensity *= 1 - FALL.dark * heave.dim; hemi.intensity *= 1 - .4 * FALL.dark * heave.dim; }
   G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey));
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
-  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6 + wetAir, 9.4 + wetAir * 1.4, h)); G.uMist.value = dawn * .0026 * (1 + .5 * wetAir) + wetAir * (.00012 + .0013 * smooth(17, 18.6, h) * (1 - smooth(21, 23, h))) + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35);
+  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6 + wetAir, 9.4 + wetAir * 1.4, h)); G.uMist.value = dawn * .0026 * (1 + .5 * wetAir) + wetAir * (.00012 + .0013 * smooth(17, 18.6, h) * (1 - smooth(21, 23, h))) + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35) * (1 + FALL.haze * heave.dim);
 }
 
 /* ───────── 7. Particles, rain, birds ───────── */
@@ -5631,6 +5632,7 @@ function findAction() {
   if (carcass.meat > 0 && hypot(carcass.d.pos.x - P.pos.x, carcass.d.pos.z - P.pos.z) < 3.4 + 3 * k) return ['Tear at the carcass', 'hold', 'feed'];
   { const b = P.meal = mealAt(); if (b && P.food < 99.5) return [`Eat the ${PREYNAME[b.kind][0]}`, 'hold', 'meal']; }
   if ((hA < -.04 || freshAt(x, z)) && P.water < 97) return ['Drink', 'hold', 'drink']; if (hA < -.04 && P.depth > -.1 && !P.swim) return ['Probe the mud for shellfish', 'hold', 'probe'];
+  if (ashOnYou()) return null;
   const roost = roostAt(P.pos) && !nest; if (roost && !hunted()) return [P.hour > 17.5 || P.hour < 5.5 ? 'Roost until dawn' : 'Rest and preen', 'tap', () => sleep(true)];
   if (P.gs < 2 && !hunted()) { const d = dungAt(); if (d) return ['Look at the droppings', 'tap', () => readDung(d)]; }
   const night = P.hour > 19.5 || P.hour < 4.8; if (P.gs > .2) return null; if (mayTry()) return ['Scrape the ground, to nest here', 'tap', tryHere]; return [(night ? 'Sleep here, in the open' : P.rest < SLEEPY ? 'Nap here, in the open' : 'Rest here') + (rustling() ? '. Something rustles' : ''), 'tap', () => sleep(!!roost), !night && P.rest >= SLEEPY && !(P.still > 3)]; // always possible. The last one: works, but is not offered yet
@@ -6113,7 +6115,7 @@ function addYoungRex() { let h = null, far = -1; for (const c of [[300, 1000, 50
 /* small fliers leave the trees when one of them starts to hunt */
 const startled = (() => {
   const N = 14, m = new THREE.InstancedMesh(flock.mesh.geometry, patch(new THREE.MeshLambertMaterial({ color: '#4a3a3c', side: THREE.DoubleSide }), 'startled', { '#include <common>': '#include <common>\nuniform float uTime;', '#include <begin_vertex>': 'vec3 transformed=position;transformed.y+=abs(position.x)*.55*sin(uTime*26.+float(gl_InstanceID)*1.7);' }), N), o = new THREE.Object3D(), b = []; m.frustumCulled = false; m.visible = false; scene.add(m); let t = 9;
-  return { get on() { return t < 7; }, go(x, z) { if (t < 7) return; t = 0; m.visible = true; for (let i = 0; i < N; i++) { const a = rand(TAU), X = x + rand(-9, 9), Z = z + rand(-9, 9); b[i] = [X, heightAt(X, Z) + rand(3, 8), Z, a, rand(6, 10), rand(0, .8), rand(.55, .9)]; } snd.rustle(1); },
+  return { get on() { return t < 7; }, go(x, z, to) { if (t < 7) return; t = 0; m.visible = true; for (let i = 0; i < N; i++) { let a = rand(TAU); const X = x + rand(-9, 9), Z = z + rand(-9, 9); if (to !== undefined) a = to + rand(-.4, .4); b[i] = [X, heightAt(X, Z) + rand(3, 8), Z, a, rand(6, 10), rand(0, .8), rand(.55, .9)]; } snd.rustle(1); },
     step(dt) { if (t > 7) { m.visible = false; return; } t += dt; b.forEach(([x, y, z, a, v, w, s], i) => { const q = max(0, t - w), l = q * v; o.position.set(x + sin(a + q * .12) * l, y + q * 3.4 + 2 * sin(q * 1.3 + i), z + cos(a + q * .12) * l); o.rotation.set(-.3, a + q * .12, 0); o.scale.setScalar(q > 0 ? s : 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; } };
 })();
 let hush = 0; // 0 to 1: how quiet the valley has become around you
@@ -6266,16 +6268,17 @@ const ASH = { flakes: 1800, box: 44, quiet: [70, 150], blast: 9 }; // flakes in 
 /* n: puffs in the column, half of it on low graphics. foot, top: metres. rise: share of the way up per second. wide: half its width at the foot and at the top. puff: size of a puff, the same. bend: how far the top leans per metre of height in a strong wind. red: metres up which the glow reaches.
    blocks: thrown pieces, none on low graphics. bolt: seconds between two flashes in the column. loud, hear: the deep rumble, and metres at which it is gone. */
 const ERUPT = { n: 220, foot: 625, top: 1700, rise: .0062, wide: [34, 460], puff: [56, 330], bend: .95, red: 330, blocks: 36, bolt: [6, 19], loud: .42, hear: 3800 };
+const SHARDS = 28, FALLING = 2; // glowing pieces of a fall in the same object as the blocks, and how many times the usual flakes there are for a heavy fall (53-ashfall.js)
 const steady = matchMedia('(prefers-reduced-motion:reduce)'); // reduced motion: no flashes, no flicker
 const ember = CLIMATE.ash ? (() => {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, '#ff9a48'); r.addColorStop(.25, '#c8431a'); r.addColorStop(.6, '#4a1206'); r.addColorStop(1, '#000000'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0 })), v = PLACES.volcano; s.position.set(v.x, 665, v.z); s.renderOrder = 5; scene.add(s);
-  const n = ASH.flakes, L = ASH.box, p = new Float32Array(n * 3), q = rng(7); for (let i = 0; i < n * 3; i++) p[i] = q() * L; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  const off = { value: V3() }, thick = { value: .6 };
-  const m = new THREE.Points(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...G, uPx: { value: 900 }, uOff: off, uThick: thick },
-    vertexShader: `uniform vec3 uOff;uniform float uPx,uTime,uThick;varying float va;varying vec3 vQ;void main(){float k=fract(position.x*7.31+position.z*3.7);vec3 w=position+uOff*vec3(1.,.7+.6*k,1.);w.xz+=.5*vec2(sin(uTime*(.6+k)+k*40.),cos(uTime*(.5+k)+k*70.));
-      w=mod(w-cameraPosition,${L.toFixed(1)})-${(L / 2).toFixed(1)};float d=length(w);va=step(fract(k*13.7),uThick)*smoothstep(${(L / 2).toFixed(1)},${(L / 3).toFixed(1)},d)*smoothstep(.6,2.,d);vQ=cameraPosition+w;vec4 e=viewMatrix*vec4(vQ,1.);gl_Position=projectionMatrix*e;gl_PointSize=min((.04+.06*k)*uPx/max(-e.z,.5),14.);}`,
+  const n = ASH.flakes * FALLING, L = ASH.box, p = new Float32Array(n * 3), q = rng(7); for (let i = 0; i < n * 3; i++) p[i] = q() * L; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const off = { value: V3() }, thick = { value: .6 }, big = { value: 1 }; geo.setDrawRange(0, ASH.flakes);
+  const m = new THREE.Points(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...G, uPx: { value: 900 }, uOff: off, uThick: thick, uBig: big },
+    vertexShader: `uniform vec3 uOff;uniform float uPx,uTime,uThick,uBig;varying float va;varying vec3 vQ;void main(){float k=fract(position.x*7.31+position.z*3.7);vec3 w=position+uOff*vec3(1.,.7+.6*k,1.);w.xz+=.5*vec2(sin(uTime*(.6+k)+k*40.),cos(uTime*(.5+k)+k*70.));
+      w=mod(w-cameraPosition,${L.toFixed(1)})-${(L / 2).toFixed(1)};float d=length(w);va=step(fract(k*13.7),uThick)*smoothstep(${(L / 2).toFixed(1)},${(L / 3).toFixed(1)},d)*smoothstep(.6,2.,d);vQ=cameraPosition+w;vec4 e=viewMatrix*vec4(vQ,1.);gl_Position=projectionMatrix*e;gl_PointSize=min((.04+.06*k)*uBig*uPx/max(-e.z,.5),14.);}`,
     fragmentShader: PARS + `varying float va;void main(){float a=smoothstep(.5,.2,length(gl_PointCoord-.5))*va*.85;if(a<.02)discard;gl_FragColor=vec4(vec3(.62,.59,.57)*(uAmb*1.2+uSunC*.6),a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }));
   m.frustumCulled = false; m.renderOrder = 4; scene.add(m);
   // lightning: one forked line, drawn once, shown for a moment somewhere in the column
@@ -6284,14 +6287,14 @@ const ember = CLIMATE.ash ? (() => {
   const bt = new THREE.CanvasTexture(b); bt.colorSpace = THREE.SRGBColorSpace; const bolt = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false })); bolt.visible = false; bolt.renderOrder = 5; scene.add(bolt);
   // thrown blocks: each flies its own arc again and again, lies for a moment where it lands, and fades
   const rockShape = new THREE.IcosahedronGeometry(1, 0), sides = [], w2 = rng(5); for (let i = 0; i < rockShape.attributes.position.count; i += 3) { const k = .45 + .55 * w2(); for (let j = 0; j < 3; j++) sides.push(k, k, k); } rockShape.setAttribute('color', new THREE.Float32BufferAttribute(sides, 3)); // each side a little brighter or darker, or it looks flat
-  const blocks = new THREE.InstancedMesh(rockShape, new THREE.MeshBasicMaterial({ fog: false, toneMapped: false, vertexColors: true }), ERUPT.blocks); blocks.frustumCulled = false; blocks.castShadow = false; scene.add(blocks);
-  const arcs = Array.from({ length: ERUPT.blocks }, () => ({ t: rand(-14, 0), v: V3(), p: V3(), s: 1, down: 0 })), one = C3('#ff8a30'); arcs.forEach((_, i) => blocks.setColorAt(i, one));
-  return { s, off: off.value, thick, wait: 40, t: 0, bolt, flash: 0, flashAt: 0, next: 5, blocks, arcs, lean: V3(wind.x, 0, wind.z), hot: 0 };
+  const blocks = new THREE.InstancedMesh(rockShape, new THREE.MeshBasicMaterial({ fog: false, toneMapped: false, vertexColors: true }), ERUPT.blocks + SHARDS); blocks.frustumCulled = false; blocks.castShadow = false; scene.add(blocks);
+  const arcs = Array.from({ length: ERUPT.blocks }, () => ({ t: rand(-14, 0), v: V3(), p: V3(), s: 1, down: 0 })), one = C3('#ff8a30'); for (let i = 0; i < ERUPT.blocks + SHARDS; i++) blocks.setColorAt(i, one);
+  return { s, geo, big, off: off.value, thick, wait: 40, t: 0, bolt, flash: 0, flashAt: 0, next: 5, blocks, arcs, lean: V3(wind.x, 0, wind.z), hot: 0 };
 })() : null;
 function stepAsh(dt) {
-  if (!ember) return; const e = ember, v = PLACES.volcano; e.wait -= dt; e.t = max(0, e.t - dt); e.thick.value = .5 + .5 * weather.storm;
+  if (!ember) return; const e = ember, v = PLACES.volcano; e.wait -= dt; e.t = max(0, e.t - dt); { const a = heave.here * (heave.safe ? .45 : 1); e.thick.value = max(.5 + .5 * weather.storm, min(1, .5 + 1.2 * a)); e.big.value = 1 + 1.3 * a; e.geo.setDrawRange(0, round(ASH.flakes * (1 + (qNow > 0 ? FALLING - 1 : 0) * a))); e.off.y -= 2.4 * a * dt; } stepHeave(dt);
   e.off.x += wind.x * .5 * dt; e.off.z += wind.z * .5 * dt; e.off.y -= 1.3 * dt;
-  if (e.wait < 0) { e.wait = rand(...ASH.quiet); e.t = ASH.blast; const d = hypot(P.pos.x - v.x, P.pos.z - v.z); snd.thunder(d < 1500 ? .9 : .45, min(4, d / 900)); if (mode === 'play') { shake = max(shake, d < 1500 ? .5 : .18); rumble(.5, .2, 700); hint('rumble', 'Smoking Hill rumbles', 400); } }
+  if (e.wait < 0) { e.wait = rand(...ASH.quiet); e.t = ASH.blast; const d = hypot(P.pos.x - v.x, P.pos.z - v.z); snd.thunder(d < 1500 ? .9 : .45, min(4, d / 900)); if (mode === 'play') { if (!steady.matches) shake = max(shake, d < 1500 ? .5 : .18); rumble(.5, .2, 700); hint('rumble', 'Smoking Hill rumbles', 400); } }
   const T = G.uTime.value, f = steady.matches ? 1 : 1 + .12 * sin(T * 3.1) + .08 * sin(T * 7.7); e.hot = damp(e.hot, e.t / ASH.blast, 1.5, dt);
   e.s.material.opacity = clamp((.55 + .4 * (1 - light) + .3 * e.hot) * f) * lerp(.3, 1, smooth(250, 1100, e.s.position.distanceTo(camera.position))); e.s.scale.setScalar((480 + 260 * e.hot) * f); lavaHeat.value = lerp(.5, 1, 1 - light) * (.92 + .08 * f) * (1 + .3 * e.hot);
   e.lean.x = damp(e.lean.x, wind.x, .02, dt); e.lean.z = damp(e.lean.z, wind.z, .02, dt); // slow: a gust must not swing a column two kilometres high
@@ -6306,12 +6309,12 @@ function stepBolt(e, dt) {
 }
 const blockM = new THREE.Matrix4(), blockQ = new THREE.Quaternion(), blockS = V3(), hotC = C3('#ffb04a'), coolC = C3('#a51d06'), stoneC = C3('#1d1412');
 function stepBlocks(e, dt) {
-  const b = e.blocks, v = PLACES.volcano; b.visible = qNow > 0; if (!b.visible) return;
+  const b = e.blocks, v = PLACES.volcano, near = stepShards(b, dt), far = qNow > 0; b.visible = far || !!near; if (!b.visible) return; b.count = ERUPT.blocks + (near ? SHARDS : 0);
   e.arcs.forEach((a, i) => {
     a.t += dt; if (a.t >= 0 && !a.on) { const d = rand(TAU), out = rand(4, 34); a.on = 1; a.down = 0; a.t = 0; a.s = rand(2.6, 6.5); a.v.set(cos(d) * out, rand(52, 98) * (1 + .15 * e.hot), sin(d) * out); a.p.set(v.x + cos(d) * 20, ERUPT.foot + 5, v.z + sin(d) * 20); }
     if (a.on && !a.down) { a.v.y -= 9.8 * dt; a.p.addScaledVector(a.v, dt); if (a.v.y < 0 && a.p.y < heightAt(a.p.x, a.p.z)) { a.down = a.t; a.p.y = heightAt(a.p.x, a.p.z); } }
     const lying = a.down ? a.t - a.down : 0; if (lying > 7) { a.on = 0; a.down = 0; a.t = rand(-5, 0); }
-    blockQ.setFromAxisAngle(T0.set(.6, .5, .62), a.down ? i : a.t * 2 + i); blockM.compose(a.p, blockQ, blockS.setScalar(a.on ? a.s * (1 - smooth(5, 7, lying)) * smooth(40, 130, a.p.distanceTo(camera.position)) : 0)); b.setMatrixAt(i, blockM);
+    blockQ.setFromAxisAngle(T0.set(.6, .5, .62), a.down ? i : a.t * 2 + i); blockM.compose(a.p, blockQ, blockS.setScalar(a.on && far ? a.s * (1 - smooth(5, 7, lying)) * smooth(40, 130, a.p.distanceTo(camera.position)) : 0)); b.setMatrixAt(i, blockM);
     tmpC.copy(hotC).lerp(coolC, smooth(5, 26, a.t)).lerp(stoneC, smooth(1, 6, lying)); b.setColorAt(i, tmpC);
   }); b.instanceMatrix.needsUpdate = true; b.instanceColor.needsUpdate = true;
 }
@@ -6332,6 +6335,100 @@ function plume(n) {
 }
 /* how loud the mountain is where you are, 0 to 1 */
 const eruptHere = () => ember ? clamp(1 - hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) / ERUPT.hear) ** 2 : 0;
+
+/* ───────── The mountain heaves: falling ash, glowing pieces and shelter ─────────
+   Every few minutes in the ash years the ground trembles, animals run and birds go up. Half a minute later hot ash falls in one part of the valley. It hurts slowly in the open.
+   Nothing in the game says where to go. The small animals run to shelter, or to the side the wind spares.
+   every: seconds of play between two of them. settle: seconds lived in this generation before the first. again: least seconds after you were loaded or born. warn: seconds of warning. last: seconds it falls. fade: seconds to begin and to end.
+   R: radius of the part it falls on, edge: least and most metres from you to its spared side, against the wind. pace: share of the warning you need to walk or fly out.
+   hurt: health per second in the thick of it. first: the same for the first, second and all later ones, as a share. near: metres to shelter for the first one. patient: seconds it waits for you to come near shelter.
+   The flakes and the glowing pieces are counted in 53-ash.js, and low graphics get half of both. veil: puffs in the cloud that carries it, half on low graphics. dark: how much daylight it takes, haze: how much thicker the air gets. loud: its patter. */
+const FALL = { every: [200, 320], settle: 240, again: 100, warn: 30, last: [24, 34], fade: 7, R: 430, edge: [55, 190], pace: .6, hurt: 1.5, first: [.4, .7, 1], near: 110, patient: 420, veil: 46, dark: .5, haze: 14, loud: .05 };
+/* The shelter test. dirs, far: directions and distances in metres at which the land around you is looked at. hide: share of the sky that has to be hidden. lee: how much more the side counts that the ash comes from. keep: once you are in shelter, this share of it is enough, so a step aside does not put you back in the open. slope: steepest ground it looks for, metres up per metre. */
+const SHELTER = { dirs: 12, far: [5, 10, 17, 27, 42], hide: .3, lee: .8, keep: .7, slope: 1.2 };
+const heave = { on: 0, t: 0, wait: 200, x: 0, z: 0, k: 1, ang: 0, last: 30, here: 0, dim: 0, safe: '', safeT: 0, told: 0, late: 0, run: 0, sore: 0, thud: 0, felt: 0 }; // on: 1 the warning, 2 the fall. ang: where the wind goes, kept until it is over. here: how thick it is where you are
+
+/* the share of the sky that rock and earth hide at a point, the side the ash comes from counting more */
+function hiddenSky(x, z, ang) {
+  const h = max(heightAt(x, z), 0) + 1; let s = 0; for (let i = 0; i < SHELTER.dirs; i++) { const a = i / SHELTER.dirs * TAU, c = sin(a), q = cos(a); let m = 0; for (const r of SHELTER.far) m = max(m, (heightAt(x + c * r, z + q * r) - h) / r); s += m * m / (1 + m * m) * (1 - SHELTER.lee * cos(a - ang)); } return s / SHELTER.dirs;
+}
+/* 'fall' behind a waterfall, 'ledge' on one of the shelves, 'rock' in a gully or below a wall, '' in the open */
+function shelterAt(x, z, ang = heave.ang, need = SHELTER.hide) {
+  if (falls.some(f => hypot(f.hit.x - x, f.hit.z - z) < 8 && (x - f.hit.x) * f.ux + (z - f.hit.z) * f.uz > -.5)) return 'fall';
+  if (shelves.some(s => hypot(s.x - x, s.z - z) < LEDGE.R + 3)) return 'ledge';
+  return hiddenSky(x, z, ang) > need ? 'rock' : '';
+}
+/* the same for you: in deep water you duck under, and in the air there is no shelter */
+const shelterNow = () => P.mode !== 'ground' ? '' : P.swim ? 'water' : shelterAt(P.pos.x, P.pos.z, heave.ang, SHELTER.hide * (heave.safe ? SHELTER.keep : .92));
+/* the closest shelter within R metres that you can stand in, or water deep enough to swim */
+function shelterNear(x, z, R, ang = heave.ang, k = kOf(), wet = true) {
+  for (let r = 0; r <= R; r += 8) { const n = max(1, round(r * TAU / 8)); for (let j = 0; j < n; j++) { const a = j / n * TAU, X = x + sin(a) * r, Z = z + cos(a) * r, h = heightAt(X, Z); if (h < -SWIM.deep * k - .1) { if (wet) return { x: X, z: Z, d: r, kind: 'water' }; continue; } if (h < .05 || hypot(...gradAt(X, Z, 2)) > SHELTER.slope) continue; const kind = shelterAt(X, Z, ang); if (kind) return { x: X, z: Z, d: r, kind }; } } return null;
+}
+/* how thick it falls at a point right now, 0 to 1 */
+const ashOver = (x, z) => heave.on === 2 ? smooth(FALL.R, FALL.R - 60, hypot(x - heave.x, z - heave.z)) * smooth(0, FALL.fade, heave.t) * smooth(heave.last, heave.last - FALL.fade, heave.t) : 0;
+/* true while the open ground around you is no place to lie down */
+const ashOnYou = () => heave.on === 2 && ashOver(P.pos.x, P.pos.z) > .05 && !shelterNow();
+
+function calmHeave() { heave.on = heave.t = heave.here = heave.late = 0; heave.safe = ''; heave.wait = rand(FALL.again, FALL.again + 80); }
+/* not while something else has you: a hunter, a dance, a nest, a wound that could end it */
+const mayHeave = () => CLIMATE.ash && !staged && P.gen >= climateGen && P.hp > 45 && !(P.invul > 3) && !nest && !dance && !P.fight && !P.catch && !P.tumble && !P.bane && !hunted() && (P.stats.lived?.[P.gen - 1] || 0) > FALL.settle;
+const climateGen = LADDER.indexOf('ash') + 1;
+function stepHeave(dt) {
+  const h = heave; if (mode === 'title') { h.on = h.here = h.dim = 0; return; } const live = mode === 'play' || mode === 'sleep';
+  if (!h.on && live && (h.wait -= dt) < 0) {
+    if (!mayHeave()) h.wait = 4; else if (!P.flags.heaves && h.late < FALL.patient && !(P.mode === 'ground' && shelterNear(P.pos.x, P.pos.z, FALL.near, atan2(wind.x, wind.z)))) { h.wait = 5; h.late += 5; } else startHeave();
+  }
+  if (h.on) h.t += dt;
+  if (h.on === 1) { if (h.t < 3.5 && live) { if (!steady.matches) shake = max(shake, .2 * smooth(3.5, 1.5, h.t)); } if (live && h.t > h.run && h.run < 24) { h.run += 7; scatterHeave(); } if (h.t > FALL.warn) { h.on = 2; h.t = 0; } }
+  else if (h.on === 2 && h.t > h.last) { h.on = 0; h.late = 0; h.wait = rand(...FALL.every); if (live && P.hp > 0 && !staged) P.flags.heaves = (P.flags.heaves || 0) + 1; if (live && h.felt) note('ashfall'); }
+  const over = ashOver(P.pos.x, P.pos.z); if (h.on && (h.safeT -= dt) < 0) { h.safeT = .25; h.safe = shelterNow(); } else if (!h.on) h.safe = '';
+  h.here = damp(h.here, over, 1.6, dt); h.dim = damp(h.dim, over * (h.safe ? .6 : 1), 1, dt); if (over > .3) h.felt = 1; if (!live || P.hp <= 0) return;
+  if (mode === 'sleep' && h.on && !h.safe && hypot(P.pos.x - h.x, P.pos.z - h.z) < FALL.R + 40 && (h.on === 1 || over > .05)) { const inv = P.invul; wake(h.on === 1 ? 'The ground trembles' : 'Hot ash falls on you'); P.invul = inv; }
+  if (over < .05) return;
+  if (h.safe) { h.told += dt; if (h.told > 2 && over > .5 && h.told < 1e3) { h.told = 1e4; popup(h.safe === 'water' ? 'The water keeps the ash off you.' : 'The ash does not reach you here.', 3); } return; }
+  if (h.told < 1e3) h.told = 0; const d = FALL.hurt * h.k * over * ease().hurt * test.use.hurt * dt; if (!(d > 0)) return; P.hp -= d; P.cause = 'Hot ash fell on you in the open'; P.how = 'weak'; P.hurtT = max(P.hurtT || 0, .3 * over); hint('ashfall', 'Hot ash falls on you.', 25);
+  if ((h.sore -= dt) < 0) { h.sore = rand(5, 9); snd.cry(.12); } if (P.hp <= 0) die();
+}
+/* o: for scenes, { edge, warn, k } */
+function startHeave(o = {}) {
+  const h = heave, w = hypot(wind.x, wind.z) || 1, u = [wind.x / w, wind.z / w], k = kOf(), air = P.mode === 'air', p = air ? [P.pos.x + P.vel.x * 3, P.pos.z + P.vel.z * 3] : [P.pos.x, P.pos.z];
+  const speed = air ? 13 : P.swim ? paddleSpeed(k, 0) : 3.1 * (.66 + .34 * k) * (1 - .38 * (P.lame || 0)), edge = o.edge ?? clamp(speed * FALL.warn * FALL.pace * (air ? .8 : 1.4), ...FALL.edge); // on foot: a little faster than a walk
+  Object.assign(h, { on: 1, t: FALL.warn - (o.warn ?? FALL.warn), ang: atan2(u[0], u[1]), x: p[0] + u[0] * (FALL.R - edge), z: p[1] + u[1] * (FALL.R - edge), k: o.k ?? FALL.first[min(P.flags.heaves || 0, FALL.first.length - 1)], last: rand(...FALL.last), told: 0, run: 0, sore: 2, felt: 0, safe: '', safeT: 0 });
+  weather.next = max(weather.next, FALL.warn + h.last + 8); // the wind keeps its side until it is over
+  ember.wait = max(ember.wait, h.last + FALL.warn + 20); ember.t = ASH.blast; snd.thunder(.8, .4); rumble(.7, .4, 1400); popup('The ground trembles', 3); uproar('heave', P.pos.x, P.pos.z); for (const l of [raptors, raiders, troos]) for (const r of l) if (!r.dead) r.flee = max(r.flee || 0, 9);
+}
+/* Small animals and birds near you make off, to the closest shelter or out of it against the wind. So they show the way */
+function scatterHeave() {
+  const h = heave, p = P.pos, s = shelterNear(p.x, p.z, 130, h.ang, kOf(), false), to = c => s && hypot(s.x - c.x, s.z - c.z) > 3 ? atan2(s.x - c.x, s.z - c.z) : h.ang + PI, run = c => { c.fleeing = 4.5; c.flushed = 1; c.aware = .3; c.yaw = to(c.pos) + rand(-.2, .2); };
+  for (const c of critters) if (!c.lies && !c.caught && !c.gone && !KIND[c.kind].still && !KIND[c.kind].wet && !c.herd && !c.dino && hypot(c.pos.x - p.x, c.pos.z - p.z) < 70) run(c);
+  if (P.mode === 'ground' && !P.swim && h.run < 22) for (let i = 0; i < 2; i++) { const a = to(p) + PI + rand(-1, 1), d = rand(5, 9), x = p.x + sin(a) * d, z = p.z + cos(a) * d; if (heightAt(x, z) > .3) run(addCritter(pick(['mammal', 'lizard']), x, z)); } // they come from behind and pass you
+  const a = camYaw + rand(-.6, .6), d = rand(26, 44); startled.go(p.x + sin(a) * d, p.z + cos(a) * d, h.ang + PI);
+}
+
+/* The cloud that carries it: it leaves the column, comes over with the wind and hangs there as a dark veil. Called by drawClouds() like plume() */
+const veilFar = cp => heave.on ? (heave.x - cp.x) ** 2 + (250 - cp.y) ** 2 + (heave.z - cp.z) ** 2 : 1e12;
+function ashVeil(n) {
+  const h = heave, cp = camera.position, N = qNow > 0 ? FALL.veil : FALL.veil / 2, X = puffP.array, S = puffS.array, T = G.uTime.value, come = h.on === 1 ? smooth(0, FALL.warn, h.t) : 1, go = h.on === 2 ? smooth(h.last, h.last - FALL.fade, h.t) : smooth(0, 6, h.t), low = h.on === 2 ? smooth(0, FALL.fade, h.t) : 0, g = max(heightAt(h.x, h.z), 0); plumeAt(.5, plumeC); const L = [];
+  for (let i = 0; i < N; i++) { const a = i * 2.4, q = sqrt((i + .5) / N) * FALL.R, t = (i * .618 + T * .02 * low) % 1, spread = lerp(.35, 1, come), y = lerp(430, lerp(430, 40, t), low) + 40 * sin(i * 3.1); const x = lerp(plumeC.x, h.x, come) + cos(a) * q * spread, z = lerp(plumeC.z, h.z, come) + sin(a) * q * spread, Y = lerp(plumeC.y, g + y, come), r = lerp(105, 135, i * .379 % 1), d = hypot(x - cp.x, Y - cp.y, z - cp.z); L.push([d, x, Y, z, r, go * .8 * (low && t > .9 ? (1 - t) * 10 : 1) * (low && t < .1 ? t * 10 : 1) * smooth(r * 1.1, r * 2.4, d), i * .37 % 1]); }
+  L.sort((a, b) => b[0] - a[0]); for (const [, x, y, z, r, a, s] of L) { if (a < .01 || n >= NP) continue; const k = n * 4; X[k] = x; X[k + 1] = y; X[k + 2] = z; X[k + 3] = r; S[k] = s; S[k + 1] = .3; S[k + 2] = a; S[k + 3] = 2.04; n++; } return n;
+}
+/* Glowing pieces around you, part of the thrown blocks of the crater: the same shared object, their places come last in it. They never hit you, what hurts is the ash */
+const shards = Array.from({ length: SHARDS }, () => ({ on: 0, t: rand(-3, 0), p: V3(), v: V3(), s: .3, down: 0 })), shardS = V3();
+function stepShards(b, dt) {
+  const thick = heave.on === 2 ? ashOver(P.pos.x, P.pos.z) : 0, most = qNow > 0 ? SHARDS : SHARDS / 2; let any = 0;
+  shards.forEach((c, i) => {
+    c.t += dt; if (!c.on && c.t > 0 && i < most && thick > .25) {
+      const a = rand(TAU), d = rand(7, 70), x = P.pos.x + sin(a) * d, z = P.pos.z + cos(a) * d; c.t = rand(-1, 0); if (hiddenSky(x, z, heave.ang) < SHELTER.hide) { const y = max(heightAt(x, z), 0), T = rand(3, 4); c.v.set(wind.x * .7, -34, wind.z * .7); c.p.set(x - c.v.x * T, y + 34 * T, z - c.v.z * T); c.s = rand(.12, .34); c.on = 1; c.down = 0; c.t = 0; }
+    }
+    let s = 0, tall = 1, turn = i; if (c.on) {
+      any = 1; if (!c.down) { c.p.addScaledVector(c.v, dt); const g = heightAt(c.p.x, c.p.z); if (c.p.y < max(g, 0)) { const d = c.p.distanceTo(P.pos); c.down = c.t; c.p.y = max(g, 0); if (g < 0) { c.on = 0; c.t = rand(-2, 0); dust.puff(c.p.x, .05, c.p.z, 5, { water: 1, spread: .2, v: 1.4, up: 2, size: .4 }); } else dust.puff(c.p.x, g + .1, c.p.z, 5, { dry: 1, spread: .3, v: 1.8, up: 1.4, size: .6, col: ashDust }); if (d < 45 && G.uTime.value > heave.thud) { heave.thud = G.uTime.value + .5; snd.thud(.16 * (1 - d / 50)); } } }
+      const lying = c.down ? c.t - c.down : 0; if (lying > 9) { c.on = 0; c.t = rand(-2, 0); } s = c.on ? c.s * (1 - smooth(7, 9, lying)) : 0; tall = c.down ? .8 : 5; if (!c.down) s *= .55 * smooth(4, 10, c.p.distanceTo(camera.position)); tmpC.copy(hotC).lerp(coolC, smooth(1, 5, lying)).lerp(stoneC, smooth(5, 9, lying)); b.setColorAt(ERUPT.blocks + i, tmpC);
+    }
+    blockQ.setFromAxisAngle(UP, turn); blockM.compose(c.p, blockQ, shardS.set(s, s * tall, s)); b.setMatrixAt(ERUPT.blocks + i, blockM);
+  }); return any;
+}
+const ashDust = C3('#8b8480');
+NOTES.ashfall = ['Ash from the sky', 'Beds of ash in the rocks here show that volcanoes were at work. An eruption of this size is a guess, and so is how often the ash comes down. A deep gully, a rock wall or water would have helped against the heat. How an animal like this one got through such a day, nobody knows.', 'pm'];
 
 /* ───────── 16a. Male and female, and two parents at one nest ───────── */
 const SEX = {
@@ -6947,7 +7044,7 @@ function stepSwim(dt, k, lock, moving, hard) {
     else if (held && P.stam >= cost && !P.tired) push(); else { P.hop = null; if (held) { P.spaceUsed = 1; popup('Not enough breath to lift off'); } }
   } else if (held && !strained()) { if (P.stam < cost || P.tired) hint('swimout', 'Too worn out to launch. Swim ashore and rest.', 6); else push(); }
 }
-const swimY = k => k * (SWIM.ride + .03 * sin(G.uTime.value * 1.4) + (P.hop ? SWIM.high * 4 * min(1, P.hop.t) * max(0, 1 - P.hop.t) : 0));
+const DUCK = .5, swimY = k => k * (SWIM.ride + .03 * sin(G.uTime.value * 1.4) + (P.hop ? SWIM.high * 4 * min(1, P.hop.t) * max(0, 1 - P.hop.t) : 0) - DUCK * smooth(0, .4, heave.here) * (P.hop ? 0 : 1)); // while hot ash falls you duck under
 /* the wake in the water shader follows you */
 function stepWake() { const s = P.mode === 'ground' && !P.death ? P.fl || 0 : 0; WAKE.uWk.value.set(P.pos.x, P.pos.z, sin(P.yaw), cos(P.yaw)); WAKE.uWs.value.set(s, max(0, P.gs || 0), kOf()); }
 
@@ -7323,6 +7420,7 @@ function padTabs(hit, step, dx, dy, e) {
 
 /* how to come by a note. Only one of the missing ones is given away each time */
 const NOTE_HINT = {
+  ...(CLIMATE.ash && { ashfall: 'Live through a day when the mountain heaves.' }),
   place: 'Hatch.', walk: 'Land on your own feet.', stalk: 'Catch prey on land.', skim: 'Try to strike while flying.', launch: 'Take off.', soar: 'Climb in a thermal.', probe: 'Feed in the shallows.', swim: 'Go where the water is too deep to stand.', brook: 'Stand in a small side stream.', fall: 'Follow falling water up into the hills.',
   alamo: 'Get close to the herd.', rex: 'Be hunted.', toro: 'Get too close to horns.', pachy: 'Meet a thick skull head-on.', troo: 'Stay on the ground at night.', sauro: 'Walk through ferns or forest by day.', croc: 'Watch the water.', kin: 'Meet another of your kind.', dung: 'Look closely at what others leave behind.', multi: 'Catch something furry with round ears.', turtle: 'Open a turtle.',
   krito: 'Look for a large herd on the move.', solo: 'Find a duckbill with a spike on its head.', lamb: 'Find a duckbill with a helmet.', nodo: 'Meet an animal in armour.', salta: 'Find small sauropods with armour.', opi: 'Watch a sauropod reach up into the trees.', trio: 'Find three young giants without a herd.', beds: 'Visit a herd at night.', mon: 'Look between warm rocks.', mosa: 'Swim where the river is deep.', birds: 'Walk through a colony of birds.', cliff: 'Look for small wings around the ledges.', cegg: 'Take an egg from a ledge.',
@@ -9235,18 +9333,19 @@ TEST_WORD.You += ` Time and lifestyle are only counted. They change nothing yet,
    A herd of Torosaurus that has been woken goes for the small hunters around it. So a noise in the right place can rid you of a pack.
    A new noise needs a line in UPROAR and a call to `uproar`. The numbers are metres, 0 means that this one does not care:
    wake: sleeping herds get up. run: the duckbills stampede. birds: the colony rises. pack: troodontids wake, or run from it if it is in `flight`. hark: hunters after you stop and look that way. prey: small animals run.
-   listen: seconds a hunter looks. deaf: seconds until the same one falls for it again. cool: seconds a raptor waits after that. angry: seconds a woken Torosaurus looks for somebody to chase. chase: metres at which it takes on a small hunter. scatter: metres at which the others run once one has been hit. */
+   listen: seconds a hunter looks. deaf: seconds until the same one falls for it again. cool: seconds a raptor waits after that. angry: seconds a woken Torosaurus looks for somebody to chase. chase: metres at which it takes on a small hunter. scatter: metres at which the others run once one has been hit. still: nobody looks for somebody to chase. */
 const UPROAR = {
   crack: { wake: 34, run: 24, birds: 40, pack: 40, hark: 38, prey: 0 },
   call: { wake: 45, run: 0, birds: 0, pack: 50, hark: 0, prey: 0 },
   roar: { wake: 100, run: 0, birds: 90, pack: 90, hark: 0, prey: 30, flight: 1 },
   stampede: { wake: 110, run: 0, birds: 110, pack: 70, hark: 60, prey: 40, flight: 1 },
+  heave: { wake: 260, run: 260, birds: 0, pack: 260, hark: 0, prey: 0, flight: 1, still: 1 }, // the mountain (53-ashfall.js)
   colony: { wake: 90, run: 60, birds: 0, pack: 90, hark: 75, prey: 0 },
 };
 const HARK = { listen: 3.6, deaf: 25, cool: 12, angry: 14, chase: 32, scatter: 32 };
 function uproar(kind, x, z) {
   if (mode === 'title') return; const U = UPROAR[kind], within = (o, R) => R > 0 && hypot(o.pos.x - x, o.pos.z - z) < R;
-  for (const l of [toros, alamos, pachys, nodos, ...Object.values(titans)]) for (const r of l) if (within(r, U.wake)) { if (r.abed || r.doze > 0) r.woke = max(r.woke || 0, rand(...NIGHT.up)); r.ear = [x, z]; if (r.kind === 'toro' && r.k > .7) { r.roused = HARK.angry; r.look = 0; } }
+  for (const l of [toros, alamos, pachys, nodos, ...Object.values(titans)]) for (const r of l) if (within(r, U.wake)) { if (r.abed || r.doze > 0) r.woke = max(r.woke || 0, rand(...NIGHT.up)); r.ear = [x, z]; if (r.kind === 'toro' && r.k > .7 && !U.still) { r.roused = HARK.angry; r.look = 0; } }
   for (const g of packs) if (ofPack(g).some(r => within(r, U.pack))) { if (U.flight) breakUp(g); else alarm(g, 12); }
   for (const l of [raptors, raiders, troos]) for (const r of l) if (within(r, U.hark) && !(r.deaf > G.uTime.value)) Object.assign(r, { hark: HARK.listen + rand(-.4, .4), harkAt: [x, z], deaf: G.uTime.value + HARK.deaf });
   if (U.prey) for (const c of critters) if (!c.lies && !c.caught && !KIND[c.kind].still && within(c, U.prey)) c.aware = 2;
@@ -9579,6 +9678,8 @@ const SCENES = {
     young: ['Just hatched', 'The smallest size, by the river, at first light.', 0, 7.4, () => { standAt(PLACES.start.x, PLACES.start.z); return true; }],
     fall: ['Waterfall', 'Look at the water, the pool and the rock.', .8, 11, () => { const f = falls[0]; if (!f) return false; let best = null, top = -1e9; for (let a = 0; a < TAU; a += .2) for (const d of [30, 42]) { const x = f.x + sin(a) * d, z = f.z + cos(a) * d, h = heightAt(x, z), g = hypot(...gradAt(x, z, 3)); const s = -abs(h - heightAt(f.x, f.z)) - g * 14; if (s > top) { top = s; best = [x, z]; } } standAt(...best, [f.x, f.z]); return true; }],
     erupt: ['Smoking Hill erupts', 'Watch the mountain at dusk. Only in the ash years.', .8, 18.1, () => { if (!CLIMATE.ash) return false; const v = PLACES.volcano; let best = null, top = -1e9; for (let a = 0; a < TAU; a += .1) for (const d of [1250, 1500, 1750]) { const x = v.x + sin(a) * d, z = v.z + cos(a) * d; if (max(abs(x), abs(z)) > HALF * .93) continue; const h = heightAt(x, z); let s = h > .6 ? 0 : -99; s -= hypot(...gradAt(x, z, 5)) * 40; trunksNear(x, z, 26, () => { s -= 3; }); for (let u = .04; u < .8; u += .04) s -= max(0, heightAt(lerp(x, v.x, u), lerp(z, v.z, u)) - lerp(h + 4, 560, u)) * .5; if (s > top) { top = s; best = [x, z]; } } standAt(...best, [v.x, v.z]); camYaw = P.yaw - .12; camPitch = .3; ember.next = 3; return true; }],
+    heave: ['The mountain heaves', 'First the ground, then the small animals, then the sky. Only in the ash years.', .5, 16.2, () => ashScene(1)],
+    ashfall: ['Caught in the open', 'Hot ash is about to come down here, and there is no rock around. Only in the ash years.', .7, 10, () => ashScene(0)],
     birds: ['The bird colony', 'Walk in slowly, or run and see them all take off.', .5, 10, () => { if (!settled()) return false; standAt(...dryBy(colony.x, colony.z, 40), [colony.x, colony.z]); return true; }],
   },
 };
@@ -9588,6 +9689,13 @@ const sceneOf = k => Object.values(SCENES).find(g => g[k])[k];
 function standAt(x, z, to) { P.pos.set(x, max(heightAt(x, z), 0) + STAND * kOf(), z); if (to) P.yaw = atan2(to[0] - x, to[1] - z); camYaw = P.yaw - .25; return true; }
 /* dry and fairly level ground d metres from a point */
 function dryBy(x, z, d) { let best = [x + d, z], top = -1e9; for (let a = rand(1), i = 0; i < 40; i++, a += TAU / 40) { const X = x + sin(a) * d, Z = z + cos(a) * d, h = heightAt(X, Z); let s = -hypot(...gradAt(X, Z, 3)) * 10 - (h < .4 ? 30 : 0) - abs(h - heightAt(x, z)) * .3; trunksNear(X, Z, 5, () => { s -= 4; }); for (let u = .15; u < .95; u += .1) if (heightAt(lerp(X, x, u), lerp(Z, z, u)) > lerp(h + 2.5, heightAt(x, z) + 1, u)) { s -= 15; break; } /* a hill in the way */ if (s > top) { top = s; best = [X, Z]; } } return best; }
+/* near: 1 with a rock shelter a short run away, 0 with none and no deep water for a long way */
+function ashScene(near) {
+  if (!CLIMATE.ash) return false; const ang = atan2(wind.x, wind.z); let best = null, top = -1e9; for (let i = 0, n = 0; i < 1500 && n < 8; i++) {
+    const x = rand(-3300, 3300), z = rand(-3300, 3300), h = heightAt(x, z); if (h < .6 || hypot(...gradAt(x, z, 6)) > .3 || siteSafe(x, z) || homeSafe(x, z) || groundAt(x, z) || hypot(x - PLACES.volcano.x, z - PLACES.volcano.z) < 900 || shelterAt(x, z, ang)) continue;
+    const s = shelterNear(x, z, near ? 75 : 230, ang, kOf(), !near); if (near ? !s || s.d < 35 || abs(heightAt(s.x, s.z) - h) > 14 : s) continue; n++; let q = -hypot(...gradAt(x, z, 14)) * 20; trunksNear(x, z, 30, () => { q -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - x, o.pos.z - z) < 80) q -= 9; if (q > top) { top = q; best = [x, z, s]; } }
+  if (!best) return false; const [x, z, s] = best; standAt(x, z); if (near) P.yaw = atan2(s.x - x, s.z - z) + .6; camYaw = P.yaw; startHeave(near ? { edge: 170, k: .7 } : { edge: 190, warn: 6, k: 1 }); return true;
+}
 /* open country away from the nests, with nobody else about */
 function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { const q = openSpot(i < 30 ? PLACES.start.x + 300 : 300, i < 30 ? PLACES.start.z : 300, 450, 1.5, 40); let s = -bioAt(...q, 1) * 6 - hypot(...gradAt(...q, 12)) * 20 - (siteSafe(...q) || homeSafe(...q) ? 99 : 0) - (groundAt(...q) || colony && hypot(colony.x - q[0], colony.z - q[1]) < 260 ? 20 : 0); trunksNear(...q, 22, () => { s -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - q[0], o.pos.z - q[1]) < 90) s -= 8; if (s > top) { top = s; best = q; } } P.yaw = rand(TAU); return standAt(...best); }
 /* the edge of a lake with water of a certain depth just ahead */
@@ -9656,11 +9764,11 @@ $('b-again').onclick = () => startScene(staged.k); $('b-unstage').onclick = leav
 
 /* ───────── 15. Sound, all synthesised ───────── */
 const snd = (() => {
-  let ac, out, wg, wf, amb, af, rg, fg, vg, tn, tg, nb; const ok = () => ac && ac.state === 'running';
+  let ac, out, wg, wf, amb, af, rg, fg, vg, hg, tn, tg, nb; const ok = () => ac && ac.state === 'running';
   const init = () => { if (ac) { ac.resume?.(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     out = ac.createGain(); out.gain.value = settings.vol; const cp = ac.createDynamicsCompressor(); out.connect(cp).connect(ac.destination); nb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const loop = (type, f, q) => { const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(out); s.start(0, Math.random() * 2); return [b, g]; };
-    [wf, wg] = loop('bandpass', 400, .6); [af, amb] = loop('bandpass', 4300, 9); [, rg] = loop('lowpass', 2600, .3); [, fg] = loop('lowpass', 1300, .3); if (ember) [, vg] = loop('lowpass', 62, .5); tn = ac.createOscillator(); tn.type = 'sine'; tg = ac.createGain(); tg.gain.value = 0; tn.connect(tg).connect(out); tn.start(); };
+    [wf, wg] = loop('bandpass', 400, .6); [af, amb] = loop('bandpass', 4300, 9); [, rg] = loop('lowpass', 2600, .3); [, fg] = loop('lowpass', 1300, .3); if (ember) { [, vg] = loop('lowpass', 62, .5); [, hg] = loop('bandpass', 3100, .5); } tn = ac.createOscillator(); tn.type = 'sine'; tg = ac.createGain(); tg.gain.value = 0; tn.connect(tg).connect(out); tn.start(); };
   const noise = (dur, type, f0, f1, v, q = 1, at = 0) => { if (!ok()) return; const t = ac.currentTime + at, s = ac.createBufferSource(); s.buffer = nb; const b = ac.createBiquadFilter(); b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(max(f1, 20), t + dur); const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + min(.04, dur * .2)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(b).connect(g).connect(out); s.start(t, Math.random() * 2); s.stop(t + dur + .05); };
   const tone = (dur, type, f0, f1, v, at = 0, vib = 0) => { if (!ok()) return; const t = ac.currentTime + at, o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(max(f1, 15), t + dur); const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + dur * .12); g.gain.exponentialRampToValueAtTime(.0001, t + dur); let l; if (vib) { l = ac.createOscillator(); l.frequency.value = vib; const lg = ac.createGain(); lg.gain.value = f0 * .3; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur); } const b = ac.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = f0 * 7; o.connect(b).connect(g).connect(out); o.start(t); o.stop(t + dur + .05); };
   return { init, live: ok, vol: v => out && out.gain.setTargetAtTime(v, ac.currentTime, .1), hush: () => ac?.suspend?.(), wake: () => ac?.resume?.(),
@@ -9670,7 +9778,7 @@ const snd = (() => {
     croak: (v, p = 1) => { for (let i = 0; i < 5; i++) tone(.045, 'square', 210 * p, 175 * p, .1 * v, i * .05, 2); }, tock: v => { for (let i = 0; i < 3; i++) tone(.06, 'triangle', 1500, 1150, .12 * v, i * .13, 2); },
     honk: (v, p = 1) => { tone(.9, 'sawtooth', 118 * p, 152 * p, .16 * v, 0, 6); tone(1.1, 'triangle', 236 * p, 196 * p, .2 * v, .25, 9); noise(.9, 'bandpass', 420 * p, 300 * p, .12 * v, 2.5); }, // a low horn. Nobody knows how it sounded
     cry: (v, p = 1) => { tone(.42, 'sawtooth', 330 * p, 520 * p, .16 * v, 0, 27); tone(.55, 'sawtooth', 500 * p, 250 * p, .18 * v, .3, 31); noise(.8, 'bandpass', 1300 * p, 800 * p, .1 * v, 3); }, roar: v => { tone(1.5, 'sawtooth', 105, 42, .5 * v, 0, 21); tone(1.7, 'square', 58, 31, .32 * v, .05, 13); noise(1.5, 'lowpass', 750, 170, .65 * v, 1); }, growl: v => { tone(1.4, 'sawtooth', 52, 38, .3 * v, 0, 17); noise(1.2, 'lowpass', 240, 90, .3 * v); }, thunder: (v, d) => { noise(3.2, 'lowpass', 340, 40, .9 * v, .7, d); noise(.4, 'lowpass', 1500, 200, .4 * v * v, 1, d); }, chime: (k = 0) => { for (const [i, f] of (k ? [392, 523, 659] : [523, 659]).entries()) tone(.7, 'sine', f, f, .09, i * .11); },
-    step2: (dt, V, lift, inAir) => { if (!ok()) return; const t = ac.currentTime; wg.gain.setTargetAtTime(inAir ? clamp((V - 6) / 34) * .2 + .006 : .005 + wind.length() * .001, t, .15); wf.frequency.setTargetAtTime(220 + V * 26, t, .2); amb.gain.setTargetAtTime((light < .4 ? .055 * (.6 + .4 * sin(t * 13)) : .01) * (1 - hush) * (1 - weather.rain) * (P.agl < 60 ? 1 : 0), t, .3); rg.gain.setTargetAtTime(weather.rain * .16, t, .6); fg.gain.setTargetAtTime(SPRAY.loud * clamp(1 - fallNear / SPRAY.hear) ** 2, t, .4); vg?.gain.setTargetAtTime(ERUPT.loud * eruptHere() * (.8 + .2 * sin(t * .31) + .4 * ember.hot), t, .8); tg.gain.setTargetAtTime(inAir && lift > .7 && P.flap < .3 ? .022 : 0, t, .12); tn.frequency.setTargetAtTime(330 + clamp(lift, 0, 6) * 62, t, .15); } };
+    step2: (dt, V, lift, inAir) => { if (!ok()) return; const t = ac.currentTime; wg.gain.setTargetAtTime(inAir ? clamp((V - 6) / 34) * .2 + .006 : .005 + wind.length() * .001, t, .15); wf.frequency.setTargetAtTime(220 + V * 26, t, .2); amb.gain.setTargetAtTime((light < .4 ? .055 * (.6 + .4 * sin(t * 13)) : .01) * (1 - hush) * (1 - weather.rain) * (P.agl < 60 ? 1 : 0), t, .3); rg.gain.setTargetAtTime(weather.rain * .16, t, .6); fg.gain.setTargetAtTime(SPRAY.loud * clamp(1 - fallNear / SPRAY.hear) ** 2, t, .4); vg?.gain.setTargetAtTime(ERUPT.loud * eruptHere() * (.8 + .2 * sin(t * .31) + .4 * ember.hot), t, .8); hg?.gain.setTargetAtTime(FALL.loud * heave.here * (heave.safe ? .5 : 1), t, .6); tg.gain.setTargetAtTime(inAir && lift > .7 && P.flap < .3 ? .022 : 0, t, .12); tn.frequency.setTargetAtTime(330 + clamp(lift, 0, 6) * 62, t, .15); } };
 })();
 
 /* ───────── 16. Input ───────── */
@@ -9818,7 +9926,7 @@ function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) kee
 
 function save() { if (staged || P.hp <= 0 || mode === 'title') return; const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 4, seed: VALLEY, climate: CLIMATE_ID, home: bornAt, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow: min(1, grow + P.due), max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { staged = null; partLives(); freshLife(s.p); bornAt = [s.born, s.home].find(k => NESTS[k]) || 'isle'; const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } embody(); }
-function embody() { clearPlaced(); me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; clearOwn(); nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); clearScorpions(); clearSlain(); calmPacks(); calmGrounds(); calmMosas(); calmCliff(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; chased = 0; }
+function embody() { clearPlaced(); me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; clearOwn(); nestG.visible = false; seatOld(); clearRaiders(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); clearScorpions(); clearSlain(); calmPacks(); calmGrounds(); calmMosas(); calmCliff(); calmHeave(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; chased = 0; }
 function newLife(n = slotNow, look = {}) { staged = null; slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); fresh.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); if (P.level === 'hard') P.flags.hardy = 1; P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { staged = null; mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }

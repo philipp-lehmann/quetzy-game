@@ -45,6 +45,7 @@ function padTabs(hit, step, dx, dy, e) {
 
 /* how to come by a note. Only one of the missing ones is given away each time */
 const NOTE_HINT = {
+  ...(CLIMATE.ash && { ashfall: 'Live through a day when the mountain heaves.' }),
   place: 'Hatch.', walk: 'Land on your own feet.', stalk: 'Catch prey on land.', skim: 'Try to strike while flying.', launch: 'Take off.', soar: 'Climb in a thermal.', probe: 'Feed in the shallows.', swim: 'Go where the water is too deep to stand.', brook: 'Stand in a small side stream.', fall: 'Follow falling water up into the hills.',
   alamo: 'Get close to the herd.', rex: 'Be hunted.', toro: 'Get too close to horns.', pachy: 'Meet a thick skull head-on.', troo: 'Stay on the ground at night.', sauro: 'Walk through ferns or forest by day.', croc: 'Watch the water.', kin: 'Meet another of your kind.', dung: 'Look closely at what others leave behind.', multi: 'Catch something furry with round ears.', turtle: 'Open a turtle.',
   krito: 'Look for a large herd on the move.', solo: 'Find a duckbill with a spike on its head.', lamb: 'Find a duckbill with a helmet.', nodo: 'Meet an animal in armour.', salta: 'Find small sauropods with armour.', opi: 'Watch a sauropod reach up into the trees.', trio: 'Find three young giants without a herd.', beds: 'Visit a herd at night.', mon: 'Look between warm rocks.', mosa: 'Swim where the river is deep.', birds: 'Walk through a colony of birds.', cliff: 'Look for small wings around the ledges.', cegg: 'Take an egg from a ledge.',

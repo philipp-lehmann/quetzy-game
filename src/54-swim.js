@@ -32,6 +32,6 @@ function stepSwim(dt, k, lock, moving, hard) {
     else if (held && P.stam >= cost && !P.tired) push(); else { P.hop = null; if (held) { P.spaceUsed = 1; popup('Not enough breath to lift off'); } }
   } else if (held && !strained()) { if (P.stam < cost || P.tired) hint('swimout', 'Too worn out to launch. Swim ashore and rest.', 6); else push(); }
 }
-const swimY = k => k * (SWIM.ride + .03 * sin(G.uTime.value * 1.4) + (P.hop ? SWIM.high * 4 * min(1, P.hop.t) * max(0, 1 - P.hop.t) : 0));
+const DUCK = .5, swimY = k => k * (SWIM.ride + .03 * sin(G.uTime.value * 1.4) + (P.hop ? SWIM.high * 4 * min(1, P.hop.t) * max(0, 1 - P.hop.t) : 0) - DUCK * smooth(0, .4, heave.here) * (P.hop ? 0 : 1)); // while hot ash falls you duck under
 /* the wake in the water shader follows you */
 function stepWake() { const s = P.mode === 'ground' && !P.death ? P.fl || 0 : 0; WAKE.uWk.value.set(P.pos.x, P.pos.z, sin(P.yaw), cos(P.yaw)); WAKE.uWs.value.set(s, max(0, P.gs || 0), kOf()); }
