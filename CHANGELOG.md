@@ -9,6 +9,7 @@ Newest first.
 - If you sleep in the open, you wake up in time.
 - With reduced motion the ground does not shake, and the mountain's other rumbles no longer shake the picture either.
 - New: a field note and two scenes in the test menu, "The mountain heaves" and "Caught in the open". Both work in the ash years only.
+- **Counted silently:** flying or wading to and fro no longer brings points. Only landings and water that are new on that day count, and the same trick counts twice a day at most.
 
 ## 2026-12-28, Smoking Hill erupts
 

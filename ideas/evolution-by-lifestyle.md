@@ -9,7 +9,7 @@ How you live gives you tasks of your own and decides what your line becomes. Riv
 - After hatching you pick one free step on the evolution tree, on any of five branches. How you lived makes no difference.
 - The goals are the same for everybody (`GOALS` in `src/50-game.js`).
 - The accomplishments already cover the four styles in part, such as "Top of Smoking Hill", "Takeaway", "Stolen meal" and "From up high". They only record, they don't suggest anything.
-- Counted since 28 December 2026 (`P.stats.ways` in `src/58-tally.js`), for this life only, shown in the test menu under "You". The points are Claude's suggestion, at most 12 a day for each lifestyle:
+- Counted since 28 December 2026 (`P.stats.ways` in `src/58-tally.js`), for this life only, shown in the test menu under "You". The points are Claude's suggestion, at most 12 a day for each lifestyle. Going in circles brings nothing: a landing counts only 300 m or more from every other one of that day, water only where you have not waded that day, and one trick or theft counts twice a day at most:
   - **River hunter:** 1 for 10 food from the water, 1 for 100 m walked in water.
   - **Hill explorer:** 2 for a landmark, 1 for each kilometre in a straight line from launch to landing, 1 for a flight above 300 m, 3 for a night at a roost.
   - **Scavenger:** 1 for 10 food from eggs or from carcasses you did not kill yourself, 2 for a catch stolen from an owned bank.
