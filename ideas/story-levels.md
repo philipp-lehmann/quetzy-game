@@ -2,7 +2,7 @@
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** open, to be built on the branch `idea/storyline`. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
+**Status:** open, to be built on the branch `idea/storyline`. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
@@ -11,16 +11,43 @@ Every generation is a level. Growing up from the start again and again gets repe
 - The eggs take 150 seconds at Egg Island, 120 at the West Shore and 195 at High Shelf.
 - Nobody has timed a whole life yet. Rough estimate with today's growth: 35 to 45 minutes for each generation, 20 to 25 of them until you are adult.
 
+## The difficulty, level by level
+
+Decided by Philipp on 27 December 2026:
+
+| Generation | Valley | What it is like |
+| --- | --- | --- |
+| 1 | Wetlands | Plenty of food, easy. Learn, live and mate |
+| 2 | Green valley | Thunderstorms, the first cold nights, and hunters that stalk you at night. Still plenty of food |
+| 3 | First drought | Large Quetzalcoatlus hunt you. Less food, more rivalry, strong opponents for mating |
+| 4 | Drylands | You have to survive actively: steal food from bigger animals, or find it in niches such as scorpions and small pterosaurs |
+| 5 | Ash years | Hard, with the sad ending |
+
+What that changes against the game as it is (read from the code on 27 December 2026):
+
+| Generation | Today | To build |
+| --- | --- | --- |
+| 1 | Storms are more likely here than in the green valley (0.5 against 0.42). Packs and raptors hunt at night from the first life on. Three banks have an owner that attacks small animals | Rain without lightning. No night hunters that come for you, owners only threaten. Mild nights |
+| 2 | Nights cool as in every normal valley, storms come and go | Storms with lightning as an event, nights cold enough to look for a roost or a sheltered place. Troodontids and raptors stalk you: signs first, then the attack |
+| 3 | Owners never leave their bank. Only a male meets a rival at the dance, at most one, and always equally strong | One or two large ones that roam and hunt you while you are small, and give up at cover or once you are big. Less small prey, more banks with an owner. A stronger rival |
+| 4 | Fish, minnows and lizards are more frequent than in the green valley (1.5 to 1.8 times) | Turn that round: little small prey. Food is at a tyrannosaur's kill, in other animals' bills, under the scorpions' stones and on the ledges of the small pterosaurs |
+| 5 | About half the small prey, and fewer hunters | Eruption, ash fall and shelter, little food, then the ending |
+
+- One table, a row for each generation, next to `HARD` in `src/49-difficulty.js`. The chosen difficulty multiplies it, so Easy stays easy in the ash years too.
+- It counts for the generation, not the climate, so endless play and the test menu can stay calm.
+- **Suggested by Claude:** a female meets a strong rival female in generation 3, so that the level is the same for both.
+- Every new danger warns before it hurts, the first time more clearly.
+
 ## The problems
 
-One each. The usual goals stay, but in later generations they are only mentioned if you get stuck.
+One each, fitted to Philipp's levels. The usual goals stay, but in later generations they are only mentioned if you get stuck.
 
 | Generation | Valley | The problem | What solves it | New skill |
 | --- | --- | --- | --- | --- |
-| 1 | Wetlands | **Get across.** The dancing place and the nest island lie behind wide water, and warm air is weak above it | Hop from islet to islet, and use the two steady thermals | Flying |
-| 2 | Green valley | **Somebody was here first.** The good banks are taken, and packs watch your nest | Grow past the owner, or steal and get away. Lay bait for the pack | Bait and scare calls |
-| 3 | First drought, later Ferns | **One water for all.** Few pools are left, with crocodilians in them and hunters in the cover | Send someone else in first, feed the crocodilian, come when the herd drinks | Reading other animals |
-| 4 | Drylands | **Long ways.** Food and water are far apart, and the days are hot | Plan flights by the warm air, carry food, take a kill from the tyrannosaur with a trick | Carrying and tricking the big ones |
+| 1 | Wetlands | **Get across.** The dancing place and the nest island lie behind wide water, and warm air is weak above it. No danger, only a way to find | Hop from islet to islet, and use the two steady thermals | Flying |
+| 2 | Green valley | **Get through the night.** Cold, storms, and something follows you in the dark | Reach a roost before dusk, stay low in a storm, lay bait for the pack or scare it off | Roosting, bait and scare calls |
+| 3 | First drought | **Too many of your own kind.** Large ones hunt you, the last good water has an owner, and the partner has another admirer | Use cover while you are small, let the herd drink first, grow past the owner, outlast the rival | Reading others, and standing your ground |
+| 4 | Drylands | **Nothing comes to you.** Hardly any small prey, long ways, hot days | Take a kill from the tyrannosaur with a trick, rob a loaded bill, turn to scorpions and ledge nests, carry food | Stealing, and the niches |
 | 5 | Ash years, then the impact | **The mountain, and then: stay or go.** Little food, dim light, and a volcano that never stops. Ash and glowing pieces fall now and then. You find a partner, and the impact comes | Watch the animals and find shelter in time. For the second part there is no solution | Shelter, and letting go |
 
 ## Each problem, four ways
@@ -30,9 +57,9 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 | Generation | River hunter | Hill explorer | Scavenger | Puzzle solver |
 | --- | --- | --- | --- | --- |
 | 1 Get across | Wade and swim along the shallows, eating on the way | Find the steady thermal and glide over | Follow the birds to the next bank | Use the islets with the wind |
-| 2 Somebody was here first | Drive the owner off, or outgrow it | Nest high up, where no pack comes | Steal while the owner sleeps | Bait for the pack |
-| 3 One water for all | Take the fish trapped in the last pools | Find water nobody else reaches, high in the gullies | Wait for what dies at the edge | Send the herd in first |
-| 4 Long ways | Live at the deepest pool that is left | Ride the strong warm air from water to water | Go from kill to kill | Lead the tyrannosaur into the Torosaurus |
+| 2 Through the night | Sleep on an islet, where no pack comes | A high roost, reached before dusk | Eat what the pack left, at first light | Bait for the pack |
+| 3 Too many of your own | Take the fish trapped in the last pools, before the owner is back | Water high in the gullies that nobody holds | Steal while the owner sleeps | Send the herd in first |
+| 4 Nothing comes to you | Live at the deepest pool that is left | Rob the ledges, and ride warm air from water to water | Go from kill to kill | Lead the tyrannosaur into the Torosaurus |
 | 5 The mountain | Shelter behind a waterfall | A ledge on the far side of the ridge | Follow the animals that flee | Read the signs a day earlier |
 | 5 Stay or go | There is only one question, and it is the same for all | | | |
 
@@ -49,4 +76,4 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 - **Always a second way.** Whoever ignores the trick needs more time or patience, but gets through.
 - Each problem prepares the next one, and the volcano prepares the strike in the same life.
 - A scene in the test menu for each of the five.
-- First slice: measure. Count the time played in every generation (`P.stats`), show it with the saves, and set the growth from real lives instead of guesses. Second: faster growth. Third: one problem at a time, starting with the second valley, after the bait of the connected valley is built.
+- First slice: measure. Count the time played in every generation (`P.stats`), show it with the saves, and set the growth from real lives instead of guesses. Second: faster growth. Third: one problem at a time, starting with the second valley.

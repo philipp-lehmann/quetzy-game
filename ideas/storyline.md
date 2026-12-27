@@ -17,9 +17,9 @@ In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn t
 | Generation | Valley | Its problem |
 | --- | --- | --- |
 | 1 | Wetlands | Get across the wide water |
-| 2 | Green valley | Somebody was here first |
-| 3 | First drought | One water for all |
-| 4 | Drylands | Long ways |
+| 2 | Green valley | Storms, cold nights, hunters in the dark |
+| 3 | First drought | Too many of your own kind |
+| 4 | Drylands | Steal it, or find it in a niche |
 | 5 | Ash years under a constant eruption, the impact, the wasteland | Find shelter. Then: stay or go |
 
 ## The pages
@@ -41,6 +41,7 @@ In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn t
 - Individual tasks that nudge towards different lifestyles.
 - Lifestyle adds a bonus: you choose a step freely, and your strongest lifestyle adds half a step.
 - The ladder of five climates (24 and 25 December).
+- How hard each level is (27 December): easy, night hunters and storms, rivals of your own kind, stealing and niches, then the hard one. See [Five levels, five problems](story-levels.md).
 
 **Suggested by Claude, not confirmed:**
 - The five problems, the four ways through each, and the faster growth.
@@ -71,7 +72,7 @@ Asked for by Philipp on 27 December 2026: build the branch over the next five da
 | --- | --- |
 | Mon 28 December | Count play time and lifestyle silently. The volcano erupts all through generation 5, with falling ash and shelter |
 | Tue 29 December | Story or endless play. Staying the adult after hatching, with the first three tasks |
-| Wed 30 December | The five problems and faster growth. Lifestyle tasks and the half step |
+| Wed 30 December | The difficulty of the five levels, as Philipp set it, and faster growth. After that the lifestyle tasks and the half step, if there is time |
 | Thu 31 December | The star, the impact, stay or go. The fossil as end titles |
 | Fri 1 January | The wasteland. Then test the whole line from the first hatching to the fossil, fix, and update the README |
 
