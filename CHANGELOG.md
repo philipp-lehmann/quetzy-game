@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-27, alarm spreads
+
+- **Noise is heard by everyone.** A cracking shell, your scare call, a charging tyrannosaur, a stampede and the rising bird colony wake sleeping herds, and one can set off the next.
+- **Wake a Torosaurus herd** and it goes for the small hunters around it. Once it has hit one, the others run.
+- **Hunters look up.** A raptor or troodontid that is after you stops for a moment and looks to where the noise came from. The same one falls for it again after 25 seconds.
+- New: a field note, the accomplishments "Wake-up call" and "What was that?", and two scenes in the test menu.
+
 ## 2026-12-27, review of the branch
 
 - **"Got away"** is no longer handed out for leaving a scene, or starting a new life, in the middle of a tyrannosaur's charge.

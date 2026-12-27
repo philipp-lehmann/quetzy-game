@@ -47,6 +47,7 @@ function stepTroo(r, i, n, dt) {
   if (r.flee > 0 || rex) { // struck, scared by a call, or a tyrannosaur
     r.flee -= dt; rise(r, dt); r.np = damp(r.np, 0, 5, dt); r.walk(dt, p.x - sin(from + (r.veer || 0)) * 20, p.z - cos(from + (r.veer || 0)) * 20, 7.6, 5); r.mode = 'forage'; r.t = 0; r.tgt = g.home.slice(); if (r.flee > 0 && d > 60) r.flee = 0; if (rex) alarm(g, 8);
   } else if (r.mode === 'flee') { rise(r, dt); r.np = damp(r.np, .05, 5, dt); r.walk(dt, p.x - sin(dir + (r.veer || 0)) * 20, p.z - cos(dir + (r.veer || 0)) * 20, 7.2, 5); if (r.t < 0 || d > 75) { r.mode = 'forage'; r.t = 0; } }
+  else if (harks(r, dt)) alarm(g, 5);
   else if (packLured(r, g, dt, size === 2 && sees)) { if (d < 60) note('troo'); }
   else if (sees || g.angry > 0 && d < 40 && alive && onFoot) {
     if (!awake || g.up <= 0) { if (d < 40) snd.squeal(); alarm(g, 10); } alarm(g, 5); rise(r, dt); if (d < 60) note('troo');

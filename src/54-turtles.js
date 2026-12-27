@@ -50,7 +50,7 @@ function peckTurtle(c) {
   lift = c; // still holding strike in a moment: up it goes
   const crack = () => { c.m.geometry = small['shut' + (c.hits ? min(2, c.hits / pecksFor() < .5 ? 1 : 2) : 0)]; };
   if (!(c.shut > 0)) { c.shut = PECK.shut; c.fleeing = 0; c.aware = 0; c.hits ||= 0; crack(); snd.thud(.25); P.flags.turtle = (P.flags.turtle || 0) + 1; if (P.flags.turtle < 4) popup('It pulls in its head. Keep pecking'); return; }
-  c.hits++; c.shut = PECK.shut; c.rock = 1; P.din = .7; P.busy = max(P.busy, .8); snd.clack(.7 + .55 * c.hits / pecksFor()); rumble(.1, .25, 60); dust.puff(c.pos.x, c.pos.y + .2, c.pos.z, 2, { dry: 1, spread: .1, v: 1, size: .18 }); heardBy(c.pos);
+  c.hits++; c.shut = PECK.shut; c.rock = 1; P.din = .7; P.busy = max(P.busy, .8); snd.clack(.7 + .55 * c.hits / pecksFor()); rumble(.1, .25, 60); dust.puff(c.pos.x, c.pos.y + .2, c.pos.z, 2, { dry: 1, spread: .1, v: 1, size: .18 }); heardBy(c.pos); uproar('crack', c.pos.x, c.pos.z);
   if (c.hits < pecksFor()) { crack(); return; }
   c.open = 1; c.m.geometry = small.cracked; snd.clack(1.3); dust.puff(c.pos.x, c.pos.y + .1, c.pos.z, 7, { dry: 1, spread: .2, v: 1.6, up: 1.2, size: .22 }); note('turtle'); if (P.flags.turtle < 4) popup('It is open. Strike to eat');
 }

@@ -2,7 +2,7 @@
 
 Animals react to each other, to food and to noise, not only to you. Then the valley itself sets the puzzles, and you solve them with what you already know.
 
-**Status:** part done, 27 December 2026. In: food draws troodontids and crocodilians, and big animals hit others. Next: alarm. Then fear of hunters. Still open for food: raptors, the lizard and the tyrannosaur, and open carcasses. On 26 December 2026 Philipp said the game has reached a certain amount of content and suggested connecting its mechanics and adding puzzles. No separate puzzle level: the valley is the puzzle. The examples are Claude's suggestions. Comes before new animals.
+**Status:** part done, 27 December 2026. In: food draws troodontids and crocodilians, big animals hit others, and alarm spreads. Next: fear of hunters. Still open for food: raptors, the lizard and the tyrannosaur, and open carcasses. On 26 December 2026 Philipp said the game has reached a certain amount of content and suggested connecting its mechanics and adding puzzles. No separate puzzle level: the valley is the puzzle. The examples are Claude's suggestions. Comes before new animals.
 
 ## What is built
 
@@ -16,6 +16,11 @@ Animals react to each other, to food and to noise, not only to you. Then the val
 - **Free meal:** what others kill can be eaten. A new hunter moves in a day later, as after your own kills. It does not count as your kill.
 - Only within 150 m of you, so the valley does not run empty.
 - Field note "Horns against teeth", accomplishments "Someone else's fight" and "A free meal", scenes "Lead it to the horns" and "Let the giant do it".
+- **Alarm spreads** (`src/58-uproar.js`, table `UPROAR`): five kinds of noise, each with its own reach for each group of animals. Sleeping herds get up and face it, duckbills stampede, the colony rises, packs wake. A stampede or a charging tyrannosaur scatters packs.
+- **A woken Torosaurus** looks for a small hunter within 32 m for 14 seconds and charges it. Once it has hit one, the rest run.
+- **A distracted hunter** stands for about 3.6 seconds and looks towards the noise. After that a raptor only follows you for 12 seconds. The same animal can be distracted again after 25 seconds.
+- Field note "Listening to others", accomplishments "Wake-up call" and "What was that?", scenes "Wake-up call" and "Birds against a raptor".
+- **Checked:** five times out of five, pecking the turtle made the herd kill one of the pack within six seconds. The herd charges past you, so you can be hurt as well. Four times out of four, the rising birds stopped the raptor and you gained about 20 m.
 - **Checked:** without bait, two raiders took two eggs within 40 seconds. With one fish dropped on their way they took none.
 - The four rules did not need a shared list of events yet. Food lies in the world already, so the animals look for it themselves.
 
@@ -24,13 +29,14 @@ Animals react to each other, to food and to noise, not only to you. Then the val
 - Many animals look only at you. Exceptions, besides what is built above: the tyrannosaur that follows the duckbills and sets off their stampede, small fish and turtles that flee from crocodilians, and other Quetzalcoatlus that send troodontids away from their nest.
 - You can carry food, drop it, and crack turtles on rock. Dropped food attracts troodontids and crocodilians, nobody else.
 - Raptors notice food in your bill, but not on the ground.
-- Noise counts against you (running, cracking shells, calls), but nobody else's noise counts, and yours can't be used to draw someone somewhere.
+- Running is only heard by whoever hunts you. Cracking shells, the scare call and the noise of others are heard by all. Noise makes hunters look, but does not draw them to a place.
 - The tyrannosaur smells you downwind, with blood on your beak from further away.
 
 ## Science check
 
 - **Supported:** animals that respond to carcasses, to alarm and to each other. It holds for almost all living birds and reptiles, so the general idea is safe.
 - **Supported in part:** a Triceratops horn bitten off by a tyrannosaur had healed, so horned dinosaurs and tyrannosaurs did fight (Smithsonian, on work by John Happ).
+- **Supported for living animals:** marine iguanas, which make no sound themselves, watch out when mockingbirds sound their alarm (Vitousek et al. 2007, Biology Letters).
 - **Guess:** every single reaction here. No fossil shows a Quetzalcoatlus luring anyone. Herons that put bait on the water to catch fish are a living example of the skill. Source in the field note: Davis and Zickefoose, Bird Observer 26, on bait-fishing birds.
 
 ## Four rules everything shares

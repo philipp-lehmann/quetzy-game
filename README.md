@@ -115,7 +115,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Carry food](ideas/carry-food.md)
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
-- [ ] [A valley that connects](ideas/connected-valley.md): part done: bait, and big animals that hit others are in, alarm next
+- [ ] [A valley that connects](ideas/connected-valley.md): part done: bait, big animals that hit others, and alarm are in, fear of hunters next
 - [ ] [Six levels, six problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
@@ -176,7 +176,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 
 <kbd>Shift</kbd> + <kbd>T</kbd>, or Pause, Test menu. It is part of the game, so you can try things without waiting for them.
 
-- **Scenes** starts one of 41 situations at once: a raid on the nest, a crocodilian at the bank, a tyrannosaur behind you. Your life is saved first, and nothing that happens in a scene is kept.
+- **Scenes** starts one of 43 situations at once: a raid on the nest, a crocodilian at the bank, a tyrannosaur behind you. Your life is saved first, and nothing that happens in a scene is kept.
 - **Place** puts any animal near you, calm or angry.
 - **Valley** and **You** set the time of day, the climate, the map, your size and your condition.
 - **Small animals** and **Large animals** set how many there are and how often hunters come.
@@ -246,6 +246,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
 | `58-scorpion.js` | Scorpions: their stones, the warning, the sting and the venom |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
+| `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
 | `58-valleys.js` | Moving to a new valley with each generation |
 | `59-death.js` | Dying |
 | `59-eyes.js` | Eyes that shine at night |

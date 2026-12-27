@@ -43,7 +43,7 @@ function wander(r, dt) {
   if (r.walk(dt, r.tgt[0], r.tgt[1], 2.1, .5) < (r.after === 'sip' ? 3.5 : 8) || r.t < -90) { if (r.t < -90) r.after = ''; roamOn(r); }
   if (r.t > 0) r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4;
 }
-function charge(r) { r.mode = 'charge'; r.t = rexOf(r).chase * ease().sight; r.roar = r.young ? .7 : 1.1; snd.roar(r.young ? .55 : 1); rumble(.7, .7, 900); shake = max(shake, r.young ? .15 : .35); hint('rexc', r.young ? 'A young tyrannosaur is charging. Launch now.' : 'A tyrannosaur is charging. Launch now.', 1); }
+function charge(r) { r.mode = 'charge'; r.t = rexOf(r).chase * ease().sight; r.roar = r.young ? .7 : 1.1; snd.roar(r.young ? .55 : 1); rumble(.7, .7, 900); shake = max(shake, r.young ? .15 : .35); uproar('roar', r.pos.x, r.pos.z); hint('rexc', r.young ? 'A young tyrannosaur is charging. Launch now.' : 'A tyrannosaur is charging. Launch now.', 1); }
 function hunt(r, d, dx, dz) { const X = rexOf(r); r.mode = 'stalk'; r.t = X.tries * ease().sight; r.seen = 0; r.wait = rand(5, 10); r.lair = d > 48 ? lairNear(r) : null; r.nap = r.sip = 0; r.after = ''; note('rex'); if (!r.kill) { startled.go(r.pos.x, r.pos.z); hint('hush', 'It has gone quiet. Look around.', 25); } snd.growl(.6 * clamp(1 - d / 140), dx, dz); }
 function calmRex(r, cool) { r.mode = 'roam'; r.cool = cool; r.t = r.kill ? 0 : 5; r.after = ''; r.tgt = rexGoal(r); }
 
