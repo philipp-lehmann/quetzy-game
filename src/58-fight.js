@@ -81,7 +81,7 @@ function slay(c, by) {
   if (!nest) for (const r of raiders) if (hypot(r.pos.x - c.pos.x, r.pos.z - c.pos.z) < 30) { r.flee = max(r.flee, 9); r.t = rand(8, 14); } // the others have seen it
 }
 const dropBody = b => { scene.remove(b.d.g); b.d.f.geo.dispose(); };
-const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs, ...troos, ...toros, ...rexes]) { r.life = undefined; r.lame = r.dazed = r.snap = r.reel = r.sore = 0; if (r.bait) r.meal = 0; r.bait = r.foe = r.ear = null; r.roused = r.hark = r.deaf = 0; } };
+const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs, ...troos, ...toros, ...rexes]) { r.life = undefined; r.lame = r.dazed = r.snap = r.reel = r.sore = 0; if (r.bait) r.meal = 0; r.bait = r.foe = r.ear = null; r.roused = r.hark = r.deaf = r.spyFor = r.bursts = 0; r.spy = null; } };
 /* another one moves in a day later, where you can't see it arrive */
 const lost = []; let lostT = 0;
 const comeBack = l => l.kind === 'rexy' ? addYoungRex() : HERDS[l.kind].list.push(HERDS[l.kind].make(l.home));

@@ -115,7 +115,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Carry food](ideas/carry-food.md)
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
-- [ ] [A valley that connects](ideas/connected-valley.md): part done: bait, big animals that hit others, and alarm are in, fear of hunters next
+- [x] [A valley that connects](ideas/connected-valley.md)
 - [ ] [Six levels, six problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
@@ -177,7 +177,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 
 <kbd>Shift</kbd> + <kbd>T</kbd>, or Pause, Test menu. It is part of the game, so you can try things without waiting for them.
 
-- **Scenes** starts one of 43 situations at once: a raid on the nest, a crocodilian at the bank, a tyrannosaur behind you. Your life is saved first, and nothing that happens in a scene is kept.
+- **Scenes** starts one of 45 situations at once: a raid on the nest, a crocodilian at the bank, a tyrannosaur behind you. Your life is saved first, and nothing that happens in a scene is kept.
 - **Place** puts any animal near you, calm or angry.
 - **Valley** and **You** set the time of day, the climate, the map, your size and your condition.
 - **Small animals** and **Large animals** set how many there are and how often hunters come.
@@ -232,6 +232,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-cliffers.js` | Small pterosaurs on the ledges: eggs, warning, dives at your wings |
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
 | `58-evolve.js` | Evolution tree |
+| `58-fear.js` | Small animals that run from hunters, and herds that watch them |
 | `58-fight.js` | Killing hunters, dome-heads and crocodilians, their bodies, eating them |
 | `58-fish.js` | Bowfins in the mud, the big one and the fight with it |
 | `58-flights.js` | The flights on the way there: around the nest, along the river, down to the start |

@@ -2,7 +2,7 @@
 
 Animals react to each other, to food and to noise, not only to you. Then the valley itself sets the puzzles, and you solve them with what you already know.
 
-**Status:** part done, 27 December 2026. In: food draws troodontids and crocodilians, big animals hit others, and alarm spreads. Next: fear of hunters. Still open for food: raptors, the lizard and the tyrannosaur, and open carcasses. On 26 December 2026 Philipp said the game has reached a certain amount of content and suggested connecting its mechanics and adding puzzles. No separate puzzle level: the valley is the puzzle. The examples are Claude's suggestions. Comes before new animals.
+**Status:** done on 27 December 2026, all four rules are in: food draws troodontids and crocodilians, big animals hit others, alarm spreads, and hunters are feared. Left open: the two puzzles at the ledges and in dry years, and for food: raptors, the lizard and the tyrannosaur, and open carcasses. On 26 December 2026 Philipp said the game has reached a certain amount of content and suggested connecting its mechanics and adding puzzles. No separate puzzle level: the valley is the puzzle. The examples are Claude's suggestions. Comes before new animals.
 
 ## What is built
 
@@ -21,6 +21,10 @@ Animals react to each other, to food and to noise, not only to you. Then the val
 - **A distracted hunter** stands for about 3.6 seconds and looks towards the noise. After that a raptor only follows you for 12 seconds. The same animal can be distracted again after 25 seconds.
 - Field note "Listening to others", accomplishments "Wake-up call" and "What was that?", scenes "Wake-up call" and "Birds against a raptor".
 - **Checked:** five times out of five, pecking the turtle made the herd kill one of the pack within six seconds. The herd charges past you, so you can be hurt as well. Four times out of four, the rising birds stopped the raptor and you gained about 20 m.
+- **Hunters are feared** (`src/58-fear.js`, table `DREAD`): lizards and small mammals run from a hunter and stay away from it. Up to twice per hunt, one breaks cover between you and a hunter that creeps up on you.
+- **Herds watch hunters:** Torosaurus and pachycephalosaurs stop grazing and turn to a tyrannosaur within 74 m, a young one within 42 m, a raptor within 34 m. Young animals and dome-heads back away. After 22 seconds they graze again, unless it is closer than half.
+- Field note "Everyone keeps an eye out", accomplishments "They saw it first" and "Driven your way", scenes "The herd sees it first" and "Food on the run".
+- **Checked:** in the scene, the herd looks past you at once, and the tyrannosaur charges about nine seconds later. The number of small animals around you stays the same (6.0 on average, with and without the rule).
 - **Checked:** without bait, two raiders took two eggs within 40 seconds. With one fish dropped on their way they took none.
 - The four rules did not need a shared list of events yet. Food lies in the world already, so the animals look for it themselves.
 
@@ -37,6 +41,7 @@ Animals react to each other, to food and to noise, not only to you. Then the val
 - **Supported:** animals that respond to carcasses, to alarm and to each other. It holds for almost all living birds and reptiles, so the general idea is safe.
 - **Supported in part:** a Triceratops horn bitten off by a tyrannosaur had healed, so horned dinosaurs and tyrannosaurs did fight (Smithsonian, on work by John Happ).
 - **Supported for living animals:** marine iguanas, which make no sound themselves, watch out when mockingbirds sound their alarm (Vitousek et al. 2007, Biology Letters).
+- **Supported for living animals:** when wolves returned to Yellowstone, elk mothers looked up far more often (Laundré et al. 2001, Canadian Journal of Zoology).
 - **Guess:** every single reaction here. No fossil shows a Quetzalcoatlus luring anyone. Herons that put bait on the water to catch fish are a living example of the skill. Source in the field note: Davis and Zickefoose, Bird Observer 26, on bait-fishing birds.
 
 ## Four rules everything shares

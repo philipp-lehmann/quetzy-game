@@ -5629,7 +5629,7 @@ function spawnCritter() {
   const h = heightAt(x, z), brook = inShallows(x, z); let kind; if (d < 45 && camera.position.distanceTo(P.pos) < 40 && abs(angDiff(camYaw, a)) < .7 && h > 0) return;
   const u = Math.random(), few = (k, n) => critters.filter(c => c.kind === k).length < n;
   if (h < -.5 && h > -1) kind = 'fish'; else if (h < -.12 && h >= -.5) kind = u < .35 ? 'mussel' : u < .8 || brook ? 'minnow' : 'fish'; else if (h > -.05 && h < .45) kind = u < .3 ? 'snail' : u < .85 ? 'crab' : 'turtle'; else if (h > .45 && h < 300) kind = bioAt(x, z, 1) > .35 ? (u < .5 ? 'multi' : u < .78 ? 'mammal' : 'lizard') : u < .6 ? 'lizard' : u < .9 ? 'multi' : 'mammal'; else return;
-  if (!few(kind, ({ mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4) * preyOf(kind)) || Math.random() > preyOf(kind) / mostPrey() || Math.random() < emptied(x, z)) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
+  if (!few(kind, ({ mussel: 5, snail: 5, minnow: 6, fish: 4, crab: 6, turtle: 2 }[kind] || 4) * preyOf(kind)) || Math.random() > preyOf(kind) / mostPrey() || Math.random() < emptied(x, z)) return; if (FEAR.runs.includes(kind) && dreadful(x, z)) return; if (KIND[kind].still) strewStones(x, z); if (kind !== 'minnow') return addCritter(kind, x, z);
   const shoal = {}; for (let i = 0, n = 4 + (Math.random() * 4 | 0); i < n; i++) { const X = x + rand(-1.2, 1.2), Z = z + rand(-1.2, 1.2); if (heightAt(X, Z) < -.1) addCritter(kind, X, Z, shoal); }
 }
 /* q: 0 for the smallest of its kind, 1 for the largest. A young hunter meets more small ones */
@@ -5659,7 +5659,7 @@ function stepCritters(dt) {
 }
 function stepCatch(dt) { // prey in the beak, head up, down it goes
   const c = P.catch; c.t += dt; me.tipWorld(T0); const m = c.c.m || c.c.dino.g; m.position.copy(T0).lerp(T1.copy(me.head.position).applyMatrix4(me.g.matrixWorld), clamp((c.t - .75) * 2.6)); m.rotation.set(1.2, P.yaw + 1.4, sin(c.t * 24) * .25 * (1 - smooth(.5, .9, c.t))); if (c.c.dino) c.c.dino.pos.copy(m.position);
-  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; foraged(c.c, f); eat(f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
+  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; if (c.c.driven > G.uTime.value) { find('e-drive'); note('fear'); } foraged(c.c, f); eat(f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
 }
 
 /* ───────── 13. The big animals ───────── */
@@ -5705,6 +5705,7 @@ function stepToro(r, dt) {
   r.roused = max(0, (r.roused || 0) - dt); if (r.roused > 0 && toroStand(r, dt) || toroNight(r, dt) || toroStand(r, dt)) { r.step(dt); return; }
   if (r.mode === 'charge') { r.walk(dt, P.pos.x, P.pos.z, 7, 1.6); r.np = damp(r.np, -.35, 6, dt); if (d < 3.4 * r.k + kOf() && P.pos.y - r.pos.y < 4) { hurt(24, 'A Torosaurus gored you'); P.gs = -2; r.mode = 'graze'; r.cool = 6; snd.thud(1); } if (r.t < 0 || !g || d > 26) { r.mode = 'graze'; r.cool = 5; } }
   else if (g && d < 11 && r.cool <= 0 && r.k > .7) { r.v = damp(r.v, 0, 4, dt); r.yaw += clamp(angDiff(r.yaw, atan2(P.pos.x - r.pos.x, P.pos.z - r.pos.z)), -1, 1) * 1.8 * dt; r.np = sin(r.tm * 5) * .28; note('toro'); hint('toro', 'Torosaurus. Back away slowly.', 25); if (d < 6.5) { r.mode = 'charge'; r.t = 4; snd.growl(.7); } }
+  else if (watches(r, dt));
   else if (r.t < 0) { r.t = rand(6, 20); r.tgt = openSpot(...r.home, 75); } else if (r.t > 5 && hypot(r.tgt[0] - r.pos.x, r.tgt[1] - r.pos.z) > 4) { r.walk(dt, r.tgt[0], r.tgt[1], 1.1, .6); r.np = damp(r.np, 0, 1, dt); } else { r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, -.42 + sin(r.tm * 1.7) * .05, 1.2, dt); } r.step(dt);
 }
 function stepAlamo(r, dt, i) {
@@ -5998,6 +5999,7 @@ function stepPachy(r, dt) {
     const R = P.gs > 3.4 * (.66 + .34 * kOf()) ? PACHY.run : P.gs > 1.4 && !(P.stalk > .5) ? PACHY.walk : PACHY.near, free = !pachys.some(o => o !== r && o.mode !== 'graze'); // one at a time
     if (near && free && r.cool <= 0 && (r.angry > 0 ? d < 46 : d < R)) warnYou(r, r.angry > 0 ? 1 : PACHY.wind);
     else if (near && d < R + 6) { r.v = damp(r.v, 0, 4, dt); r.np = damp(r.np, .12, 4, dt); r.yaw += clamp(angDiff(r.yaw, dir), -1, 1) * 1.2 * dt; } // looks up first
+    else if (watches(r, dt, true));
     else if (r.t < 0) { r.t = rand(6, 18); r.tgt = openSpot(...r.herd.home, 50, .8); }
     else if (r.t > 4 && hypot(r.tgt[0] - p.x, r.tgt[1] - p.z) > 3) { r.walk(dt, r.tgt[0], r.tgt[1], 1.2, .9); r.np = damp(r.np, 0, 1.5, dt); }
     else { r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, r.c.graze + sin(r.tm * 1.9) * .06, 1.3, dt); }
@@ -7244,7 +7246,7 @@ const NOTE_HINT = {
   alamo: 'Get close to the herd.', rex: 'Be hunted.', toro: 'Get too close to horns.', pachy: 'Meet a thick skull head-on.', troo: 'Stay on the ground at night.', sauro: 'Walk through ferns or forest by day.', croc: 'Watch the water.', kin: 'Meet another of your kind.', dung: 'Look closely at what others leave behind.', multi: 'Catch something furry with round ears.', turtle: 'Open a turtle.',
   krito: 'Look for a large herd on the move.', solo: 'Find a duckbill with a spike on its head.', lamb: 'Find a duckbill with a helmet.', nodo: 'Meet an animal in armour.', salta: 'Find small sauropods with armour.', opi: 'Watch a sauropod reach up into the trees.', trio: 'Find three young giants without a herd.', beds: 'Visit a herd at night.', mon: 'Look between warm rocks.', mosa: 'Swim where the river is deep.', birds: 'Walk through a colony of birds.', cliff: 'Look for small wings around the ledges.', cegg: 'Take an egg from a ledge.',
   gecko: 'Look closely at the bark of a tree.', frog: 'Listen by the small streams.', bowfin: 'Catch something long in the mud.', melv: 'Fight the biggest fish in the river.', fight: 'Kill something that hunts you.',
-  nest: 'Lay eggs.', care: 'Hold E beside your eggs.', uproar: 'Make a noise beside someone who sleeps.', horns: 'Let a hunter run into something larger.', bait: 'Drop food where a hunter can smell it.', court: 'Win a mate.', gift: 'Bring food to another.', greet: 'Answer your mate when you meet again.', rival: 'Stand your ground on the Dancing Bar.', sexes: 'Dance with another.', summit: 'Land on the crater of Smoking Hill.', carcass: 'Feed on something dead.', calls: 'Use your voice.', rest: 'Sleep.', warm: 'Get cold, or bask in the sun.', grown: 'Reach full size.',
+  nest: 'Lay eggs.', care: 'Hold E beside your eggs.', fear: 'Stay near a herd, and see where it looks.', uproar: 'Make a noise beside someone who sleeps.', horns: 'Let a hunter run into something larger.', bait: 'Drop food where a hunter can smell it.', court: 'Win a mate.', gift: 'Bring food to another.', greet: 'Answer your mate when you meet again.', rival: 'Stand your ground on the Dancing Bar.', sexes: 'Dance with another.', summit: 'Land on the crater of Smoking Hill.', carcass: 'Feed on something dead.', calls: 'Use your voice.', rest: 'Sleep.', warm: 'Get cold, or bask in the sun.', grown: 'Reach full size.',
 };
 let lastHint = '';
 function drawNotes() {
@@ -7811,6 +7813,45 @@ function treeMove(e, dx, dy) {
 function openTree() { const back = mode === 'panel' ? openId : null; if (back) closePanel(); treeBack = back; if (mode === 'panel') return; drawTree($('treebox')); openPanel('tree'); }
 $('b-tree').onclick = openTree;
 
+/* ───────── Hunters are feared ─────────
+   Small animals run from a hunter, and herds look at it. So the valley tells you where something hides, and a hunter in the ferns drives food towards you.
+   A new hunter needs a line in DREAD. small: metres at which small animals run from it and stay away. herd: metres at which herds lift their heads, 0 for never.
+   burst: seconds between two small animals that break cover in front of a hunter that is after you. most: how many of them in one hunt. from, to: how far from you that happens.
+   driven: seconds an animal counts as scared up by a hunter. look: seconds a herd watches, then it grazes for `bored` seconds, unless the hunter is closer than half. beside: metres from a watching herd at which its warning reaches you. */
+const DREAD = { rex: { small: 20, herd: 74 }, rexy: { small: 15, herd: 42 }, sauro: { small: 11, herd: 34 }, troo: { small: 6, herd: 0 }, croc: { small: 7, herd: 0 } };
+const FEAR = { every: .3, runs: ['lizard', 'mammal', 'multi'], burst: [3.5, 7], most: 2, from: 9, to: 62, driven: 12, look: 22, bored: 16, beside: 40, back: 2.6 };
+let feared = [], fearT = 0;
+/* is this place too close to a hunter for small animals to come out? */
+const dreadful = (x, z) => feared.some(r => hypot(r.pos.x - x, r.pos.z - z) < DREAD[r.kind].small);
+const unseen = r => r.mode === 'stalk' || r.mode === 'shadow' && !(r.flee > 0);
+function scareUp(c, r) { c.fleeing = rand(2.8, 4.2); c.flushed = 1; c.aware = .3; c.driven = G.uTime.value + FEAR.driven; c.yaw = atan2(c.pos.x - r.pos.x, c.pos.z - r.pos.z) + rand(-.45, .45); const d = c.pos.distanceTo(P.pos); if (d < 34) snd.rustle(.45 * (1 - d / 40)); }
+/* something small breaks cover between you and a hunter you have not seen yet */
+function breakCover(r) {
+  const d = hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z); if (!unseen(r)) { r.bursts = 0; return; } if (d < FEAR.from || d > FEAR.to || P.mode !== 'ground' || (r.burst = (r.burst ?? 1.5) - FEAR.every) > 0) return; r.burst = rand(...FEAR.burst);
+  if ((r.bursts || 0) >= FEAR.most || critters.some(c => c.driven > G.uTime.value && !c.gone)) return; const kind = pick(FEAR.runs), a = atan2(P.pos.x - r.pos.x, P.pos.z - r.pos.z) + rand(-.5, .5), l = min(d * .5, rand(3, 6)), x = r.pos.x + sin(a) * l, z = r.pos.z + cos(a) * l;
+  if (!r.placed && Math.random() > preyOf(kind) || heightAt(x, z) < .3) { r.burst = 1; return; } r.bursts = (r.bursts || 0) + 1; const c = addCritter(kind, x, z); scareUp(c, r); hint('driven', 'Something small runs from the ferns. What scared it?', 60);
+}
+function stepFear(dt) {
+  if (mode === 'title' || (fearT -= dt) > 0) return; fearT = FEAR.every;
+  feared = [...rexes.filter(r => !(r.nap > 0) && !(r.reel > 0)), ...raptors, ...raiders, ...troos.filter(r => !r.asleep && !(r.doze > 0)), ...crocs.filter(r => ashore(r) && r.mode !== 'bask')].filter(r => !r.dead && DREAD[r.kind] && hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) < 160);
+  for (const c of critters) { if (c.fleeing > 0 || c.caught || c.lies || c.gone || c.src || c.herd || c.dino || !FEAR.runs.includes(c.kind)) continue; const r = feared.find(r => hypot(r.pos.x - c.pos.x, r.pos.z - c.pos.z) < DREAD[r.kind].small * .8); if (r) scareUp(c, r); }
+  for (const r of [...rexes, ...raptors]) if (!r.dead) breakCover(r);
+}
+/* true while an animal of a herd looks at a hunter. Young ones and anyone with `shy` walk away from it */
+function watches(r, dt, shy) {
+  if ((r.spyT = (r.spyT || 0) - dt) < 0) { r.spyT = rand(.4, .8); let best = null, top = 1; for (const h of feared) { const D = DREAD[h.kind].herd, q = D ? hypot(h.pos.x - r.pos.x, h.pos.z - r.pos.z) / D : 9; if (q < top) { top = q; best = h; } } r.spy = best; r.spyNear = top; }
+  const h = r.spy; if (!h || h.dead) { r.spyFor = max(0, (r.spyFor || 0) - dt); return false; } r.spyFor = (r.spyFor || 0) + dt; if (r.spyFor > FEAR.look + FEAR.bored) r.spyFor = 0; if (r.spyFor > FEAR.look && r.spyNear > .5) return false;
+  const p = r.pos, a = atan2(h.pos.x - p.x, h.pos.z - p.z); r.ny = damp(r.ny || 0, 0, 4, dt);
+  if ((shy || r.k <= .7) && r.spyNear < .7) { r.walk(dt, p.x - sin(a) * 12, p.z - cos(a) * 12, FEAR.back, 1.6); r.np = damp(r.np, .05, 3, dt); r.tgt = [p.x, p.z]; }
+  else { r.v = damp(r.v, 0, 4, dt); r.yaw += clamp(angDiff(r.yaw, a), -1, 1) * 1.6 * dt; r.np = damp(r.np, .16, 4, dt); }
+  if (r.spyFor > .8 && unseen(h) && P.mode === 'ground' && P.hp > 0 && hypot(P.pos.x - p.x, P.pos.z - p.z) < FEAR.beside) { hint('spy', 'The herd is watching something.', 45); note('fear'); find('e-warn'); }
+  return true;
+}
+/* its place in the book */
+NOTES.fear = ['Everyone keeps an eye out', 'Watch where a herd looks. When wolves returned to Yellowstone, elk mothers looked up far more often and spent less time eating. That dinosaurs watched their hunters is very likely. That small animals ran from a tyrannosaur is a guess: it may have been too big to care about them.', 'elk'];
+LINK.elk = ['Laundré et al. 2001 on elk, bison and wolves', 'https://doi.org/10.1139/z01-094'];
+FINDS.Events.push(FIND['e-warn'] = ['e-warn', 'They saw it first', 'Stand beside a herd that watches a hunter you have not noticed.', group([animal('toro', { np: .16 }), 0, 0, 0], [flier({ stoop: .3 }, {}, .6), 2.6, 0, .4, .2])], FIND['e-drive'] = ['e-drive', 'Driven your way', 'Catch something small that a hunter has scared up.', animal('sauro', { np: -.2, jaw: .2 })]);
+
 /* ───────── Fighting back ─────────
    A strike always frightened small hunters off. Now it hurts them too. Courage (hp) and life are two things: a hurt animal runs, limping, and dies only if you follow it and strike again.
    Its body stays where it falls, and you can eat it. Driving it off is worth as much to your nest.
@@ -7894,7 +7935,7 @@ function slay(c, by) {
   if (!nest) for (const r of raiders) if (hypot(r.pos.x - c.pos.x, r.pos.z - c.pos.z) < 30) { r.flee = max(r.flee, 9); r.t = rand(8, 14); } // the others have seen it
 }
 const dropBody = b => { scene.remove(b.d.g); b.d.f.geo.dispose(); };
-const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs, ...troos, ...toros, ...rexes]) { r.life = undefined; r.lame = r.dazed = r.snap = r.reel = r.sore = 0; if (r.bait) r.meal = 0; r.bait = r.foe = r.ear = null; r.roused = r.hark = r.deaf = 0; } };
+const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs, ...troos, ...toros, ...rexes]) { r.life = undefined; r.lame = r.dazed = r.snap = r.reel = r.sore = 0; if (r.bait) r.meal = 0; r.bait = r.foe = r.ear = null; r.roused = r.hark = r.deaf = r.spyFor = r.bursts = 0; r.spy = null; } };
 /* another one moves in a day later, where you can't see it arrive */
 const lost = []; let lostT = 0;
 const comeBack = l => l.kind === 'rexy' ? addYoungRex() : HERDS[l.kind].list.push(HERDS[l.kind].make(l.home));
@@ -9310,6 +9351,7 @@ const SCENES = {
     mosa: ['River mosasaur', 'You are swimming in its water. Reach the shallows, or launch, before the wake arrives.', .8, 10, () => { const pool = deepPools()[0], r = mosas[0]; if (!pool || !r) return false; const c = pool.find(c => heightAt(...c) < -MOSA.deep), o = pool.filter(o => { const d = hypot(o[0] - c[0], o[1] - c[1]); return d > 40 && d < 75; })[0]; if (!o) return false; standAt(...c, o); P.invul = 1; r.pool = pool; r.pos.set(o[0], -1.2, o[1]); r.tgt = o; r.mode = 'roam'; r.cool = 0; r.t = 30; return true; }],
     raptor: ['Raptor by day', 'It circles you before it attacks. Drive it off or launch.', .6, 11, () => open1() && angry(() => placeLone('sauro'))],
     hark: ['Birds against a raptor', 'A raptor is behind you. Run towards the birds: when they go up, it looks away.', .3, 11, () => { if (!settled()) return false; standAt(...dryBy(colony.x, colony.z, 48), [colony.x, colony.z]); P.flags.hunted = 0; if (!angry(() => placeLone('sauro'))) return false; standAt(P.pos.x, P.pos.z, [colony.x, colony.z]); const r = raptors[0], a = P.yaw + PI; put(r, P.pos.x + sin(a) * 19, P.pos.z + cos(a) * 19); r.yaw = P.yaw; return true; }],
+    drive: ['Food on the run', 'A raptor hides in the ferns. Small animals run from it, towards you. Catch one.', .35, 11, () => { if (!open1() || !placeLone('sauro')) return false; const r = raptors[0], a = P.yaw; put(r, P.pos.x + sin(a) * 22, P.pos.z + cos(a) * 22); Object.assign(r, { mode: 'shadow', a: a, cool: 20, burst: .8, bursts: 0, yaw: a + PI, t: 60 }); for (const c of critters) c.driven = 0; return true; }],
     pack: ['Angry troodontid pack', 'Strike back or take off.', .3, 9, () => open1() && angry(() => gang(4))],
     cross: ['Drink beside a crocodilian', 'You carry a fish. Drop it at the edge of the water, move along the bank, and drink while it eats.', .5, 10, () => { if (!atWater([-1.8, -.4], [4, 5])) return false; const r = placeLarge('croc'); if (!r) return false; r.cool = 14; P.water = 35; carry(ahead1('melv', 3)); return true; }],
     share: ['Shake off a pack', 'They want what you carry. Let it go, and leave while they eat.', .2, 9, () => { if (!open1() || !gang(3)) return false; carry(ahead1('fish', 2)); if (P.shell.c.food < 8) P.shell.c.food = 8; return true; }],
@@ -9321,6 +9363,7 @@ const SCENES = {
     alamo: ['Angry Alamosaurus', 'Keep away from its feet and its tail.', 1, 10, () => open1() && angry(() => placeLarge('alamo'))],
     horns: ['Lead it to the horns', 'A tyrannosaur is behind you. Run past the Torosaurus herd and let them deal with it.', .7, 10, () => herdAhead()],
     feet: ['Let the giant do it', 'A pack and an angry Alamosaurus. Make sure its foot lands on them, not on you.', .4, 10, () => { if (!open1()) return false; const r = angry(() => placeLarge('alamo')); if (!r) return false; angry(() => gang(3)); P.invul = 2; return true; }],
+    warn: ['The herd sees it first', 'The herd looks past you. A tyrannosaur creeps up from behind. Get away before it charges.', .7, 10, () => herdWarns()],
     toro: ['Torosaurus charges', 'Step aside, or launch.', .8, 10, () => open1() && angry(() => placeLarge('toro'))],
     wake: ['Wake-up call', 'A pack circles you, and Torosaurus sleep close by. Peck at the turtle: the noise wakes the herd.', .35, 22.5, () => { if (!sceneOf('beds')[4]()) return false; const s = toros.filter(o => o.asleep || o.doze > 0).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos))[0]; if (s) standAt(...dryBy(s.pos.x, s.pos.z, 17), [s.pos.x, s.pos.z]); const c = ahead1('turtle', 2.2); c.shut = PECK.shut; c.hits = 0; c.m.geometry = small.shut0; for (let i = 0; i < 3; i++) { const [x, z] = dryBy(P.pos.x, P.pos.z, 15 + i), r = Object.assign(put(new Dino('troo', rand(.95, 1.15)), x, z), { hp: 1, flee: 0, t: 14 + i * 2, a: rand(TAU), placed: 1 }); raiders.push(r); placed.push(r); } P.invul = 3; return true; }],
     beds: ['A sleeping huddle', 'Creep between them. If you walk or run, the one on watch wakes the rest.', .6, 22.5, () => { const h = toros[0]?.home; if (!h) return false; const all = toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]), bed = bedNear('toro' + h, ...h, 45, 9), old = all.filter(o => o.k > .7), kids = all.filter(o => o.k <= .7); all.forEach(r => { const kid = r.k <= .7, l = kid ? kids : old; laid(r, huddle(l.indexOf(r), old.length, bed, NIGHT.flank.toro, kid)); }); standAt(...dryBy(...bed, 24), bed); return true; }],
@@ -9381,6 +9424,11 @@ function gang(n) {
 function laid(r, [x, z, face]) { put(r, x, z); Object.assign(r, { yaw: face, v: 0, abed: 1, asleep: 1, doze: 1, woke: 0, late: 0, was: null, feet: null, posed: 0 }); if (r.body) r.body.yaw = face; }
 function onBank() { const o = grounds[0]; if (!o) return false; const q = o.q, d = 17; let at = dryBy(q.pos.x, q.pos.z, d); standAt(...at, [q.pos.x, q.pos.z]); o.anger = 1; P.invul = 1; return true; }
 /* the Torosaurus herd in front of you and a tyrannosaur behind */
+/* you beside a herd, a tyrannosaur that creeps up from behind */
+function herdWarns() {
+  if (!herdAhead()) return false; const r = rexes.find(r => !r.young), all = toros.filter(o => o.home[0] === toros[0].home[0] && o.home[1] === toros[0].home[1]); let x = 0, z = 0; for (const o of all) { x += o.pos.x / all.length; z += o.pos.z / all.length; }
+  const at = dryBy(x, z, 18), a = atan2(x - at[0], z - at[1]); standAt(...at, [x, z]); put(r, at[0] - sin(a) * 50, at[1] - cos(a) * 50); hunt(r, 50, 0, 0); Object.assign(r, { yaw: a, v: 0, lair: null, posed: 0 }); return true;
+}
 function herdAhead() {
   const h = toros[0]?.home, r = rexes.find(r => !r.young); if (!h || !r) return false; const [x, z] = openSpot(...h, 60); toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]).forEach((o, i) => { put(o, x + cos(i * 2.4) * (i ? 13 : 0), z + sin(i * 2.4) * (i ? 13 : 0)); Object.assign(o, { mode: 'graze', t: 4, cool: 3, foe: null, tgt: [o.pos.x, o.pos.z], v: 0, posed: 0 }); });
   const at = dryBy(x, z, 34), a = atan2(at[0] - x, at[1] - z); standAt(...at, [x, z]); put(r, at[0] + sin(a) * 42, at[1] + cos(a) * 42); Object.assign(r, { reel: 0, sore: 0, lame: 0, kill: 0, meal: 0, nap: 0, sip: 0, v: 0, posed: 0, yaw: a + PI }); charge(r); r.t = 40; return true;
@@ -9623,6 +9671,7 @@ function world1(dt) { // everything that lives without you
   stepEyes(dt);
   stepGrounds(dt);
   stepCollide(dt);
+  stepFear(dt);
   stepSolid(dt);
 }
 function tick(dt) {

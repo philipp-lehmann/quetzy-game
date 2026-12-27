@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-27, hunters are feared
+
+- **Watch where a herd looks.** Torosaurus and pachycephalosaurs lift their heads and turn to a hunter that comes near, often before you notice it. Young ones back away.
+- **Small animals run from hunters.** When a tyrannosaur or a raptor creeps up on you, lizards and small mammals may break cover in front of it and run your way. Catch them, or take the hint and leave.
+- Small animals no longer appear right beside a hunter.
+- New: a field note, the accomplishments "They saw it first" and "Driven your way", and two scenes in the test menu.
+
 ## 2026-12-27, alarm spreads
 
 - **Noise is heard by everyone.** A cracking shell, your scare call, a charging tyrannosaur, a stampede and the rising bird colony wake sleeping herds, and one can set off the next.
