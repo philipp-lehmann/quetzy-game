@@ -120,6 +120,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
 - [ ] [Endless play](ideas/endless-play.md): on the branch `idea/storyline`
+- [ ] [A calmer display on phones](ideas/mobile-display.md): icons, bars at the top and no double text first
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Effects you feel](ideas/screen-effects.md): rain on the lens and the jolt of a crash first
 - [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
