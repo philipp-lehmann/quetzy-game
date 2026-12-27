@@ -36,10 +36,10 @@ steps = [wait(2600), ('js', "draw(.03);1"), shot('title'), ('js', HELP),
   js("adultLife();P.hour=9;const l=ducks.list,c=l[Math.floor(l.length/2)].pos;P.pos.set(c.x+90,ground(c.x+90,c.z)+60,c.z);run(20);const n=l.slice().sort((a,b)=>a.pos.distanceTo(c)-b.pos.distanceTo(c))[3].pos;orbit(n,24,5,2.2,1.5,55)"), wait(700), shot('herd'),
   js("adultLife();startScene('fall');P.hour=9.5;quiet();run(30);quiet();const f=falls[0],a=Math.atan2(P.pos.x-f.x,P.pos.z-f.z);api.cam(a+Math.PI-.3,.02);for(let i=0;i<40;i++)tick(.03);quiet();for(let i=0;i<3;i++)draw(.02)"), wait(700), shot('waterfall'),
   js("adultLife();P.hour=14;hudOn(1);menu('test',14)"), wait(900), shot('scenes')]
-# The climates: one valley number that works in all of them, seen from the same spot
+# The climates: one valley number that works in all of them, seen from the same spot. In the ash years you look at the mountain
 for climate, name, hour in [('wet', 'wet', 10.5), ('green', 'green', 10.5), ('drought', 'drought', 10.5), ('dry', 'dry', 10.5), ('ash', 'ash', 10.5), ('wet', 'mist', 7)]:
     steps += [js("close1();api.newLife(1,{sex:'m'});api.travel(1,10,'start','','" + climate + "')"), ('reload', HELP),
-      js("adultLife();P.hour=%s;fly(-1000,-100,150,1.75);for(let i=0;i<60;i++){P.stam=88;tick(.03)}P.hour=%s;tick(.03);const p=P.pos,a=P.yaw+2.75;look(p.x+Math.sin(a)*19,p.y+5.5,p.z+Math.cos(a)*19,p.x+Math.sin(P.yaw)*24,p.y-6,p.z+Math.cos(P.yaw)*24,60)" % (hour, hour)), wait(700), shot('climate-' + name)]
+      js("for(let i=0;i<3000&&api.mode!=='play';i++)tick(.05);adultLife();P.hour=%s;fly(-1000,-100,150,ember?Math.atan2(PLACES.volcano.x+1000,PLACES.volcano.z+100)+.12:1.75);for(let i=0;i<60;i++){P.stam=88;tick(.03)}P.hour=%s;tick(.03);const p=P.pos,a=P.yaw+2.75;look(p.x+Math.sin(a)*19,p.y+5.5,p.z+Math.cos(a)*19,p.x+Math.sin(P.yaw)*24,p.y+(ember?5:-6),p.z+Math.cos(P.yaw)*24,60)" % (hour, hour)), wait(700), shot('climate-' + name)]
 if __name__ == '__main__':
     if ONLY:
         keep, part = [], []
