@@ -165,12 +165,15 @@ g*=mix(1.,.82+.36*a4.g,nr);
 diffuseColor.rgb=g;
 gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN=normalize(gN);
 float gAO=nm.b;`;
+const lavaHeat = { value: 1 }; // how bright the streaks on Smoking Hill are
+const LAVA_GROUND = lavaMap ? `
+vec4 lv=texture2D(uLava,(vQ.xz-vec2(${f1(PLACES.volcano.x)},${f1(PLACES.volcano.z)}))/${f1(LAVA.R * 2)}+.5); vec3 lava=vec3(0.); if(lv.r>.01){float fl=texture2D(uN,vec2(lv.g*7.-uTime*.006,vQ.x*.011+vQ.z*.007)).r, ht=clamp(lv.r*(.35+1.1*fl)); lava=mix(vec3(.75,.05,.005),vec3(1.,.27,.03),smoothstep(.4,.95,ht))*ht*uLavaHeat*exp(-gd*uFog*.45); diffuseColor.rgb*=1.-.75*smoothstep(0.,.35,lv.r);}`.replace('clamp(lv.r*(.35+1.1*fl))', 'clamp(lv.r*(.35+1.1*fl),0.,1.)') : '';
 const tMat = patch(new THREE.MeshLambertMaterial(), 'ground', {
   '#include <common>': '#include <common>\nattribute vec4 aNode;uniform float uLod;' + HV + BROOK,
   '#include <beginnormal_vertex>': 'vec3 objectNormal=vec3(0.,1.,0.);',
   '#include <begin_vertex>': `vec2 wp=aNode.xy+position.xz*aNode.z;float rg=uLod*exp2(aNode.w);float k=clamp((distance(cameraPosition,vec3(wp.x,qH(wp),wp.y))-rg*.66)/(rg*.28),0.,1.);
     wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y); float gs=aNode.z*${(1 / GRID).toFixed(5)}*(1.+k)-${CELL.toFixed(2)}; if(gs>.01&&transformed.y<9.&&qBrook(wp)<min(gs*1.3,22.))transformed.y=min(transformed.y,-.3);${CLIMATE.pools ? 'if(transformed.y<-.04){float q=distance(cameraPosition,transformed);transformed.y-=min(q*q*8e-7,6.);}' : ''}`
-}, { '#include <map_fragment>': GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.directDiffuse*=.6+.4*gAO;' }, { uLod: lodR });
+}, { ...(lavaMap && { '#include <common>': '#include <common>\nuniform sampler2D uLava;uniform float uLavaHeat;', '#include <tonemapping_fragment>': 'gl_FragColor.rgb+=lava;\n#include <tonemapping_fragment>' }), '#include <map_fragment>': GROUND + LAVA_GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.directDiffuse*=.6+.4*gAO;' }, { uLod: lodR, uLavaHeat: lavaHeat, uLava: { value: lavaMap && tex(lavaMap, LAVA.n, LAVA.n, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }) } });
 const terrain = new THREE.Mesh(tGeo, tMat); terrain.frustumCulled = false; terrain.receiveShadow = true; scene.add(terrain);
 const frustum = new THREE.Frustum(), box = new THREE.Box3(), pvm = new THREE.Matrix4();
 function selectNodes() {
@@ -226,15 +229,15 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
 water.receiveShadow = true; water.renderOrder = 1; scene.add(water);
 
 /* Clouds: soft puffs in clumps. Those over thermals are the tops of the rising air. */
-const puffGeo = new THREE.InstancedBufferGeometry(), NP = 1500, puffP = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage), puffS = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage);
+const puffGeo = new THREE.InstancedBufferGeometry(), NP = CLIMATE.ash ? 1720 : 1500, puffP = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage), puffS = new THREE.InstancedBufferAttribute(new Float32Array(NP * 4), 4).setUsage(THREE.DynamicDrawUsage);
 puffGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); puffGeo.setIndex([0, 1, 2, 0, 2, 3]); puffGeo.setAttribute('aP', puffP); puffGeo.setAttribute('aS', puffS);
 const clouds = new THREE.Mesh(puffGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: G,
   vertexShader: `attribute vec4 aP,aS;varying vec3 vQ,vR,vU;varying vec2 vv;varying vec4 vS;void main(){vv=position.xy;vS=aS;vR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);vU=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
     float a=aS.x*6.28,s=sin(a),c=cos(a);vec2 p=position.xy;vQ=aP.xyz+(vR*p.x+vU*p.y*.86)*aP.w;gl_Position=projectionMatrix*viewMatrix*vec4(vQ,1.);}`,
   fragmentShader: PARS + `varying vec3 vR,vU;varying vec2 vv;varying vec4 vS;void main(){float r=dot(vv,vv);if(r>1.)discard;vec2 nu=vv*.2+vS.x*vec2(7.3,3.1)+uTime*.0012;float n=texture2D(uN,nu).r*.65+texture2D(uN,nu*2.7).r*.35;
     float a=smoothstep(.02,.5,(1.-r)*1.25-(1.-n)*.8+.1)*vS.z;if(a<.01)discard;vec3 nn=normalize(vR*vv.x+vU*vv.y+cross(vR,vU)*sqrt(1.-r)+(n-.5)*.9);vec3 d=normalize(vQ-cameraPosition);
-    float l=clamp(dot(nn,uSun)*.5+.5,0.,1.);l=l*l*mix(.4,1.,vS.y);float ft=pow(max(dot(d,uSun),0.),7.);vec3 c=uAmb*mix(1.1,1.9,vS.y)*(1.-.5*vS.w)+uSunC*(.12+l*.95+ft*.6*(1.-a*.7))*(1.-.7*vS.w);${CLIMATE.ash ? 'c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(.62,.53,.48),vS.w);' : ''}
-    gl_FragColor=vec4(qFog(c,vQ),a);
+    float l=clamp(dot(nn,uSun)*.5+.5,0.,1.);l=l*l*mix(.4,1.,vS.y);float ft=pow(max(dot(d,uSun),0.),7.);float gy=min(vS.w,1.);vec3 c=uAmb*mix(1.1,1.9,vS.y)*(1.-.5*gy)+uSunC*(.12+l*.95+ft*.6*(1.-a*.7))*(1.-.7*gy);${CLIMATE.ash ? 'float ash=step(1.5,vS.w),zap=step(3.5,vS.w);c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(.62,.53,.48),gy);c*=1.-ash*(.62-.4*l-.25*n);' : ''}
+    gl_FragColor=vec4(qFog(c,vQ),a);${CLIMATE.ash ? 'float hot=ash*(vS.w-2.-2.*zap),low=.35+.65*clamp(.5-nn.y*.6-vv.y*.3,0.,1.),far=exp(-length(vQ-cameraPosition)*uFog*.45);gl_FragColor.rgb+=far*(1.-zap)*hot*hot*low*mix(vec3(.8,.1,.02),vec3(1.,.34,.08),hot*n)*(1.3-.5*clamp(uSunC.g,0.,1.))+far*zap*hot*hot*vec3(.3,.34,.6)*(.15+1.1*n*n);' : ''}
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }` }));

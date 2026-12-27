@@ -2,7 +2,7 @@
 
 The last of your line sees a new light in the sky. It grows, the strike comes, and what follows is a short, harsh chapter in the ash. The end titles show what is left of you 66 million years later: a fossil.
 
-**Status:** open, to be built on its own branch `idea/storyline`. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
+**Status:** part done on its own branch `idea/storyline`: the eruption as a picture (28 December 2026). Falling ash that hurts and shelter come next. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
 
 **Decided by Philipp, 26 December 2026:**
 - The story has five generations. The last one is the ash years with the erupting volcano, and the impact comes in the same life, right when you have found your partner. The separate short sixth life, decided earlier the same day, is dropped.
@@ -12,7 +12,7 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 ## How it works today
 
 - The climate ladder has five steps, from wetlands to ash years, and the story keeps them. After that a line goes on without end, always in ash years.
-- Smoking Hill smokes. In the ash years it glows, rumbles every one to two and a half minutes and sheds ash, but it never erupts.
+- Smoking Hill smokes. In the ash years it erupts all the time since 28 December 2026 (`src/53-ash.js`, `src/19-lava.js`): a column of ash lit red from below, lightning in it, glowing streaks on the slopes, thrown blocks and a deep, quiet rumble. It is only a picture so far: nothing of it hurts you. A stronger rumble comes every one to two and a half minutes.
 - When the eggs hatch, you live on as a descendant many thousands of years later. When you die, you go back to your last rest.
 
 ## Science check
@@ -81,7 +81,15 @@ The label states what the scientists can know, and quietly gets some of it wrong
 
 ## What a constant eruption costs
 
-Read from the code, not measured yet:
+**Measured** on 28 December 2026 on the Mac mini (M4, 1920 × 1080, time for one picture with the column and without it):
+
+| Place | High, without | High, with | Low, without | Low, with |
+| --- | --- | --- | --- | --- |
+| At the start | 5.8 to 6.1 ms | 6.6 to 7.3 ms | 2.9 to 3.0 ms | 3.3 to 3.4 ms |
+| 950 m from the crater | 4.1 ms | 5.3 ms | 2.7 ms | 3.2 ms |
+| 420 m from the crater | 2.9 to 3.2 ms | 5.3 ms | 2.1 ms | 3.0 ms |
+
+Not measured on a phone yet. The plan before building, read from the code:
 
 - **The column** can use what is there. Smoke and clouds share one set of 1,500 soft puffs, drawn in one go, and the ash years already use 60 of them for the steam. Some 200 to 250 for a real column are hardly more work for the processor.
 - **The risk is close up:** large see-through puffs drawn over each other cost time on phones. So few and large ones far away, and no column in the way when you fly past the crater.
@@ -93,7 +101,7 @@ Read from the code, not measured yet:
 
 ## Order of work
 
-1. The volcano erupts continuously in the ash years, first as a picture, then with falling ash and shelter. It stands alone and is useful without the rest.
+1. The volcano erupts continuously in the ash years, first as a picture (done 28 December 2026), then with falling ash and shelter. It stands alone and is useful without the rest.
 2. The fossil as end titles, first at the end of any line.
 3. The light and the strike.
 4. The wasteland.

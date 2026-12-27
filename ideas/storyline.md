@@ -2,7 +2,7 @@
 
 Five generations of one family line, from a green wet valley to the day the sky falls. In the end, a fossil tells what your life was like.
 
-**Status:** open, branch `idea/storyline`. Asked for by Philipp on 26 December 2026. Nothing is built yet. This page is the overview, the details are on the linked pages.
+**Status:** open, branch `idea/storyline`. Asked for by Philipp on 26 December 2026. Built so far (28 December 2026): time played and lifestyle are counted silently, and Smoking Hill erupts all through the ash years. Falling ash and shelter come next. This page is the overview, the details are on the linked pages.
 
 ## The story in brief
 

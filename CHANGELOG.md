@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-28, Smoking Hill erupts
+
+- **In the ash years the mountain erupts all the time.** A column of ash stands above it, lit red from below, and leans with the wind. Lightning flickers in it, glowing streaks run down the slopes, and blocks fly out of the crater. You hear a deep, very quiet rumble when you come closer.
+- It is only a picture so far. Nothing of it hurts you.
+- On low graphics the column has half as many puffs and there are no blocks. With reduced motion there are no flashes.
+- New: a scene in the test menu, "Smoking Hill erupts". It works in the ash years only.
+
 ## 2026-12-28, counted silently
 
 - **Time played** is counted for each generation, and **how you live** for this life: river hunter, hill explorer, scavenger or puzzle solver. Both change nothing yet. They stand in the test menu under "You".

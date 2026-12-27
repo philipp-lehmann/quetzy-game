@@ -116,9 +116,9 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
-- [ ] [Five levels, five problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
-- [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
-- [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
+- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted, faster growth and the problems open
+- [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
+- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption is in as a picture, falling ash and shelter next
 - [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): on the branch `idea/storyline`
 - [ ] [Endless play](ideas/endless-play.md): on the branch `idea/storyline`
 - [x] [A calmer display on phones](ideas/mobile-display.md)
@@ -196,6 +196,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `09-ledges.js` | Level ledges in the cliffs, where small pterosaurs nest |
 | `10-core.js` | Maths, noise, valley terrain |
 | `19-flow.js` | Where the water runs, and where it leaves stones |
+| `19-lava.js` | The glowing streaks on Smoking Hill |
 | `20-render.js` | Renderer, light, ground, water, clouds |
 | `30-life.js` | Plants, thermals, weather, particles |
 | `31-falls.js` | Waterfalls, pools and mountain streams: drawing, mist, drinking |
@@ -209,7 +210,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `52-raptors.js` | Raptors that shadow you by day |
 | `52-rex.js` | Tyrannosaurs: smell, ambush, naps, the young one |
 | `52-sauropods.js` | Alamosaurus that warn, attack and give up, and their hatchlings |
-| `53-ash.js` | The ash years: falling ash, glowing crater, rumbles |
+| `53-ash.js` | The ash years: falling ash, and the eruption: column, lightning, thrown blocks, rumbles |
 | `53-family.js` | Male and female, sharing the nest watch |
 | `53-nest.js` | What the nest looks like |
 | `53-sites.js` | Where to nest: three places for a female, any open ground for a male |
