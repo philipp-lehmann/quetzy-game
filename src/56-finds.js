@@ -91,6 +91,8 @@ const FINDS = {
     ['e-scrape', 'Good ground', 'Test a place for your nest.', group([flier({ stoop: .8 }, { sex: 'f', body: '#7b6551' }), 0, 0, 0, .5])],
     ['e-own', 'Your own choice', 'As a male, hatch a clutch where no name stands on the map.', group([flier({ stoop: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 0, .5])],
     ['e-greet', 'Hello again', 'Answer the greeting of your mate with a call.', group([flier({ hp: -.5, spread: .4, jawA: .25 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.7, 2.59], [flier({ hp: .6, spread: .4, jawA: .25 }, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.7, -.55])],
+    ['e-care', 'Just right', 'Look after your eggs at the nest.', group([flier({ stoop: 1 }, { sex: 'f', body: '#7b6551' }), 0, 0, 0, -.5])],
+    ['e-build', 'Nest builder', 'Bring twigs, ferns and sand to one nest.', group([flier({ stoop: .3, jawA: .2 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 0, .4])],
     ['e-swap', 'Shared watch', 'Swap with your mate at the nest.', group([() => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse(m => { m.visible = true; }); return [g]; }, 0, 0, 0], [flier({ hp: -.3 }, { sex: 'f', body: '#7b6551' }), -1.2, 0, -2.6, .5])],
     ['e-clutch', 'Clutch hatched', 'Guard your eggs until they hatch.', () => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, -.6); g.traverse(m => { m.visible = true; }); return [g]; }],
     ['e-full', 'Full size', 'Grow until you are fully grown.', group([flier({}), 0, 0, 0], [flier({}, {}, .4), .4, 0, 2.6])],

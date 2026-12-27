@@ -107,7 +107,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Hide the display](ideas/hide-hud.md)
 - [x] [Carry food](ideas/carry-food.md)
 - [x] [Deadly scorpions](ideas/scorpions.md)
-- [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): part done: greeting and the male's choice of place in, looking after the eggs next, then gathering
+- [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [ ] [A valley that connects](ideas/connected-valley.md): food that draws hunters first
 - [ ] [Six levels, six problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
@@ -186,6 +186,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `52-sauropods.js` | Alamosaurus that warn, attack and give up |
 | `53-ash.js` | The ash years: falling ash, glowing crater, rumbles |
 | `53-family.js` | Male and female, sharing the nest watch |
+| `53-tend.js` | Looking after the eggs, and gathering for the nest |
 | `53-sites.js` | Where a female nests, and what each place is like |
 | `54-birds.js` | The bird colony: finding a sandbar, rising and settling, eggs |
 | `54-carry.js` | Carrying a catch, putting it down, gifts |

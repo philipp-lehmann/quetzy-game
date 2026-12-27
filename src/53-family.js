@@ -25,7 +25,7 @@ function driveOff(r) {
   if (r.kind === 'mon') { peckLizard(r, 'mate'); return; }
   r.hp = 0; r.flee = 30; if (r.egg) { r.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } snd.squeal(); }
 function stepNest(dt) {
-  if (!nest) return; const q = P.mateQ; nest.t += dt; nest.next -= dt * test.hunt.troo;
+  if (!nest) return; const q = P.mateQ; nest.t += dt * careSpeed(); nest.next -= dt * test.hunt.troo;
   if (nest.next < 0 && lizardRaid()) nest.next = 24 * ease().raid * NESTS[nest.site].raid; // the lizard takes the place of one of them
   // raids: far apart, two at a time, a third only towards the end
   if (nest.next < 0 && nest.t < nest.T - 10 && raiders.filter(r => !(r.flee > 0)).length < NESTS[nest.site].most[nest.t > nest.T * .65 && nest.role === 'guard' ? 1 : 0]) { nest.next = lerp(21, 14, nest.t / nest.T) * rand(.85, 1.2) * ease().raid * NESTS[nest.site].raid; const r = new Dino('troo', rand(.95, 1.15)); put(r, ...raidFrom()); Object.assign(r, { hp: 1, flee: 0, t: 0 }); raiders.push(r); if (!P.flags.raid) { P.flags.raid = 1; snd.squeal(); } }
@@ -42,14 +42,14 @@ function guardNest(q, dt) {
   if (!nest || q !== P.mateQ || nest.role !== 'guard' || !matesNear()) return false; if (greetPose(q, dt)) return true; const m = q.m, p = q.pos; q.hit = max(0, (q.hit || 0) - dt); q.cd = max(0, (q.cd || 0) - dt);
   let foe = null, fd = 30; for (const r of raiders) if (!(r.flee > 0) || r.egg) { const d = hypot(r.pos.x - nest.x, r.pos.z - nest.z); if (d < fd) { fd = d; foe = r; } }
   { const r = lizardRaider(); if (r) { const d = hypot(r.pos.x - nest.x, r.pos.z - nest.z); if (d < min(fd, 16)) { fd = d; foe = r; } } }
-  let tx, tz, look; if (foe) { const a = atan2(foe.pos.x - nest.x, foe.pos.z - nest.z), R = clamp(fd - 2.4, 2.4, 13); tx = nest.x + sin(a) * R; tz = nest.z + cos(a) * R; look = foe.pos; } else { const a = m.tm * .12; tx = nest.x + sin(a) * 3; tz = nest.z + cos(a) * 3; look = null; }
+  let tx, tz, look; if (foe) { const a = atan2(foe.pos.x - nest.x, foe.pos.z - nest.z), R = clamp(fd - 2.4, 2.4, 13); tx = nest.x + sin(a) * R; tz = nest.z + cos(a) * R; look = foe.pos; } else { const a = m.tm * .12; tx = nest.x + sin(a) * 3; tz = nest.z + cos(a) * 3; look = nest.lean > 0 ? nestG.position : null; if (look) { tx = p.x; tz = p.z; } }
   const l = hypot(tx - p.x, tz - p.z), go = l > (foe ? .7 : 1.6), a = go ? atan2(tx - p.x, tz - p.z) : look ? atan2(look.x - p.x, look.z - p.z) : q.yaw; q.yaw += clamp(angDiff(q.yaw, a), -1, 1) * (foe ? 5 : 1.4) * dt; q.gv = go ? min(l * 1.6, foe ? lerp(3.4, 6.4, nest.fed) : 1.3) * (abs(angDiff(q.yaw, a)) < 1 ? 1 : .25) : 0;
   if (foe) { const d = hypot(foe.pos.x - p.x, foe.pos.z - p.z); if (d < 4.2 && q.cd <= 0) { q.cd = lerp(3.4, 1.5, nest.fed); q.hit = .4; q.yaw = atan2(foe.pos.x - p.x, foe.pos.z - p.z); snd.clatter(.5 * clamp(1 - p.distanceTo(P.pos) / 130)); if (Math.random() < lerp(.5, .95, nest.fed)) driveOff(foe); } }
   const g = givenTo(q); if (g) q.gv = 0;
-  m.stoop = damp(m.stoop, q.hit > 0 || g && giftBow(g) ? 1 : foe && fd < 14 ? .35 : 0, 14, dt); m.jawA = q.hit > 0 ? .7 : foe && fd < 12 ? .35 : 0; m.spread = damp(m.spread || 0, foe && fd < 11 ? .3 : 0, 5, dt); m.hp = damp(m.hp, 0, 4, dt); m.hy = damp(m.hy, foe ? 0 : sin(m.tm * .6) * .7, 4, dt); return true;
+  m.stoop = damp(m.stoop, q.hit > 0 || nest.lean > 0 && !foe || g && giftBow(g) ? 1 : foe && fd < 14 ? .35 : 0, 14, dt); m.jawA = q.hit > 0 ? .7 : foe && fd < 12 ? .35 : 0; m.spread = damp(m.spread || 0, foe && fd < 11 ? .3 : 0, 5, dt); m.hp = damp(m.hp, 0, 4, dt); m.hy = damp(m.hy, foe ? 0 : sin(m.tm * .6) * .7, 4, dt); return true;
 }
 function nestAct() { return nest && !greet && nest.role === 'guard' && nest.fed < .8 && matesNear() && hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 7 + 3 * kOf() ? ['Swap: let your mate hunt', 'tap', sendMate] : null; }
-function nestWords() { const s = Math.ceil(nest.T - nest.t), w = nest.role === 'guard' ? nest.fed > .3 ? 'Your mate is on watch. You are free to hunt.' : 'Your mate is hungry. Swap at the nest.' : nest.role === 'hunt' ? 'Your mate is hunting. Guard the nest.' : 'Your mate is on its way. Guard the nest.'; return `${nest.eggs} eggs, hatching in ${s} s. ${w}`; }
+function nestWords() { const s = Math.ceil(nest.T - nest.t), w = nest.role === 'guard' ? nest.fed > .3 ? 'Your mate is on watch. You are free to hunt.' : 'Your mate is hungry. Swap at the nest.' : nest.role === 'hunt' ? 'Your mate is hunting. Guard the nest.' : 'Your mate is on its way. Guard the nest.'; return `${nest.eggs} eggs, hatching in ${s} s. ${careWords()}${careWords() && ' '}${w}`; }
 /* a word to say why nobody bows: two of the same sex */
 let sexT = 0;
 function stepFamily(dt) { sexT -= dt; if (sexT > 0 || !adult() || P.mate || P.mode !== 'ground' || dance) return; sexT = .5; const by = peers.filter(q => q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13); if (by.length && !by.some(suitor)) { popup(P.sex === 'm' ? 'Another male. Look for a low crest' : 'Another female. Look for a tall crest'); sexT = 25; } }

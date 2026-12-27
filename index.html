@@ -5595,7 +5595,7 @@ function findAction() {
   { const l = !dance && loadAct(); if (l) return l; }
   if (dance) return null;
   if (P.fight) return ['Let go', 'tap', () => endFight(0), true];
-  { const n = nestAct(); if (n) return n; }
+  { const n = careAct() || nestAct(); if (n) return n; }
   if (P.mate && !nest && adult()) { const s = siteAct(); if (s) return s; }
   if (adult() && !P.mate) for (const q of peers) if (q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13 && q.coy <= 0 && (q.site === 'dance' || q.came) && suitor(q)) return ['Bow to the other', 'tap', () => startDance(q)];
   if (carcass.meat > 0 && hypot(carcass.d.pos.x - P.pos.x, carcass.d.pos.z - P.pos.z) < 3.4 + 3 * k) return ['Tear at the carcass', 'hold', 'feed'];
@@ -5612,6 +5612,7 @@ function act(dt) {
   if (!down('KeyE')) { P.hold = null; return; } if (P.busy > 0) return; P.hold = fn; const k = kOf(); P.holdT = (P.holdT || 0) + dt;
   if (fn === 'drink') { P.water = min(100, P.water + 13 * dt); if (P.water > 60) P.flags.drank = 1; if (P.holdT > .7) { P.holdT = 0; snd.gulp(); } }
   if (fn === 'probe') { if (P.holdT > 1.5) { P.holdT = 0; probeMud(); dust.puff(P.probe?.x || P.pos.x, .02, P.probe?.z || P.pos.z, 3, { spread: .3, size: .3, water: 1 }); } }
+  if (fn === 'tend' && nest) tendEggs(dt);
   if (fn === 'meal') eatSlain(dt);
   if (fn === 'gulp') gulpLoad();
   if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
@@ -5749,7 +5750,7 @@ const clearRaiders = () => { while (raiders.length) { const r = raiders.pop(); i
 function stepRaiders(dt) {
   const night = P.hour > 21 || P.hour < 4.2; if (night && !nest && P.mode === 'ground' && !roostAt(P.pos) && !P.swim && raiders.length + missing('troo') < 3 * test.hunt.troo && Math.random() < dt * .03 * test.hunt.troo / ease().raid && P.invul <= 0) { const a = rand(TAU), [x, z] = [P.pos.x + cos(a) * 45, P.pos.z + sin(a) * 45]; if (heightAt(x, z) > .2) { const r = packHunter() || Object.assign(put(new Dino('troo', rand(.95, 1.15)), x, z), { hp: 1, flee: 0, t: rand(3, 7), a }); raiders.push(r); note('troo'); if (mode === 'sleep') wake('Troodontids are circling'); } }
   for (let i = raiders.length - 1; i >= 0; i--) { const r = raiders[i], d = hypot(P.pos.x - r.pos.x, P.pos.z - r.pos.z); r.t -= dt; if (r.flee > 0 || nest && r.egg) { r.flee -= dt; const o = nest || P.pos, a = atan2(r.pos.x - o.x, r.pos.z - o.z); r.walk(dt, r.pos.x + sin(a) * 20, r.pos.z + cos(a) * 20, 8, 5); if ((nest ? hypot(r.pos.x - nest.x, r.pos.z - nest.z) > (NESTS[nest.site].from || 58) + 6 : d > 90) || (r.flee <= 0 && r.hp <= 0)) { raiders.splice(i, 1); if (!backToPack(r)) scene.remove(r.g); continue; } }
-    else if (nest && !r.egg) { note('troo'); const l = r.walk(dt, nest.x, nest.z, 4.6, 4); if (l < 1.7) { r.v = 0; r.np = -.7; r.grab = (r.grab || 0) + dt; if (r.grab > 2.4) { r.egg = 1; nest.eggs--; r.flee = 20; popup('An egg is gone'); snd.squeal(); } } else r.np = 0; }
+    else if (nest && !r.egg) { note('troo'); const l = r.walk(dt, nest.x, nest.z, 4.6, 4); if (l < 1.7) { r.v = 0; r.np = -.7; r.grab = (r.grab || 0) + dt; if (r.grab > digTime()) { r.egg = 1; nest.eggs--; r.flee = 20; popup('An egg is gone'); snd.squeal(); } } else r.np = 0; }
     else if (!nest) { if (r.t > 0) { r.a += dt * .5; r.walk(dt, P.pos.x + cos(r.a) * 15, P.pos.z + sin(r.a) * 15, d > 30 ? 7 : 4, 4); } else { const l = r.walk(dt, P.pos.x, P.pos.z, 7, 5); if (l < 1.6 + kOf()) if (P.swim || r.sw > .5) r.t = rand(2, 5); else { hurt(7, 'Troodontids pulled you down'); r.flee = 1.6; r.t = rand(3, 7); } } if (P.mode === 'air' && d > 60 || light > .5) r.flee = 20; }
     r.step(dt); }
 }
@@ -6270,7 +6271,7 @@ function driveOff(r) {
   if (r.kind === 'mon') { peckLizard(r, 'mate'); return; }
   r.hp = 0; r.flee = 30; if (r.egg) { r.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } snd.squeal(); }
 function stepNest(dt) {
-  if (!nest) return; const q = P.mateQ; nest.t += dt; nest.next -= dt * test.hunt.troo;
+  if (!nest) return; const q = P.mateQ; nest.t += dt * careSpeed(); nest.next -= dt * test.hunt.troo;
   if (nest.next < 0 && lizardRaid()) nest.next = 24 * ease().raid * NESTS[nest.site].raid; // the lizard takes the place of one of them
   // raids: far apart, two at a time, a third only towards the end
   if (nest.next < 0 && nest.t < nest.T - 10 && raiders.filter(r => !(r.flee > 0)).length < NESTS[nest.site].most[nest.t > nest.T * .65 && nest.role === 'guard' ? 1 : 0]) { nest.next = lerp(21, 14, nest.t / nest.T) * rand(.85, 1.2) * ease().raid * NESTS[nest.site].raid; const r = new Dino('troo', rand(.95, 1.15)); put(r, ...raidFrom()); Object.assign(r, { hp: 1, flee: 0, t: 0 }); raiders.push(r); if (!P.flags.raid) { P.flags.raid = 1; snd.squeal(); } }
@@ -6287,14 +6288,14 @@ function guardNest(q, dt) {
   if (!nest || q !== P.mateQ || nest.role !== 'guard' || !matesNear()) return false; if (greetPose(q, dt)) return true; const m = q.m, p = q.pos; q.hit = max(0, (q.hit || 0) - dt); q.cd = max(0, (q.cd || 0) - dt);
   let foe = null, fd = 30; for (const r of raiders) if (!(r.flee > 0) || r.egg) { const d = hypot(r.pos.x - nest.x, r.pos.z - nest.z); if (d < fd) { fd = d; foe = r; } }
   { const r = lizardRaider(); if (r) { const d = hypot(r.pos.x - nest.x, r.pos.z - nest.z); if (d < min(fd, 16)) { fd = d; foe = r; } } }
-  let tx, tz, look; if (foe) { const a = atan2(foe.pos.x - nest.x, foe.pos.z - nest.z), R = clamp(fd - 2.4, 2.4, 13); tx = nest.x + sin(a) * R; tz = nest.z + cos(a) * R; look = foe.pos; } else { const a = m.tm * .12; tx = nest.x + sin(a) * 3; tz = nest.z + cos(a) * 3; look = null; }
+  let tx, tz, look; if (foe) { const a = atan2(foe.pos.x - nest.x, foe.pos.z - nest.z), R = clamp(fd - 2.4, 2.4, 13); tx = nest.x + sin(a) * R; tz = nest.z + cos(a) * R; look = foe.pos; } else { const a = m.tm * .12; tx = nest.x + sin(a) * 3; tz = nest.z + cos(a) * 3; look = nest.lean > 0 ? nestG.position : null; if (look) { tx = p.x; tz = p.z; } }
   const l = hypot(tx - p.x, tz - p.z), go = l > (foe ? .7 : 1.6), a = go ? atan2(tx - p.x, tz - p.z) : look ? atan2(look.x - p.x, look.z - p.z) : q.yaw; q.yaw += clamp(angDiff(q.yaw, a), -1, 1) * (foe ? 5 : 1.4) * dt; q.gv = go ? min(l * 1.6, foe ? lerp(3.4, 6.4, nest.fed) : 1.3) * (abs(angDiff(q.yaw, a)) < 1 ? 1 : .25) : 0;
   if (foe) { const d = hypot(foe.pos.x - p.x, foe.pos.z - p.z); if (d < 4.2 && q.cd <= 0) { q.cd = lerp(3.4, 1.5, nest.fed); q.hit = .4; q.yaw = atan2(foe.pos.x - p.x, foe.pos.z - p.z); snd.clatter(.5 * clamp(1 - p.distanceTo(P.pos) / 130)); if (Math.random() < lerp(.5, .95, nest.fed)) driveOff(foe); } }
   const g = givenTo(q); if (g) q.gv = 0;
-  m.stoop = damp(m.stoop, q.hit > 0 || g && giftBow(g) ? 1 : foe && fd < 14 ? .35 : 0, 14, dt); m.jawA = q.hit > 0 ? .7 : foe && fd < 12 ? .35 : 0; m.spread = damp(m.spread || 0, foe && fd < 11 ? .3 : 0, 5, dt); m.hp = damp(m.hp, 0, 4, dt); m.hy = damp(m.hy, foe ? 0 : sin(m.tm * .6) * .7, 4, dt); return true;
+  m.stoop = damp(m.stoop, q.hit > 0 || nest.lean > 0 && !foe || g && giftBow(g) ? 1 : foe && fd < 14 ? .35 : 0, 14, dt); m.jawA = q.hit > 0 ? .7 : foe && fd < 12 ? .35 : 0; m.spread = damp(m.spread || 0, foe && fd < 11 ? .3 : 0, 5, dt); m.hp = damp(m.hp, 0, 4, dt); m.hy = damp(m.hy, foe ? 0 : sin(m.tm * .6) * .7, 4, dt); return true;
 }
 function nestAct() { return nest && !greet && nest.role === 'guard' && nest.fed < .8 && matesNear() && hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 7 + 3 * kOf() ? ['Swap: let your mate hunt', 'tap', sendMate] : null; }
-function nestWords() { const s = Math.ceil(nest.T - nest.t), w = nest.role === 'guard' ? nest.fed > .3 ? 'Your mate is on watch. You are free to hunt.' : 'Your mate is hungry. Swap at the nest.' : nest.role === 'hunt' ? 'Your mate is hunting. Guard the nest.' : 'Your mate is on its way. Guard the nest.'; return `${nest.eggs} eggs, hatching in ${s} s. ${w}`; }
+function nestWords() { const s = Math.ceil(nest.T - nest.t), w = nest.role === 'guard' ? nest.fed > .3 ? 'Your mate is on watch. You are free to hunt.' : 'Your mate is hungry. Swap at the nest.' : nest.role === 'hunt' ? 'Your mate is hunting. Guard the nest.' : 'Your mate is on its way. Guard the nest.'; return `${nest.eggs} eggs, hatching in ${s} s. ${careWords()}${careWords() && ' '}${w}`; }
 /* a word to say why nobody bows: two of the same sex */
 let sexT = 0;
 function stepFamily(dt) { sexT -= dt; if (sexT > 0 || !adult() || P.mate || P.mode !== 'ground' || dance) return; sexT = .5; const by = peers.filter(q => q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13); if (by.length && !by.some(suitor)) { popup(P.sex === 'm' ? 'Another male. Look for a low crest' : 'Another female. Look for a tall crest'); sexT = 25; } }
@@ -6330,11 +6331,11 @@ const nestLook = (() => {
 })();
 /* onto the ground, tilted with it, and nothing grows through it */
 function seat(g, x, z) { const [gx, gz] = gradAt(x, z, 3); g.position.set(x, heightAt(x, z), z); g.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-gx, 1, -gz).normalize()); g.visible = true; G.uNest.value.set(x, z, NESTLOOK.bare); }
-function seatNest() { nestLook.old.visible = false; nestLook.base.geometry = nestLook.mounds[NESTS[nest.site].soil || nest.site]; seat(nestG, nest.x, nest.z); nest.twigs = 0; nestLook.loads.forEach(l => { l.visible = false; }); }
+function seatNest() { nestLook.old.visible = false; nestLook.base.geometry = nestLook.mounds[NESTS[nest.site].soil || nest.site]; seat(nestG, nest.x, nest.z); nest.twigs = 0; nestLook.loads.forEach(l => { l.visible = false; }); beginCare(); }
 /* the heir begins beside the nest it came from */
 function seatOld() { G.uNest.value.set(0, 0, -9); nestLook.old.visible = false; if (!(P.gen > 1)) return; const s = NESTS[bornAt]; nestLook.oldBase.geometry = nestLook.mounds[bornAt]; seat(nestLook.old, s.x, s.z); }
 function stepNestLook(dt) {
-  const near = hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 45, n = min(NESTLOOK.stages, floor(nest.t / nest.T / NESTLOOK.step)); if (n > nest.twigs) { nest.twigs = n; nestLook.loads.forEach((l, i) => { l.visible = i < n; }); if (near) snd.rustle(.35); }
+  const near = hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 45, n = min(NESTLOOK.stages, floor(nest.t / nest.T / NESTLOOK.step) + Object.keys(nest.loads).length); if (n > nest.twigs) { nest.twigs = n; nestLook.loads.forEach((l, i) => { l.visible = i < n; }); if (near) snd.rustle(.35); }
   if (near && light > .3 && Math.random() < dt * 1.6) dust.puff(nest.x, heightAt(nest.x, nest.z) + rand(.4, 1.3), nest.z, 1, { dry: 1, spread: 1.6, v: .12, up: .12, size: .035, a: .8, life: 3.5, col: C3('#fff0c4') }); // motes in the light
 }
 
@@ -6424,6 +6425,70 @@ function raidFrom() {
 }
 /* compass and map: every place you may choose, until there is a nest */
 const siteMarks = () => P.mate && !nest && adult() ? Object.entries(NESTS).filter(([k]) => k !== 'free').map(([, s]) => s) : [];
+
+/* ───────── 16d. Looking after the eggs, and gathering for the nest ─────────
+   The eggs lie in a bowl under loose ground, as those of Hamipterus did and those of megapodes do. Hold E at the nest: you uncover them, feel them with your beak and cover them again, just as much as the weather asks for. Then they hatch sooner, and a raider has to dig.
+   Three things lie about near the nest. Lay them on its rim, or let your mate bring them. Nothing here is a duty: a nest nobody looks after hatches as it always did.
+   start: cover right after laying, 0 bare to 1 buried. rest: what wind and feet leave of it. fade: seconds in which it sinks. due: how far off it must be until looking after them is offered. time: seconds of holding E. quick: how much faster eggs hatch that are just right.
+   dig: seconds more a raider needs under a full cover, twigs: the same for twigs on the rim. mate: seconds between two looks of your mate, and how well it does it. near: metres, and more for your size. ring: metres from the nest at which things lie. */
+const CARE = { start: .3, rest: .15, fade: 110, due: .16, time: 3, quick: .22, dig: 2.2, twigs: 1.3, mate: [24, .75], near: [3.6, 2.6], reach: [2.4, 2.2], ring: [9, 19] };
+const LOADS = { twigs: ['twigs', 'They slow down whoever digs for the eggs.'], fern: ['fern leaves', 'They keep the eggs warm for longer.'], sand: ['sand', 'It holds the cover in place.'] };
+const careLook = (() => {
+  const wood = C3('#7c6a57'), pale = C3('#93806a'), leaf = C3('#a59a4c'), dry = C3('#c9ad68'), sand = C3('#d2b684'), dark = C3('#b2925f'), r = rng(31), one = g => { const m = new THREE.Mesh(g, skinMat); m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return m; };
+  const twigs = Array.from({ length: 9 }, (_, i) => { const a = (r() - .5) * .7, y = .05 + (i % 3) * .05, x = (i - 4) * .05, L = .45 + r() * .3; return { pts: [[x - sin(a) * L, y, -cos(a) * L, .012], [x, y + .03, 0, .024], [x + sin(a) * L, y + .01, cos(a) * L, .008]], n: 7, m: 5, col: i % 2 ? wood : pale }; });
+  const ferns = Array.from({ length: 8 }, (_, i) => { const a = (i - 3.5) * .16, L = .85 + r() * .25; return { pts: [[0, .03, -.35, .01, .006], [sin(a) * L * .3, .16 + i * .012, L * .1, .07, .008], [sin(a) * L * .65, .2, L * .5, .06, .007], [sin(a) * L, .06, L, .004, .003]], n: 10, m: 6, col: (u, b, s, k) => k.copy(leaf).lerp(dry, .5 * smooth(.2, .9, sin(u * 46)) + (i % 3) * .12) }; });
+  const speck = (x, y, z, k) => k.copy(sand).lerp(dark, .6 * smooth(.2, .9, sin(x * 17 + z * 9) * sin(z * 21 - x * 5)));
+  const cover = Object.fromEntries(Object.entries(EARTH).map(([k, [a, b]]) => [k, bake([{ at: [0, 0, 0], r: [.88, .2, .88], m: 26, n: 12, col: (x, y, z, c) => c.set(a).lerp(C3(b), .7 * smooth(.1, .8, sin(x * 11 + z * 6) * sin(z * 13 - x * 4))).lerp(leaf, .45 * smooth(.75, .95, sin(x * 23) * sin(z * 19 + x * 7))) }])]));
+  return { cover, dome: one(cover.isle), twigs: one(bake(twigs)), fern: one(bake(ferns)), sand: one(bake([{ at: [0, .03, 0], r: [.55, .13, .45], m: 16, n: 8, col: speck }, { at: [.3, .02, .25], r: [.25, .08, .2], m: 9, n: 5, col: speck }])) };
+})();
+/* how much cover the eggs want right now */
+function coverWanted() {
+  const h = P.hour, cold = clamp((1 - light) * .7 * CLIMATE.night + weather.rain * .5 + smooth(45, 150, heightAt(nest.x, nest.z)) * .4), hot = smooth(10.5, 12.5, h) * (1 - smooth(15, 16.5, h)) * clamp((CLIMATE.sun - .7) * 2) * (1 - weather.storm); return clamp(.6 + .4 * cold - .35 * hot);
+}
+const coverOff = () => nest.cover - coverWanted(), careFit = () => clamp(1 - max(0, abs(coverOff()) - (nest.loads.fern ? .08 : 0)) * 1.8);
+/* how fast the eggs come along. Never slower than without any care */
+const careSpeed = () => 1 + CARE.quick * smooth(.6, .92, careFit()), digTime = () => 2.4 + CARE.dig * nest.cover + (nest.loads.twigs ? CARE.twigs : 0);
+const careWords = () => { const o = coverOff(); return o < -.32 ? 'The eggs lie almost bare.' : o < -CARE.due ? 'The eggs are only half covered.' : o > CARE.due ? 'The eggs are too warm under all that.' : ''; };
+const raidNear = () => raiders.some(r => hypot(r.pos.x - nest.x, r.pos.z - nest.z) < 45) || !!lizardRaider();
+let bring = null, tendA = 0; // what you carry for the nest, and how far you have got with the eggs, 0 to 1
+
+/* with a new nest: the three things nearby */
+function beginCare() {
+  bring = null; tendA = 0; Object.assign(nest, { cover: CARE.start, loads: {}, piles: {}, mateT: CARE.mate[0] * .6, fetch: '' }); careLook.dome.geometry = careLook.cover[NESTS[nest.site].soil || nest.site]; careLook.dome.quaternion.copy(nestG.quaternion);
+  const turn = rand(TAU); Object.keys(LOADS).forEach((k, i) => { let best = null, low = 1e9; for (let j = 0; j < 24; j++) { const a = turn + i * 2.1 + rand(-.8, .8), R = rand(...CARE.ring), x = nest.x + sin(a) * R, z = nest.z + cos(a) * R, h = heightAt(x, z); let off = hypot(...gradAt(x, z, 2)) + (h < .2 ? 9 : 0) + abs(h - heightAt(nest.x, nest.z)) * .1; trunksNear(x, z, 2, () => { off += 5; }); if (off < low) { low = off; best = [x, z]; } } nest.piles[k] = best; layPile(k); });
+}
+function layPile(k) { const m = careLook[k], [x, z] = nest.piles[k], [gx, gz] = gradAt(x, z, 1.5); m.position.set(x, heightAt(x, z), z); m.quaternion.setFromUnitVectors(T0.set(0, 1, 0), T1.set(-gx, 1, -gz).normalize()); m.rotateY(x * 3); m.scale.setScalar(1.6); /* large enough to be seen between the ferns */ m.visible = true; }
+function takePile(k) { bring = k; delete nest.piles[k]; snd.rustle(.5); popup(`Bring the ${LOADS[k][0]} to the nest`); P.busy = .3; }
+function dropPile() { nest.piles[bring] = [P.pos.x, P.pos.z]; layPile(bring); bring = null; }
+function addLoad(k, mate) { nest.loads[k] = 1; careLook[k].visible = false; if (bring === k) bring = null; delete nest.piles[k]; snd.rustle(.8); dust.puff(nest.x, heightAt(nest.x, nest.z) + .3, nest.z, 8, { spread: 1.2, v: .8, up: .7, size: .4 }); if (k === 'sand') nest.cover = min(1, nest.cover + .2); popup(`${mate ? 'Your mate brought' : 'You added'} ${LOADS[k][0]}. ${LOADS[k][1]}`); if (Object.keys(nest.loads).length === 3 && !mate) find('e-build'); }
+/* what E does near the nest */
+function careAct() {
+  if (!nest?.piles || greet || loaded()) return null; const k = kOf(), d = hypot(P.pos.x - nest.x, P.pos.z - nest.z), at = CARE.near[0] + CARE.near[1] * k;
+  if (bring) return d < at + 1 ? [`Lay the ${LOADS[bring][0]} on the rim`, 'tap', () => addLoad(bring)] : null;
+  if (d < at && !raidNear() && !(nest.fed < .3 && nest.role === 'guard') && (abs(coverOff()) > CARE.due || P.hold === 'tend')) return ['Look after the eggs', 'hold', 'tend'];
+  if (P.gs < 3) for (const p in nest.piles) if (hypot(P.pos.x - nest.piles[p][0], P.pos.z - nest.piles[p][1]) < CARE.reach[0] + CARE.reach[1] * k) return [`Pick up the ${LOADS[p][0]}`, 'tap', () => takePile(p)]; return null;
+}
+/* while you hold E */
+function tendEggs(dt) {
+  const was = tendA; tendA = min(1, tendA + dt / CARE.time); nest.fuss = .3; if (floor(was * 7) !== floor(tendA * 7)) { snd.rustle(.4); dust.puff(nest.x + rand(-.5, .5), heightAt(nest.x, nest.z) + .3, nest.z + rand(-.5, .5), 3, { spread: .4, v: .7, up: .6, size: .3 }); }
+  if (was < .5 && tendA >= .5) snd.clack(.8); if (tendA >= 1) { tendA = 0; P.hold = null; P.busy = .4; nest.cover = coverWanted(); popup(weather.rain > .3 || light < .3 ? 'Warm enough. You cover them well for the cold' : 'They feel right. You cover them again'); note('care'); find('e-care'); }
+}
+function stepCare(dt) {
+  const L = careLook; if (!nest?.piles) { if (L.dome.visible || bring) { bring = null; for (const m of [L.dome, L.twigs, L.fern, L.sand]) m.visible = false; } return; }
+  if (P.hold !== 'tend') tendA = max(0, tendA - dt * .5); nest.fuss = max(0, (nest.fuss || 0) - dt); const n = nest, low = n.loads.sand ? .4 : CARE.rest; if (n.cover > low) n.cover = max(low, n.cover - dt / CARE.fade * (n.loads.fern ? .55 : 1) * (1 + weather.storm));
+  const q = P.mateQ; if (n.role === 'guard' && q && matesNear()) { // your mate looks after them too, a little less well
+    if (n.fetch) { const k = n.fetch; n.fetch = ''; if (!n.loads[k] && bring !== k) addLoad(k, 1); }
+    if (n.lean > 0) { n.lean -= dt; if (n.lean <= 0) n.cover = lerp(n.cover, coverWanted(), CARE.mate[1]); } else if ((n.mateT -= dt) < 0) { n.mateT = CARE.mate[0]; if (abs(coverOff()) > CARE.due && !raidNear() && !n.fuss && hypot(q.pos.x - n.x, q.pos.z - n.z) < 5) { n.lean = 2.6; if (q.pos.distanceTo(P.pos) < 40) snd.rustle(.4); } }
+  } else n.lean = 0;
+  if (n.role === 'hunt' && n.back && !n.fetch) { n.fetch = Object.keys(n.piles)[0] || ''; if (n.fetch) delete n.piles[n.fetch]; }
+  const show = tendA > 0 ? n.cover * (1 - smooth(0, .35, tendA)) + coverWanted() * smooth(.65, 1, tendA) : n.lean > 0 ? n.cover * (.35 + .65 * abs(n.lean / 1.3 - 1)) : n.cover; n.seen = damp(n.seen ?? show, show, 6, dt);
+  L.dome.visible = n.seen > .02 && n.eggs > 0; L.dome.position.copy(nestG.position); L.dome.position.y += lerp(-.14, .16, n.seen);
+  if (bring) { if (P.strike || P.catch || P.swim || loaded() || P.hp <= 0) dropPile(); else inBeak(L[bring], me); } if (n.fetch && n.role === 'hunt' && q) inBeak(L[n.fetch], q.m);
+}
+function inBeak(m, who) { who.tipWorld(m.position); m.rotation.set(0, (who === me ? P.yaw : P.mateQ.yaw) + PI / 2, 0); m.position.y -= .1; m.scale.setScalar(.75); m.visible = true; }
+/* its place in the book */
+NOTES.care = ['Buried, not brooded', 'Hamipterus, a pterosaur from China, seems to have buried its eggs in moist ground by a lake. So this one covers its eggs instead of sitting on them. Living megapodes do that too: sun, warm ground or rotting plants keep the eggs warm, and the male puts his beak into the mound to check it. That Quetzalcoatlus looked after its eggs at all is a guess.', 'hami', 'mega'];
+LINK.mega = ['Animal Diversity Web on megapodes', 'https://animaldiversity.org/accounts/Megapodiidae/'];
 
 /* ───────── A bird colony ─────────
    Small birds nest on one open sandbar in every valley. They share one mood: they sit, or the whole colony is up. Each bird only has its own
@@ -7046,6 +7111,8 @@ const FINDS = {
     ['e-scrape', 'Good ground', 'Test a place for your nest.', group([flier({ stoop: .8 }, { sex: 'f', body: '#7b6551' }), 0, 0, 0, .5])],
     ['e-own', 'Your own choice', 'As a male, hatch a clutch where no name stands on the map.', group([flier({ stoop: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 0, .5])],
     ['e-greet', 'Hello again', 'Answer the greeting of your mate with a call.', group([flier({ hp: -.5, spread: .4, jawA: .25 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.7, 2.59], [flier({ hp: .6, spread: .4, jawA: .25 }, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.7, -.55])],
+    ['e-care', 'Just right', 'Look after your eggs at the nest.', group([flier({ stoop: 1 }, { sex: 'f', body: '#7b6551' }), 0, 0, 0, -.5])],
+    ['e-build', 'Nest builder', 'Bring twigs, ferns and sand to one nest.', group([flier({ stoop: .3, jawA: .2 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 0, .4])],
     ['e-swap', 'Shared watch', 'Swap with your mate at the nest.', group([() => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse(m => { m.visible = true; }); return [g]; }, 0, 0, 0], [flier({ hp: -.3 }, { sex: 'f', body: '#7b6551' }), -1.2, 0, -2.6, .5])],
     ['e-clutch', 'Clutch hatched', 'Guard your eggs until they hatch.', () => { const g = nestG.clone(); g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, -.6); g.traverse(m => { m.visible = true; }); return [g]; }],
     ['e-full', 'Full size', 'Grow until you are fully grown.', group([flier({}), 0, 0, 0], [flier({}, {}, .4), .4, 0, 2.6])],
@@ -7172,7 +7239,7 @@ const NOTE_HINT = {
   alamo: 'Get close to the herd.', rex: 'Be hunted.', toro: 'Get too close to horns.', pachy: 'Meet a thick skull head-on.', troo: 'Stay on the ground at night.', sauro: 'Walk through ferns or forest by day.', croc: 'Watch the water.', kin: 'Meet another of your kind.', dung: 'Look closely at what others leave behind.', multi: 'Catch something furry with round ears.', turtle: 'Open a turtle.',
   krito: 'Look for a large herd on the move.', solo: 'Find a duckbill with a spike on its head.', lamb: 'Find a duckbill with a helmet.', nodo: 'Meet an animal in armour.', salta: 'Find small sauropods with armour.', opi: 'Watch a sauropod reach up into the trees.', trio: 'Find three young giants without a herd.', beds: 'Visit a herd at night.', mon: 'Look between warm rocks.', mosa: 'Swim where the river is deep.', birds: 'Walk through a colony of birds.', cliff: 'Look for small wings around the ledges.', cegg: 'Take an egg from a ledge.',
   gecko: 'Look closely at the bark of a tree.', frog: 'Listen by the small streams.', bowfin: 'Catch something long in the mud.', melv: 'Fight the biggest fish in the river.', fight: 'Kill something that hunts you.',
-  nest: 'Lay eggs.', court: 'Win a mate.', gift: 'Bring food to another.', greet: 'Answer your mate when you meet again.', rival: 'Stand your ground on the Dancing Bar.', sexes: 'Dance with another.', summit: 'Land on the crater of Smoking Hill.', carcass: 'Feed on something dead.', calls: 'Use your voice.', rest: 'Sleep.', warm: 'Get cold, or bask in the sun.', grown: 'Reach full size.',
+  nest: 'Lay eggs.', care: 'Hold E beside your eggs.', court: 'Win a mate.', gift: 'Bring food to another.', greet: 'Answer your mate when you meet again.', rival: 'Stand your ground on the Dancing Bar.', sexes: 'Dance with another.', summit: 'Land on the crater of Smoking Hill.', carcass: 'Feed on something dead.', calls: 'Use your voice.', rest: 'Sleep.', warm: 'Get cold, or bask in the sun.', grown: 'Reach full size.',
 };
 let lastHint = '';
 function drawNotes() {
@@ -9110,6 +9177,8 @@ const SCENES = {
   Nest: {
     site: ['Choose a nest site', 'You are a female with a mate, on Egg Island. Scrape the ground, then lay.', 1, 10, () => { P.sex = 'f'; relook(); return paired(); }],
     own: ['Nest wherever you like', 'You are a male with a mate. Go anywhere, stand still and scrape the ground. Your mate comes and has a look.', 1, 10, () => { P.sex = 'm'; relook(); const q = paired(); if (!q || !open1()) return false; const x = P.pos.x + 9, z = P.pos.z + 5; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); q.anchor = [x, z]; greetWait = 6; return true; }],
+    tend: ['Look after the eggs', 'They lie almost bare. Hold E at the nest and cover them again.', 1, 10, () => { if (!clutch()) return false; nest.cover = nest.seen = .1; nest.mateT = 60; return true; }],
+    gather: ['Gather for the nest', 'Twigs, ferns and sand lie close by. Pick them up with E and lay them on the rim.', 1, 10, () => { if (!clutch()) return false; nest.cover = nest.seen = .6; return true; }],
     watch: ['Swap the watch', 'Your mate is hungry. Swap at the nest: it says goodbye before it leaves.', 1, 10, () => { if (!clutch()) return false; nest.fed = .35; return true; }],
     greet: ['Your mate comes back', 'It lands, greets you and takes over. Answer with any call.', 1, 10, () => { if (!clutch()) return false; const q = P.mateQ; sendOff(); q.pos.set(nest.x + 115, heightAt(nest.x, nest.z) + 19, nest.z + 75); Object.assign(q, { up: 0, vy: 0, v: 14, yaw: atan2(-115, -75) }); camYaw = PI + q.yaw; nest.away = 0; apartT = 60; greetWait = 0; return true; }],
     raid: ['A raid on the nest', 'Troodontids come for the eggs. Help your mate.', 1, 10, () => { if (!clutch()) return false; nest.next = 1; nest.t = nest.T * .4; return true; }],
@@ -9315,7 +9384,7 @@ function animateMe(dt) {
   const fq = lerp(2.5, 1.35, k); const beat = air ? max(P.flap, P.tired ? 0 : .95 * P.brake) : 0; if (beat > .05) { const p0 = floor(m.fph / TAU + .25); m.fph += dt * TAU * fq * (P.boost > 0 ? 1.25 : 1); if (floor(m.fph / TAU + .25) > p0) { snd.flap(beat * .7); if (P.brake > .4 && P.agl < 1.3 * span()) dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 7, { spread: 2.2 * k, v: 2.4, up: .7, size: .9 * k + .25 }); } } else m.fph = damp(m.fph, round(m.fph / TAU) * TAU + .1, 4, dt); m.famp = damp(m.famp, beat * (P.boost > 0 ? .95 : .72), 8, dt); m.load = air ? clamp(P.nz || 1, -.5, 3) : 0; m.bank = P.bank;
   if (air) P.fl = damp(P.fl || 0, 0, 6, dt); m.swim = P.fl || 0; m.low = damp(m.low, 1 - smooth(5, 65, P.stam), 2, dt); m.push = damp(m.push, P.hop ? sin(PI * min(1, P.hop.t * 1.4)) : 0, 16, dt);
   m.spd = P.gs / k; const am = max(P.swim ? .35 : 0, smooth(.08, .7, abs(m.spd)), abs(P.turn || 0) > .1 && P.gs < 1 ? .5 : 0); m.wamp = damp(m.wamp, air ? 0 : am, 8, dt); const w0 = floor(m.wph * 2), f0 = fwd(P.yaw, V3()); m.wph += (P.back ? -1 : 1) * dt * (.55 + .2 * max(m.spd, .6)) / 1.15 * min(1, m.wamp * 3); if (floor(m.wph * 2) !== w0 && m.wamp > .3 && !air && P.swim) { snd.splash(.04 + .05 * k); if (P.gs > .5) dust.puff(P.pos.x - f0.x * 1.6 * k, .02, P.pos.z - f0.z * 1.6 * k, 2, { water: 1, spread: .4 * k, v: .6, up: .8, size: .3 * k + .1 }); } else if (floor(m.wph * 2) !== w0 && m.wamp > .3 && !air) { snd.thud(.05 + .07 * k); if (P.depth > -.05 || P.gs > 4) dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .05, P.pos.z, 3, { spread: .5 * k, size: .4 * k + .15 }); }
-  let ry = 0, gx = 0, gy = 0, gz = 0; const f = fwd(P.yaw, T3); if (P.strike) { const s = P.strike; ry = smooth(0, .18, s.t) * (1 - smooth(.28, .52, s.t)); gx = s.g.x; gy = s.g.y; gz = s.g.z; } else if (P.fight) { P.holdA = damp(P.holdA || 0, 1, 12, dt); fightAt(T0); gx = T0.x; gy = T0.y; gz = T0.z; } else if (P.hold) { P.holdA = damp(P.holdA || 0, 1, 6, dt); const b = P.hold === 'feed' ? carcass.d.pos : P.hold === 'meal' ? P.meal?.d.pos : null, t = G.uTime.value; gx = b ? b.x : P.pos.x + f.x * 2.5 * k; gz = b ? b.z : P.pos.z + f.z * 2.5 * k; gy = b ? P.hold === 'meal' ? b.y + .2 + .2 * abs(sin(t * 5)) : b.y + 1 + .5 * sin(t * 5) : P.hold === 'probe' ? heightAt(gx, gz) + .1 * abs(sin(t * 6)) : max(heightAt(gx, gz), -.06); if (P.hold === 'probe') { gx += sin(t * 1.7) * .4 * k; P.probe = { x: gx, z: gz }; } }
+  let ry = 0, gx = 0, gy = 0, gz = 0; const f = fwd(P.yaw, T3); if (P.strike) { const s = P.strike; ry = smooth(0, .18, s.t) * (1 - smooth(.28, .52, s.t)); gx = s.g.x; gy = s.g.y; gz = s.g.z; } else if (P.fight) { P.holdA = damp(P.holdA || 0, 1, 12, dt); fightAt(T0); gx = T0.x; gy = T0.y; gz = T0.z; } else if (P.hold) { P.holdA = damp(P.holdA || 0, 1, 6, dt); const b = P.hold === 'feed' ? carcass.d.pos : P.hold === 'tend' ? nestG.position : P.hold === 'meal' ? P.meal?.d.pos : null, t = G.uTime.value; gx = b ? b.x : P.pos.x + f.x * 2.5 * k; gz = b ? b.z : P.pos.z + f.z * 2.5 * k; gy = b ? P.hold === 'meal' || P.hold === 'tend' ? b.y + .2 + .2 * abs(sin(t * 5)) : b.y + 1 + .5 * sin(t * 5) : P.hold === 'probe' ? heightAt(gx, gz) + .1 * abs(sin(t * 6)) : max(heightAt(gx, gz), -.06); if (P.hold === 'probe') { gx += sin(t * 1.7) * .4 * k; P.probe = { x: gx, z: gz }; } }
   if (!P.hold && !P.fight) P.holdA = damp(P.holdA || 0, 0, 7, dt); if (P.hold || P.fight) P.lastG = [gx, gy, gz]; else if (P.holdA > .02 && !P.strike && P.lastG)[gx, gy, gz] = P.lastG; const r = max(ry, P.holdA || 0); m.reach = r; if (r > .01) { const dx = (gx - P.pos.x) / k, dz = (gz - P.pos.z) / k, c = cos(P.yaw), s = sin(P.yaw); m.goal.set(dx * c - dz * s, (gy - (P.pos.y - m.hs * k)) / k, dx * s + dz * c); }
   let hy = air ? clamp(angDiff(P.yaw, camYaw), -.7, .7) * .5 : clamp(angDiff(P.yaw, camYaw), -1.1, 1.1) * .5 * (1 - (P.stalk || 0) * .6), hp = 0; if (P.near && !air && !P.strike) { const a = angDiff(P.yaw, atan2(P.near.pos.x - P.pos.x, P.near.pos.z - P.pos.z)); if (abs(a) < 1.4) hy = a * .7; } if (P.yawn > 0) hp = .45 * sin(P.yawn / 1.9 * PI); if (bowing()) hp = 1; if (P.shell) hp = P.shell.slam ? 1 : P.shell.fly ? -1 : .3; if (P.catch) hp = 1.15 * smooth(.2, .6, P.catch.t); const cl = P.call?.kind; if (cl) hp = cl === 'cheer' ? .85 : cl === 'attract' ? -.2 : .05; if (dance) { hy = P.dy || 0; hp = P.dp || 0; } m.hy = damp(m.hy, hy, 5, dt); m.hp = damp(m.hp, hp, 7, dt); m.jawA = damp(m.jawA, P.strike && P.strike.t < .22 ? .8 : P.catch || P.fight || P.shell && !P.shell.fly ? .25 : P.hurtT > .5 ? .7 : P.yawn > 0 ? 1.1 * sin(P.yawn / 1.9 * PI) : cl === 'scare' ? .85 : cl === 'cheer' ? .22 + .22 * sin(G.uTime.value * 44) : 0, 18, dt); m.spread = damp(m.spread, (cl === 'scare' || duelTall()) && !air ? .85 : P.bask ? .72 : 0, cl === 'scare' || duelTall() ? 9 : P.bask ? 2 : m.spread > .1 && P.gs < .3 ? 4 : 9, dt); m.throat = damp(m.throat, cl === 'attract' ? .6 + .4 * sin(P.call.t * 7) : 0, 8, dt);
   if (!air) { m.feet ||= [0, 0, 0, 0]; const c = cos(P.yaw), s = sin(P.yaw), by = P.pos.y - m.hs * k; for (let w = 0; w < 2; w++) { const x = (w ? 1 : -1) * k; for (const [i, X, Z] of [[w * 2, x * .6, .8 * k], [w * 2 + 1, x * .26, -.4 * k]]) { const wx = P.pos.x + X * c + Z * s, wz = P.pos.z - X * s + Z * c; m.feet[i] = clamp((heightAt(wx, wz) - by) / k, -.7, .8); } } } else m.feet = null;
@@ -9391,7 +9460,7 @@ function tick(dt) {
   if (mode === 'title') { if (voyage.on) stepVoyage(dt); else stepTitle(dt); world1(dt); }
   else if (mode === 'play' || mode === 'sleep' || mode === 'dying') {
     if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate() * test.clock; if (P.hour >= 24) { P.hour -= 24; P.day++; } }
-    if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCarry(dt); stepGreet(dt); stepShells(dt); stepCritters(dt); stepFish(dt); stepTurtles(dt); stepNest(dt); if (mode !== 'dying') { survive(dt); stepGrow(dt); stepNeeds(dt); stepWounds(dt); }
+    if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCarry(dt); stepGreet(dt); stepShells(dt); stepCritters(dt); stepFish(dt); stepTurtles(dt); stepNest(dt); stepCare(dt); if (mode !== 'dying') { survive(dt); stepGrow(dt); stepNeeds(dt); stepWounds(dt); }
     if (P.mode === 'air') { P.stats.top = max(P.stats.top, P.agl); if (P.flap > .3) { glideX = P.pos.x; glideZ = P.pos.z; } else P.stats.far = max(P.stats.far, hypot(P.pos.x - glideX, P.pos.z - glideZ)); if (P.lift > 1.5 && P.climb > .6) note('soar'); } else P.lastGround = { x: P.pos.x, z: P.pos.z };
     if (mode === 'play') stepGoals(); animateMe(dt); holdShell(); holdFish(); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
     revT -= dt; if (revT < 0) { revT = .5; reveal(); } setMood(); checkFinds(dt); stepDung(dt); stepFamily(dt); saveT += dt; if (saveT > 25 && P.mode === 'ground' && P.hp > 25 && !hunted() && !crocs.some(r => r.mode === 'creep' || r.mode === 'lunge') && !grounds.some(G => G.mood)) { saveT = 0; save(); }

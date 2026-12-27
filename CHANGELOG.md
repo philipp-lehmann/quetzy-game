@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-27, look after your eggs
+
+- **Hold E at the nest** to uncover the eggs, feel them with your beak and cover them again. Cold and rain ask for more cover, a hot midday for less. Eggs that are just right hatch sooner, and raiders have to dig for them.
+- **Gather for the nest:** twigs, ferns and sand lie close by. Pick them up with E and lay them on the rim. Your mate brings some from its hunt.
+- **None of it is a duty.** A nest nobody looks after hatches as before, and your mate covers the eggs on its watch.
+- New: a field note, the accomplishments "Just right" and "Nest builder", and two scenes in the test menu.
+
 ## 2026-12-27, a male nests where he likes
 
 - **As a male you choose the place:** anywhere on open ground. Stand still, scrape with E, and one line tells you what matters there: warm sand, cold heights, a pack close by, water all around, the way to food.
