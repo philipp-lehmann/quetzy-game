@@ -2,7 +2,19 @@
 
 Small, slow and easy to miss. They sit under stones by day and come out at night, and one sting can end the life of a small quetz.
 
-**Status:** open. Asked for by Philipp on 26 December 2026 ("deadly scorpions"). How they behave in the game is Claude's suggestion.
+**Status:** built on 27 December 2026 on the branch `idea/new-animals`, in `src/58-scorpion.js`. Asked for by Philipp on 26 December 2026 ("deadly scorpions"). How they behave in the game is Claude's suggestion. Open: turning stones over, together with the salamanders.
+
+## As built
+
+- **Up to seven in a valley,** each under a flat stone of its own, in the Mauve Badlands and in all open dry country when the valley is dry or full of ash. None within 380 m of where you hatch or 170 m of the nests and the dance, and always with water within about 260 m.
+- **By day** one stays under its stone. Stand still beside it for two and a half seconds and it comes out with its tail up. "Something rustles" shows in the hint for resting, too.
+- **The warning** lasts 1.2 seconds, with a rustle. Stepping back ends it. If you lie down beside one while you are small, it wakes you first and leaves you 2.8 seconds.
+- **At night** they walk within 8 m of their stone, shining blue. They hear your steps and turn to face you, unless you stalk.
+- **The peck:** from behind it is 14 food. From the front it swings its tail, and if the tail is already up it stings.
+- **The sting:** below 4 m of wingspan the venom kills after about a minute. Wading, swimming or drinking takes away three quarters of it and saves your life, and sleep then clears the rest quickly. Sleep alone does not help. From 4 to 6 m it stops at 12 health and also takes your breath. From 6 m on it only hurts for a moment.
+- **Easy** stops at 12 health, **Invincible** ignores it.
+- **Larger than life:** about 40 cm instead of 15, like the other small animals here, so that it can be seen on a phone.
+- **Two scenes:** "A scorpion at night" and "Stung by a scorpion".
 
 ## How it works today
 

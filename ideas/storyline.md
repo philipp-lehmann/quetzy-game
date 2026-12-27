@@ -61,7 +61,21 @@ In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn t
 6. The light, the impact, and the choice to stay or go.
 7. The wasteland.
 
-Before each step, `idea/new-animals` is merged into this branch, so that the two don't drift apart.
+Before each step, `main` and what is finished of the connected valley are merged into this branch, so that they don't drift apart.
+
+## Five nights
+
+Asked for by Philipp on 27 December 2026: build the branch over the next five days, mostly at night. The split is Claude's suggestion. Each morning there is a copy to try, with scenes in the test menu.
+
+| Night to | What gets built |
+| --- | --- |
+| Mon 28 December | Count play time and lifestyle silently. The volcano erupts all through generation 5, with falling ash and shelter |
+| Tue 29 December | Story or endless play. Staying the adult after hatching, with the first three tasks |
+| Wed 30 December | The five problems and faster growth. Lifestyle tasks and the half step |
+| Thu 31 December | The star, the impact, stay or go. The fossil as end titles |
+| Fri 1 January | The wasteland. Then test the whole line from the first hatching to the fossil, fix, and update the README |
+
+What doesn't fit into a night moves to the next one. If time runs short, the lifestyle tasks and the later endless tasks wait first, never the ending. The museum wall is not in the plan, because it is not confirmed.
 
 ## Still open
 

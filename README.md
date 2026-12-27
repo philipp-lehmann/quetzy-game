@@ -6,18 +6,20 @@ Hatch small, learn to fly, and grow into the largest animal that ever flew. An o
 
 ## Play
 
-Download the folder and open `index.html` in a browser. No server, no install, no internet.
+[Play it in the browser](https://philipp-lehmann.github.io/quetzy-game/), or download the folder and open `index.html`. No server, no install, no internet.
 
-You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small prey, learn to launch, and find thermals that carry you. Stay clear of the big ones. Once grown, dance with a partner, nest and keep the raiders off until the eggs hatch. Your young carries on.
+You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small prey, learn to launch, and find thermals that carry you. Stay clear of the big ones. Fully grown, you are too large for most hunters, but never safe. Bring a partner a gift, dance, choose a place to nest, look after the eggs and keep the raiders off until they hatch. Your young carries on.
 
 | | |
 | --- | --- |
 | ![Soaring above the river](docs/screenshots/soaring.jpg) | ![A young animal stalks a lizard on the sand](docs/screenshots/hunting.jpg) |
 | **Soar.** Flapping drains you. Rising air is free. | **Hunt on foot.** Stalk, wait, strike. |
 | ![Two adults face each other at the Dancing Bar](docs/screenshots/dance.jpg) | ![A pair at their nest on Egg Island](docs/screenshots/nest.jpg) |
-| **Dance.** Mirror your partner's moves. | **Nest.** One guards, one feeds, and you can swap. |
+| **Dance.** Mirror your partner's moves. | **Nest.** One guards, one hunts, and you can swap. |
 | ![Tyrannosaurus on open sand](docs/screenshots/tyrannosaurus.jpg) | ![Torosaurus among ferns](docs/screenshots/torosaurus.jpg) |
 | **Tyrannosaurus.** Launching takes a second. Start early. | **Torosaurus.** Calm, as long as you keep your distance. |
+| ![A Torosaurus lowers its horns at a tyrannosaur](docs/screenshots/horns.jpg) | ![Troodontids at night, their eyes shining](docs/screenshots/eyes.jpg) |
+| **Let others fight.** Lead a hunter into something larger. | **Night.** Eyes that shine belong to hunters. |
 
 ### Controls
 
@@ -29,33 +31,38 @@ You start with a wingspan of 2.4 metres and an empty stomach. Drink, stalk small
 | Stalk | <kbd>C</kbd> | Left stick, gently |
 | Strike | Click or <kbd>F</kbd> | <kbd>X</kbd> |
 | Carry the catch, then let go | Hold strike, then strike again | Hold <kbd>X</kbd>, then <kbd>X</kbd> again |
-| Drink, feed, rest, court, nest | <kbd>E</kbd> | <kbd>B</kbd> |
+| Drink, feed, rest, court, nest, look after the eggs | <kbd>E</kbd> | <kbd>B</kbd> |
 | Call: attract, scare, celebrate | Hold <kbd>Q</kbd> | Hold <kbd>LT</kbd> |
+| Evolution | <kbd>L</kbd> | In the pause menu |
 | Map, field book | <kbd>M</kbd>, <kbd>J</kbd> | <kbd>View</kbd>, <kbd>Y</kbd> |
 | Pictures in the field book | <kbd>K</kbd> | In the pause menu, or turn the page |
 | Turn the page in the field book | <kbd>←</kbd> <kbd>→</kbd> | Left stick, D-pad, <kbd>LB</kbd> <kbd>RB</kbd> |
 | Photo mode | <kbd>P</kbd> | Click the right stick |
 | Less display: only what matters, then nothing | <kbd>H</kbd> | D-pad right |
 
-<kbd>Shift</kbd> + <kbd>T</kbd> opens a test menu: day and time, your condition, how fast it changes, and how many animals there are.
-
 Controller buttons can be changed under Pause, Controller buttons. Touch works too, with buttons on the screen.
 
 ## The valley
 
+- **Animals with lives of their own.** Herds graze, sleep in a huddle and guard their young. Packs of troodontids forage in the morning, rest at midday and hunt at night. Crocodilians, raptors, a river mosasaur, a venomous lizard and scorpions each hunt in their own way, and nearly always give a warning.
+- **One thing leads to another.** Food you drop draws raiders away from the nest, or a crocodilian away from the water. A charge, a stamp or a stampede hits whoever stands in the way, and what dies there is yours to eat.
+- **Fight back.** Almost any hunter your size can be driven off, and most can be killed. For a tyrannosaur you need help: the horns of a Torosaurus, or the foot of an Alamosaurus.
+- **Others of your kind.** Some hold a stretch of bank and chase off the young. Partners like a gift of food, and greet you when you come home.
+- **A nest you look after.** Males nest anywhere on open ground, females choose between three places. Cover the eggs, gather twigs, ferns and sand. None of it is a duty, but it helps.
+- **Dark nights.** Nearly grey, bright close by and dark far off, like the pictures of a wildlife camera.
 - **Five moods.** The menus take their colours from the time of day: dawn, garden, lagoon, desert, night.
 - **A body with needs.** Food, water, stamina, sleep and warmth.
-- **Accomplishments.** Colour for what you saw in this life, grey for earlier lives, an outline for what is still out there.
-- **Field notes.** What the fossils say about what you just did, with sources.
-- **No two alike.** Each one has its own full size, from 8.5 to 11.5 metres, mostly around 10. Hardly any reach 11. You find out by growing up.
+- **A field book.** Events, animals, plants and places in colour once you saw them in this life, grey from earlier lives, an outline for what is still out there. The last page has notes on what the fossils say about what you just did, with sources.
+- **No two alike.** Each one has its own full size, from 8.5 to 11.5 metres, mostly around 10. Hardly any reach 11. You are an adult at 8 metres and find out the rest by growing up.
 - **Injuries that show.** Bites and hard landings make you limp, and a crash grounds you until the wing has healed.
 - **Four difficulty levels.** Hard, Normal, Easy and Invincible, for each life and changeable at any time.
 - **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
 
 | | |
 | --- | --- |
-| ![Accomplishments page](docs/screenshots/accomplishments.jpg) | ![Map with the parts flown over filled in](docs/screenshots/map.jpg) |
-| ![Field notes with links to studies](docs/screenshots/field-notes.jpg) | ![Pause menu at night](docs/screenshots/night.jpg) |
+| ![Duckbills wade through the shallows in a herd](docs/screenshots/herd.jpg) | ![A waterfall drops into a stony stream](docs/screenshots/waterfall.jpg) |
+| ![Field book, the page with animals](docs/screenshots/accomplishments.jpg) | ![Map with the parts flown over filled in](docs/screenshots/map.jpg) |
+| ![Field book, the notes with links to studies](docs/screenshots/field-notes.jpg) | ![Pause menu at night](docs/screenshots/night.jpg) |
 
 ### Each generation, another climate
 
@@ -72,7 +79,7 @@ Every generation grows up in a new valley: other hills, another river, another c
 
 ## How true is it?
 
-The valley is modelled on the Javelina Formation in Big Bend, where Quetzalcoatlus was found. Where fossils give an answer, the game follows it: hunting on foot, no rodents, no Deinosuchus. Where researchers disagree, it picks a side and says so, as with launching from all fours. Where nobody knows, it guesses. Calls, courtship, colours and the shared nest watch are guesses.
+The valley is modelled on the Javelina Formation in Big Bend, where Quetzalcoatlus was found. Where fossils give an answer, the game follows it: hunting on foot, no rodents, no Deinosuchus. Where researchers disagree, it picks a side and says so, as with launching from all fours. Where nobody knows, it guesses. Calls, courtship, colours, the care for the eggs and most of what animals do to each other are guesses.
 
 Most sources were read as abstracts and excerpts, not as full papers. Check the originals before you quote anything from here.
 
@@ -86,18 +93,18 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [A colony on the river bank](ideas/bird-colony.md): part done: the colony and its eggs are in, catching birds in flight open
 - [x] [Ankylosaur](ideas/ankylosaur.md)
 - [x] [Animals that don't cut through each other](ideas/solid-animals.md)
-- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open
+- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): part done: the herd, its stampede and the tyrannosaur behind it are in, newborns open
 - [x] [More kinds of sauropods](ideas/more-sauropods.md)
 - [x] [Venomous lizard](ideas/venomous-lizard.md)
 - [x] [Geckos on the trees](ideas/tree-geckos.md)
 - [ ] [Frogs and newts in the small streams](ideas/stream-amphibians.md): part done: frogs, their calls and salamanders in, turning stones and drying pools open
 - [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
-- [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): first part done on `idea/new-animals`: wake, bite and escape in, hunting other animals open
+- [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): part done: wake, bite and escape in, hunting other animals open
 - [x] [Nights of the plant-eaters](ideas/plant-eater-nights.md)
 - [x] [More fish](ideas/more-fish.md)
 - [x] [Rockier landscape](ideas/rockier-landscape.md)
 - [x] [A small pterosaur in the mountains](ideas/small-pterosaur.md)
-- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): part done: troodontids, raptors, pachycephalosaurs and crocodilians in, Torosaurus and T. rex open
+- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): part done: troodontids, raptors, pachycephalosaurs and crocodilians in, a tyrannosaur falls to a Torosaurus. Bringing down a Torosaurus open
 - [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): part done: packs that forage, rest, run from you and hunt at night in, egg thieves from the packs open
 - [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): part done: banks with owners that warn and attack small ones, and a scare call that sends them off, in. The contest of posture and hunting them open
 - [x] [Hard: a fourth difficulty level](ideas/harder-mode.md)
@@ -106,9 +113,9 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [A loading screen for hatching](ideas/hatching-screen.md)
 - [x] [Hide the display](ideas/hide-hud.md)
 - [x] [Carry food](ideas/carry-food.md)
-- [ ] [Deadly scorpions](ideas/scorpions.md)
-- [ ] [A fuller nesting cycle](ideas/nesting-cycle.md): part done: greeting in, the male's choice of place next, then looking after the eggs and gathering
-- [ ] [A valley that connects](ideas/connected-valley.md): food that draws hunters first
+- [x] [Deadly scorpions](ideas/scorpions.md)
+- [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
+- [ ] [A valley that connects](ideas/connected-valley.md): part done: bait, and big animals that hit others are in, alarm next
 - [ ] [Five levels, five problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
@@ -163,12 +170,27 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 
 `index.html` is generated, so edit the files in `src/`. They are joined in name order and share one scope.
 
+### Test menu
+
+![Test menu with the page of scenes](docs/screenshots/scenes.jpg)
+
+<kbd>Shift</kbd> + <kbd>T</kbd>, or Pause, Test menu. It is part of the game, so you can try things without waiting for them.
+
+- **Scenes** starts one of 41 situations at once: a raid on the nest, a crocodilian at the bank, a tyrannosaur behind you. Your life is saved first, and nothing that happens in a scene is kept.
+- **Place** puts any animal near you, calm or angry.
+- **Valley** and **You** set the time of day, the climate, the map, your size and your condition.
+- **Small animals** and **Large animals** set how many there are and how often hunters come.
+
+A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
+
+### Files
+
 | File | Contents |
 | --- | --- |
 | `index.html` | Page, styles, title screen, HUD, panels |
 | `09-climate.js` | The climates and which generation gets which |
-| `09-land.js` | Makes the next valley in the background |
 | `09-erosion.js` | Gullies, ridges and the course of the waterfalls |
+| `09-land.js` | Makes the next valley in the background |
 | `09-ledges.js` | Level ledges in the cliffs, where small pterosaurs nest |
 | `10-core.js` | Maths, noise, valley terrain |
 | `19-flow.js` | Where the water runs, and where it leaves stones |
@@ -177,45 +199,58 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 | `31-falls.js` | Waterfalls, pools and mountain streams: drawing, mist, drinking |
 | `32-stones.js` | Pebbles, stones in the river and the foam behind them |
 | `40-creatures.js` | Animal bodies and poses |
+| `49-difficulty.js` | The four difficulty levels, every factor in one table |
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
 | `51-rival.js` | A rival male before the dance |
-| `52-pachys.js` | Pachycephalosaurs: young as prey, adults that charge |
 | `52-carcass.js` | The carcass: how it looks as it is eaten, and how it goes |
+| `52-pachys.js` | Pachycephalosaurs: young as prey, adults that charge |
 | `52-raptors.js` | Raptors that shadow you by day |
 | `52-rex.js` | Tyrannosaurs: smell, ambush, naps, the young one |
-| `52-sauropods.js` | Alamosaurus that warn, attack and give up |
+| `52-sauropods.js` | Alamosaurus that warn, attack and give up, and their hatchlings |
 | `53-ash.js` | The ash years: falling ash, glowing crater, rumbles |
 | `53-family.js` | Male and female, sharing the nest watch |
-| `53-sites.js` | Where a female nests, and what each place is like |
+| `53-nest.js` | What the nest looks like |
+| `53-sites.js` | Where to nest: three places for a female, any open ground for a male |
+| `53-tend.js` | Looking after the eggs, and gathering for the nest |
 | `54-birds.js` | The bird colony: finding a sandbar, rising and settling, eggs |
 | `54-carry.js` | Carrying a catch, putting it down, gifts |
 | `54-forage.js` | How much small prey there is, and places that run low |
 | `54-needs.js` | Rest and warmth: sleepiness, cold, basking |
 | `54-shells.js` | Snails, mussels and stones, and cracking shells |
+| `54-swim.js` | Swimming: floating, paddling, the current, launching from water |
+| `54-turtles.js` | Turtles: basking, pecking them open |
+| `54-wounds.js` | Limping, and a strained wing |
 | `55-gamepad.js` | Controller input, menu navigation, rumble |
 | `56-finds.js` | Accomplishments, the picture pages of the field book: list, detection, pictures |
 | `57-book.js` | Tabs, the field book, hints to missing notes |
-| `59-eyes.js` | Eyes that shine at night |
-| `58-greet.js` | Mates greet each other when they meet and part |
-| `57-solid.js` | Large animals keep out of each other, and you out of them |
-| `57-test.js` | Test menu |
+| `57-display.js` | Showing less of the display |
 | `57-droppings.js` | Droppings: who leaves them, reading them |
-| `58-evolve.js` | Evolution tree |
+| `57-solid.js` | Large animals keep out of each other, and you out of them |
+| `57-test.js` | Test menu: valley, condition and numbers of animals |
+| `58-bait.js` | Food on the ground that attracts hunters |
 | `58-cliffers.js` | Small pterosaurs on the ledges: eggs, warning, dives at your wings |
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
+| `58-evolve.js` | Evolution tree |
 | `58-fight.js` | Killing hunters, dome-heads and crocodilians, their bodies, eating them |
-| `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
-| `58-grounds.js` | Banks held by other Quetzalcoatlus: where they are, the warning, the attack, driving an owner off |
-| `58-packs.js` | Troodontid packs: their homes, their day, what they do about you |
-| `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
-| `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-fish.js` | Bowfins in the mud, the big one and the fight with it |
+| `58-flights.js` | The flights on the way there: around the nest, along the river, down to the start |
+| `58-greet.js` | Mates greet each other when they meet and part |
+| `58-grounds.js` | Banks held by other Quetzalcoatlus: where they are, the warning, the attack, driving an owner off |
+| `58-horns.js` | Charges, stamps and stampedes that hit other animals |
+| `58-lives.js` | Save slots |
+| `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
 | `58-mosasaur.js` | The river mosasaur: its deep water, the wake, the bite |
 | `58-nights.js` | Nights of the plant-eaters: beds, the watch, hiding hatchlings |
 | `58-nodosaur.js` | The nodosaur: armour, stamping, shoving, shelter from tyrannosaurs |
-| `58-lives.js` | Save slots |
+| `58-packs.js` | Troodontid packs: their homes, their day, what they do about you |
+| `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
+| `58-scorpion.js` | Scorpions: their stones, the warning, the sting and the venom |
+| `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-valleys.js` | Moving to a new valley with each generation |
-| `58-flights.js` | The flights on the way there: around the nest, along the river, down to the start |
+| `59-death.js` | Dying |
+| `59-eyes.js` | Eyes that shine at night |
+| `59-place.js` | Test menu: placing animals nearby |
+| `59-portraits.js` | The animals in the saved lives, and your largest on the title screen |
 | `59-scenes.js` | Test menu: situations to try out, without touching the saved life |
 | `60-main.js` | Sound, input, HUD, camera, saving, main loop |
 

@@ -68,20 +68,23 @@ function scratch(d) {
   for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = 0; i <= m; i++) { const far = min(abs(i - i0), m - abs(i - i0)) / m * 5 + abs(j - j0) * .45, f = .8 * (1 - smooth(.3, 1.2, far)), q = (o + clamp(j, 0, n - 1) * (m + 1) + i) * 3; a.array[q] = lerp(a.array[q], raw.r, f); a.array[q + 1] = lerp(a.array[q + 1], raw.g, f); a.array[q + 2] = lerp(a.array[q + 2], raw.b, f); }
   a.needsUpdate = true;
 }
-function slay(c) {
-  const list = { troo: raiders.includes(c) ? raiders : troos, sauro: raptors, pachy: pachys, croc: crocs }[c.kind], i = list.indexOf(c); if (i >= 0) list.splice(i, 1); if (c.kind === 'sauro') raptorWait = rand(80, 150);
-  const home = HERDS[c.kind]?.home(c); if (home && !c.placed) lost.push({ kind: c.kind, home, at: eggDay() }); if (c.pack) c.pack.shy = eggDay() + PACK.shy; if (c.kind === 'pachy') c.herd.wait = 90;
-  slain.push({ d: c, kind: c.kind, food: FIGHT.food[c.kind], full: FIGHT.food[c.kind], t: 0, end: 0 }); if (slain.length > FIGHT.most) dropBody(slain.shift());
+/* by: the animal that did it, if it was not you */
+function slay(c, by) {
+  const list = { troo: raiders.includes(c) ? raiders : troos, sauro: raptors, pachy: pachys, croc: crocs, rex: rexes, rexy: rexes }[c.kind], i = list.indexOf(c); if (i >= 0) list.splice(i, 1); if (c.kind === 'sauro') raptorWait = rand(80, 150);
+  const home = HERDS[c.kind]?.home(c); if ((home || c.kind === 'rexy') && !c.placed) lost.push({ kind: c.kind, home: home || c.home, at: eggDay() }); if (c.pack) c.pack.shy = eggDay() + PACK.shy; if (c.kind === 'pachy') c.herd.wait = 90;
+  slain.push({ d: c, kind: c.kind, food: FIGHT.food[c.kind], full: FIGHT.food[c.kind], t: 0, end: 0, by: by ? 1 : 0 }); if (slain.length > FIGHT.most) dropBody(slain.shift());
   Object.assign(c, { dead: .01, v: 0, lame: 0, dazed: 0, snap: 0, sit: 0, doze: 0, ny: 0, rear: 0, sw: 0, tm0: c.tm }); dust.puff(c.pos.x, max(c.pos.y, 0) + .1, c.pos.z, 8, { spread: .5, v: 1.2, size: .4, water: c.pos.y < -.05 });
-  const s = (P.flags.slain ||= {}), k = (P.stats.kills ||= {}); s[c.kind] = [...(s[c.kind] || []).filter(d => eggDay() - d < FIGHT.back), eggDay()]; k[c.kind] = (k[c.kind] || 0) + 1;
+  const s = (P.flags.slain ||= {}), k = (P.stats.kills ||= {}); s[c.kind] = [...(s[c.kind] || []).filter(d => eggDay() - d < FIGHT.back), eggDay()];
+  if (by) { if (hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z) < 90) say(`${BIGNAME[by.kind]} killed a ${PREYNAME[c.kind][0]}`, 'A free meal, if you dare. Hold E beside it to eat.', 5); return; }
+  k[c.kind] = (k[c.kind] || 0) + 1;
   say(`You killed a ${PREYNAME[c.kind][0]}`, k[c.kind] > 1 ? '' : 'Hold E beside it to eat.', 4); P.flags.hunted = 1; note('fight'); find({ troo: 'e-fight', sauro: 'e-turned', pachy: 'e-dome', croc: 'e-bank' }[c.kind]);
   if (!nest) for (const r of raiders) if (hypot(r.pos.x - c.pos.x, r.pos.z - c.pos.z) < 30) { r.flee = max(r.flee, 9); r.t = rand(8, 14); } // the others have seen it
 }
 const dropBody = b => { scene.remove(b.d.g); b.d.f.geo.dispose(); };
-const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs, ...troos]) { r.life = undefined; r.lame = r.dazed = r.snap = 0; } };
+const clearSlain = () => { while (slain.length) dropBody(slain.pop()); while (lost.length) comeBack(lost.pop()); for (const r of [...pachys, ...crocs, ...troos, ...toros, ...rexes]) { r.life = undefined; r.lame = r.dazed = r.snap = r.reel = r.sore = 0; if (r.bait) r.meal = 0; r.bait = r.foe = null; } };
 /* another one moves in a day later, where you can't see it arrive */
 const lost = []; let lostT = 0;
-const comeBack = l => HERDS[l.kind].list.push(HERDS[l.kind].make(l.home));
+const comeBack = l => l.kind === 'rexy' ? addYoungRex() : HERDS[l.kind].list.push(HERDS[l.kind].make(l.home));
 function stepLost(dt) {
   if ((lostT -= dt) > 0) return; lostT = 2; for (let i = lost.length - 1; i >= 0; i--) { const l = lost[i], h = l.home.home || l.home, now = eggDay(); if (now < l.at) l.at = now; if (now - l.at >= FIGHT.back && hypot(h[0] - P.pos.x, h[1] - P.pos.z) > 170) { comeBack(l); lost.splice(i, 1); } }
 }
@@ -95,7 +98,7 @@ function stepSlain(dt) {
 }
 /* eating it, bite by bite */
 const mealAt = () => { const k = kOf(); let best = null, low = 1.4 + 2.6 * k; for (const b of slain) if (b.food > 0 && b.d.dead === 1) { const d = hypot(b.d.pos.x - P.pos.x, b.d.pos.z - P.pos.z) - (FIGHT.food[b.kind] > 40 ? .9 : 0); if (d < low) { low = d; best = b; } } return best; };
-function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (FIGHT.food[b.kind] > 40 ? 7 : 5.5) * dt); b.food -= m; eat(m); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
+function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (FIGHT.food[b.kind] > 40 ? 7 : 5.5) * dt); b.food -= m; eat(m); if (b.by) find('e-free'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
 const killWords = s => { const k = Object.entries(s?.kills || {}).filter(([id]) => PREYNAME[id]); return k.length ? k.map(([id, n]) => `${n} ${PREYNAME[id][n > 1 ? 1 : 0]}`).join(' and ') : ''; };
 /* its place in the lists */
 NOTES.fight = ['A fair fight', 'Studies see animals like Quetzalcoatlus as stalkers of small prey, which they swallowed whole. The jaws were poorly suited to anything large that struggles. Hunters of 35 kilos are at the upper end of what is thinkable, so killing them is a guess. Hatzegopteryx, a stocky relative from Romania with a short, strong neck, may have taken larger prey. Grown dome-heads and crocodilians are really out of reach, so the game asks for a tree or dry land.', 'wn', 'hatz'];

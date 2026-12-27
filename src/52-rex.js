@@ -48,6 +48,7 @@ function hunt(r, d, dx, dz) { const X = rexOf(r); r.mode = 'stalk'; r.t = X.trie
 function calmRex(r, cool) { r.mode = 'roam'; r.cool = cool; r.t = r.kill ? 0 : 5; r.after = ''; r.tgt = rexGoal(r); }
 
 function stepRex(r, dt) {
+  if (reeling(r, dt)) return;
   const p = r.pos, X = rexOf(r), dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), ground = P.mode === 'ground', reachable = P.pos.y - p.y < 9 && !P.swim && !(P.hp <= 0); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 9, dt); r.gape = 0; const night = light < .3, cover = 1 - .35 * bioAt(P.pos.x, P.pos.z, 0), size = span(), behind = abs(angDiff(r.yaw, atan2(dx, dz))) > 2.1;
   const care = (P.wing > 0 ? .6 : 1) * ease().sight /* fair play: you cannot fly off */ * (size < X.small ? .5 : 1) * (X.big && size > X.big && P.hp > 45 && !(P.wing > 0) ? .3 : 1);
   let sight = (P.stalk > .5 ? 48 : P.noise > 1 ? 120 : P.gs > .5 ? 88 : 62) * cover * (night ? .8 : 1) * (mode === 'sleep' ? .5 : 1) * (behind ? .7 : 1) * care; r.sit = damp(r.sit || 0, r.mode === 'roam' && r.nap > 0 ? 1 : 0, r.nap > 0 ? .9 : 2.4, dt);

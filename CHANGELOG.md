@@ -2,6 +2,50 @@
 
 Newest first.
 
+## 2026-12-27, review of the branch
+
+- **"Got away"** is no longer handed out for leaving a scene, or starting a new life, in the middle of a tyrannosaur's charge.
+- **A staggering or limping tyrannosaur** no longer carries its injury into your next life.
+- **Young tyrannosaurs** have shining eyes at night too, like the grown ones.
+- Prompts with two sentences keep their capital letter.
+- README brought up to date, with new pictures. `tools/screenshots.py` works with the field book again.
+
+## 2026-12-27, let them fight each other
+
+- **Big animals hit whoever is in the way.** A charge, the stamp and the tail of Alamosaurus and a stampede now strike hunters too, not only you.
+- **Lead a tyrannosaur past a Torosaurus herd** and they lower their horns. One hit makes it stagger and limp away. A second one kills it.
+- **Free meal:** eat what others have killed for you.
+- New: a field note, the accomplishments "Someone else's fight" and "A free meal", and two scenes in the test menu.
+
+## 2026-12-27, food draws hunters
+
+- **Drop what you carry, and hunters go for it.** Troodontids and crocodilians notice food on the ground, from further away downwind. They lift their heads, look, then go and eat.
+- **Use it as bait:** raiders that have eaten leave your eggs alone, a pack stops testing you, and the water is safe while the crocodilian has its mouth full. Don't step beside its jaws.
+- New: a field note, the accomplishments "Not my problem any more" and "A safe drink", and three scenes in the test menu.
+
+## 2026-12-27, look after your eggs
+
+- **Hold E at the nest** to uncover the eggs, feel them with your beak and cover them again. Cold and rain ask for more cover, a hot midday for less. Eggs that are just right hatch sooner, and raiders have to dig for them.
+- **Gather for the nest:** twigs, ferns and sand lie close by. Pick them up with E and lay them on the rim. Your mate brings some from its hunt.
+- **None of it is a duty.** A nest nobody looks after hatches as before, and your mate covers the eggs on its watch.
+- New: a field note, the accomplishments "Just right" and "Nest builder", and two scenes in the test menu.
+
+## 2026-12-27, a male nests where he likes
+
+- **As a male you choose the place:** anywhere on open ground. Stand still, scrape with E, and one line tells you what matters there: warm sand, cold heights, a pack close by, water all around, the way to food.
+- **Your mate comes and has a look.** It nods or shakes its head. You decide.
+- High up few raiders come but the eggs take longer, on warm sand it is the other way round. No place is perfectly safe.
+- The three named places are now open to males too.
+- New: the accomplishment "Your own choice" and the scene "Nest wherever you like".
+
+## 2026-12-27, deadly scorpions
+
+- **Scorpions live under flat stones** in the Mauve Badlands, and everywhere in the open once a valley is dry or full of ash. At night they walk about with a faint blue shine.
+- **They always warn you:** tail up and a rustle. Step back and nothing happens. The hint for resting tells you when something rustles close by.
+- **The sting kills a small quetz** in about a minute, unless you reach water. Then rest, and it wears off. Larger ones are hurt, grown ones hardly.
+- **From behind they are a rich bite.** Stalk round one and strike at the tail.
+- New: a field note, the accomplishment "Mind the tail" and two scenes in the test menu.
+
 ## 2026-12-26, smaller and slower
 
 - **You are adult from a wingspan of 8 m** instead of 10.

@@ -29,11 +29,11 @@ const nestLook = (() => {
 })();
 /* onto the ground, tilted with it, and nothing grows through it */
 function seat(g, x, z) { const [gx, gz] = gradAt(x, z, 3); g.position.set(x, heightAt(x, z), z); g.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-gx, 1, -gz).normalize()); g.visible = true; G.uNest.value.set(x, z, NESTLOOK.bare); }
-function seatNest() { nestLook.old.visible = false; nestLook.base.geometry = nestLook.mounds[nest.site]; seat(nestG, nest.x, nest.z); nest.twigs = 0; nestLook.loads.forEach(l => { l.visible = false; }); }
+function seatNest() { nestLook.old.visible = false; nestLook.base.geometry = nestLook.mounds[NESTS[nest.site].soil || nest.site]; seat(nestG, nest.x, nest.z); nest.twigs = 0; nestLook.loads.forEach(l => { l.visible = false; }); beginCare(); }
 /* the heir begins beside the nest it came from */
 function seatOld() { G.uNest.value.set(0, 0, -9); nestLook.old.visible = false; if (!(P.gen > 1)) return; const s = NESTS[bornAt]; nestLook.oldBase.geometry = nestLook.mounds[bornAt]; seat(nestLook.old, s.x, s.z); }
 function stepNestLook(dt) {
-  const near = hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 45, n = min(NESTLOOK.stages, floor(nest.t / nest.T / NESTLOOK.step)); if (n > nest.twigs) { nest.twigs = n; nestLook.loads.forEach((l, i) => { l.visible = i < n; }); if (near) snd.rustle(.35); }
+  const near = hypot(P.pos.x - nest.x, P.pos.z - nest.z) < 45, n = min(NESTLOOK.stages, floor(nest.t / nest.T / NESTLOOK.step) + Object.keys(nest.loads).length); if (n > nest.twigs) { nest.twigs = n; nestLook.loads.forEach((l, i) => { l.visible = i < n; }); if (near) snd.rustle(.35); }
   if (near && light > .3 && Math.random() < dt * 1.6) dust.puff(nest.x, heightAt(nest.x, nest.z) + rand(.4, 1.3), nest.z, 1, { dry: 1, spread: 1.6, v: .12, up: .12, size: .035, a: .8, life: 3.5, col: C3('#fff0c4') }); // motes in the light
 }
 

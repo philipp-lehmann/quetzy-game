@@ -6,7 +6,7 @@ The storyline has an overview of its own: [The storyline](storyline.md).
 
 ## Queue
 
-The checklist in the main README is written from this table by `node build.mjs`. The nightly task takes the first row that is not done. Move rows to change the order. Philipp agreed to this order on 24 December 2026. On 25 December 2026 Philipp put new animals first. On 26 December 2026 connecting what is there moved ahead of new animals, except the scorpions, which come first. The ending and endless play are built on `idea/storyline`, everything else on `idea/new-animals`. Solid animals, deeper water and rockier landscape stand among them because the animal after each one needs it: build only the part it needs, then go on. In "Better animal models" only Quetzalcoatlus comes before "Individuals"; after that, go on with the next row.
+The checklist in the main README is written from this table by `node build.mjs`. The two-hourly task takes the first row that is not done. Move rows to change the order. Philipp agreed to this order on 24 December 2026. On 25 December 2026 Philipp put new animals first. On 26 December 2026 connecting what is there moved ahead of new animals, except the scorpions, which come first. The ending and endless play are built on `idea/storyline`, everything else on `idea/new-animals`. Solid animals, deeper water and rockier landscape stand among them because the animal after each one needs it: build only the part it needs, then go on. In "Better animal models" only Quetzalcoatlus comes before "Individuals"; after that, go on with the next row.
 
 | Idea | Status | Science | Main catch |
 | --- | --- | --- | --- |
@@ -15,18 +15,18 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A colony on the river bank](bird-colony.md) | Part done: the colony and its eggs are in, catching birds in flight open | Bird colony by a river supported elsewhere, here a guess | Must not beat fishing as food |
 | [Ankylosaur](ankylosaur.md) | Done 2026-12-25, as a nodosaur | Lived here, but which kind is unclear | Perhaps no tail club |
 | [Animals that don't cut through each other](solid-animals.md) | Done 2026-12-25: trees and rocks are left | Nothing to check | Nobody may get stuck, and bites and rams must still land |
-| [A large herd of duckbills](duckbill-herd.md) | Part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a second kind open | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
+| [A large herd of duckbills](duckbill-herd.md) | Part done: the herd, its stampede and the tyrannosaur behind it are in, newborns open | Duckbills lived here but were rare, Maiasaura did not | Sixty animals in one view must not cost frame rate |
 | [More kinds of sauropods](more-sauropods.md) | Done 2026-12-25 | Only Alamosaurus known here, the others are guests from Argentina and Mongolia | Three small groups, each with its own habits |
 | [Venomous lizard](venomous-lizard.md) | Done 2026-12-25 | Relatives supported nearby, venom a guess | Replaces a troodontid raid, never adds one |
 | [Geckos on the trees](tree-geckos.md) | Done 2026-12-25 | Climbing geckos supported elsewhere, not here | You must be able to see them on the bark |
 | [Frogs and newts in the small streams](stream-amphibians.md) | Part done: frogs, their calls and salamanders in, turning stones and drying pools open | Frogs and salamanders supported close by, a little earlier | Early food must not become too easy again |
 | [Swimming in deeper water](deep-water-swimming.md) | Part done: floating, current and water launch in, deep pools and fish open | Swimming supported, floating badly too | No diving, and no water you can't get out of |
-| [A river mosasaur in the deep pools](river-reptile.md) | First part done on `idea/new-animals`: wake, bite and escape in, hunting other animals open | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
+| [A river mosasaur in the deep pools](river-reptile.md) | Part done: wake, bite and escape in, hunting other animals open | Mosasaurs in rivers supported elsewhere, not here | Always warned, and never where you drink |
 | [Nights of the plant-eaters](plant-eater-nights.md) | Done 2026-12-25 | How dinosaurs slept is hardly known | Must be sneakable, and courtship at night still works |
 | [More fish](more-fish.md) | Done 2026-12-25 | Gar and bowfin supported, river eels not | The "eel" becomes a long bowfin |
 | [Rockier landscape](rockier-landscape.md) | Done: bare slopes, gullies, waterfalls, boulders. Dry fans and terraces left open | Supported at the valley's edge | The valley floor was flat |
 | [A small pterosaur in the mountains](small-pterosaur.md) | Done 2026-12-26 | Small ones supported elsewhere, cliff nests not | Always warned, never brought down by one hit |
-| [Fight back: every dinosaur can be killed](fight-back.md) | Part done: troodontids, raptors, pachycephalosaurs and crocodilians in, Torosaurus and T. rex open | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
+| [Fight back: every dinosaur can be killed](fight-back.md) | Part done: troodontids, raptors, pachycephalosaurs and crocodilians in, a tyrannosaur falls to a Torosaurus. Bringing down a Torosaurus open | Small prey supported, large prey unlikely | Never needed, and the valley must not run empty |
 | [Troodontids that live in the valley](roaming-troodontids.md) | Part done: packs that forage, rest, run from you and hunt at night in, egg thieves from the packs open | Omnivores likely, day or night uncertain | You must be able to attack them, and days must not become a nuisance |
 | [Other Quetzalcoatlus defend their grounds](territories.md) | Part done: banks with owners that warn and attack small ones, and a scare call that sends them off, in. The contest of posture and hunting them open | Living alone suggested by finds, territories a guess | Always announced, and the dance stays peaceful |
 | [Hard: a fourth difficulty level](harder-mode.md) | Done 2026-12-26 | Nothing to check | Harder through choices, not through waiting |
@@ -35,9 +35,9 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [A loading screen for hatching](hatching-screen.md) | Done 2026-12-26 | Soft shells supported in relatives, look of the egg a guess | The title must not flash up first |
 | [Hide the display](hide-hud.md) | Done 2026-12-26 | Nothing to check | Phones must keep their buttons |
 | [Carry food](carry-food.md) | Done 2026-12-26 | Courtship feeding known from birds, a guess here | A gift helps but is never needed |
-| [Deadly scorpions](scorpions.md) | Open | Scorpions of that time supported in amber elsewhere, not here. A deadly sting is a guess | Always warned, and none where a life begins |
-| [A fuller nesting cycle](nesting-cycle.md) | Part done: greeting in, the male's choice of place next, then looking after the eggs and gathering | Buried eggs and greetings known from relatives and birds, turning eggs doubtful | Never a duty, and at most a minute longer |
-| [A valley that connects](connected-valley.md) | Open: food that draws hunters first | General reactions safe, each single one a guess | Never the only way, and you must be able to read it |
+| [Deadly scorpions](scorpions.md) | Done 2026-12-27: turning stones over is left, together with the salamanders | Scorpions of that time supported in amber elsewhere, not here. A deadly sting is a guess | Always warned, and none where a life begins |
+| [A fuller nesting cycle](nesting-cycle.md) | Done 2026-12-27: a free choice of place for a female is left | Buried eggs and greetings known from relatives and birds, turning eggs doubtful | Never a duty, and at most a minute longer |
+| [A valley that connects](connected-valley.md) | Part done: bait, and big animals that hit others are in, alarm next | General reactions safe, each single one a guess | Never the only way, and you must be able to read it |
 | [Five levels, five problems](story-levels.md) | Open, on the branch `idea/storyline`: measure the length of a life first | Nothing to check | Always a second way, no quest list |
 | [Lifestyles](evolution-by-lifestyle.md) | Open, on the branch `idea/storyline`: count silently first | Selection yes, inheriting what a parent trained no. Scavenging as a main food unlikely | A nudge, not a class, and no grinding |
 | [The ending: a new light in the sky](the-ending.md) | Open, on the branch `idea/storyline`: the volcano's eruption first | Strike and its effects supported, this valley is 3 million years older | Sad, not cruel, and endless play stays |
