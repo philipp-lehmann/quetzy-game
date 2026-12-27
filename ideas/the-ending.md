@@ -49,6 +49,7 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 
 **4. The wasteland.** Grey light, cold, burnt trees, hardly any food, no thermals, no call that is answered. Carcasses at first, then hatchlings, turtles and fish in deep water. The tricks from the connected valley now decide over each day. You can't win. The only question is how many days.
 - **You are the last one.** You can still call, and nobody answers. Once, perhaps, an echo.
+- **Cimi looks out.** One morning the burrow opens, and the small mammal you know is there. It stays a while. Why it lived through the strike stays open. See [Cimi, the neighbour in the burrow](burrow-neighbour.md).
 - The end comes quietly: you lie down, and the picture stays.
 
 **5. The end titles.** Snow of ash covers you. Layers settle, the sea comes and goes, the camera rises through the rock while the years run by. Then wind, a dry hillside and a piece of bone, and a hand with a brush. The fossil tells your life:
@@ -56,6 +57,7 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 - healed fractures for hard crashes, tooth marks for bites,
 - the last meal as remains beside the ribs,
 - **your choice:** two skeletons side by side, necks crossed, or one alone, far from the other,
+- a tiny skeleton curled up in its burrow, right under yours: [Cimi](burrow-neighbour.md). The label takes it for chance,
 - the inherited steps, as in [The evolution tree as a fossil skeleton](evolution-skeleton.md),
 - your name on the label, with the generations of the line and the days after the strike.
 

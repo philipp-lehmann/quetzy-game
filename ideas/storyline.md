@@ -6,9 +6,9 @@ Five generations of one family line, from a green wet valley to the day the sky 
 
 ## The story in brief
 
-You hatch in a wetland, small and hungry. You grow up, win a partner, guard your eggs, and live on in one of your young, many thousands of years later, in a harsher valley. The water shrinks, the ways get longer.
+You hatch in a wetland, small and hungry. You grow up, win a partner, guard your eggs, and live on in one of your young, many thousands of years later, in a harsher valley. The water shrinks, the ways get longer. In every life a small mammal, Cimi, lives in a burrow close to where you hatch. It gets used to you, and dives underground before danger comes.
 
-In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn to find shelter. Through a gap in the cloud you see a new star. You find a partner. That is when the impact comes. You stay, and you die together. Or you leave, and live on alone for as long as you can.
+In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn to find shelter. Through a gap in the cloud you see a new star. You find a partner. That is when the impact comes. You stay, and you die together. Or you leave, and live on alone for as long as you can. One morning in the ash, Cimi looks out of its burrow.
 
 66 million years later, someone brushes the dust from your bones.
 
@@ -27,6 +27,7 @@ In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn t
 - [Five levels, five problems](story-levels.md): what each valley asks of you, and faster growth
 - [Lifestyles](evolution-by-lifestyle.md): river hunter, hill explorer, scavenger, puzzle solver, with tasks of their own
 - [The ending](the-ending.md): volcano, light, impact, wasteland, and the fossil
+- [Cimi, the neighbour in the burrow](burrow-neighbour.md): a small mammal that warns you, and is still there in the ash
 - [Endless play](endless-play.md): the other way to play, without an end
 - [A valley that connects](connected-valley.md): animals that react to each other. Built before, on `idea/new-animals`
 
@@ -42,6 +43,7 @@ In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn t
 - Lifestyle adds a bonus: you choose a step freely, and your strongest lifestyle adds half a step.
 - The ladder of five climates (24 and 25 December).
 - How hard each level is (27 December): easy, night hunters and storms, rivals of your own kind, stealing and niches, then the hard one. See [Five levels, five problems](story-levels.md).
+- The neighbour in the burrow (agreed on 27 December), and its name, Cimi. See [Cimi, the neighbour in the burrow](burrow-neighbour.md).
 
 **Suggested by Claude, not confirmed:**
 - The five problems, the four ways through each, and the faster growth.
@@ -71,10 +73,10 @@ Asked for by Philipp on 27 December 2026: build the branch over the next five da
 | Night to | What gets built |
 | --- | --- |
 | Mon 28 December | Count play time and lifestyle silently. The volcano erupts all through generation 5, with falling ash and shelter |
-| Tue 29 December | Story or endless play. Staying the adult after hatching, with the first three tasks |
+| Tue 29 December | Story or endless play. Staying the adult after hatching, with the first three tasks. Cimi: the burrow, getting used to you and the warning |
 | Wed 30 December | The difficulty of the five levels, as Philipp set it, and faster growth. After that the lifestyle tasks and the half step, if there is time |
-| Thu 31 December | The star, the impact, stay or go. The fossil as end titles |
-| Fri 1 January | The wasteland. Then test the whole line from the first hatching to the fossil, fix, and update the README |
+| Thu 31 December | The star, the impact, stay or go. The fossil as end titles, with Cimi's skeleton |
+| Fri 1 January | The wasteland, with Cimi's return in the ash. Then test the whole line from the first hatching to the fossil, fix, and update the README |
 
 What doesn't fit into a night moves to the next one. If time runs short, the lifestyle tasks and the later endless tasks wait first, never the ending. The museum wall is not in the plan, because it is not confirmed.
 

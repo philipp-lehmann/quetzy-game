@@ -41,6 +41,7 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Five levels, five problems](story-levels.md) | Open, on the branch `idea/storyline`: measure the length of a life first | Nothing to check | Always a second way, no quest list |
 | [Lifestyles](evolution-by-lifestyle.md) | Open, on the branch `idea/storyline`: count silently first | Selection yes, inheriting what a parent trained no. Scavenging as a main food unlikely | A nudge, not a class, and no grinding |
 | [The ending: a new light in the sky](the-ending.md) | Open, on the branch `idea/storyline`: the volcano's eruption first | Strike and its effects supported, this valley is 3 million years older | Sad, not cruel, and endless play stays |
+| [Cimi, the neighbour in the burrow](burrow-neighbour.md) | Open, on the branch `idea/storyline` | *Cimolestes* supported at the end of the Cretaceous, not here. The burrow is borrowed from other mammals | Never needed, and no pet |
 | [Endless play](endless-play.md) | Open, on the branch `idea/storyline` | Nesting many times likely, long care for the young unlikely | New tasks must not become duties |
 | [A forest floor of its own](forest-floor.md) | Open: colour first, then twigs, moss and fallen trees | Woods and dead wood supported here, moss known elsewhere | Small prey must stay easy to see |
 | [Effects you feel](screen-effects.md) | Open: rain on the lens and the jolt of a crash first | Nothing to check | The middle of the picture must stay clear, and it needs a setting |

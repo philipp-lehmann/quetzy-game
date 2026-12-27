@@ -119,6 +119,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Five levels, five problems](ideas/story-levels.md): on the branch `idea/storyline`, measure the length of a life first
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): on the branch `idea/storyline`, count silently first
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): on the branch `idea/storyline`, the volcano's eruption first
+- [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): on the branch `idea/storyline`
 - [ ] [Endless play](ideas/endless-play.md): on the branch `idea/storyline`
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Effects you feel](ideas/screen-effects.md): rain on the lens and the jolt of a crash first
