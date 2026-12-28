@@ -44,6 +44,12 @@ const SCENES = {
     thunder: ['A thunderstorm in the green valley', 'It builds up over the valley. Lightning strikes what flies high, so stay low, and get out of the rain.', .4, 16, () => { sceneRow = STORY[2]; if (!open1()) return false; Object.assign(weather, { kind: 1, storm: .2, rain: 0, next: 150, bolt: 3 }); return true; }],
     stalked: ['Followed in the dark', 'Listen, and look around for eyes. Scare them off with Q before they come, launch, or reach a roost.', .3, 22, () => { sceneRow = STORY[2]; return !!open1() && startStalk('troo'); }],
   },
+  'The first drought': {
+    kinwalk: ['Hunted by your own kind', 'A large one circles above you, lands and comes on foot. Run to the trees, or launch before it is close.', .15, 11, () => { sceneRow = STORY[3]; return !!open1() && startKin(); }],
+    kinfly: ['Chased in the air', 'A large one is behind you. Turn sharply when it dives, or land under trees.', .2, 11, () => { sceneRow = STORY[3]; const c = PLACES.start; return aloft(c.x + 420, c.z + 60, 90) && startKin(); }],
+    strongm: ['A strong rival, as a male', 'He is larger than you. Stand tall while he rests, and answer when he swings his head.', 1, 10, () => strongRival('m')],
+    strongf: ['A strong rival, as a female', 'She is larger than you. Stand tall while she rests, and answer when she swings her head.', 1, 10, () => strongRival('f')],
+  },
   'The neighbour in the burrow': {
     meet: ['Someone looks out', 'A small mammal lives in the hole in front of you. Stand still and wait.', .1, 9, () => neighbour(0, 11)],
     beside: ['It trusts you', 'Stay where you are. It comes out and eats beside you.', .35, 9, () => { if (!neighbour(1, 9)) return false; notes.add('cimi'); const c = ahead1('minnow', 3); layIt(c); return true; }],
@@ -127,6 +133,7 @@ function herdAhead() {
   const h = toros[0]?.home, r = rexes.find(r => !r.young); if (!h || !r) return false; const [x, z] = openSpot(...h, 60); toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]).forEach((o, i) => { put(o, x + cos(i * 2.4) * (i ? 13 : 0), z + sin(i * 2.4) * (i ? 13 : 0)); Object.assign(o, { mode: 'graze', t: 4, cool: 3, foe: null, tgt: [o.pos.x, o.pos.z], v: 0, posed: 0 }); });
   const at = dryBy(x, z, 34), a = atan2(at[0] - x, at[1] - z); standAt(...at, [x, z]); put(r, at[0] + sin(a) * 42, at[1] + cos(a) * 42); Object.assign(r, { reel: 0, sore: 0, lame: 0, kill: 0, meal: 0, nap: 0, sip: 0, v: 0, posed: 0, yaw: a + PI }); charge(r); r.t = 40; return true;
 }
+function strongRival(sex) { sceneRow = STORY[3]; P.sex = sex; relook(); const q = suitorBy(9), r = peers.find(o => o !== q && o.sex === sex && !o.mated && !o.land) || peers.find(o => o !== q && o.sex === sex && !o.mated); if (!q || !r) return false; startDuel(q, r, 1); return true; }
 const suitorNow = () => peers.find(q => suitor(q) && !q.land && q.site === 'dance') || peers.find(q => suitor(q) && !q.land) || peers.find(suitor);
 /* another one of your kind lands d metres away, on the Dancing Bar */
 function suitorBy(d) {

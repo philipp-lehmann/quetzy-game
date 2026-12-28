@@ -62,7 +62,7 @@ function drawTest(tab) {
 const HUNTERS = ['rex', 'croc', 'mon', 'troo'];
 function whereAll() {
   const all = Object.entries(HERDS).flatMap(([k, h]) => h.list.map(r => [h.n, r.pos, HUNTERS.includes(k) ? '#c8402f' : '#3c7a45'])), add = (n, list, c) => { for (const r of list) all.push([n, r.pos, c]); };
-  add('Troodontids', raiders, '#c8402f'); add('Raptors', raptors, '#c8402f'); add('River mosasaur', mosas, '#c8402f'); add('Quetzalcoatlus', peers, '#6a4fb0'); add('Small pterosaurs', cliff.birds, '#6a4fb0'); return all.filter(a => a[1]);
+  add('Troodontids', raiders, '#c8402f'); add('Raptors', raptors, '#c8402f'); add('River mosasaur', mosas, '#c8402f'); add('Quetzalcoatlus', peers, '#6a4fb0'); add('Small pterosaurs', cliff.birds, '#6a4fb0'); add('Large Quetzalcoatlus, hunting', prowlers.filter(q => q.m.g.visible || q.hunt), '#c8402f'); return all.filter(a => a[1]);
 }
 /* numbered dots, with a key beside the map. Neighbours of one kind share a dot */
 function markAnimals(g, q, wide) {

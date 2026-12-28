@@ -87,7 +87,7 @@ const FINDS = {
     ['e-summit', 'Top of Smoking Hill', 'Land on the crater.', group([slice('volcano', 1150), 0, 0, 0], [flier({ spread: 1 }, {}, .1), 0, .72, .05, .5])],
     ['e-mate', 'A pair', 'Win a mate.', group([flier({ stoop: .1 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.6, 2.59], [flier({}, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.6, -.55])],
     ['e-gift', 'A gift', 'Give food to another of your kind.', group([flier({ stoop: .9 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.9, 2.59], [flier({ hp: .3 }, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.9, -.55])],
-    ['e-rival', 'Held the spot', 'As a male, outlast a rival before the dance.', group([flier({ spread: .85, hp: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 2, PI], [flier({ spread: .8, hp: .5, jawA: .7 }, { body: '#59606e', crest: '#2f9fb0' }), 0, 0, -2.6, 0])],
+    ['e-rival', 'Held the spot', 'Outlast a rival before the dance.', group([flier({ spread: .85, hp: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 2, PI], [flier({ spread: .8, hp: .5, jawA: .7 }, { body: '#59606e', crest: '#2f9fb0' }), 0, 0, -2.6, 0])],
     ['e-scrape', 'Good ground', 'Test a place for your nest.', group([flier({ stoop: .8 }, { sex: 'f', body: '#7b6551' }), 0, 0, 0, .5])],
     ['e-own', 'Your own choice', 'As a male, hatch a clutch where no name stands on the map.', group([flier({ stoop: .8 }, { body: '#4f5b6c', crest: '#e8412c' }), 0, 0, 0, .5])],
     ['e-greet', 'Hello again', 'Answer the greeting of your mate with a call.', group([flier({ hp: -.5, spread: .4, jawA: .25 }, { sex: 'f', body: '#7b6551' }), -1, 0, 1.7, 2.59], [flier({ hp: .6, spread: .4, jawA: .25 }, { body: '#4f5b6c', crest: '#d92f6a' }), 1, 0, -1.7, -.55])],

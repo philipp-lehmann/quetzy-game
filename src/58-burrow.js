@@ -48,7 +48,7 @@ function digBurrow(e) {
 function besideBurrow(x, z) { const b = burrow, dx = x - b.x, dz = z - b.z, d = hypot(dx, dz); if (!b.ok || !b.key || d > 4.6) return [x, z]; const a = d > .1 ? atan2(dx, dz) : b.yaw; return [b.x + sin(a) * 4.6, b.z + cos(a) * 4.6]; }
 
 /* ── what it is afraid of ── Only what is really there: a hunter that is after you or your eggs, one that comes close to the hole, anything that charges, large feet, and the mountain. Returns [what, where] or null */
-const FLEES = { stalk: 48, sniff: 46, warn: 45, charge: 90, roam: 26, raptor: 32, night: 42, eggs: 34, pack: 22, dash: 32, lizard: 18, croc: 24, herd: 34, owner: 20 };
+const FLEES = { stalk: 48, sniff: 46, warn: 45, charge: 90, roam: 26, raptor: 32, night: 42, eggs: 34, pack: 22, dash: 32, lizard: 18, croc: 24, herd: 34, owner: 20, prowl: 130 };
 function cimiFears(x, z) {
   const you = P.mode === 'ground' && P.hp > 0 && hypot(P.pos.x - burrow.x, P.pos.z - burrow.z) < 45, F = FLEES, me1 = r => you ? hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) : 1e9, it = r => hypot(r.pos.x - x, r.pos.z - z), eggs = nest || brood, home = eggs && hypot(eggs.x - burrow.x, eggs.z - burrow.z) < 45;
   if (heave.on || burrow.quake > 0) return ['ash', null];
@@ -59,7 +59,7 @@ function cimiFears(x, z) {
   for (const r of lizards) if (r.raid && r.mode !== 'leave' && home && hypot(r.pos.x - eggs.x, r.pos.z - eggs.z) < F.lizard || it(r) < 5) return ['mon', r];
   for (const r of crocs) if ((r.mode === 'creep' || r.mode === 'lunge') && me1(r) < F.croc || it(r) < 7) return ['croc', r];
   for (const r of toros) if (r.mode === 'charge' && me1(r) < F.herd) return ['toro', r]; for (const r of pachys) if (r.mode !== 'graze' && me1(r) < F.herd) return ['pachy', r]; if (bull?.mood && me1(bull) < F.herd + 10) return ['alamo', bull];
-  for (const G of grounds) if (G.mood && G.d < F.owner && you) return ['kin', G.q];
+  for (const G of grounds) if (G.mood && G.d < F.owner && you) return ['kin', G.q]; const K = kinHunt(); if (K && (me1(K) < F.prowl || it(K) < 60)) return ['kin', K];
   for (const r of crowd) if (it(r) < bodyOf(r.kind).R * r.k + 1.6) return ['feet', r]; return null;
 }
 /* a few seconds before the ground trembles, if it is really about to */

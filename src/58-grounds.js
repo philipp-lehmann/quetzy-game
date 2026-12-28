@@ -18,8 +18,18 @@ function addGrounds() {
   }
   found.sort((a, b) => b[0] - a[0]); const owners = [peers[2], peers[3], peers[5]].filter(Boolean);
   for (const [, x, z] of found) { if (grounds.length >= min(BANK.n, owners.length)) break; if (grounds.every(G => hypot(G.x - x, G.z - z) > BANK.apart)) { const q = owners[grounds.length], G = { i: grounds.length, x, z, q, anger: 0, mood: '', tall: 0, free: 0, out: 99, fish: 5, d: 1e9 }; q.land = G; grounds.push(G); } }
-  calmGrounds();
+  bankSpots = found; calmGrounds();
 }
+let bankSpots = []; const lateOwners = [];
+/* some levels have more banks with an owner. The first three stay the same */
+function countGrounds() {
+  const want = max(BANK.n, rung().banks); if (staged || !grounds.length || grounds.length >= want && grounds.length <= max(want, BANK.n)) return; let more = 0;
+  while (grounds.length > want) { const G = grounds.pop(), i = peers.indexOf(G.q); if (i >= 0) peers.splice(i, 1); G.q.m.dispose(); lateOwners.pop(); }
+  for (const [, x, z] of bankSpots) { if (grounds.length >= want) break; if (!grounds.every(G => hypot(G.x - x, G.z - z) > BANK.apart)) continue;
+    const sex = grounds.length % 2 ? 'f' : 'm', q = { m: new Quetz({ sex, crest: CRESTS[(grounds.length * 2 + 1) % CRESTS.length], body: SEX[sex].bodies[grounds.length % SEX[sex].bodies.length] }), k: rollMax() / SPAN, sex, pos: V3(), yaw: rand(TAU), bank: 0, vy: 0, v: 0, mode: 'ground', site: 'own', t: 200, coy: 0, call: rand(20), spot: null }, G = { i: grounds.length, x, z, q, anger: 0, mood: '', tall: 0, free: 0, out: 99, fish: 5, d: 1e9 }; q.land = G; peers.push(q); lateOwners.push(q); grounds.push(G); more = 1; }
+  if (more) calmGrounds(); else BANK_FULL.v = 1;
+}
+const BANK_FULL = { v: 0 }; // no room for another one in this valley
 /* everyone at home, nobody angry */
 function calmGrounds() {
   for (const G of grounds) { const q = G.q; Object.assign(G, { anger: 0, mood: '', tall: 0, free: 0, out: 99, told: 0, loot: 0, stab: null, bluff: 0, d: 1e9 }); q.m.reach = 0; if (q.mated) continue; const [x, z] = ownSpot(G); q.mode = 'ground'; q.site = 'own'; q.dest = q.spot = null; q.anchor = [x, z]; q.v = q.vy = q.bank = 0; q.came = 0; q.t = rand(150, 320); q.m.air = 0; q.pos.set(x, max(heightAt(x, z), -.4) + q.m.hs * q.k, z); }
@@ -34,7 +44,7 @@ const metGrounds = () => { const m = P.flags.grounds; return m?.v === VALLEY ? m
 
 /* once per step: who is where, and how patient the owner still is */
 function stepGrounds(dt) {
-  richHere = 1; const alive = mode === 'play' && P.hp > 0 && !dance && !nest, worse = raptors.length || raiders.length || rexes.some(r => r.mode !== 'roam' && r.pd < 160);
+  if (!BANK_FULL.v || grounds.length > rung().banks) countGrounds(); richHere = 1; const alive = mode === 'play' && P.hp > 0 && !dance && !nest, worse = raptors.length || raiders.length || rexes.some(r => r.mode !== 'roam' && r.pd < 160);
   for (const G of grounds) {
     const q = G.q, d0 = hypot(P.pos.x - G.x, P.pos.z - G.z), d = G.d = hypot(P.pos.x - q.pos.x, P.pos.z - q.pos.z), foot = P.mode === 'ground' && !P.swim, here = alive && d0 < BANK.R && (P.mode === 'ground' || P.agl < 10), held = heldBy(G), home = held && q.mode === 'ground' && q.site === 'own', awake = home && !q.asleep;
     if (d0 < BANK.R + 20) richHere = BANK.rich; const kin = test.hunt.kin;
@@ -76,8 +86,8 @@ function ownerMoves(q, dt) {
   const tall = !rush && near ? 1 : 0; m.air = damp(m.air, 0, 6, dt); m.famp = damp(m.famp, 0, 6, dt); m.tuck = damp(m.tuck, 0, 3, dt); m.sleep = damp(m.sleep, 0, 4, dt); m.stoop = damp(m.stoop, rush ? .45 : 0, 6, dt); m.spread = damp(m.spread, tall ? .85 : rush ? .35 : .1, 5, dt); m.hp = damp(m.hp, tall ? .9 : rush ? -.1 : .2, 7, dt); m.hy = damp(m.hy, 0, 5, dt); m.throat = damp(m.throat, tall, 5, dt); m.jawA = rush ? .7 : tall && G.clat > 2 ? .3 + .3 * sin(m.tm * 40) : 0;
   return true;
 }
-function stabbed(q, x, z) {
-  q.land.loot = 0; hurt(lerp(...BANK.hurt, P.grow), 'Another Quetzalcoatlus stabbed you'); P.invul = max(P.invul, 1.2); snd.peck(); P.hold = null;
+function stabbed(q, x, z, dmg = BANK.hurt, why = 'Another Quetzalcoatlus stabbed you') {
+  if (q.land) q.land.loot = 0; hurt(lerp(...dmg, P.grow), why); P.invul = max(P.invul, 1.2); snd.peck(); P.hold = null;
   if (P.catch) { const c = P.catch.c, m = c.m || c.dino?.g; if (m) m.visible = false; c.gone = 1; P.catch = null; popup('You dropped your catch'); }
   const k = .9 * (1 - P.grow * .7), h = heightAt(P.pos.x + x * k, P.pos.z + z * k); if (abs(h - heightAt(P.pos.x, P.pos.z)) < .6) { P.pos.x += x * k; P.pos.z += z * k; }
 }
