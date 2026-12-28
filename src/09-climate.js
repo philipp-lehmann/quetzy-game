@@ -38,4 +38,8 @@ CLIMATES.drought = blend(CLIMATES.green, CLIMATES.dry, .5, { name: 'First drough
 const LADDER = ['wet', 'green', 'drought', 'dry', 'ash', 'ash'], climateFor = gen => LADDER[Math.min(gen, LADDER.length) - 1] || 'green';
 /* A save keeps the climate written in it. Saves from before climates have none: they keep what they had, green in the valley laid out by hand */
 const BEFORE = ['green', 'green', 'green', 'dry', 'ash'], climateOf = s => CLIMATES[s?.climate] ? s.climate : !s?.seed ? 'green' : BEFORE[Math.min(s.p?.gen || 1, 5) - 1];
-let CLIMATE_ID = 'green', CLIMATE = CLIMATES.green;
+/* Whether the climate of a life was chosen in the test menu. Saves from before this was written down: when it is not the one of their generation */
+const triedOf = s => !!(s?.tried ?? (!!s?.seed && climateOf(s) !== climateFor(s.p?.gen || 1)));
+/* Smoking Hill erupts in the ash years, and never in endless play, unless you chose the ash years in the test menu */
+const hotOf = s => !!CLIMATES[climateOf(s)].ash && (s.p.play !== 'endless' || triedOf(s));
+let CLIMATE_ID = 'green', CLIMATE = CLIMATES.green, ERUPTS = false, TRIED = false;

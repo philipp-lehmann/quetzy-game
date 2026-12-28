@@ -1,6 +1,6 @@
 /* ───────── 17d. Valleys: every generation grows up in one of its own ─────────
    The land is worked out once while the page loads, so moving to another valley means saving, reloading and living on there. */
-const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed || 0, elsewhere = s => seedOf(s) !== VALLEY || climateOf(s) !== CLIMATE_ID;
+const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed || 0, elsewhere = s => seedOf(s) !== VALLEY || climateOf(s) !== CLIMATE_ID || hotOf(s) !== ERUPTS;
 /* born: where the life starts in the new valley, 'start' or a nest site. Returns false if the browser keeps nothing: then you stay here */
 /* what the screen on the way says. from: a climate chosen in the test menu */
 function tripWords(s, seed, born, news, from) {
@@ -13,7 +13,7 @@ function travel(n, seed, born, news, climate) {
   let go, life;
   try {
     const s = JSON.parse(localStorage.getItem(lifeKey(n)) || 'null'); if (!s) return false; go = { n, seed, words: tripWords(s, seed, born, news, climate) }; sessionStorage.setItem(TRIP, JSON.stringify(go));
-    if (born) { Object.assign(s, { seed, born, news, climate: climate || climateFor(s.p.gen), map: '0'.repeat(s.map.length), seen: [], near: '' }); localStorage.setItem(lifeKey(n), JSON.stringify(s)); } life = JSON.stringify(s);
+    if (born) { Object.assign(s, { seed, born, news, climate: climate || climateFor(s.p.gen), tried: !!climate, map: '0'.repeat(s.map.length), seen: [], near: '' }); localStorage.setItem(lifeKey(n), JSON.stringify(s)); } life = JSON.stringify(s);
   } catch (e) { return false; }
   openId = null; for (const p of document.querySelectorAll('.panel')) p.hidden = true; snd.hush(); tripScreen.show(go.words); flyOut(NESTS[born] ? 'nest' : 'valley'); leave(go, life); return true;
 }

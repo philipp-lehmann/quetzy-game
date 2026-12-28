@@ -6,7 +6,7 @@ const ASH = { flakes: 1800, box: 44, quiet: [70, 150], blast: 9 }; // flakes in 
 const ERUPT = { n: 220, foot: 625, top: 1700, rise: .0062, wide: [34, 460], puff: [56, 330], bend: .95, red: 330, blocks: 36, bolt: [6, 19], loud: .42, hear: 3800 };
 const SHARDS = 28, FALLING = 2; // glowing pieces of a fall in the same object as the blocks, and how many times the usual flakes there are for a heavy fall (53-ashfall.js)
 const steady = matchMedia('(prefers-reduced-motion:reduce)'); // reduced motion: no flashes, no flicker
-const ember = CLIMATE.ash ? (() => {
+const ember = ERUPTS ? (() => {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, '#ff9a48'); r.addColorStop(.25, '#c8431a'); r.addColorStop(.6, '#4a1206'); r.addColorStop(1, '#000000'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0 })), v = PLACES.volcano; s.position.set(v.x, 665, v.z); s.renderOrder = 5; scene.add(s);
