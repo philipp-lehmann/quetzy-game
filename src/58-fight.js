@@ -18,7 +18,7 @@ function blowNow() {
 const missing = kind => { const t = P.flags.slain?.[kind], now = eggDay(); return t ? t.filter(d => now >= d && now - d < FIGHT.back).length : 0; };
 /* your strike lands on a troodontid or a raptor */
 function strikeHunter(c) {
-  const open = c.slip > 0, b = blowNow() * (open ? FIGHT.open : 1), full = FIGHT.life[c.kind]; snd.squeal(); if (c.egg) { c.egg = 0; if (nest) nest.eggs++; }
+  const open = c.slip > 0, b = blowNow() * (open ? FIGHT.open : 1), full = FIGHT.life[c.kind]; snd.squeal(); dropYoung(c); if (c.egg) { c.egg = 0; if (nest) nest.eggs++; }
   if (c.pack) packStruck(c); c.hp--; c.flee = c.hp > 0 ? 2.5 : 30; c.slip = 0; wear(c, b);
 }
 /* takes b from its life. True if that was the end of it */

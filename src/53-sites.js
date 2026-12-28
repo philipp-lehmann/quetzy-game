@@ -34,7 +34,7 @@ function judge(x, z) {
 }
 /* offered to a male with a mate, wherever nothing else is to be done */
 let refused = null; // the last spot that would not do
-const mayTry = () => P.sex === 'm' && P.mate && !nest && adult() && !hunted() && P.still < OWN.shy && !(refused && hypot(refused[0] - P.pos.x, refused[1] - P.pos.z) < 6);
+const mayTry = () => P.sex === 'm' && P.mate && !nest && !brood && adult() && !hunted() && P.still < OWN.shy && !(refused && hypot(refused[0] - P.pos.x, refused[1] - P.pos.z) < 6);
 function tryHere() { const { x, z } = P.pos, no = noNest(x, z); if (no) { refused = [x, z]; popup(no); snd.rustle(.4); return; } refused = null; NESTS.free = judge(x, z); scrape('free'); }
 /* your mate has a look: it nods, or shakes its head once. You decide */
 let verdict = null;
@@ -55,9 +55,9 @@ function mateTo(x, z) {
   if (d > 420 && !(q.pos.distanceTo(P.pos) < 900 && frustum.containsPoint(q.pos))) { const a = camYaw + PI + rand(-.4, .4), X = P.pos.x + sin(a) * 240, Z = P.pos.z + cos(a) * 240; q.pos.set(X, max(heightAt(X, Z), heightAt(x, z), 0) + 45, Z); q.yaw = a + PI; q.up = 0; q.vy = 0; q.v = 17; }
 }
 /* a raider sets out about 58 m away, or as far as the site says, on ground it can walk or swim from: never from the foot of a cliff, and out of your sight if it can */
-function raidFrom() {
-  const s = NESTS[nest.site], from = s.from || 58, h0 = heightAt(nest.x, nest.z); let best = null, low = 1e9;
+function raidFrom(o = nest) {
+  const s = NESTS[o.site] || o, from = s.from || 58, h0 = heightAt(o.x, o.z); let best = null, low = 1e9;
   for (let i = 0; i < 14; i++) { const a = rand(TAU), R = from - (i > 6 && !s.from ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7 && !(frustum.containsPoint(T0.set(x, .5, z)) && hypot(x - camera.position.x, z - camera.position.z) < 120)) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
 }
 /* compass and map: every place you may choose, until there is a nest */
-const siteMarks = () => P.mate && !nest && adult() ? Object.entries(NESTS).filter(([k]) => k !== 'free').map(([, s]) => s) : [];
+const siteMarks = () => P.mate && !nest && !brood && adult() ? Object.entries(NESTS).filter(([k]) => k !== 'free' && !raisedAt(k)).map(([, s]) => s) : [];

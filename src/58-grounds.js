@@ -84,7 +84,7 @@ function stabbed(q, x, z) {
 /* your scare call. R: how far it reaches */
 function scareOwner(R) {
   for (const G of grounds) { const q = G.q; if (q.mode !== 'ground' || q.site !== 'own' || !heldBy(G) || q.asleep || q.came || G.d > R + 6) continue;
-    if (span() >= BANK.small) { Object.assign(G, { mood: '', anger: 0, stab: null, loot: 0, free: eggDay() + BANK.yours }); flyOff(q); q.t = 90; P.joy = 12; find('e-owner'); say('It gives way', 'This bank is yours until the owner comes back.', 5); }
+    if (span() >= BANK.small) { Object.assign(G, { mood: '', anger: 0, stab: null, loot: 0, free: eggDay() + ownBank(G) }); flyOff(q); q.t = 90; P.joy = 12; find('e-owner'); say('It gives way', 'This bank is yours until the owner comes back.', 5); }
     else if (G.mood === 'come' && !G.bluff) { G.bluff = 1; G.tall = -3.5; popup('It hesitates'); } }
 }
 /* on the map: the ones you have met */

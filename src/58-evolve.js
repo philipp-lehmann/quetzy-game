@@ -3,7 +3,8 @@ const TRAIT_MAX = 3, ALL_STEPS = Object.keys(TRAITS).length * TRAIT_MAX, openTra
 const CYCLE = ['Grow up', 'Find a mate', 'Nest', 'Hatch', 'Choose']; let treeBack = null;
 /* where this life stands in the cycle, and what to do about it */
 function cycleNow(choose) {
-  if (choose) return [4, 'Choose what your line inherits. Any marked step is open to you.'];
+  if (choose) return [4, `Choose what ${longLife() ? 'you take on' : 'your line inherits'}. Any marked step is open to you.`];
+  if (brood) return [3, 'See your young off. Then nest again.'];
   if (nest) return [3, 'Guard your eggs until they hatch. Then you choose the next step.'];
   if (P.mate) return [2, 'Nest with your mate and lay your eggs.'];
   if (adult()) return [1, (P.grow < 1 ? 'You are grown up, and still growing.' : 'You are fully grown.') + ' Find a mate on the Dancing Bar by day.'];
@@ -18,18 +19,21 @@ function drawTree(box, choose) {
   keys5.forEach((k, b) => {
     const T = TRAITS[k], have = trait(k), arm = el('div', 'arm'), line = document.createElementNS(NS, 'path'); line.setAttribute('d', `M50 100L${10 + 20 * b} 0`); if (have) line.setAttribute('class', 'has'); svg.append(line); arm.setAttribute('role', 'group'); arm.setAttribute('aria-label', T.name);
     T.steps.forEach((name, i) => {
-      const state = i < have ? 'has' : i === have ? 'next' : 'later', word = { has: 'Inherited', next: choose ? 'Choose' : 'Next', later: 'Later' }[state], n = el('button', state), text = `${name}. ${T.gain[i]}` + (state === 'later' ? ` Needs ${T.steps[i - 1].toLowerCase()} first.` : '');
+      const state = i < have ? 'has' : i === have ? 'next' : 'later', word = { has: longLife() ? 'Yours' : 'Inherited', next: choose ? 'Choose' : 'Next', later: 'Later' }[state], n = el('button', state), text = `${name}. ${T.gain[i]}` + (state === 'later' ? ` Needs ${T.steps[i - 1].toLowerCase()} first.` : '');
       n.append(el('i'), el('b', '', name), el('small', '', word)); n.setAttribute('aria-label', `${word}: ${text}`); n.onfocus = n.onpointerenter = () => { tell.textContent = text; }; n.onclick = () => { tell.textContent = text; if (choose && state === 'next') choose(k); }; arm.append(n);
     }); arms.append(arm);
   });
-  const root = el('div', 'root'), pic = shoot(flier({ hy: .35 }, myLook())), who = el('div'); pic.setAttribute('aria-hidden', 'true'); who.append(el('b', '', P.name), el('small', '', 'Generation ' + P.gen)); root.append(pic, who);
+  const root = el('div', 'root'), pic = shoot(flier({ hy: .35 }, myLook())), who = el('div'); pic.setAttribute('aria-hidden', 'true'); who.append(el('b', '', P.name), el('small', '', longLife() ? 'Day ' + P.day : 'Generation ' + P.gen)); root.append(pic, who);
   tree.append(arms, svg, root); tree.onkeydown = e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (d && treeMove(e.target, ...d)) e.preventDefault(); };
-  tell.textContent = inherited() ? `Your line has ${inherited()} of ${ALL_STEPS} steps.` : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), el('p', 'todo', CLIMATES[climateFor(P.gen + 1)][climateFor(P.gen + 1) === CLIMATE_ID ? 'again' : 'next']), tell, tree);
+  const who1 = longLife() ? 'You have' : 'Your line has'; tell.textContent = inherited() ? `${who1} ${inherited()} of ${ALL_STEPS} steps.` : longLife() ? 'You have not taken a step yet.' : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), ...(longLife() ? [] : [el('p', 'todo', CLIMATES[climateFor(P.gen + 1)][climateFor(P.gen + 1) === CLIMATE_ID ? 'again' : 'next'])]), tell, tree);
 }
 /* arrows and stick: along a branch or over to the next one. Branches stand upright, and lie down on narrow screens */
 function treeMove(e, dx, dy) {
   const arm = e?.closest?.('.arm'); if (!arm) return false; const flat = matchMedia('(max-width:700px)').matches, along = flat ? dx : -dy, over = flat ? dy : dx, arms = [...arm.parentNode.children], a = arms.indexOf(arm) + over, s = [...arm.children].indexOf(e) + along;
   if (a < 0 || a >= arms.length || s < 0 || s >= TRAIT_MAX) return false; const n = arms[a].children[s]; n.focus(); n.scrollIntoView({ block: 'nearest' }); return true;
 }
-function openTree() { const back = mode === 'panel' ? openId : null; if (back) closePanel(); treeBack = back; if (mode === 'panel') return; drawTree($('treebox')); openPanel('tree'); }
+function openTree() { const back = mode === 'panel' ? openId : null; if (back) closePanel(); treeBack = back; if (mode === 'panel') return; showTree(); openPanel('tree'); }
+/* in endless play a step you have not chosen yet can be taken here */
+function showTree() { drawTree($('treebox'), openSteps() ? t => { takeStep(t); showTree(); $('treebox').querySelector('.has')?.focus(); } : undefined); $('treesay').textContent = longLife() ? 'Each time your eggs hatch, you may take one more step yourself.' : TREESAY; }
+const TREESAY = $('treesay').textContent;
 $('b-tree').onclick = openTree;

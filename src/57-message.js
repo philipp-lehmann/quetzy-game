@@ -31,7 +31,7 @@ function troubled() {
       : P.water < 15 && starve ? 'You need water' : P.food < 15 && starve ? 'You need food' : air && P.lift > 1.6 && P.flap < .3 ? 'Lift. Circle here.' : '';
 }
 function goalNow() {
-  if (nest) return ['The nest', nestWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = GOALS[P.goal]; return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
+  if (nest) return ['The nest', nestWords()]; if (brood) return ['Your young', broodWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = GOALS[P.goal] || taskNow(); return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
 }
 /* on a small screen, or with less display, the goal only stands there for a while after it changed. A nest always does */
 function drawMessage(dt) {
