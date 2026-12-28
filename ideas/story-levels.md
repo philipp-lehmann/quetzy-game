@@ -2,7 +2,7 @@
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** part done on the branch `idea/storyline`: the time played in each generation is counted, and the difficulty of levels 1 and 2 is built (28 December 2026). Levels 3 to 5, faster growth and the problems are open. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
+**Status:** part done on the branch `idea/storyline`: the time played in each generation is counted, and the difficulty of levels 1 to 3 is built (28 and 29 December 2026). Levels 4 and 5, faster growth and the problems are open. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
@@ -30,13 +30,13 @@ What that changes against the game as it is (read from the code on 27 December 2
 | --- | --- | --- |
 | 1, done | Storms are more likely here than in the green valley (0.5 against 0.42). Packs and raptors hunt at night from the first life on. Three banks have an owner that attacks small animals | Rain without lightning. No night hunters that come for you, owners only threaten. Mild nights |
 | 2, done | Nights cool as in every normal valley, storms come and go | Storms with lightning as an event, nights cold enough to look for a roost or a sheltered place. Troodontids and raptors stalk you: signs first, then the attack |
-| 3 | Owners never leave their bank. Only a male meets a rival at the dance, at most one, and always equally strong | One or two large ones that roam and hunt you while you are small, and give up at cover or once you are big. Less small prey, more banks with an owner. A stronger rival |
+| 3, done | Owners never leave their bank. Only a male meets a rival at the dance, at most one, and always equally strong | One or two large ones that roam and hunt you while you are small, and give up at cover or once you are big. Less small prey, more banks with an owner. A stronger rival |
 | 4 | Fish, minnows and lizards are more frequent than in the green valley (1.5 to 1.8 times) | Turn that round: little small prey. Food is at a tyrannosaur's kill, in other animals' bills, under the scorpions' stones and on the ledges of the small pterosaurs |
 | 5 | About half the small prey, and fewer hunters | Eruption, ash fall and shelter, little food, then the ending |
 
 - Done: one table, a row for each generation, next to `HARD` in `src/49-difficulty.js`. The chosen difficulty multiplies it, so Easy stays easy in the ash years too.
 - It counts for the generation, not the climate, so endless play and the test menu can stay calm.
-- **Suggested by Claude:** a female meets a strong rival female in generation 3, so that the level is the same for both.
+- **Suggested by Claude, and built:** a female meets a strong rival female in generation 3, so that the level is the same for both.
 - Every new danger warns before it hurts, the first time more clearly.
 
 ### Built on 28 December 2026: levels 1 and 2
@@ -63,6 +63,33 @@ The numbers are Claude's suggestions. They stand in `STORY` in `src/49-difficult
 - At least 17.8 seconds passed between the first sign and the first bite. In one of the 48 nights with the scare call a tyrannosaur caught the animal, which has nothing to do with the new hunters.
 - Food by day, sixteen places in each of two valleys: about 9 % more for each hour than without the row in level 1, about 28 % more in level 2. The spread is wide. In level 1 there is less of a gain than the factor suggests, because the wetlands are rich already.
 - Nobody has played it yet, so whether it feels right is open.
+
+### Built on 29 December 2026: level 3
+
+The hunters are in `src/58-kin.js`, the contest in `src/51-rival.js`. The numbers are Claude's suggestions.
+
+- **Two large ones** roam the valley. By day, and only while your wings span less than 6 m, one of them hunts you every 150 to 260 seconds. The first hunt comes after 260 seconds in this generation at the earliest, and never within 95 m of where you hatched.
+- **Signs first:** a deep call, the shadow, at least 9 seconds of circling, 15 the first time. On foot it stands tall for 3 seconds before it attacks. In the air it follows you for 6 seconds before it dives. After two attacks, or 75 seconds, it gives up.
+- **What helps:** two trees or more close by, an overhanging rock, deep water, a roost, or stalking through ferns while it is still in the air. On foot you can outrun it, in the air you turn more sharply. A scare call stops it once, for a few seconds.
+- **Prey** 0.85 of the valley as it was built, against 1.5 and 1.6 in levels 1 and 2. **Five banks** with an owner, if the valley has room for them. The two new owners are extra animals.
+- **The rival** always comes, is 12 % larger than you, and the contest is harder. After a loss it is half as strong, after two it stays away. A female meets a female. In the other levels only males have a rival, as before.
+- **Not on this page before:** the hunters at night of level 2 stay in level 3, because they warn you first and the old night raiders did not.
+
+**Measured** with scripted animals of three small sizes, in one or two valleys:
+
+| | Hunts | Hunts with a hit |
+| --- | --- | --- |
+| Standing still in the open | 48 | 45 |
+| Running away when it comes on foot | 48 | 0 |
+| Launching when it lands | 24 | 0 |
+| Flying, and turning when it dives | 48 | 0 |
+| Flying straight on | 24 | 11 |
+
+- Nobody died. Standing still cost at most 50 of 100 health. The first hit came at least 19 seconds after the first call.
+- Trees are often far away in the drought: many open places had none within 400 m. Running or launching always works, so they are the way out there.
+- Food by day in one valley: about 24 for each hour, against 28 in level 2 and 26 in the first drought without the row.
+- The contest, twelve tries each: a scripted player that answers in time won 9 as a male and 8 as a female, a slow one 5 and 3.
+- Nobody has played it yet.
 
 ## The problems
 

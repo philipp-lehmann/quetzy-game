@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-29, the first drought
+
+- **3, First drought: too many of your own kind.** The third generation of a story now has its own difficulty. Generations 4 and 5 play as before, and so does endless play.
+- **Two large Quetzalcoatlus hunt you while you are small.** First you hear a deep call and see a shadow, and one circles above you. Then it lands and comes on foot, or follows you through the air. Run, launch, turn sharply when it dives, or go under trees, below a rock or into deep water. From a wingspan of 6 m they leave you alone.
+- Nobody hunts you in the first minutes or near the place where you hatched. There one only flies over, and Cimi dives.
+- **Five banks have an owner** instead of three, and there is less small prey than in the first two levels.
+- **A strong rival at the dance,** for males and females. It is larger than you and answers faster. If you lose, it comes back once, more tired, and after a second loss the dance is free.
+- At night troodontids or a raptor follow you, as in the green valley.
+- New: four scenes in the test menu under "The first drought", and a field note.
+
 ## 2026-12-28, the first two levels
 
 - **Each generation of a story now has its own difficulty,** on top of the one you choose. The first two are done. Generations 3 to 5 play as before, and so does endless play.

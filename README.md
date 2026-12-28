@@ -118,7 +118,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
-- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and levels 1 and 2 have their difficulty, levels 3 to 5, faster growth and the problems open
+- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and levels 1 to 3 have their difficulty, levels 4 and 5, faster growth and the problems open
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash and shelter are in, the light and the strike are not
 - [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): part done, on the branch `idea/storyline`: the burrow, getting used to you, the warning and eating it are in, the return in the ash and the skeleton open
@@ -206,7 +206,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `40-creatures.js` | Animal bodies and poses |
 | `49-difficulty.js` | The four difficulty levels, and the row for each generation of the story, every factor in one table |
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
-| `51-rival.js` | A rival male before the dance |
+| `51-rival.js` | A rival before the dance, and the strong one of the third level |
 | `52-carcass.js` | The carcass: how it looks as it is eaten, and how it goes |
 | `52-pachys.js` | Pachycephalosaurs: young as prey, adults that charge |
 | `52-raptors.js` | Raptors that shadow you by day |
@@ -247,6 +247,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-greet.js` | Mates greet each other when they meet and part |
 | `58-grounds.js` | Banks held by other Quetzalcoatlus: where they are, the warning, the attack, driving an owner off |
 | `58-horns.js` | Charges, stamps and stampedes that hit other animals |
+| `58-kin.js` | Large Quetzalcoatlus that hunt you in the third level: signs, landing, chase in the air |
 | `58-lives.js` | Save slots |
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
 | `58-mosasaur.js` | The river mosasaur: its deep water, the wake, the bite |
