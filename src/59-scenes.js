@@ -40,6 +40,12 @@ const SCENES = {
     gift: ['Food for courtship', 'You carry a fish. Give it to the other one and see how it answers.', 1, 10, () => { if (!suitorBy(9)) return false; const c = ahead1('melv', 3); carry(c); return c; }],
     rival: ['A rival at the dance', 'Stand tall, and answer when he swings his head.', 1, 10, () => { P.sex = 'm'; relook(); const q = suitorBy(9), r = peers.find(o => o !== q && o.sex === 'm' && !o.mated && !o.land) || peers.find(o => o !== q && o.sex === 'm'); if (!q || !r) return false; P.flags.rival = 1; startDuel(q, r); return true; }],
   },
+  'Endless play': {
+    stay: ['The eggs hatch, and you stay', 'They hatch in a few seconds. The young climb out, and you may choose a step for yourself.', 1, 9, () => { endless1(); if (!clutch()) return false; nest.t = nest.T - 8; return true; }],
+    seeoff: ['Task: see your young off', 'Two are left and want to fly. A raider comes for them. Stand in its way, strike it or scare it.', 1, 10, () => { const e = endless1(); if (!paired()) return false; const c = NESTS.isle, now = eggDay(); raise(4, { x: c.x + 2.5, z: c.z + 1, site: 'isle' }); e.steps = 0; const l = e.brood.all; l.forEach((y, i) => { y.st = i < 2 ? 2 : 1; y.raid = i === 2 ? 1 : 0; y.leave = now; }); e.brood.seen = 1; return true; }],
+    third: ['Task: the third nest site', 'Your clutch on High Shelf hatches in a few seconds. It is the last of the three places.', 1, 10, () => { const e = endless1({ seen: 1 }); Object.assign(e.sites, { isle: 1, shore: 1 }); const q = paired(), c = NESTS.shelf; if (!q) return false; standAt(c.x, c.z, [c.x + 5, c.z + 3]); q.pos.set(c.x + 6, heightAt(c.x + 6, c.z) + q.m.hs * q.k, c.z); q.anchor = [c.x + 6, c.z]; layEggs(); Object.assign(nest, { role: 'guard', next: 90, t: nest.T - 8 }); P.flags.raid = 1; return true; }],
+    fifth: ['Task: a bank for five days', 'You held this bank for almost five days, and the owner is back. Hold call and scare it off once more.', 1, 10, () => { const e = endless1({ seen: 1, sites: 1 }); if (!onBank()) return false; const G = groundAt(P.pos.x, P.pos.z) || [...grounds].sort((a, b) => hypot(a.x - P.pos.x, a.z - P.pos.z) - hypot(b.x - P.pos.x, b.z - P.pos.z))[0]; e.banks[G.i] = { n: 3, held: HOLD.goal - .012, at: 0, free: 0 }; return true; }],
+  },
   Nest: {
     site: ['Choose a nest site', 'You are a female with a mate, on Egg Island. Scrape the ground, then lay.', 1, 10, () => { P.sex = 'f'; relook(); return paired(); }],
     own: ['Nest wherever you like', 'You are a male with a mate. Go anywhere, stand still and scrape the ground. Your mate comes and has a look.', 1, 10, () => { P.sex = 'm'; relook(); const q = paired(); if (!q || !open1()) return false; const x = P.pos.x + 9, z = P.pos.z + 5; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); q.anchor = [x, z]; greetWait = 6; return true; }],
@@ -120,6 +126,8 @@ function paired() {
 /* with eggs, and your mate on watch. No raid comes on its own */
 function clutch() { if (!paired()) return false; layEggs(); Object.assign(nest, { role: 'guard', next: 90 }); P.flags.raid = 1; return true; }
 function aloft(x, z, up, to) { const h = max(heightAt(x, z), 0), y = to ? max(up, h + 40) : h + up; P.pos.set(x, y, z); P.yaw = to ? atan2(to[0] - x, to[1] - z) : 1; P.mode = 'air'; P.agl = y - h; P.vel.set(sin(P.yaw) * 17, 0, cos(P.yaw) * 17); P.V = 17; me.air = 1; camYaw = P.yaw; camPitch = -.12; return true; }
+/* this scene is played as endless play. done: the tasks that are already behind you */
+function endless1(done = {}) { P.play = 'endless'; const e = longLife(); e.done = done; return e; }
 /* your body again, after the sex has changed */
 function relook() { P.body = pick(SEX[P.sex].bodies); me.dispose(); me = new Quetz(myLook()); me.pose(.016); }
 
