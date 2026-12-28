@@ -10,7 +10,25 @@ const HARD = {
   easy: { name: 'Easy', what: 'Half the damage, slower hunger and thirst, and hunters that give up sooner.', hurt: .5, starve: .5, need: .67, tire: .7, sight: .75, raid: 1.4, limp: .6, wing: .5, prey: 1, back: 1, heal: 1, fed: 45 },
   invincible: { name: 'Invincible', what: 'As calm as Easy, and nothing can kill you. Eggs can still be lost.', hurt: 0, starve: 0, need: .67, tire: .7, sight: .75, raid: 1.4, limp: .4, wing: 0, prey: 1, back: 1, heal: 1, fed: 45 },
 };
-const ease = () => HARD[P.level] || HARD.normal, levelName = p => p.level && p.level !== 'normal' ? HARD[p.level]?.name || '' : '';
+/* ── the levels of the story ── One row for each generation. The first seven factors have the same names as above and are multiplied by the chosen difficulty, so Easy stays easy later on too. 1 is the valley as it was built.
+   night: how cold the nights are. rain: how much rain cools you. storm: how likely dark clouds are. bolt: lightning, 0 for none, above 1 a thunderstorm that builds up, with bolts you can see. calm: 1 when nobody hunts you at night, a scorpion does not kill and owners of banks only threaten. stalk: 1 when hunters follow you at night (58-stalk.js).
+   word: one sentence when you hatch. The row counts for the generation, not for the climate. Endless play, scenes and a climate picked in the test menu use the first row, where nothing is changed. Generations 3 to 5 still wait for their own numbers. */
+const AS_BUILT = { prey: 1, back: 1, hurt: 1, sight: 1, raid: 1, tire: 1, need: 1, night: 1, rain: 1, storm: 1, bolt: 1, calm: 0, stalk: 0, word: '' };
+const STORY = [
+  AS_BUILT,
+  { ...AS_BUILT, prey: 1.5, back: .6, hurt: .7, sight: .8, raid: 1.5, night: .6, rain: .5, bolt: 0, calm: 1 },
+  { ...AS_BUILT, prey: 1.6, back: .6, night: 2.2, storm: 1.6, bolt: 1.7, stalk: 1, word: 'The nights are colder here, and you are not alone in the dark.' },
+  AS_BUILT, AS_BUILT, AS_BUILT,
+];
+let sceneRow = null; // set while a scene is played
+const rung = () => sceneRow || (P.play === 'endless' || TRIED ? AS_BUILT : STORY[min(P.gen || 1, STORY.length - 1)]);
+let easeOf = null, easeRow = null, eased = null;
+function ease() {
+  const h = HARD[P.level] || HARD.normal, r = rung(); if (r === AS_BUILT) return h; if (easeOf !== h || easeRow !== r) { easeOf = h; easeRow = r; eased = { ...h }; for (const k of ['prey', 'back', 'hurt', 'sight', 'raid', 'tire', 'need']) eased[k] = h[k] * r[k]; } return eased;
+}
+/* a new danger of this level, told once in a life and more clearly than later. True the first time */
+function firstTime(id, h, t, secs = 8) { const f = 'new-' + id; if (P.flags[f] || staged) return false; P.flags[f] = 1; say(h, t, secs); return true; }
+const levelName = p => p.level && p.level !== 'normal' ? HARD[p.level]?.name || '' : '';
 let bornLevel = 'normal';
 /* the choice above "Who hatches?" */
 function drawLevels() {

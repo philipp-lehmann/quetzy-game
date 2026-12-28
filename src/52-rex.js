@@ -6,6 +6,7 @@
    tests the air. rush: distance at which it charges, busy: the same while your head is down, loud: while you run. nerve: how long you have to
    stare it down, beyond `sure`. tries: how long it hunts. chase: how long it charges, half that in the open. small: wingspan below which you are not worth the way. */
 const REX = {
+  stumble: 18, // metres at which even a calm one notices you at night, in the first level
   old: { creep: 2.7, crawl: 1.5, charge: 7.5, turn: 1.25, nose: 150, sniff: 3.2, rush: 34, busy: 50, loud: 62, nerve: 3.5, sure: 30, tries: 55, chase: 9, hurt: 1, rest: 30, small: 3.5 },
   young: { creep: 3.6, crawl: 2.1, charge: 9.6, turn: 2, nose: 90, sniff: 1.8, rush: 26, busy: 38, loud: 48, nerve: 2.2, sure: 20, tries: 32, chase: 5, hurt: .55, rest: 45, small: 0, big: 7.2 }, // big: wingspan from which it only dares when you are hurt
   fresh: 1.4, awake: 45,
@@ -56,8 +57,9 @@ function stepRex(r, dt) {
   const free = ground && reachable && r.cool <= 0 && P.invul <= 0 && !(r.kill && fromKill(p.x, p.z) > KILL.leash - 20);
   if (r.mode === 'roam') { if (r.kill) guardKill(r, dt); else wander(r, dt);
     if (r.nap > 0) { sight = P.noise > 1 ? REX.awake * care : P.noise > .3 ? 13 : 5; if (ground && d < 75) hint('nap', 'It is asleep. Walk softly.', 40); }
-    if (free && d < sight) { r.meal = 0; r.nap = r.sip = 0; if (r.kill) r.tgt = rexGoal(r); if (r.kill && fromKill(p.x, p.z) < 60) { r.mode = 'warn'; r.t = KILL.warn; r.gape = 1; note('rex'); snd.roar(.45); rumble(.3, .4, 400); hint('kill', 'It guards its kill. Back away.', 12); } else hunt(r, d, dx, dz); }
-    else if (free && !r.kill && !(r.nap > 0) && size >= X.small && d < X.nose * (P.joy > 0 ? REX.fresh : 1) * care && downwind(-dx, -dz) > .75 && Math.random() < dt * .3) { r.mode = 'sniff'; r.t = X.sniff; r.sip = 0; r.scent = [P.pos.x, P.pos.z]; hint('scent', 'The wind carries your scent to a tyrannosaur.', 40); snd.growl(.35 * clamp(1 - d / 200), dx, dz); } }
+    const calm = night && rung().calm && d > REX.stumble && !r.kill; // in the first level it does not come for you at night, but you can still walk into it
+    if (free && !calm && d < sight) { r.meal = 0; r.nap = r.sip = 0; if (r.kill) r.tgt = rexGoal(r); if (r.kill && fromKill(p.x, p.z) < 60) { r.mode = 'warn'; r.t = KILL.warn; r.gape = 1; note('rex'); snd.roar(.45); rumble(.3, .4, 400); hint('kill', 'It guards its kill. Back away.', 12); } else hunt(r, d, dx, dz); }
+    else if (free && !calm && !r.kill && !(r.nap > 0) && size >= X.small && d < X.nose * (P.joy > 0 ? REX.fresh : 1) * care && downwind(-dx, -dz) > .75 && Math.random() < dt * .3) { r.mode = 'sniff'; r.t = X.sniff; r.sip = 0; r.scent = [P.pos.x, P.pos.z]; hint('scent', 'The wind carries your scent to a tyrannosaur.', 40); snd.growl(.35 * clamp(1 - d / 200), dx, dz); } }
   else if (r.mode === 'sniff') { // head up, then along the scent to where you were
     r.ny = damp(r.ny, sin(r.tm * 2.2) * .3, 3, dt); if (r.t > 0) { r.v = damp(r.v, 0, 3, dt); r.yaw += clamp(angDiff(r.yaw, atan2(r.scent[0] - p.x, r.scent[1] - p.z)), -.8 * dt, .8 * dt); r.np = damp(r.np, .32 + .06 * sin(r.tm * 6), 4, dt); r.gape = .12; }
     else { r.np = damp(r.np, -.3 + .05 * sin(r.tm * 5), 2, dt); if (r.walk(dt, ...r.scent, 2.5, .7) < 9 || r.t < -70) calmRex(r, 20); }

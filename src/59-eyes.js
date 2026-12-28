@@ -22,7 +22,7 @@ function stepEyes(dt) {
     const awake = !r.dead && !(r.doze > .3) && !(r.nap > 0) && r.wink > .13; r.shine.forEach((e, i) => {
       e.visible = false; if (!awake) return; eyeAt.copy(e.position).applyMatrix4(r.head.matrixWorld); toCam.copy(camera.position).sub(eyeAt); const d = toCam.length(); if (d > SHINE.far[1]) return;
       eyeOut.set(i ? G1.out[0] : -G1.out[0], G1.out[1], G1.out[2]).transformDirection(r.head.matrixWorld); const a = dark * (G1.most || 1) * smooth(G1.wide, G1.wide + .45, eyeOut.dot(toCam) / d) * smooth(SHINE.far[1], SHINE.far[0], d); if (a < .02) return;
-      e.visible = true; e.material.opacity = a; e.scale.setScalar(max(SHINE.size * (G1.size || 1), d * SHINE.least) / r.k);
+      e.visible = true; e.material.opacity = a; e.scale.setScalar(max(SHINE.size * (G1.size || 1), d * SHINE.least * (r.stalk ? 1.7 : 1)) / r.k);
     });
   }
 }

@@ -9,14 +9,16 @@ const sheltered = () => P.mode === 'ground' && !!roostAt(P.pos), sunUp = () => s
 /* where body warmth settles if nothing changes; asleep you sit folded up and lose less */
 function warmTarget(asleep) {
   const k = 1.5 * kOf(), ground = P.mode === 'ground', shade = shadeAt(), roost = sheltered(), high = smooth(150, 900, P.pos.y);
-  const cool = (12 * CLIMATE.night * (1 - light) + weather.rain * 12 * (1 - .6 * shade) + 26 * high) * lerp(1, .45, P.grow) * (roost ? .5 : 1) * (asleep ? .6 : 1) * (1 - .25 * shade) + P.wet * lerp(16, 9, P.grow) * (roost ? .5 : 1);
+  const row = rung(), cool = (12 * CLIMATE.night * row.night * (1 - light) * (P.lee ? .55 : 1) + weather.rain * 12 * row.rain * (P.lee ? .2 : 1 - .6 * shade) + 26 * high) * lerp(1, .45, P.grow) * (roost ? .5 : 1) * (asleep ? .6 : 1) * (1 - .25 * shade) + P.wet * lerp(16, 9, P.grow) * (roost ? .5 : 1);
   const sunny = 8 * light + 34 * CLIMATE.sun * smooth(20, 60, sunElev) * (1 - weather.storm) * (1 - .85 * shade), move = asleep ? 0 : ground ? 12 * smooth(.3, 6, P.gs) : 16 * P.flap;
   return clamp(50 + sunny - cool * ease().tire * test.use.cold + move + (P.bask ? 25 * sunUp() : 0) + (P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < 5 + k ? 22 * bioAt(P.pos.x, P.pos.z, 2) * (1 - high * .5) : 0), 0, 100);
 }
+let leeT = 0; // P.lee: under a rock or a ledge on a cold night
 function stepNeeds(dt) {
+  if (rung().night > 1.5 && (leeT -= dt) < 0) { leeT = .5; P.lee = P.mode === 'ground' && !P.swim && (light < .5 || weather.rain > .1) && shelterAt(P.pos.x, P.pos.z, atan2(wind.x, wind.z)) ? 1 : 0; } else if (rung().night <= 1.5) P.lee = 0;
   const asleep = mode === 'sleep', k = kOf(), ground = P.mode === 'ground', busy = P.strike || P.hold || P.catch || P.crouch > 0 || dance || calling || P.stalk > .3;
   if (!asleep) P.rest = max(0, P.rest - dt * hourRate() * 100 / 72 * ease().tire * test.use.rest * (P.rest < SLEEPY ? 1 + .25 * P.flap : 1)); // hard flying costs extra only once you are sleepy
-  const t = asleep ? (P.slept || 0) * 21.7 : dt, rain = weather.rain * (sheltered() ? .3 : 1 - .65 * shadeAt()), wade = ground ? smooth(.3 * k, 1.3 * k, P.depth || 0) : 0, soak = max(rain, wade);
+  const t = asleep ? (P.slept || 0) * 21.7 : dt, rain = weather.rain * rung().rain * (P.lee ? .15 : sheltered() ? .3 : 1 - .65 * shadeAt()), wade = ground ? smooth(.3 * k, 1.3 * k, P.depth || 0) : 0, soak = max(rain, wade);
   P.wet = damp(P.wet, soak, soak > P.wet ? .06 : .02 + .03 * sunUp(), t);
   // still, dry and cool in the sun: open the wings
   P.still = ground && !asleep && !busy && P.gs < .25 && !hunted() ? (P.still || 0) + dt : 0; const sun1 = sunUp() * (1 - shadeAt()); P.bask = P.still > 1.2 && sun1 > .12 && !wade && P.warm < (P.bask ? 60 : 46) ? 1 : 0; if (P.bask) note('warm');
@@ -31,12 +33,13 @@ let tipT = 0;
 function needTips(dt) {
   tipT -= dt; if (tipT > 0 || talking() || dance || P.hold || P.tired || hunted()) return; const tip = (id, m, gap) => { hint(id, m, gap, 3.6); tipT = 12; };
   if (P.gen === 1 && P.day < 3 && P.hour > 19.6 && !P.flags.dusk) { P.flags.dusk = 1; tipT = 20; say('Night falls', 'Sleep at a roost, or on dry ground with E. You can also stay up: one night without sleep does no harm.', 7); return; }
+  if (rung().stalk && P.hour > 18.6 && P.hour < 20.5 && firstTime('night', 'Your first cold night', 'It gets colder than you know it. Sleep at a roost, under trees or below a rock, or keep moving. A roost also keeps hunters away.', 9)) { P.flags.dusk = 1; tipT = 20; return; }
   if (P.warm < COLD_AT && !P.bask) { note('warm'); if (tipDue('cold', 45)) tip('cold', coldTip(), 45); }
   if (tipT <= 0 && P.rest < SLEEPY && tipDue('sleepy', 70)) tip('sleepy', P.rest <= 0 ? 'Worn out. Take a nap.' : P.mode === 'air' ? 'Sleepy. Land at a roost.' : 'Sleepy. Find a roost.', 70);
   if (tipT <= 0 && P.warm > HOT_AT && tipDue('hot', 240)) tip('hot', 'Hot. Find shade or wade.', 240);
 }
 const tipDue = (id, gap) => !(performance.now() / 1000 - hinted[id] < gap);
-const coldTip = () => 'Cold. ' + (P.swim ? 'Get out of the water.' : P.mode === 'air' && P.pos.y > 350 ? 'Fly lower.' : sunUp() > .12 ? 'Stand still in the sun.' : weather.rain > .3 ? 'Get under trees.' : 'Keep moving.');
+const coldTip = () => 'Cold. ' + (P.swim ? 'Get out of the water.' : P.mode === 'air' && P.pos.y > 350 ? 'Fly lower.' : sunUp() > .12 ? 'Stand still in the sun.' : weather.rain > .3 ? 'Get under trees.' : rung().night > 1.5 ? 'Find a roost, trees or a rock, or keep moving.' : 'Keep moving.');
 /* rows under the vital bars, only while they matter, and the drooping lids */
 const calmLids = matchMedia('(prefers-reduced-motion:reduce)');
 function needHud() {

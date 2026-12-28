@@ -40,6 +40,10 @@ const SCENES = {
     gift: ['Food for courtship', 'You carry a fish. Give it to the other one and see how it answers.', 1, 10, () => { if (!suitorBy(9)) return false; const c = ahead1('melv', 3); carry(c); return c; }],
     rival: ['A rival at the dance', 'Stand tall, and answer when he swings his head.', 1, 10, () => { P.sex = 'm'; relook(); const q = suitorBy(9), r = peers.find(o => o !== q && o.sex === 'm' && !o.mated && !o.land) || peers.find(o => o !== q && o.sex === 'm'); if (!q || !r) return false; P.flags.rival = 1; startDuel(q, r); return true; }],
   },
+  'The green valley': {
+    thunder: ['A thunderstorm in the green valley', 'It builds up over the valley. Lightning strikes what flies high, so stay low, and get out of the rain.', .4, 16, () => { sceneRow = STORY[2]; if (!open1()) return false; Object.assign(weather, { kind: 1, storm: .2, rain: 0, next: 150, bolt: 3 }); return true; }],
+    stalked: ['Followed in the dark', 'Listen, and look around for eyes. Scare them off with Q before they come, launch, or reach a roost.', .3, 22, () => { sceneRow = STORY[2]; return !!open1() && startStalk('troo'); }],
+  },
   'The neighbour in the burrow': {
     meet: ['Someone looks out', 'A small mammal lives in the hole in front of you. Stand still and wait.', .1, 9, () => neighbour(0, 11)],
     beside: ['It trusts you', 'Stay where you are. It comes out and eats beside you.', .35, 9, () => { if (!neighbour(1, 9)) return false; notes.add('cimi'); const c = ahead1('minnow', 3); layIt(c); return true; }],
@@ -142,12 +146,12 @@ function relook() { P.body = pick(SEX[P.sex].bodies); me.dispose(); me = new Que
 
 function startScene(k) {
   const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
-  const { max: size, name: who, crest, sex, body, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k };
+  const { max: size, name: who, crest, sex, body, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
   freshLife({ max: size, name: who, crest, sex, body, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
   P.invul = 1; const ok = set(); if (!ok) { leaveScene(); hushAll(); say('Not in this valley', `"${name}" finds no place here. Try it in another valley.`, 7); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
 function leaveScene() {
-  if (!staged) return; const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
+  if (!staged) return; const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
 }
 
 /* the page in the test menu, and two buttons in the pause menu */

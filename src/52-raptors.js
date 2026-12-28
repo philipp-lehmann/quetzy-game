@@ -21,11 +21,12 @@ function stepRaptors(dt) {
   for (let i = raptors.length - 1; i >= 0; i--) {
     const r = raptors[i], p = r.pos, px = p.x, pz = p.z, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz), dir = atan2(dx, dz), young = P.grow < BOLD * max(1, ease().sight); r.t -= dt; r.cool = max(0, r.cool - dt); r.pd = d; r.jawA = damp(r.jawA, r.gape || 0, 12, dt); r.gape = 0;
     const seen = d < 34 && abs(angDiff(camYaw, dir)) < .75, level = abs(P.pos.y - me.hs * kOf() - p.y) < 5, wade = (P.depth || 0) > .4; if (d < 30 && seen) note('sauro');
-    if (r.mode !== 'leave' && (!day || nest || dance || P.hp <= 0 || homeSafe(P.pos.x, P.pos.z) || rexes.some(q => q.mode !== 'roam' && hypot(q.pos.x - p.x, q.pos.z - p.z) < 75))) quitRaptor(r);
+    if (r.mode !== 'leave' && (!day && !r.stalk || nest || dance || P.hp <= 0 || homeSafe(P.pos.x, P.pos.z) || rexes.some(q => q.mode !== 'roam' && hypot(q.pos.x - p.x, q.pos.z - p.z) < 75))) quitRaptor(r);
     if (r.slip > 0) { r.slip -= dt; r.v = damp(r.v, 0, 7, dt); r.np = damp(r.np, -.5, 9, dt); } // it lands beside you and has to get up
     else if (r.flee > 0) { r.flee -= dt; r.mode = 'shadow'; r.np = damp(r.np, .1, 6, dt); r.walk(dt, p.x + sin(dir) * 20, p.z + cos(dir) * 20, 8, 6); if (r.flee <= 0 || d > 45) { r.flee = 0; r.cool = rand(7, 11); if (r.hp <= 1) quitRaptor(r); } }
     else if (r.mode === 'leave') { r.np = damp(r.np, 0, 3, dt); r.walk(dt, p.x + sin(dir) * 30, p.z + cos(dir) * 30, 5.5, 3); if (d > 95 || (r.t < 0 && d > 45 && !seen)) { scene.remove(r.g); r.f.geo.dispose(); raptors.splice(i, 1); continue; } }
     else if (harks(r, dt, () => { r.mode = 'shadow'; r.cool = HARK.cool; }));
+    else if (r.stalk && r.mode === 'shadow' && creepUp(r, dt));
     else if (r.mode === 'rush') {
       if (r.wind > 0) { r.wind -= dt; r.gape = 1; r.v = damp(r.v, 0, 8, dt); r.yaw += clamp(angDiff(r.yaw, dir + PI), -1, 1) * 7 * dt; r.np = damp(r.np, .25, 10, dt); }
       else { r.np = damp(r.np, -.1, 6, dt); r.gape = d < 5 ? .9 : .2; r.walk(dt, P.pos.x, P.pos.z, 8.4, 4.5); if (Math.random() < dt * 9) dust.puff(p.x, p.y + .05, p.z, 1, { size: .4, spread: .2 }); }

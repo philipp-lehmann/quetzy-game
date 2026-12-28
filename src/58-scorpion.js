@@ -64,7 +64,7 @@ function pokeScorp(c) {
   if (c.warn > 0) { c.warn = 0; scorpSting(c); } else { alarmScorp(c); c.warn = .7; popup('It swings its tail at you. Come from behind'); } return true;
 }
 function scorpSting(c) {
-  c.fling = .5; c.cool = 20; snd.peck(); if (P.invul > 0 || !ease().hurt) return; const S = SCORP.sting, i = S.findIndex(s => span() < s[0]), kill = i === 0 && P.level !== 'easy'; hurt(SCORP.hit, 'A scorpion stung you'); P.invul = max(P.invul, 1); note('scorp');
+  c.fling = .5; c.cool = 20; snd.peck(); if (P.invul > 0 || !ease().hurt) return; const S = SCORP.sting, i = S.findIndex(s => span() < s[0]), kill = i === 0 && P.level !== 'easy' && !rung().calm; hurt(SCORP.hit, 'A scorpion stung you'); P.invul = max(P.invul, 1); note('scorp');
   P.bane = { i, t: S[i][2], hps: S[i][1], least: kill ? 0 : max(S[i][3], 12), wet: 0 }; if (i === 1) P.venom = max(P.venom || 0, 20);
   if (i < 2) say('Stung', kill ? 'The venom will kill you within a minute. Reach water, then rest.' : 'It burns badly. Reach water, then rest.', 7); else popup('It stung you. That hurts');
 }

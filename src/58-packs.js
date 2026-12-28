@@ -51,7 +51,7 @@ function stepTroo(r, i, n, dt) {
   else if (packLured(r, g, dt, size === 2 && sees)) { if (d < 60) note('troo'); }
   else if (sees || g.angry > 0 && d < 40 && alive && onFoot) {
     if (!awake || g.up <= 0) { if (d < 40) snd.squeal(); alarm(g, 10); } alarm(g, 5); rise(r, dt); if (d < 60) note('troo');
-    const why = size === 0 && onFoot && P.invul <= 0 && !nest && !homeSafe(P.pos.x, P.pos.z) && !raptors.length && (P.catch || loaded() || P.hp < 45 || P.limp > 0), mine = packLead(g) === r;
+    const why = size === 0 && onFoot && P.invul <= 0 && !nest && !homeSafe(P.pos.x, P.pos.z) && !raptors.length && !(rung().calm && word === 'night') && (P.catch || loaded() || P.hp < 45 || P.limp > 0), mine = packLead(g) === r;
     if (size === 2 && g.angry <= 0 && (onFoot || low)) breakUp(g);
     else if ((g.angry > 0 || why) && g.wait <= 0 && mine && onFoot) { // a feint first, then a nip
       if (r.mode !== 'dash') { r.mode = 'dash'; r.wind = .7; snd.rasp(.8); rumble(.15, .2, 120); hint('nip', 'They test you. Strike, or hold Q to scare them.', 25); }

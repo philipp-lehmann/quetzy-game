@@ -37,7 +37,12 @@ const TESTS = {
   get 'Large animals, how many'() { return Object.entries(HERDS).map(([k, h]) => [h.n, 0, h.max || 30, 1, () => h.list.length, v => setHerd(k, v), whole]); }, // read when the menu opens, so later files can add theirs
 };
 /* the tabs, and which parts stand on each */
-const TEST_TABS = { Valley: ['Map', 'Day and time'], You: ['Your condition', 'How fast it changes'], 'Small animals': ['Small animals, how often'], 'Large animals': ['Large animals, how many', 'Hunters, how often'] };
+TESTS.Level = box => {
+  const s = document.createElement('section'), h = document.createElement('h3'), p = document.createElement('p'), row = document.createElement('div'); h.textContent = 'Level of the story'; row.className = 'row'; s.append(h, p); box.append(s);
+  if (P.play === 'endless') { p.textContent = 'Levels count in a story only. This life is endless.'; return; } p.textContent = `This life is generation ${P.gen}${TRIED ? ', in a climate you picked, so the levels are off' : ''}. Another level starts in a new valley, and this life goes on there as that generation.`;
+  for (let i = 1; i < STORY.length; i++) { const b = document.createElement('button'); b.className = 'quiet'; b.textContent = `${i}: ${CLIMATES[climateFor(i)].name}`; b.onclick = () => tryLevel(i); row.append(b); } s.append(row);
+};
+const TEST_TABS = { Valley: ['Level', 'Map', 'Day and time'], You: ['Your condition', 'How fast it changes'], 'Small animals': ['Small animals, how often'], 'Large animals': ['Large animals, how many', 'Hunters, how often'] };
 const TEST_WORD = { Valley: 'The day and the time stay with this life. The rest goes back to normal when you reload the page.', You: 'Your condition stays with this life. The speeds go back to normal when you reload the page. 1 × is normal.', 'Small animals': '1 × is normal. All of it goes back to normal when you reload the page.', 'Large animals': 'All of it goes back to normal when you reload the page.' };
 BOOKS.test = { at: 'Valley', tabs: () => Object.keys(TEST_TABS).map(n => [n]), draw: drawTest };
 function drawTest(tab) {

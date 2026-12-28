@@ -69,7 +69,7 @@ function ownerMoves(q, dt) {
     else if (G.t < 0) { G.mood = 'come'; G.tall = -1; G.anger = min(G.anger, .8); }
   } else {
     want = d > 26 ? 4.4 : d > keep + 1 ? 2.6 : 0; if (near) { if (!G.near) { snd.clatter(.8, .95); popup(small ? 'It wants you gone' : 'It stands tall. Hold Q to scare it off'); } G.tall += dt; G.clat = (G.clat ?? 2.4) - dt; if (G.clat < 0) { G.clat = rand(2.2, 3.4); snd.clatter(.6, .95); } }
-    if (small && near && G.tall > BANK.warn && G.anger >= BANK.strike) { G.mood = 'rush'; G.t = BANK.rush[1]; G.wind = .55; snd.hiss(1); rumble(.3, .3, 200); hint('stab', 'It attacks. Run off its bank, or launch.', 15); }
+    if (small && !rung().calm && near && G.tall > BANK.warn && G.anger >= BANK.strike) { G.mood = 'rush'; G.t = BANK.rush[1]; G.wind = .55; snd.hiss(1); rumble(.3, .3, 200); hint('stab', 'It attacks. Run off its bank, or launch.', 15); }
   }
   G.near = near; const a = angDiff(q.yaw, dir); q.yaw += clamp(a, -1, 1) * (rush ? 3.2 : 2.4) * dt; if (abs(a) > 1) want *= .25; const nx = p.x + sin(q.yaw) * 1.2, nz = p.z + cos(q.yaw) * 1.2; if (hypot(nx - G.x, nz - G.z) > BANK.R + 14 || heightAt(nx, nz) < -1.1 * q.k) want = 0; // its border, and water too deep to stand in
   q.v = damp(q.v, want, rush ? 4 : 3, dt); p.x += sin(q.yaw) * q.v * dt; p.z += cos(q.yaw) * q.v * dt; p.y = damp(p.y, max(heightAt(p.x, p.z), -1.1 * q.k) + m.hs * q.k, 9, dt); q.bank = damp(q.bank, 0, 5, dt); q.vy = 0; q.flare = 0; q.t = max(q.t, 5);
