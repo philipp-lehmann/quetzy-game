@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-28, endless play
+
+- **A new life asks how you want to play.** Story: when your eggs hatch, you live on as one of the young in a new valley, as before. Endless: you stay the same animal, in the same valley, with the same mate.
+- **The young climb out of the nest** and stay about it. Over about a day they fly off one by one, by daylight. Troodontids may come for them. Stand in the way, strike, or use the scare call. Any other call brings the young to you.
+- **You may take one evolution step yourself** for each clutch, now or later, until the tree is full. Then you can nest again.
+- **Three tasks,** one at a time, never a must and without a time limit: see your young off, raise a clutch at each of the three nest sites, hold a bank for five days. In endless play the owner of a bank stays away longer each time you drive it off, and the days add up.
+- **The mountain stays quiet** in endless play, unless you choose the ash years in the test menu.
+- Lives from before play on as a story. You can switch each of them to endless play once, in the pause menu. The saved lives say how they are played.
+- New: four scenes in the test menu under "Endless play".
+
 ## 2026-12-28, the mountain heaves
 
 - **Every few minutes in the ash years the ground trembles,** small animals run and birds go up. Half a minute later hot ash and glowing pieces fall in one part of the valley. In the open you slowly lose health.

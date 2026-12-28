@@ -58,7 +58,7 @@ In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn t
 
 1. Count the time played in each generation, and silently how you live. Changes nothing in the game, and replaces guesses with numbers.
 2. The volcano erupts continuously in generation 5.
-3. The choice between story and endless play, and staying the adult after hatching.
+3. The choice between story and endless play, and staying the adult after hatching. Done on 28 December.
 4. The first problem and the first tasks: generation 2, with the bait from the connected valley. Then the others, one at a time.
 5. The fossil as end titles.
 6. The light, the impact, and the choice to stay or go.

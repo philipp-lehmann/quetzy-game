@@ -2,7 +2,7 @@
 
 A second way to play: you stay the same animal after your eggs have hatched. No new valley, no strike, no end.
 
-**Status:** open, to be built on the branch `idea/storyline`. Asked for by Philipp on 26 December 2026 ("Endless play as option playmode, you stay the adult even after eggs hatched, new tasks here"). The tasks are Claude's suggestions.
+**Status:** part done, on the branch `idea/storyline`: the first slice is in, see [Built so far](#built-so-far). Changing years, returning young and five of the eight tasks are open. Asked for by Philipp on 26 December 2026 ("Endless play as option playmode, you stay the adult even after eggs hatched, new tasks here"). The tasks are Claude's suggestions.
 
 ## How it works today
 
@@ -41,6 +41,21 @@ A second way to play: you stay the same animal after your eggs have hatched. No 
 - Never harder just because you have played for long.
 - Everything that works in the story works here too, except the constant eruption and the strike.
 - First slice: the choice, staying the adult after hatching, and three tasks. Second: young that leave and return. Third: changing years.
+
+## Built so far
+
+Built on 28 December 2026. What differs from the plan above, and what was left open there:
+
+- **The choice** says "Story" and "Endless". It doesn't promise five generations or an end, because the ending isn't built. A life from before the choice can be switched to endless once, not back. A life begun with the choice keeps it.
+- **The young** climb out within seconds, one after the other. The first leaves about an hour and a half after hatching, the last after about 22 hours. Nobody leaves in the dark. Until the last one is gone you can't lay again. The mate you have stands guard with you.
+- **Raids:** at most two for each brood, and only while you are near. On Easy and Invincible one raider comes at a time. A raider that has caught one lets go when it is struck or scared.
+- **See your young off** is done when at least half of those that hatched fly away while you are within 130 m. It counts at every nest, so also at a male's own place.
+- **Three nest sites:** a male can lay at the three sites as well as anywhere else, so both sexes can do it. His own places don't count for it.
+- **Hold a bank** works for both sexes. The five days need not be in a row. The owner you drive off stays away for half a day, then one, one and a half, and two, so four scare calls are enough. That holds in endless play only. The bank of your own mate doesn't count, and without a free bank the task is left out.
+- **One step for each clutch,** however many hatched, up to the 15 steps of the tree. A step you put off waits in the pause menu under Evolution.
+- **Lifestyle** keeps adding up and does not start again at hatching: it is still the same life.
+- **An old save in the ash years** that is switched stays in its valley. The mountain stops erupting there, but light, air and food stay as they are in the ash years.
+- The code is in `src/58-endless.js`.
 
 ## Technical note
 
