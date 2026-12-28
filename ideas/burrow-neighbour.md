@@ -37,7 +37,7 @@ One small mammal that you get to know. It lives in a burrow near the place where
 
 In `src/58-burrow.js`, all numbers in `CIMI`, `CIMI_IN` and `FLEES` at the top.
 
-- **The place** is worked out from the valley and from where you hatched, so it is the same each time. It is about ten metres away, on dry, level, open ground, clear of water, trunks, stones and nests. At the Long Shallows nest place it can be up to 32 m away, because the ground there is low. A new clutch is moved aside if it would lie on the hole.
+- **The place** is worked out from the valley and from where you hatched, so it is the same each time. It is about ten metres away, on dry, level, open ground, clear of water, trunks, stones and nests. At West Shore it can be up to 32 m away, because the ground there is low. A new clutch is moved aside if it would lie on the hole.
 - **Trust** grows while you stand or rest within about 17 m, at most 0.4 of 1 in a day. A gift adds a quarter, once a day. Striking at it costs 0.4. Running at it, landing beside it or the scare call only sends it under for a moment. In the wetlands trust grows fastest, in the later climates it starts bolder.
 - **The warning** looks at hunters that are really there and close to you, to your eggs or to the hole. When you frighten it yourself it slips away without sitting up and without the tick.
 - **Kept with the life,** in `P.cimi`: valley, place, trust, meetings, warnings, and `eaten`, the day you ate it. The end titles and the return in the ash can read it there.
