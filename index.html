@@ -9967,6 +9967,11 @@ const SCENES = {
     gift: ['Food for courtship', 'You carry a fish. Give it to the other one and see how it answers.', 1, 10, () => { if (!suitorBy(9)) return false; const c = ahead1('melv', 3); carry(c); return c; }],
     rival: ['A rival at the dance', 'Stand tall, and answer when he swings his head.', 1, 10, () => { P.sex = 'm'; relook(); const q = suitorBy(9), r = peers.find(o => o !== q && o.sex === 'm' && !o.mated && !o.land) || peers.find(o => o !== q && o.sex === 'm'); if (!q || !r) return false; P.flags.rival = 1; startDuel(q, r); return true; }],
   },
+  'The neighbour in the burrow': {
+    meet: ['Someone looks out', 'A small mammal lives in the hole in front of you. Stand still and wait.', .1, 9, () => neighbour(0, 11)],
+    beside: ['It trusts you', 'Stay where you are. It comes out and eats beside you.', .35, 9, () => { if (!neighbour(1, 9)) return false; notes.add('cimi'); const c = ahead1('minnow', 3); layIt(c); return true; }],
+    sees: ['It hears them first', 'Night, and it is out with you. Watch what it does. Troodontids are on their way.', .35, 22.5, () => { if (!neighbour(1, 9)) return false; notes.add('cimi'); Object.assign(burrow.c, { m2: 'out', slide: 1, off: false, tgt: null, t: 3 }); const a = P.yaw + 2.4, [x, z] = [P.pos.x + sin(a) * 165, P.pos.z + cos(a) * 165]; for (const s of [-2, 2]) raiders.push(Object.assign(put(new Dino('troo', rand(.95, 1.1)), x + s, z + s), { hp: 1, flee: 0, t: 26 + s, a: atan2(z - P.pos.z, x - P.pos.x) })); return true; }],
+  },
   'Endless play': {
     stay: ['The eggs hatch, and you stay', 'They hatch in a few seconds. The young climb out, and you may choose a step for yourself.', 1, 9, () => { endless1(); if (!clutch()) return false; nest.t = nest.T - 8; return true; }],
     seeoff: ['Task: see your young off', 'Two are left and want to fly. A raider comes for them. Stand in its way, strike it or scare it.', 1, 10, () => { const e = endless1(); if (!paired()) return false; const c = NESTS.isle, now = eggDay(); raise(4, { x: c.x + 2.5, z: c.z + 1, site: 'isle' }); e.steps = 0; const l = e.brood.all; l.forEach((y, i) => { y.st = i < 2 ? 2 : 1; y.raid = i === 2 ? 1 : 0; y.leave = now; }); e.brood.seen = 1; return true; }],
@@ -10045,6 +10050,10 @@ const suitorNow = () => peers.find(q => suitor(q) && !q.land && q.site === 'danc
 function suitorBy(d) {
   const q = suitorNow(), c = PLACES.dance; if (!q) return false; standAt(c.x, c.z, [c.x + 10, c.z + 4]); for (const o of peers) if (o !== q && o.pos.distanceTo(P.pos) < 60) flyOff(o);
   const x = c.x + sin(P.yaw) * d, z = c.z + cos(P.yaw) * d; Object.assign(q, { mode: 'ground', site: 'dance', yaw: P.yaw + PI, v: 0, vy: 0, bank: 0, coy: 0, dest: null, spot: null, anchor: [x, z], t: 300, gift: null }); q.m.air = 0; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); return q;
+}
+/* you, d metres in front of the hole. trust: how well it knows you */
+function neighbour(trust, d) {
+  P.cimi = null; Object.assign(cimiNow(), { at: 'start', trust, eaten: 0 }); digBurrow(P.cimi); const b = burrow; if (!b.ok) return false; let best = null, top = -1e9; for (let i = -8; i <= 8; i++) { const a = b.yaw + i * .15, x = b.x + sin(a) * d, z = b.z + cos(a) * d; let s = -abs(i) - (heightAt(x, z) < .4 ? 50 : 0); trunksNear(x, z, 3, () => { s -= 20; }); if (s > top) { top = s; best = [x, z]; } } standAt(...best, [b.x, b.z]); camYaw = P.yaw - .12; stepBurrow(.03); return !!b.c;
 }
 /* you and your mate on Egg Island */
 function paired() {
