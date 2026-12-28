@@ -118,7 +118,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
-- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted, faster growth and the problems open
+- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and levels 1 and 2 have their difficulty, levels 3 to 5, faster growth and the problems open
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash and shelter are in, the light and the strike are not
 - [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): part done, on the branch `idea/storyline`: the burrow, getting used to you, the warning and eating it are in, the return in the ash and the skeleton open
@@ -204,7 +204,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `31-falls.js` | Waterfalls, pools and mountain streams: drawing, mist, drinking |
 | `32-stones.js` | Pebbles, stones in the river and the foam behind them |
 | `40-creatures.js` | Animal bodies and poses |
-| `49-difficulty.js` | The four difficulty levels, every factor in one table |
+| `49-difficulty.js` | The four difficulty levels, and the row for each generation of the story, every factor in one table |
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
 | `51-rival.js` | A rival male before the dance |
 | `52-carcass.js` | The carcass: how it looks as it is eaten, and how it goes |
@@ -257,6 +257,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-scorpion.js` | Scorpions: their stones, the warning, the sting and the venom |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
+| `58-stalk.js` | Hunters that follow you at night from the second level on, and the lightning you see |
 | `58-tally.js` | Counts time played and lifestyle silently, for the test menu |
 | `58-valleys.js` | Moving to a new valley with each generation |
 | `59-death.js` | Dying |

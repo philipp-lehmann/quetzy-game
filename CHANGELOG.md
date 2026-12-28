@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-28, the first two levels
+
+- **Each generation of a story now has its own difficulty,** on top of the one you choose. The first two are done. Generations 3 to 5 play as before, and so does endless play.
+- **1, Wetlands: learn, live and mate.** More small prey, mild nights, rain without lightning. Nobody hunts you at night, unless you walk into them. Owners of banks only threaten, and hunters by day do less harm.
+- **2, Green valley: get through the night.** Thunderstorms build up over the valley, with lightning you can see. It is dangerous only if you fly high. Nights are cold in the open: a roost, trees or an overhanging rock help. There is still plenty of food.
+- **Something follows you in the dark.** Troodontids, or a raptor while you are small, first follow you. You hear them and see their eyes. Then they come closer, and only then they attack. Scare them off once they are close, launch, or reach a roost. It happens twice a night at most, and never at a roost.
+- The first storm, the first cold night and the first time you are followed are explained once.
+- New in the test menu: "Level of the story" under "Valley", and two scenes under "The green valley".
+- Fixed: the scenes "Crocodilian at the bank" and "Drink beside a crocodilian" only started in the wetlands.
+
 ## 2026-12-28, the neighbour in the burrow
 
 - **A small mammal lives in a hole a few steps from where you hatched.** At first only its nose shows. Stand still near it, on more than one day, and it comes out, goes further, and in the end eats at your feet. A catch that you let go of near the hole helps, and so do the scraps of a meal close by.

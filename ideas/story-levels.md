@@ -2,7 +2,7 @@
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** part done on the branch `idea/storyline`: the time played in each generation is counted (28 December 2026). On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
+**Status:** part done on the branch `idea/storyline`: the time played in each generation is counted, and the difficulty of levels 1 and 2 is built (28 December 2026). Levels 3 to 5, faster growth and the problems are open. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
@@ -26,18 +26,43 @@ Decided by Philipp on 27 December 2026:
 
 What that changes against the game as it is (read from the code on 27 December 2026):
 
-| Generation | Today | To build |
+| Generation | Before | To build |
 | --- | --- | --- |
-| 1 | Storms are more likely here than in the green valley (0.5 against 0.42). Packs and raptors hunt at night from the first life on. Three banks have an owner that attacks small animals | Rain without lightning. No night hunters that come for you, owners only threaten. Mild nights |
-| 2 | Nights cool as in every normal valley, storms come and go | Storms with lightning as an event, nights cold enough to look for a roost or a sheltered place. Troodontids and raptors stalk you: signs first, then the attack |
+| 1, done | Storms are more likely here than in the green valley (0.5 against 0.42). Packs and raptors hunt at night from the first life on. Three banks have an owner that attacks small animals | Rain without lightning. No night hunters that come for you, owners only threaten. Mild nights |
+| 2, done | Nights cool as in every normal valley, storms come and go | Storms with lightning as an event, nights cold enough to look for a roost or a sheltered place. Troodontids and raptors stalk you: signs first, then the attack |
 | 3 | Owners never leave their bank. Only a male meets a rival at the dance, at most one, and always equally strong | One or two large ones that roam and hunt you while you are small, and give up at cover or once you are big. Less small prey, more banks with an owner. A stronger rival |
 | 4 | Fish, minnows and lizards are more frequent than in the green valley (1.5 to 1.8 times) | Turn that round: little small prey. Food is at a tyrannosaur's kill, in other animals' bills, under the scorpions' stones and on the ledges of the small pterosaurs |
 | 5 | About half the small prey, and fewer hunters | Eruption, ash fall and shelter, little food, then the ending |
 
-- One table, a row for each generation, next to `HARD` in `src/49-difficulty.js`. The chosen difficulty multiplies it, so Easy stays easy in the ash years too.
+- Done: one table, a row for each generation, next to `HARD` in `src/49-difficulty.js`. The chosen difficulty multiplies it, so Easy stays easy in the ash years too.
 - It counts for the generation, not the climate, so endless play and the test menu can stay calm.
 - **Suggested by Claude:** a female meets a strong rival female in generation 3, so that the level is the same for both.
 - Every new danger warns before it hurts, the first time more clearly.
+
+### Built on 28 December 2026: levels 1 and 2
+
+The numbers are Claude's suggestions. They stand in `STORY` in `src/49-difficulty.js`. The hunters at night are in `src/58-stalk.js`.
+
+- **Level 1:** 1.5 times the small prey, damage 0.7, night cooling 0.6, no lightning. At night no troodontids, packs or tyrannosaurs come for you. A tyrannosaur still notices you within 18 m. A scorpion's sting does not kill at once. Cimi has nothing to warn of at night and stays calm. It still warns by day.
+- **Level 2:** 1.6 times the small prey, night cooling 2.2, storms 1.6 times as likely. The first change of weather is always the first storm. Up to two hunts a night, with 2 or 3 troodontids, or one raptor while you are small. They follow at about 40 m, then at 17 m, then attack. They give up after a scare call from close by, a strike, a few tries, or when you are at a roost, in the water or in the air.
+- **Sleeping in the open** in level 2 is broken once a night at most, in about every second night. At a roost never.
+- **Cold does not kill.** Health stops at 40, as before.
+- Endless play, scenes and a climate picked in the test menu use the neutral row. The two scenes of the green valley use the row of level 2.
+
+**Measured** on the Mac mini, with scripted animals:
+
+| | Nights | Hunts | Nights with an attack | Died |
+| --- | --- | --- | --- | --- |
+| Level 1, standing, walking or asleep in the open | 108 | 0 | 0 | 0 |
+| Level 2, standing still and doing nothing | 48 | 96 | 48 | 0, at most 42 of 100 health lost in a night |
+| Level 2, walking on, never looking back | 36 | 55 | 23 | 0, at most 21 lost in a night |
+| Level 2, using the scare call | 48 | 96 | 0 | 0 |
+| Level 2, asleep in the open | 36 | 17 | 17 | 0 |
+| Level 2, asleep at a roost | 36 | 0 | 0 | 0 |
+
+- At least 17.8 seconds passed between the first sign and the first bite. In one of the 48 nights with the scare call a tyrannosaur caught the animal, which has nothing to do with the new hunters.
+- Food by day, sixteen places in each of two valleys: about 9 % more for each hour than without the row in level 1, about 28 % more in level 2. The spread is wide. In level 1 there is less of a gain than the factor suggests, because the wetlands are rich already.
+- Nobody has played it yet, so whether it feels right is open.
 
 ## The problems
 
