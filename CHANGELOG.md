@@ -10,6 +10,7 @@ Newest first.
 - **Something follows you in the dark.** Troodontids, or a raptor while you are small, first follow you. You hear them and see their eyes. Then they come closer, and only then they attack. Scare them off once they are close, launch, or reach a roost. It happens twice a night at most, and never at a roost.
 - The first storm, the first cold night and the first time you are followed are explained once.
 - New in the test menu: "Level of the story" under "Valley", and two scenes under "The green valley".
+- Fixed on phones: held upright, the invisible stick lay over "Continue this life" on the title screen and swallowed the tap. Held sideways, the test menu and the field book left only a narrow strip to scroll in.
 - Fixed: the scenes "Crocodilian at the bank" and "Drink beside a crocodilian" only started in the wetlands.
 
 ## 2026-12-28, the neighbour in the burrow

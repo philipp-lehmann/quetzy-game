@@ -122,7 +122,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;color:#fffaf0;font-family:var(--ui);text-shadow:0 1px 8px #14132dcc,0 0 2px #14132d99;transition:opacity .4s;--glass:color-mix(in srgb,var(--deep) 74%,#0000);--track:color-mix(in srgb,var(--deep) 58%,#0000)}
-#hud.off{opacity:0}
+#hud.off{opacity:0}#hud.off *{pointer-events:none!important}
 #sky{position:absolute;right:24px;top:22px;text-align:right;font:500 16px/1.35 var(--ui)}
 #sky .menu{pointer-events:auto;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
 #sky .menu button{min-height:36px;padding:0 13px;font-size:15px;background:linear-gradient(112deg,var(--deep) var(--edge),var(--glass) calc(var(--edge) + .3%));transition:--edge .5s cubic-bezier(.3,.7,.2,1),scale .12s}#sky .menu button{--edge:0%}
@@ -274,7 +274,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 .tabs button:focus-visible{outline-offset:-5px;outline-color:currentColor}.tabs button:hover:not([aria-selected=true]){background:var(--card2)}
 .page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--dim) #0000;padding:4px 6px 4px 4px;margin:0 -6px 0 -4px}.page>p:last-child{margin:26px 0 4px;font-size:16px}
 .page .new b::after{content:"New";display:inline-block;margin-left:8px;padding:3px 7px;font:600 13px/1 var(--ui);background:var(--acc);color:var(--on);vertical-align:2px}
-@media(max-width:560px){.tabs button{font-size:15px}.tabs small{font-size:13px}.tabbed>div{padding-inline:14px}.tabbed h2{font-size:30px}}@media(max-height:480px){.tabbed h2{font-size:24px;margin:0 0 8px}.tabs{margin-bottom:10px}.tabs button{min-height:44px;flex-direction:row}}
+@media(max-width:560px){.tabs button{font-size:15px}.tabs small{font-size:13px}.tabbed>div{padding-inline:14px}.tabbed h2{font-size:30px}}@media(max-height:480px){.tabbed{overflow:auto}.tabbed>div{height:auto}.page{overflow:visible}.tabbed h2{font-size:24px;margin:0 0 8px}.tabs{margin-bottom:10px}.tabs button{min-height:44px;flex-direction:row}}
 .finds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,168px),1fr));gap:26px 20px}.finds .pic{aspect-ratio:464/320;margin-bottom:8px}.finds canvas{display:block;width:100%;height:100%}
 .finds li b{display:block;font:500 18px/1.15 var(--ui)}.finds li p{font-size:15px;line-height:1.35;margin:3px 0 0;color:var(--dim)}.finds .once canvas{filter:grayscale(1)}.finds .never b{font-weight:400;color:var(--dim)}
 #howto{columns:2 300px;column-gap:44px}#howto p{break-inside:avoid}#howto b{font:500 20px/1.2 var(--ui);display:block;margin-bottom:3px}
