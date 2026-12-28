@@ -2,7 +2,7 @@
 
 Five generations of one family line, from a green wet valley to the day the sky falls. In the end, a fossil tells what your life was like.
 
-**Status:** open, branch `idea/storyline`. Asked for by Philipp on 26 December 2026. Built so far (28 December 2026): time played and lifestyle are counted silently, Smoking Hill erupts all through the ash years, and every few minutes hot ash falls and you need shelter. You choose between story and endless play, and endless play has its first three tasks. This page is the overview, the details are on the linked pages.
+**Status:** open, branch `idea/storyline`. Asked for by Philipp on 26 December 2026. Built so far (28 December 2026): time played and lifestyle are counted silently, Smoking Hill erupts all through the ash years, and every few minutes hot ash falls and you need shelter. You choose between story and endless play, and endless play has its first three tasks. Cimi lives in its burrow, gets used to you and warns you. This page is the overview, the details are on the linked pages.
 
 ## The story in brief
 

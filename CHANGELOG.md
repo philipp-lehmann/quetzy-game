@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-28, the neighbour in the burrow
+
+- **A small mammal lives in a hole a few steps from where you hatched.** At first only its nose shows. Stand still near it, on more than one day, and it comes out, goes further, and in the end eats at your feet. A catch that you let go of near the hole helps, and so do the scraps of a meal close by.
+- **Watch it.** It sits up, ticks and dives into its hole some seconds before a hunter reaches you or your eggs. In the ash years it goes under before the ground trembles.
+- **You can eat it.** It is a small meal, and the hole stays empty for the rest of this life. In the next generation another one lives where you hatch.
+- After a few meetings it has a name, in a field note. You never need it, and other hunters leave it alone.
+- New: three scenes in the test menu under "The neighbour in the burrow".
+
 ## 2026-12-28, endless play
 
 - **A new life asks how you want to play.** Story: when your eggs hatch, you live on as one of the young in a new valley, as before. Endless: you stay the same animal, in the same valley, with the same mate.

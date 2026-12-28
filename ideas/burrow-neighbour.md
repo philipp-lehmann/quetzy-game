@@ -2,10 +2,11 @@
 
 One small mammal that you get to know. It lives in a burrow near the place where you hatch, and in every generation a descendant of it is there again. It is the only one left when you are alone in the ash.
 
-**Status:** open, to be built on the branch `idea/storyline`. Suggested by Claude and agreed to by Philipp on 27 December 2026: the burrow near the nest, a descendant in every generation, leftovers, the warning, that you can eat it and lose your lookout, its return in the ash, and its skeleton in the end titles. Philipp chose the name on the same day: Cimi, after *Cimolestes*, a real small mammal from the end of the dinosaur age. The details below are Claude's suggestions.
+**Status:** first part done on 28 December 2026, on the branch `idea/storyline`: burrow, getting used to you, warning, eating it. Its return in the ash and its skeleton are open. Suggested by Claude and agreed to by Philipp on 27 December 2026: the burrow near the nest, a descendant in every generation, leftovers, the warning, that you can eat it and lose your lookout, its return in the ash, and its skeleton in the end titles. Philipp chose the name on the same day: Cimi, after *Cimolestes*, a real small mammal from the end of the dinosaur age. The details below are Claude's suggestions.
 
 ## How it works today
 
+- This was the state before the first part was built.
 - Small mammals (`mammal` and `multi` in `src/50-game.js`) are food. They hide among ferns, flee and are gone. None has a home, and none is there twice.
 - The first life begins at Heron Bend, far from any nest. Every later one begins about ten metres from the nest place where you hatched (`bornSpot` in `src/58-valleys.js`).
 - You leave no scraps when you eat. What you can leave is a catch you let go of, and that also draws troodontids from up to 27 m and crocodilians from up to 34 m (`DRAWS` in `src/58-bait.js`).
@@ -32,6 +33,22 @@ One small mammal that you get to know. It lives in a burrow near the place where
 - **In the ash:** if you live on alone, the hole opens one morning and it looks out. It stays a while. You are the last of your kind, and it is the start of what comes next. Whoever ate it sees another one from the same burrow.
 - **The end titles:** a tiny skeleton curled up in its burrow, right under yours. The label takes it for chance.
 
+## Built so far
+
+In `src/58-burrow.js`, all numbers in `CIMI`, `CIMI_IN` and `FLEES` at the top.
+
+- **The place** is worked out from the valley and from where you hatched, so it is the same each time. It is about ten metres away, on dry, level, open ground, clear of water, trunks, stones and nests. At the Long Shallows nest place it can be up to 32 m away, because the ground there is low. A new clutch is moved aside if it would lie on the hole.
+- **Trust** grows while you stand or rest within about 17 m, at most 0.4 of 1 in a day. A gift adds a quarter, once a day. Striking at it costs 0.4. Running at it, landing beside it or the scare call only sends it under for a moment. In the wetlands trust grows fastest, in the later climates it starts bolder.
+- **The warning** looks at hunters that are really there and close to you, to your eggs or to the hole. When you frighten it yourself it slips away without sitting up and without the tick.
+- **Kept with the life,** in `P.cimi`: valley, place, trust, meetings, warnings, and `eaten`, the day you ate it. The end titles and the return in the ash can read it there.
+
+Different from the plan above:
+
+- Not every dive ends in an attack. Hunters turn away, are stared down, or are driven off by your mate. The hunter was there each time.
+- It also warns of a charging Torosaurus and of other large animals that come for you, but only about three seconds before.
+- It vanishes for a fall only when one is really about to start, about five seconds before the ground trembles.
+- The name comes after three meetings on different days or visits, or earlier if it already trusts you fully.
+
 ## Rules for building it
 
 - It is never needed. Everything can be managed without it.
@@ -39,7 +56,7 @@ One small mammal that you get to know. It lives in a burrow near the place where
 - It doesn't die in front of you by itself. Other hunters don't catch it. Troodontid packs chase every `mammal` today (`src/58-packs.js`), so it has to be left out there.
 - Scenes in the test menu: the first meeting, the warning, the look out of the burrow in the ash.
 - Endless play has it too, without the ending.
-- First part: burrow, getting used to you, warning, eating it. Second part: the skeleton in the end titles. Third part: the return in the ash. If time gets short, the return and the end titles come first, with a simple burrow.
+- First part: burrow, getting used to you, warning, eating it. Done. Second part: the skeleton in the end titles. Third part: the return in the ash. If time gets short, the return and the end titles come first, with a simple burrow.
 
 ## Sources
 

@@ -57,6 +57,7 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **Injuries that show.** Bites and hard landings make you limp, and a crash grounds you until the wing has healed.
 - **Four difficulty levels.** Hard, Normal, Easy and Invincible, for each life and changeable at any time.
 - **Story or endless.** Live on as one of your young in a new valley each time, or stay the same animal, see your young off and nest again.
+- **A neighbour.** A small mammal lives in a hole near where you hatched. Give it time, and watch what it does.
 - **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
 
 | | |
@@ -120,7 +121,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted, faster growth and the problems open
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash and shelter are in, the light and the strike are not
-- [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): on the branch `idea/storyline`
+- [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): part done, on the branch `idea/storyline`: the burrow, getting used to you, the warning and eating it are in, the return in the ash and the skeleton open
 - [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and three tasks are in, changing years, returning young and more tasks open
 - [x] [A calmer display on phones](ideas/mobile-display.md)
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
@@ -236,6 +237,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-bait.js` | Food on the ground that attracts hunters |
 | `58-cliffers.js` | Small pterosaurs on the ledges: eggs, warning, dives at your wings |
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
+| `58-burrow.js` | Cimi: the burrow, getting used to you, the warning |
 | `58-endless.js` | Endless play: the choice, the young that leave the nest, three tasks |
 | `58-evolve.js` | Evolution tree |
 | `58-fear.js` | Small animals that run from hunters, and herds that watch them |
