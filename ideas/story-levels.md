@@ -95,7 +95,7 @@ The hunters are in `src/58-kin.js`, the contest in `src/51-rival.js`. The number
 
 Robbing is in `src/58-rob.js`, the numbers are in `STORY`. They are Claude's suggestions.
 
-- **Level 4:** small prey 0.27 of the valley as it was built. Hatchlings still find their first meals. Five banks with an owner, if the valley has room, and hunters that follow you at night as in level 2.
+- **Level 4:** small prey 0.27 of the valley as it was built, and each small animal gives 0.64 of the usual food. What others have caught is worth 1.7 times that and more, up to what your bill can hold. Sauropod hatchlings are rare (0.15), a herd hides the rest until the next day once you took one, and its adults come for you as before. When you are short of food, troodontids with a catch pass three times as often. On Hard small prey is not reduced a second time. Hatchlings still find their first meals. Five banks with an owner, if the valley has room, and hunters that follow you at night as in level 2.
 - **The niches** are in every dry valley looked at (four): 3 to 5 banks, 7 scorpion stones, 4 ledges with 5 eggs each, and a kill. The nearest bank was 550 to 970 m from where you hatch, the ledges 2 to 3 km, so you fly there. A kill further than 1.5 km from you is replaced by a closer one once a day, at least 400 m away.
 - **Who can be robbed:** the owner of a bank, with a fish, and a lone troodontid that runs past every 50 to 90 seconds with a small animal. Crocodilians were left out, because a small animal would not survive the try.
 - **How:** a strike from the side or from behind takes the catch, from the front it fails three times in four. A scare call makes the animal drop it.
@@ -106,12 +106,14 @@ Robbing is in `src/58-rob.js`, the numbers are in `STORY`. They are Claude's sug
 
 | | Lives | Grew up | Alive at the end |
 | --- | --- | --- | --- |
-| Level 4, careful, Normal | 4 | 4 | 4, after 46 to 80 minutes |
-| Level 4, careful, Hard | 2 | 2 | 1, the other starved after 41 minutes |
+| Level 4, careful, Normal | 4 | 4 | 4, after 28 to 36 minutes, never below 28 food |
+| Level 4, careless, Normal | 8 | 3 | 5, after 26 to 42 minutes, 3 starved after 20 to 24 |
+| Level 4, careful, Hard | 4 | 3 | 3, the other starved on the second day |
 | Level 5, careful, Normal | 4 | 4 | 4, after 24 to 32 minutes, one of them with 18 health in between |
 | Level 5, careful, Easy | 3 | 3 | 3, never below 81 health |
 
-- **Careless animals live as well.** One that only searched on foot survived in level 4 and in level 5. In level 4 it lived mostly on sauropod hatchlings. So the niches help, but nobody is forced to use them.
+- **Changed on the same day:** at first a careless animal, one that only searches on foot, lived as well in level 4 as a careful one, mostly on hatchlings. Now it is hungry and grows slowly, and some starve on the third day. It never reacts to hunger, a person would. The careful one that starved on Hard waited too long for the tyrannosaur to leave its kill, and three shortages multiplied: fewer animals, thin ones and faster hunger.
+- The lines for level 5 were measured before this change. Afterwards two careful and two careless animals all lived for 30 to 32 minutes there.
 - In separate runs that only measured growing up, crocodilians killed one careful animal in level 3 and one in level 4.
 - Food from small prey by day, one valley, half grown: about 37 for each hour in level 1, 28 in level 2, 21 in level 3, 14 in level 4 and 19 in level 5.
 - Nobody has played it yet.

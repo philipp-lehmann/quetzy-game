@@ -120,7 +120,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [A valley that connects](ideas/connected-valley.md)
 - [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and all five levels have their difficulty and later lives grow faster, the problems and the ending open
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
-- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash and shelter are in, the light and the strike are not
+- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash, shelter and the star are in, the strike is only a scene in the test menu, the choice, the wasteland and the fossil are open
 - [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): part done, on the branch `idea/storyline`: the burrow, getting used to you, the warning and eating it are in, the return in the ash and the skeleton open
 - [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and three tasks are in, changing years, returning young and more tasks open
 - [x] [A calmer display on phones](ideas/mobile-display.md)
@@ -259,6 +259,8 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-scorpion.js` | Scorpions: their stones, the warning, the sting and the venom |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
+| `58-star.js` | The gap in the ash cloud and the new star, last generation of a story only |
+| `58-impact.js` | The strike: flash, shaking, red sky and shelter. Only as a scene, `live` is the switch |
 | `58-stalk.js` | Hunters that follow you at night from the second level on, and the lightning you see |
 | `58-tally.js` | Counts time played and lifestyle silently, for the test menu |
 | `58-valleys.js` | Moving to a new valley with each generation |

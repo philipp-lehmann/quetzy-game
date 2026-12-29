@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-29, a star behind the ash
+
+- **A gap in the ash cloud.** In the last generation of a story the sky opens on some nights for about a minute, and there is a new star in it. It is brighter every time. The game says nothing about it, only a field note asks a question.
+- **The strike, only as a scene.** Under "Places" in the test menu: a white flash at the horizon, silence, the ground shakes, and the sky turns red and hot. In the open that is the end, in shelter you live. In a real life it does not happen yet.
+- With reduced motion there is a slow glow instead of the flash.
+- **4, Drylands: searching on foot alone leaves you hungry.** What you find yourself is thin, and what others have caught is worth more. Sauropod hatchlings are rare, and their herd still comes for you.
+- Fixed: after some deaths the last moment played again and again behind the end panel.
+
 ## 2026-12-29, the drylands, the ash years, and growing faster
 
 - **4, Drylands: nothing comes to you.** Much less small prey. Food is where others eat: at a tyrannosaur's kill, in other animals' bills, under the scorpions' stones and on the ledges of the small pterosaurs. The first time you run short, the game says so once.

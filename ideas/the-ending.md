@@ -2,7 +2,7 @@
 
 The last of your line sees a new light in the sky. It grows, the strike comes, and what follows is a short, harsh chapter in the ash. The end titles show what is left of you 66 million years later: a fossil.
 
-**Status:** part done on its own branch `idea/storyline`: the eruption, falling ash that hurts, and shelter (28 December 2026). The star, the strike, the wasteland and the fossil are open. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
+**Status:** part done on its own branch `idea/storyline`: the eruption, falling ash that hurts, and shelter (28 December 2026), and the star behind the ash (29 December 2026). The strike can only be seen as a scene in the test menu and **is switched off in real lives**. The choice, the wasteland and the fossil are open. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
 
 **Decided by Philipp, 26 December 2026:**
 - The story has five generations. The last one is the ash years with the erupting volcano, and the impact comes in the same life, right when you have found your partner. The separate short sixth life, decided earlier the same day, is dropped.
@@ -40,11 +40,24 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 **2. The star behind the ash** (the project's suggestion). On some nights the wind tears a gap into the ash cloud. There, for a minute, stands a new star. The next time it is brighter. Nobody says anything about it, and against the glow of the mountain it is easy to miss. The field note only asks a question.
 
 - At least two gaps before the strike. If you have not seen the star by the time you are adult, a gap opens on the evening when you first reach the Dancing Bar.
+- **Built on 29 December 2026** (`src/58-star.js`), in story play and generation 5 only. A gap opens between about 19:15 and 22:00 and lasts 62 seconds. It comes on a bit more than half of the nights, and never fails twice in a row. In five scripted lives of about a week there were 4 or 5 gaps each. The star has five steps of brightness.
+- It stands in the south-east, about 17 degrees up, so you see it without looking up much. A night you sleep through does not count, and in danger, under falling ash or right at the mountain the gap waits.
+- If you have not seen it when you are grown, a gap opens on the evening you first come to the Dancing Bar. The field note comes once you have had the star in view for two seconds.
 - **The turn:** everyone watches the mountain, and the danger comes from the other side of the sky. The real cause of the end is not the volcano.
 
 **3. The strike, right when you have found your partner.** You dance, you are a pair, you greet each other. No eggs any more. Then a white flash at the horizon, silence. After some minutes the ground shakes. Then the sky turns red and hot.
 - **In the open:** the end, quickly and without gore. Your line stops here.
 - **In shelter** (deep gully, ledge, waterfall, under water): you live. The game never says where to go. Whoever took shelter from the volcano knows.
+
+**Built on 29 December 2026, as a scene only** (`src/58-impact.js`). Two scenes in the test menu under "Places", in an ash valley: "The strike" from the flash on, and "The sky turns red" from the shaking on.
+
+- **It is switched off in real lives.** The switch is `live: 0` in `IMPACT`, at the top of `src/58-impact.js`. Nothing starts the strike in a real life yet either: that call belongs where you have found your partner. It would also wait until there were two gaps with the star.
+- **The times,** shortened for play: the ground shakes 75 seconds after the flash instead of about five minutes. The sky reddens from second 84, the heat begins at 106 and is full at 124, and from 158 to 186 it fades and grows dark. So from the first shaking you have about half a minute to reach shelter.
+- **In the open** the health is gone about 20 seconds after the heat begins, on every difficulty except Invincible. Flying does not help.
+- **Shelter** is the test of the ash falls: rock or gully, ledge, waterfall, deep water. All four were tried in four valleys, and the animal lived in each. Hunters let go of you while it lasts.
+- **The hints:** Cimi is gone six seconds before the ground shakes, and the small animals run to shelter as they do before the ash.
+- **Reduced motion:** no flash and no shaking of the picture, but a slow glow at the horizon.
+- **Not built:** the partner, burning trees, what happens to the other animals, and everything after the dark.
 
 **Your partner: stay or go.** You have just found each other when the strike comes. Your partner can't leave: it is hurt when the ground shakes, and can't launch (Claude's suggestion). You decide by what you do. No menu, no question on the screen.
 - **You stay.** Lie down beside your partner. It leans against you, you greet each other once more, and the light comes. This is a full ending, not a defeat. The end titles follow at once.
@@ -109,7 +122,7 @@ Not measured on a phone yet, neither the column nor a fall. The plan before buil
 
 1. The volcano erupts continuously in the ash years, first as a picture, then with falling ash and shelter (both done 28 December 2026). It stands alone and is useful without the rest.
 2. The fossil as end titles, first at the end of any line.
-3. The light and the strike.
+3. The light (done 29 December 2026) and the strike (a scene so far, switched off in real lives).
 4. The wasteland.
 
 ## Sources
