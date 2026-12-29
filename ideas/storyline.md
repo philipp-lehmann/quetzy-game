@@ -10,7 +10,7 @@ You hatch in a wetland, small and hungry. You grow up, win a partner, guard your
 
 In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn to find shelter. Through a gap in the cloud you see a new star. You find a partner. That is when the impact comes. You stay, and you die together. Or you leave, and live on alone for as long as you can. One morning in the ash, Cimi looks out of its burrow.
 
-66 million years later, someone brushes the dust from your bones.
+66 million years later, wind and rain lay your bones bare. No human hand, as Philipp decided on 29 December 2026.
 
 ## The five levels
 

@@ -84,7 +84,7 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 - **Cimi looks out.** One morning the burrow opens, and the small mammal you know is there. It stays a while. Why it lived through the strike stays open. See [Cimi, the neighbour in the burrow](burrow-neighbour.md).
 - The end comes quietly: you lie down, and the picture stays.
 
-**5. The end titles.** Snow of ash covers you. Layers settle, the sea comes and goes, the camera rises through the rock while the years run by. Then wind, a dry hillside and a piece of bone, and a hand with a brush. The fossil tells your life:
+**5. The end titles.** Snow of ash covers you. Layers settle, the sea comes and goes, the camera rises through the rock while the years run by. Then a dry hillside, wind and a shower that lay a bone bare. The fossil tells your life:
 - your wingspan, from the bones of this line,
 - healed fractures for hard crashes, tooth marks for bites,
 - the last meal as remains beside the ribs,
@@ -98,17 +98,20 @@ The label states what the scientists can know, and quietly gets some of it wrong
 **Built on 29 December 2026, as scenes only** (`src/58-fossil.js`, `src/58-fossil-bones.js`, `src/58-fossil-label.js`). Five scenes in the test menu under "The end titles": alone, as a pair, the last of a long line, a small one from an old save, and your own life so far.
 
 - **It is switched off in real lives,** with the same switch, `ENDING.live` in `src/49-difficulty.js`. It also keeps its field note out of the book until it can be earned. The sentence about the few wing bones stands below the label meanwhile.
-- **The way there** takes 57 seconds: ash 13, layers and sea 22, hillside 9, brush 13. After 2.5 seconds any key, a tap or a button on the controller goes straight to the slab. The rock is a block of ground cut open in front, with the coloured beds of the valley.
+- **Decided by Philipp on 29 December 2026:** no human hand and no brush in the animation, a shorter outro, different poses and an incomplete skeleton.
+- **The way there** takes 30 seconds instead of 57: ash 7, layers and sea 12, hillside 4.5, wind and rain 6.5. The last look along the slab takes 8 seconds instead of 9. After 1.5 seconds any key, a tap or a button on the controller goes straight to the slab. The rock is a block of ground cut open in front, with the coloured beds of the valley.
 - **The sea** stands for the last inland sea of North America, which reached the Dakotas after the strike. That it reached this valley is a guess.
 - **The skeleton** is worked out from the joints of the body in the game, lying dead, so it has your size, sex and proportions. Inherited steps make the wing finger, the breastbone, the eye socket or the legs larger and a little redder. Hunger shows as a stain where the belly was.
+- **The pose:** six for one animal: neck bent back, curled up, one wing folded under, stretched out, at rest, and the one from the game. Pairs lie in three ways, always with crossed necks. The body in the ash lies the same way as the bones. If you die on the day of the strike, a fall from the air gives stretched out or one wing under, the heat on the ground gives curled up or neck bent back. Otherwise the life itself picks one, and the same life always gets the same pose.
+- **What is missing:** two or three large pieces, such as a wing finger, a lower leg, the skull, the hips or part of the neck, and several small ones. Others have moved, and up to three are cracked. In 600 made-up lives between 52 and 88 % of the bones were left, most often about 70 %. Bones with a healed break or tooth marks always stay, and so does what an inherited step or a cracked shell needs. The label counts the bones, names the larger gaps and speaks only of bones that are there.
 - **What a life keeps for it,** quietly in `P.stats` (`src/58-marks.js`): `breaks`, up to four crashes that strained a wing, `bites`, one for each kind of hunter and day, up to six, and `meal`, the last thing eaten. A break that has not healed is left out. Goring, kicks and trampling leave no tooth marks.
 - **Old saves** have none of this. Then only what they do know is shown. If a wing was ever strained, there is one healed break, without saying which bone.
 - **Lifestyle:** the strongest of the four, if it has at least 6 points and more than 40 % of all. River hunter: fish scales. Hill explorer: found high up. Scavenger: gnawed foreign bones. Puzzle solver: a cracked shell in the bill.
 - **Two versions** hang on one value, `P.flags.choice`: `'stayed'` gives two skeletons with crossed necks, `'left'` one alone, with another "some way off". Without it there is one alone. `P.flags.after` can hold the days after the strike, `P.flags.mateBones` the size and look of the partner. The choice sets them.
 - **The label is wrong about:** who made the tooth marks when, whether it could fly again, how the two came to lie together, and that you and Cimi never met. The line at the bottom says what only you know: which generation, and how many days.
 - **Different from the plan:** Cimi is drawn a good deal larger than it was, otherwise it could not be seen beside a ten-metre animal. If you ate it, the burrow is there and empty.
-- **Reduced motion:** six still pictures with slow fades. No drifting ash, no moving camera.
-- **Speed,** measured on the Mac mini at 1280 × 720: 0.7 to 1.9 ms for one picture on low graphics, 0.9 to 2.0 ms on high. Not measured on a phone.
+- **Reduced motion:** five still pictures with slow fades, 27.5 seconds. No drifting ash, no rain, no moving camera.
+- **Speed,** measured on the Mac mini before the shower was added, at 1280 × 720: 0.7 to 1.9 ms for one picture on low graphics, 0.9 to 2.0 ms on high. Not measured on a phone.
 
 **6. The museum wall** (Claude's suggestion, not yet confirmed by Philipp). Every life leaves a fossil, not only the last one. A finished line hangs side by side: five slabs, each from its own rock, red, green-grey, pale, ash. Small at first, richer with every generation, and the last one with one skeleton or two. The wall can be opened from the title screen, and older lines stay on it. While a line is still going, the free places stay bare stone.
 

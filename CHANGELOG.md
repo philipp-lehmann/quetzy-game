@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-29, a shorter outro and a shorter way in
+
+- **The end titles take 30 seconds instead of 57** and can be skipped after 1.5 seconds. Still scenes only.
+- **No human hand any more.** Wind takes the sand, a shower washes the bone bare, and the sun comes back.
+- **Every life lies differently:** neck bent back, curled up, one wing folded under, stretched out, at rest. Pairs have three ways to lie, always with crossed necks. The same life always gives the same picture.
+- **The skeleton has gaps.** Bones are missing, moved or cracked. Healed breaks and tooth marks always stay, and the label says what was not found.
+- **A new life starts sooner.** The flight in takes 3.7 seconds instead of 7.5, to a nest 3.2 instead of 6.5. A key or a tap cuts it short.
+- **The next valley is made while you still choose** who hatches or what is passed on, so there is less waiting.
+
 ## 2026-12-29, stay or go
 
 - **Your partner, stay or go, as scenes only.** Under "Stay or go" in the test menu, in an ash valley: after the dance, staying, leaving. When the ground shakes your partner is hurt and cannot launch. It looks at you and calls. You decide by what you do, and nothing asks you.
