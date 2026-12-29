@@ -5508,7 +5508,7 @@ const HARD = {
    word: one sentence when you hatch. lack: told once, when you first run short of food. The row counts for the generation, not for the climate. Endless play, scenes and a climate picked in the test menu use the first row, where nothing is changed. */
 /* THE SWITCH FOR THE ENDING. 0: in real lives there is no strike, no choice and no fossil, the fifth generation can nest and the line goes on, as before. Only the scenes in the test menu show it. 1: the last life ends with the strike, with your partner or some days later on your own (58-parting.js, 58-impact.js, 58-waste.js, 58-fossil.js).
    On since 30 December 2026. Endless play never has it. */
-const ENDING = { live: 0 };
+const ENDING = { live: 1 };
 const AS_BUILT = { prey: 1, young: 1, thin: 1, back: 1, hurt: 1, sight: 1, raid: 1, tire: 1, need: 1, night: 1, rain: 1, storm: 1, bolt: 1, calm: 0, stalk: 0, kin: 0, banks: 3, rival: 0, loaded: 0, grow: 1, word: '', lack: '' };
 const STORY = [
   AS_BUILT,
@@ -10743,7 +10743,7 @@ function stepWaste(dt) {
   if (s.last) { s.glow = damp(s.glow, 1, .12, dt); s.lastT += dt; const dry = P.mode === 'ground' && !P.swim && heightAt(P.pos.x, P.pos.z) > .2; if (s.lastT > WASTE.wait1 && (dry && P.gs < 1 || s.lastT > WASTE.wait1 * 2)) { if (!dry) ontoLand(); lieForGood(); } }
 }
 function wasteWords(day) {
-  const w = waste.w; if (talking() || hunted()) return; if (w.told < 1) { w.told = 1; say('It is day, but it stays grey', 'It is cold. What died lies in the open. Eat, and find a rock, a ledge or a thick trunk for the night.', 9); return; }
+  const w = waste.w; if (waste.last || talking() || hunted()) return; if (w.told < 1) { w.told = 1; say('It is day, but it stays grey', 'It is cold. What died lies in the open. Eat, and find a rock, a ledge or a thick trunk for the night.', 9); return; }
   if (w.told < 2 && day >= WASTE.rot) { w.told = 2; say('The ash has covered the dead', 'Turtles still lie at the water, and fish stay where it is deep.', 8); return; }
   if (w.told < 3 && w.left < 2.4 && day > WASTE.least) { w.told = 3; say('You tire sooner now', '', 5); return; } if (w.told < 4 && w.left < .7 && day > WASTE.least) { w.told = 4; say('Every step is heavy', '', 5); }
 }

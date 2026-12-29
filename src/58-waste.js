@@ -79,7 +79,7 @@ function stepWaste(dt) {
   if (s.last) { s.glow = damp(s.glow, 1, .12, dt); s.lastT += dt; const dry = P.mode === 'ground' && !P.swim && heightAt(P.pos.x, P.pos.z) > .2; if (s.lastT > WASTE.wait1 && (dry && P.gs < 1 || s.lastT > WASTE.wait1 * 2)) { if (!dry) ontoLand(); lieForGood(); } }
 }
 function wasteWords(day) {
-  const w = waste.w; if (talking() || hunted()) return; if (w.told < 1) { w.told = 1; say('It is day, but it stays grey', 'It is cold. What died lies in the open. Eat, and find a rock, a ledge or a thick trunk for the night.', 9); return; }
+  const w = waste.w; if (waste.last || talking() || hunted()) return; if (w.told < 1) { w.told = 1; say('It is day, but it stays grey', 'It is cold. What died lies in the open. Eat, and find a rock, a ledge or a thick trunk for the night.', 9); return; }
   if (w.told < 2 && day >= WASTE.rot) { w.told = 2; say('The ash has covered the dead', 'Turtles still lie at the water, and fish stay where it is deep.', 8); return; }
   if (w.told < 3 && w.left < 2.4 && day > WASTE.least) { w.told = 3; say('You tire sooner now', '', 5); return; } if (w.told < 4 && w.left < .7 && day > WASTE.least) { w.told = 4; say('Every step is heavy', '', 5); }
 }

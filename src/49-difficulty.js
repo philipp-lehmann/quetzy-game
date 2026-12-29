@@ -18,7 +18,7 @@ const HARD = {
    word: one sentence when you hatch. lack: told once, when you first run short of food. The row counts for the generation, not for the climate. Endless play, scenes and a climate picked in the test menu use the first row, where nothing is changed. */
 /* THE SWITCH FOR THE ENDING. 0: in real lives there is no strike, no choice and no fossil, the fifth generation can nest and the line goes on, as before. Only the scenes in the test menu show it. 1: the last life ends with the strike, with your partner or some days later on your own (58-parting.js, 58-impact.js, 58-waste.js, 58-fossil.js).
    On since 30 December 2026. Endless play never has it. */
-const ENDING = { live: 0 };
+const ENDING = { live: 1 };
 const AS_BUILT = { prey: 1, young: 1, thin: 1, back: 1, hurt: 1, sight: 1, raid: 1, tire: 1, need: 1, night: 1, rain: 1, storm: 1, bolt: 1, calm: 0, stalk: 0, kin: 0, banks: 3, rival: 0, loaded: 0, grow: 1, word: '', lack: '' };
 const STORY = [
   AS_BUILT,
