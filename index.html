@@ -4631,6 +4631,7 @@ const G = { // uniforms shared by every material
   uFl: { value: tex(flow, NF, NF, THREE.RGBAFormat, THREE.UnsignedByteType) }, // the current, 19-flow.js
   uSun: { value: V3(.5, .5, .5) }, uSunC: { value: C3(0) }, uZen: { value: C3(0) }, uHor: { value: C3(0) }, uGlow: { value: C3(0) }, uAmb: { value: C3(0) },
   uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 }, uFade: { value: 0 }, uLift: { value: 1 }, uReach: { value: 90 },
+  uGap: { value: new THREE.Vector4(0, 1, 0, 0) }, uNova: { value: 0 }, uBlast: { value: new THREE.Vector4(.7, .015, .7, 0) }, // the gap in the ash and the star in it (58-star.js), and the flash of the strike (58-impact.js): direction and strength
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
@@ -4704,13 +4705,16 @@ function shadeTerrain(all) {
 /* Sky dome */
 const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...G, uMoon: { value: V3() } },
   vertexShader: 'varying vec3 vQ;void main(){vQ=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: PARS + /* glsl */`uniform vec3 uMoon;
+  fragmentShader: PARS + /* glsl */`uniform vec3 uMoon;${ERUPTS ? 'uniform vec4 uGap,uBlast;uniform float uNova;' : ''}
   void main(){vec3 d=normalize(vQ-cameraPosition);vec3 c=qSky(d);float up=smoothstep(-.01,.12,d.y);
     if(uStar>.01){vec3 q=d*170.;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.98,78.23,37.71)))*43758.5);float s=smoothstep(.36,.0,length(fract(q)-.5))*step(.985,r);
       c+=vec3(.8,.88,1.)*s*uStar*up*max(.1,.4+.6*sin(uTime*3.+r*900.))*1.3; float m=dot(d,uMoon);c+=vec3(.9,.92,1.)*(smoothstep(.9995,.9997,m)*.95*(.75+.25*texture2D(uN,d.xy*9.).r)+pow(max(m,0.),300.)*.12)*uStar;}
     float s=dot(d,uSun);c+=uSunC*(smoothstep(.99955,.9998,s)*4.+pow(max(s,0.),900.)*.5)*(1.-uStar)*smoothstep(-.02,.01,d.y);
     if(d.y>.01){vec2 p=d.xz/(d.y+.14)*.35+uDrift*.00006;float n=texture2D(uN,p*vec2(.5,1.1)).r*.62+texture2D(uN,p*2.3).r*.38;float k=smoothstep(.55-.35*uCover,.95,n)*smoothstep(.01,.25,d.y);
       c=mix(c,uAmb*1.1+uSunC*(.2+.35*pow(max(s,0.),6.)),k*(.35+.5*uCover));}
+    ${ERUPTS ? `if(uGap.w>.004){float a=acos(clamp(dot(d,uGap.xyz),-1.,1.)),e=texture2D(uN,d.xz*.9).r-.5+(texture2D(uN,d.xy*2.7).r-.5)*.5;float g=uGap.w*smoothstep(.36,.17,a+e*.16);vec3 q=d*170.;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.98,78.23,37.71)))*43758.5);
+      vec3 o=vec3(.012,.02,.05)+vec3(.8,.88,1.)*smoothstep(.36,.0,length(fract(q)-.5))*step(.985,r)*.45;c=mix(c,o,g);c+=vec3(1.,.95,.86)*uNova*(3.*exp(-a*a/(.0000045*(1.+uNova)))+.38*exp(-a/.007)+.05*exp(-a/.035));}
+    if(uBlast.w>.003){float a=acos(clamp(dot(d,uBlast.xyz),-1.,1.));c+=vec3(1.,.98,.94)*uBlast.w*(9.*exp(-a*5.)+1.6*exp(-a*1.6));}` : ''}
     c=mix(c,uAmb*1.6+uSunC*.12,uWhite);
     gl_FragColor=vec4(qFade(c,uReach*.8),1.);
     #include <tonemapping_fragment>
@@ -5011,7 +5015,7 @@ function drawClouds(dt) {
   const cp = camera.position, P = puffP.array, S = puffS.array; let n = 0;
   for (const c of cloudList) { if (c.th) { const lean = (BASE - c.th.y) * .35 / 3; c.x = c.th.x + wind.x * lean; c.z = c.th.z + wind.z * lean; c.k = damp(c.k, c.th.k, .3, dt); c.y = BASE; } else { c.x += wind.x * dt * 1.4; c.z += wind.z * dt * 1.4; if (c.x > 6500) c.x -= 13000; if (c.x < -6500) c.x += 13000; if (c.z > 6500) c.z -= 13000; if (c.z < -6500) c.z += 13000; c.k = damp(c.k, .25 + .75 * smooth(.2, .8, G.uCover.value), .2, dt) * smooth(6500, 5600, max(abs(c.x), abs(c.z))); } c.d = (c.x - cp.x) ** 2 + (c.y - cp.y) ** 2 + (c.z - cp.z) ** 2; }
   cloudList.sort((a, b) => b.d - a.d); let white = 0, col = ERUPTS ? plumeFar(cp) : 1e12, veil = ERUPTS ? veilFar(cp) : 1e12; // the column of ash takes its turn among the clouds, by distance
-  for (const c of cloudList) { if (c.d < veil && veil < 1e12 && veil >= 0) { n = ashVeil(n); veil = -1; } if (c.d < col && ERUPTS) { n = plume(n); col = -1; } if (c.k < .03 || ERUPTS && c.th?.volcano) continue; const g = (.55 + .45 * c.k) * c.s * (1 + weather.storm * .5); for (const p of c.ps) { if (n >= NP) break; const x = c.x + p[0] * g, y = c.y + p[1] * g, z = c.z + p[2] * g, r = p[3] * g, d = hypot(x - cp.x, y - cp.y, z - cp.z); if (d < r) white = max(white, (1 - d / r) * c.k); P[n * 4] = x; P[n * 4 + 1] = y; P[n * 4 + 2] = z; P[n * 4 + 3] = r; S[n * 4] = p[4]; S[n * 4 + 1] = p[5]; S[n * 4 + 2] = smooth(.02, .5, c.k) * smooth(r * .5, r * 1.6, d) * .96; S[n * 4 + 3] = max(weather.storm, CLIMATE.grey); n++; } }
+  for (const c of cloudList) { if (c.d < veil && veil < 1e12 && veil >= 0) { n = ashVeil(n); veil = -1; } if (c.d < col && ERUPTS) { n = plume(n); col = -1; } if (c.k < .03 || ERUPTS && c.th?.volcano) continue; const g = (.55 + .45 * c.k) * c.s * (1 + weather.storm * .5); for (const p of c.ps) { if (n >= NP) break; const x = c.x + p[0] * g, y = c.y + p[1] * g, z = c.z + p[2] * g, r = p[3] * g, d = hypot(x - cp.x, y - cp.y, z - cp.z); if (d < r) white = max(white, (1 - d / r) * c.k); P[n * 4] = x; P[n * 4 + 1] = y; P[n * 4 + 2] = z; P[n * 4 + 3] = r; S[n * 4] = p[4]; S[n * 4 + 1] = p[5]; S[n * 4 + 2] = smooth(.02, .5, c.k) * smooth(r * .5, r * 1.6, d) * .96 * gapHole(x - cp.x, y - cp.y, z - cp.z, r, d); S[n * 4 + 3] = max(weather.storm, CLIMATE.grey); n++; } }
   if (ERUPTS) { if (veil >= 0 && veil < 1e12 && veil > col) { n = ashVeil(n); veil = -1; } if (col >= 0) n = plume(n); if (veil >= 0 && veil < 1e12) n = ashVeil(n); } else { // the volcano breathes steam
     const v = PLACES.volcano, N = 26, big = 1; for (let i = 0; i < N && n < NP; i++) { const t = (i / N + G.uTime.value * .012) % 1, y = 672 + t * 420 * big, d = (y - 672) * .5; P[n * 4] = v.x + wind.x * d * .5 + sin(i * 9) * 20 * t; P[n * 4 + 1] = y; P[n * 4 + 2] = v.z + wind.z * d * .5 + cos(i * 7) * 20 * t; P[n * 4 + 3] = 18 + t * 125 * big; S[n * 4] = i * .37 % 1; S[n * 4 + 1] = .7; S[n * 4 + 2] = smooth(0, .1, t) * (1 - t) * .7; S[n * 4 + 3] = .25; n++; } }
   G.uWhite.value = damp(G.uWhite.value, clamp(white * 1.8), 4, dt); puffGeo.instanceCount = n; for (const a of [puffP, puffS]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }
@@ -5034,7 +5038,8 @@ function setHour(h) {
   const moon = sunElev < -4; G.uSun.value.copy(moon ? moonDir : sunDir); if (!moon) G.uSun.value.y = max(G.uSun.value.y, .012);
   sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * (.5 + .5 * day)); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; { const dark = smooth(-3, -12, sunElev); G.uFade.value = NIGHT_FADE * dark; G.uLift.value = lerp(1, NIGHT_LIFT, dark); } renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
   if (heave.dim > .01) { sun.intensity *= 1 - FALL.dark * heave.dim; hemi.intensity *= 1 - .4 * FALL.dark * heave.dim; }
-  G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey));
+  impactLight();
+  G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey)) * (1 - impact.red) * (1 - impact.dark);
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
   const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6 + wetAir, 9.4 + wetAir * 1.4, h)); G.uMist.value = dawn * .0026 * (1 + .5 * wetAir) + wetAir * (.00012 + .0013 * smooth(17, 18.6, h) * (1 - smooth(21, 23, h))) + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35) * (1 + FALL.haze * heave.dim);
 }
@@ -5856,7 +5861,7 @@ const crocs = [], bank = lerp(17, 42, CLIMATE.drop / 1.1); const waterSpot = (x,
 const bankSpot = (x, z, R) => { for (let i = 0; i < 160; i++) { const a = rand(TAU), d = sqrt(rand()) * R, X = x + cos(a) * d, Z = z + sin(a) * d, h = heightAt(X, Z); if (h > .08 && h < .5) return [X, Z]; } return null; };
 function stepCroc(r, dt) {
   if (crocSnap(r, dt) || crocLured(r, dt)) return;
-  const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), h = heightAt(p.x, p.z), ph = heightAt(P.pos.x, P.pos.z), px = p.x, pz = p.z, prey = P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && ph < (r.heard > 0 ? 1 : .55) && P.pos.y - max(ph, 0) < 4 && !inShallows(P.pos.x, P.pos.z); r.heard = max(0, (r.heard || 0) - dt); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 11, dt); r.gape = 0; let limit = -.12;
+  const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), h = heightAt(p.x, p.z), ph = heightAt(P.pos.x, P.pos.z), px = p.x, pz = p.z, prey = P.mode === 'ground' && P.hp > 0 && P.invul <= 0 && !impact.on && ph < (r.heard > 0 ? 1 : .55) && P.pos.y - max(ph, 0) < 4 && !inShallows(P.pos.x, P.pos.z); r.heard = max(0, (r.heard || 0) - dt); r.cool = max(0, r.cool - dt); r.t -= dt; r.jawA = damp(r.jawA, r.gape || 0, 11, dt); r.gape = 0; let limit = -.12;
   if (r.mode === 'lunge') { limit = r.heard > 0 ? 1.1 : .75; r.sink = 0; r.gape = r.t > .25 ? 1 : 0; r.np = damp(r.np, .16, 8, dt); r.walk(dt, P.pos.x, P.pos.z, 9, 3.2); r.v = max(r.v, 6.4); if (Math.random() < dt * 24) dust.puff(p.x + sin(r.yaw) * 1.4, .1, p.z + cos(r.yaw) * 1.4, 3, { water: 1, v: 3, up: 3.4, size: .6 });
     if (d < 1.75 * r.k + .75 * kOf() && prey) { hurt(lerp(58, 25, P.grow), 'A crocodilian pulled you under', 'caught'); P.invul = max(P.invul, 1.2); snd.chomp(); snd.splash(1); P.hold = null; if (P.grow < .6) { P.pos.x -= dx / (d || 1) * .9; P.pos.z -= dz / (d || 1) * .9; } P.busy = .35; r.mode = 'back'; r.t = 5; r.cool = lerp(16, 35, P.grow); } else if (r.t < 0) { r.mode = 'back'; r.t = 5; r.cool = 13; } }
   else if (r.mode === 'creep') { r.sink = damp(r.sink, .13, 2, dt); r.np = damp(r.np, 0, 3, dt); r.walk(dt, P.pos.x, P.pos.z, 1.45, 1); if (Math.random() < dt * 1.5) dust.puff(p.x + sin(r.yaw), .03, p.z + cos(r.yaw), 1, { water: 1, v: .3, up: .3, size: .35, a: .35 }); if (d < 17) hint('ripple', 'Ripples in the water', 9); if (!prey || d > (r.heard > 0 ? 50 : 34) || r.t < 0) { r.mode = 'lurk'; r.t = rand(4, 9); } else if (d < 5.4 * r.k + .6 * kOf() && r.t < 19.5) { /* never without ripples first */ r.mode = 'lunge'; r.t = 1.05; snd.splash(.8); note('croc'); } }
@@ -6412,7 +6417,7 @@ const ashOnYou = () => heave.on === 2 && ashOver(P.pos.x, P.pos.z) > .05 && !she
 
 function calmHeave() { heave.on = heave.t = heave.here = heave.late = 0; heave.safe = ''; heave.wait = rand(FALL.again, FALL.again + 80); }
 /* not while something else has you: a hunter, a dance, a nest, a wound that could end it */
-const mayHeave = () => ERUPTS && !staged && (P.play === 'endless' || P.gen >= climateGen) && P.hp > 45 && !(P.invul > 3) && !nest && !dance && !P.fight && !P.catch && !P.tumble && !P.bane && !hunted() && (P.stats.lived?.[P.gen - 1] || 0) > FALL.settle;
+const mayHeave = () => ERUPTS && !staged && !impact.on && !gap.on && (P.play === 'endless' || P.gen >= climateGen) && P.hp > 45 && !(P.invul > 3) && !nest && !dance && !P.fight && !P.catch && !P.tumble && !P.bane && !hunted() && (P.stats.lived?.[P.gen - 1] || 0) > FALL.settle;
 const climateGen = LADDER.indexOf('ash') + 1;
 function stepHeave(dt) {
   const h = heave; if (mode === 'title') { h.on = h.here = h.dim = 0; return; } const live = mode === 'play' || mode === 'sleep';
@@ -7832,7 +7837,7 @@ function besideBurrow(x, z) { const b = burrow, dx = x - b.x, dz = z - b.z, d = 
 const FLEES = { stalk: 48, sniff: 46, warn: 45, charge: 90, roam: 26, raptor: 32, night: 42, eggs: 34, pack: 22, dash: 32, lizard: 18, croc: 24, herd: 34, owner: 20, prowl: 130 };
 function cimiFears(x, z) {
   const you = P.mode === 'ground' && P.hp > 0 && hypot(P.pos.x - burrow.x, P.pos.z - burrow.z) < 45, F = FLEES, me1 = r => you ? hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) : 1e9, it = r => hypot(r.pos.x - x, r.pos.z - z), eggs = nest || brood, home = eggs && hypot(eggs.x - burrow.x, eggs.z - burrow.z) < 45;
-  if (heave.on || burrow.quake > 0) return ['ash', null];
+  if (heave.on || burrow.quake > 0 || impact.on && impact.shook) return ['ash', null];
   for (const r of rexes) if (!r.dead && !(r.nap > 0) && !(r.reel > 0) && (F[r.mode] && r.mode !== 'roam' && me1(r) < F[r.mode] || it(r) < F.roam)) return ['rex', r];
   for (const r of raptors) if (!r.dead && !(r.flee > 0) && (r.mode !== 'leave' && me1(r) < F.raptor || it(r) < 13)) return ['sauro', r];
   for (const r of raiders) if (!r.dead && !(r.flee > 0) && (home && hypot(r.pos.x - eggs.x, r.pos.z - eggs.z) < F.eggs || !eggs && me1(r) < F.night || it(r) < 16)) return ['troo', r];
@@ -8885,6 +8890,52 @@ NOTES.horns = ['Horns against teeth', 'One Triceratops horn was bitten off by a 
 LINK.horns = ['Smithsonian on tyrannosaur against Triceratops', 'https://www.smithsonianmag.com/science-nature/did-tyrannosaurus-ever-battle-triceratops-95464192/'];
 FINDS.Events.push(FIND['e-horns'] = ['e-horns', 'Someone else\'s fight', 'Lead a hunter into the way of something larger.', group([animal('toro', { np: -.35 }), 0, 0, 0], [lying('troo', { np: -.45, jaw: .35 }), .4, 0, 4.2, 1.4])], FIND['e-free'] = ['e-free', 'A free meal', 'Eat what another animal has killed for you.', group([lying('rexy', { np: -.45, jaw: .35 }), 0, 0, 0], [flier({ stoop: .6 }, {}, .6), -2.4, 0, .6, 1.4])]);
 
+/* ───────── The strike ─────────
+   A white flash at the horizon in the south-east, on the other side of the sky from Smoking Hill. Then silence. After a while the ground shakes, and the sky turns red and hot. In the open that is the end, quickly and without gore. In shelter you live, and it grows dark.
+   Shelter is the same as for the falling ash (53-ashfall.js). The game never says where to go, but the small animals run there again, and Cimi is gone a few seconds before the ground shakes.
+
+   IT IS SWITCHED OFF IN REAL LIVES. live: 0 is the switch. As long as it is 0, only the scenes in the test menu can start it. Your partner's choice, the wasteland and the end titles are not built yet, and nobody may lose a life to half an ending. Nothing calls startImpact() in a real life yet either: that belongs where you have found your partner, with starReady() (58-star.js).
+
+   dir: where it stands. quake: seconds from the flash until the ground shakes. By our own estimate that would take about five minutes, here it is a quarter of that. shake: how long it does. cimi: seconds before that at which Cimi vanishes. red: from and to, the sky changes. hot: from and to, the heat rises. cool: from and to, it fades and it gets dark. end: the scene is over.
+   hurt: health per second in full heat, the same on every difficulty except Invincible. dark: how much of the light is gone afterwards. */
+const IMPACT = { live: 0, dir: V3(.7, .015, .7).normalize(), quake: 75, shake: 13, cimi: 6, red: [84, 122], hot: [106, 124], cool: [158, 186], end: 196, hurt: 13, dark: .86 };
+const impact = { on: 0, t: 0, flash: 0, red: 0, hot: 0, dark: 0, safe: '', safeT: 0, run: 0, told: 0, shook: 0, thud: 0, sore: 0 };
+const mayImpact = () => ERUPTS && (staged || IMPACT.live && finalGen() && starReady());
+function calmImpact() { Object.assign(impact, { on: 0, t: 0, flash: 0, red: 0, hot: 0, dark: 0, safe: '', told: 0 }); }
+/* t: for a scene that begins later in it */
+function startImpact(t = 0) {
+  if (!mayImpact()) return false; calmHeave(); calmStar(); heave.wait = 1e6; ember.wait = max(ember.wait, IMPACT.end - t); heave.ang = atan2(wind.x, wind.z); Object.assign(impact, { on: 1, t, flash: 0, red: 0, hot: 0, dark: 0, safe: '', safeT: 0, run: 0, told: 0, shook: t > IMPACT.quake ? 1 : 0, thud: 0, sore: 1 });
+  Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 1e6 }); if (t < 1 && !steady.matches) rumble(.15, .1, 200); return true;
+}
+/* how quiet it is: 1 is the valley as always */
+const impactHush = () => impact.on ? impact.t < IMPACT.quake ? 1 - smooth(0, 1.5, impact.t) : .3 : 1;
+function stepImpact(dt) {
+  const s = impact, I = IMPACT; if (mode === 'title') calmImpact(); G.uBlast.value.w = s.flash; if (!s.on) return; if (mode !== 'play' && mode !== 'sleep' && mode !== 'dying') return;
+  s.t += dt; const t = s.t, live = mode !== 'dying' && P.hp > 0;
+  // reduced motion: no flash, a slow glow
+  s.flash = steady.matches ? .34 * smooth(0, 9, t) * smooth(34, 14, t) : t < 34 ? smooth(0, .12, t) * (.75 * exp(-max(0, t - .5) / 1.3) + .25 * smooth(34, 3, t)) : 0;
+  s.red = smooth(...I.red, t) * (1 - .92 * smooth(...I.cool, t)); s.hot = smooth(...I.hot, t) * smooth(I.cool[1], I.cool[0], t); s.dark = smooth(...I.cool, t);
+  if (mode === 'sleep') wake(''); // nobody sleeps through this
+  for (const l of [raptors, raiders, troos]) for (const r of l) if (!r.dead) r.flee = max(r.flee || 0, 5); for (const r of rexes) if (r.mode === 'charge' || r.mode === 'stalk') { r.mode = 'roam'; r.cool = 60; }
+  if (t > I.quake - I.cimi && t < I.quake) burrow.quake = max(burrow.quake || 0, 4);
+  if (t > I.quake && !s.shook) { s.shook = 1; snd.thunder(1, .1); rumble(1, .7, 2400); popup('The ground shakes', 3); uproar('heave', P.pos.x, P.pos.z); heave.run = 0; }
+  const q = t - I.quake; if (q > 0 && q < I.shake && live) { if (!steady.matches) shake = max(shake, .45 * smooth(0, 1, q) * smooth(I.shake, 4, q)); if (t > s.thud) { s.thud = t + rand(1.4, 2.6); snd.thunder(.6, .2); rumble(.5, .3, 700); } }
+  if (s.shook && s.run < 5 && q > s.run * 7) { s.run++; if (live) scatterHeave(); }
+  if ((s.safeT -= dt) < 0) { s.safeT = .25; heave.safe = s.safe; s.safe = shelterNow(); heave.safe = ''; } // once in shelter, a step aside does not put you back in the open
+  if (s.red > .25 && s.told < 1 && live) { s.told = 1; popup('The sky turns red and hot', 4); }
+  if (s.safe && s.hot > .5 && s.told < 2 && live) { s.told = 2; popup(s.safe === 'water' ? 'The water keeps the heat off you.' : 'The heat does not reach you here.', 3); }
+  if (live && !s.safe && s.hot > .02 && ease().hurt * test.use.hurt > 0) { P.hp -= I.hurt * s.hot * dt; P.cause = 'The sky burned'; P.how = 'weak'; P.hurtT = max(P.hurtT || 0, .3 * s.hot); if ((s.sore -= dt) < 0) { s.sore = rand(3, 5); snd.cry(.12); } if (P.hp <= 0) die(); }
+  if (staged && live && t > I.end) { s.on = 2; endPanel('You are still here', 'It is dark in the middle of the day, and nothing answers. This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); }
+}
+const redZen = C3('#4a0a08'), redHor = C3('#ff4a14'), redGlow = C3('#ff7a30'), redLight = C3('#ff5a2c'), redFill = C3('#d8583a'), flashC = C3('#fffaf0');
+/* the light of it, called by setHour() before the shaders get their colours */
+function impactLight() {
+  const s = impact, U = G; if (!s.on) return; const f = s.flash, r = s.red, d = 1 - IMPACT.dark * s.dark;
+  if (f > .003) { hemi.intensity += 3 * f; renderer.toneMappingExposure *= 1 + 1.5 * f; hemi.color.lerp(flashC, min(1, f)); U.uZen.value.lerp(flashC, .35 * f); U.uHor.value.lerp(flashC, .55 * f); }
+  if (r > .003) { U.uFade.value *= 1 - r; U.uZen.value.lerp(redZen, r); U.uHor.value.lerp(redHor, .85 * r); U.uGlow.value.lerp(redGlow, .7 * r); sun.color.lerp(redLight, r); hemi.color.lerp(redFill, .9 * r); hemi.groundColor.lerp(redZen, .6 * r); hemi.intensity = lerp(hemi.intensity, 2.5, r); sun.intensity = lerp(sun.intensity, 1.5, r); }
+  if (s.dark > .003) { sun.intensity *= 1 - s.dark; hemi.intensity *= d; for (const u of [U.uZen, U.uHor, U.uGlow]) u.value.multiplyScalar(d); }
+}
+
 /* ───────── Hunted by your own kind ─────────
    In the first drought large Quetzalcoatlus roam the valley and hunt small ones, from the air and on foot. They are not the owners of a bank, not suitors and not your mate.
    You always know first: a deep call, a shadow on the ground, circles above you. Then one lands and walks up, or follows you through the air, and only then it attacks.
@@ -9147,7 +9198,7 @@ function stepMosas(dt) {
   if (!mosas.length) return; const off = !test.hunt.mosa; inDeep = P.swim && P.hp > 0 && mode === 'play' && !dance ? inDeep + dt : 0;
   for (const r of mosas) {
     const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz); r.pd = d; r.g.visible = !off && d < 420; if (off) { r.mode = 'roam'; continue; } if (d > 900) continue;
-    r.cool = max(0, r.cool - dt * test.hunt.mosa); r.t -= dt; const prey = inDeep > MOSA.wait && P.invul <= 0 && P.depth > MOSA.min + .1;
+    r.cool = max(0, r.cool - dt * test.hunt.mosa); r.t -= dt; const prey = inDeep > MOSA.wait && P.invul <= 0 && !impact.on && P.depth > MOSA.min + .1;
     if (r.mode === 'wake') { // a wake with a dark back in it
       r.want = d < 9 ? .12 : .24; const l = r.swim(dt, P.pos.x + FLOW.x, P.pos.z + FLOW.z, clamp(d / max(.6, r.left), MOSA.speed[0], MOSA.speed[1] * (r.left < 1 ? 1.15 : 1)), 1.5); r.left -= dt; r.gape = damp(r.gape, d < 6 ? 1 : 0, 6, dt); hint('wake', 'A wake is coming. Get to water you can stand in, or launch.', 8);
       for (const s of [-1, 1]) if (Math.random() < dt * 14) dust.puff(p.x + sin(r.yaw) * 1.4 + cos(r.yaw) * s * .6, .04, p.z + cos(r.yaw) * 1.4 - sin(r.yaw) * s * .6, 1, { water: 1, spread: .25, v: .8, up: .9, size: .5, a: .7 }); if (Math.random() < dt * 2.5) snd.splash(.3 * clamp(1 - d / 90));
@@ -9889,6 +9940,47 @@ function throwBolt(near) {
 }
 function stepThrown(dt) { const b = boltLook; if (b.t > BOLT.last) { if (b.m.visible) b.m.visible = false; return; } b.t += dt; b.m.visible = true; b.m.material.opacity = (1 - smooth(.12, BOLT.last, b.t)) * (steady.matches ? .7 : b.t > .08 && b.t < .13 ? .35 : 1); }
 
+/* ───────── The star behind the ash ─────────
+   In the last generation of a story the wind tears a gap into the ash cloud on some nights. For about a minute a new star stands in it, on the side of the sky away from Smoking Hill, and it is brighter every time.
+   Nothing in the game says so. Only the field note asks a question, once you have really looked at it. Endless play has no star.
+   dir: where it stands, x is east, z is south. lasts, fade: seconds. wide: half the width of the gap, in radians. bright: the first, second, third and every later time. from, till: hours between which a gap opens. chance: for a night, and one without a gap is always followed by one with it. far: metres from the crater, closer the column would hide it.
+   look: seconds it has to be in your view. enough: gaps before the strike may come. bar: metres to the Dancing Bar.
+   Kept with the life in P.flags: star, how many gaps there were. starSeen. starNight, the last night that was drawn. starBar, the day you first came to the Dancing Bar grown up. */
+const STAR = { dir: V3(.5, .28, .8).normalize(), lasts: 62, fade: 9, wide: .5, bright: [.3, .5, .8, 1.15, 1.5], from: 19.2, till: 23, chance: .55, far: 1300, look: 2, enough: 2, bar: 170 };
+const gap = { on: 0, t: 0, k: 0, b: 0, seen: 0, look: 0, at: 0 }; // on: 1 while it is open. k: how far, 0 to 1. b: how bright the star is. at: the hour planned for tonight, 0 for none
+const finalGen = () => ERUPTS && !TRIED && P.play !== 'endless' && P.gen >= STORY.length - 1;
+/* the strike waits for this */
+const starReady = () => (P.flags.star || 0) >= STAR.enough;
+function calmStar() { gap.on = gap.t = gap.k = gap.look = gap.at = 0; }
+function openGap(n = (P.flags.star || 0)) { Object.assign(gap, { on: 1, t: 0, look: 0, at: 0, b: STAR.bright[min(n, STAR.bright.length - 1)] }); }
+/* the night belongs to the day on which it began */
+const nightNo = () => P.hour < 12 ? P.day - 1 : P.day;
+function planStar() {
+  const f = P.flags, n = nightNo(), bar = adult() && !f.starSeen && f.starBar === n; if (f.starNight === n) return;
+  if (P.hour < STAR.from || P.hour > STAR.till) return; // too late, or still too light
+  const due = bar || f.starMiss || Math.random() < STAR.chance; f.starNight = n; if (due) { gap.at = bar ? P.hour : min(rand(STAR.from, STAR.till - 1), max(P.hour, STAR.till - 1)); } else f.starMiss = 1;
+}
+/* in the open sky of your view: inside the picture and no land in front of it */
+function starInView() {
+  const c = camera.position; if (!frustum.containsPoint(T0.copy(c).addScaledVector(STAR.dir, 3000))) return false;
+  for (let d = 20; d < 2600; d *= 1.35) { const x = c.x + STAR.dir.x * d, z = c.z + STAR.dir.z * d; if (max(abs(x), abs(z)) > HALF) break; if (heightAt(x, z) > c.y + STAR.dir.y * d) return false; } return true;
+}
+function stepStar(dt) {
+  const g = gap, f = P.flags; if (mode === 'title') { calmStar(); G.uNova.value = 0; G.uGap.value.w = 0; return; }
+  if (!staged && finalGen() && mode === 'play' && P.hp > 0) {
+    if (adult() && !f.starBar && hypot(P.pos.x - PLACES.dance.x, P.pos.z - PLACES.dance.z) < STAR.bar) f.starBar = nightNo();
+    // asleep, in danger, under falling ash or right at the mountain it waits. A night slept through does not count
+    if (!g.on) { planStar(); if (g.at && P.hour < 12) { g.at = 0; f.starMiss = 1; } else if (g.at && P.hour >= g.at && !hunted() && !heave.on && !impact.on && hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > STAR.far) { openGap(); f.star = (f.star || 0) + 1; f.starMiss = 0; } }
+  } else if (!staged && !finalGen()) g.on = 0;
+  if (g.on) { g.t += dt; if (g.t > STAR.lasts || mode === 'sleep') g.on = 0; }
+  const night = smooth(-3, -9, sunElev); g.k = damp(g.k, g.on ? smooth(0, STAR.fade, g.t) * smooth(STAR.lasts, STAR.lasts - STAR.fade, g.t) * night : 0, 2.5, dt); if (g.k < .002) g.k = 0;
+  G.uGap.value.set(STAR.dir.x, STAR.dir.y, STAR.dir.z, g.k); G.uNova.value = g.k * g.b;
+  if (g.k > .6 && mode === 'play' && starInView()) { g.look += dt; if (g.look > STAR.look && !f.starSeen) { f.starSeen = 1; note('star'); } }
+}
+/* how much of a cloud puff is left where the gap is, 1 for all of it. Called by drawClouds() */
+function gapHole(x, y, z, r, d) { if (gap.k < .01) return 1; const a = Math.acos(clamp((x * STAR.dir.x + y * STAR.dir.y + z * STAR.dir.z) / d, -1, 1)) - min(r / d, 1) * .75; return 1 - gap.k * smooth(STAR.wide, STAR.wide * .55, a); }
+NOTES.star = ['A gap in the ash', 'For a moment the sky was open. Was that star there before?', 'ud'];
+
 /* ───────── How long and how you live, counted silently ─────────
    Nothing in the game depends on it yet. It stands in the test menu, so that growth and lifestyles can be set from real lives instead of guesses.
    P.stats.lived: seconds played in each generation, in the valley or asleep, not in menus or scenes. It goes on into the next generation.
@@ -10326,6 +10418,9 @@ const SCENES = {
     erupt: ['Smoking Hill erupts', 'Watch the mountain at dusk. Only in the ash years.', .8, 18.1, () => { if (!ERUPTS) return false; const v = PLACES.volcano; let best = null, top = -1e9; for (let a = 0; a < TAU; a += .1) for (const d of [1250, 1500, 1750]) { const x = v.x + sin(a) * d, z = v.z + cos(a) * d; if (max(abs(x), abs(z)) > HALF * .93) continue; const h = heightAt(x, z); let s = h > .6 ? 0 : -99; s -= hypot(...gradAt(x, z, 5)) * 40; trunksNear(x, z, 26, () => { s -= 3; }); for (let u = .04; u < .8; u += .04) s -= max(0, heightAt(lerp(x, v.x, u), lerp(z, v.z, u)) - lerp(h + 4, 560, u)) * .5; if (s > top) { top = s; best = [x, z]; } } standAt(...best, [v.x, v.z]); camYaw = P.yaw - .12; camPitch = .3; ember.next = 3; return true; }],
     heave: ['The mountain heaves', 'First the ground, then the small animals, then the sky. Only in the ash years.', .5, 16.2, () => ashScene(1)],
     ashfall: ['Caught in the open', 'Hot ash is about to come down here, and there is no rock around. Only in the ash years.', .7, 10, () => ashScene(0)],
+    star: ['The gap in the cloud', 'Night in the ash years. Look at the sky, away from the mountain.', 1, 20.6, () => { if (!ERUPTS || !open1()) return false; P.yaw = atan2(STAR.dir.x, STAR.dir.z); camYaw = P.yaw + .2; camPitch = .02; openGap(3); return true; }],
+    strike: ['The strike', 'The end of the last level, only to look at. In a real life it does not happen yet. Shelter is a short walk away.', 1, 17.7, () => atStrike(0)],
+    redsky: ['The sky turns red', 'The same, but it begins when the ground shakes.', 1, 16, () => atStrike(IMPACT.quake - 1)],
     birds: ['The bird colony', 'Walk in slowly, or run and see them all take off.', .5, 10, () => { if (!settled()) return false; standAt(...dryBy(colony.x, colony.z, 40), [colony.x, colony.z]); return true; }],
   },
 };
@@ -10336,11 +10431,12 @@ function standAt(x, z, to) { P.pos.set(x, max(heightAt(x, z), 0) + STAND * kOf()
 /* dry and fairly level ground d metres from a point */
 function dryBy(x, z, d) { let best = [x + d, z], top = -1e9; for (let a = rand(1), i = 0; i < 40; i++, a += TAU / 40) { const X = x + sin(a) * d, Z = z + cos(a) * d, h = heightAt(X, Z); let s = -hypot(...gradAt(X, Z, 3)) * 10 - (h < .4 ? 30 : 0) - abs(h - heightAt(x, z)) * .3; trunksNear(X, Z, 5, () => { s -= 4; }); for (let u = .15; u < .95; u += .1) if (heightAt(lerp(X, x, u), lerp(Z, z, u)) > lerp(h + 2.5, heightAt(x, z) + 1, u)) { s -= 15; break; } /* a hill in the way */ if (s > top) { top = s; best = [X, Z]; } } return best; }
 /* near: 1 with a rock shelter a short run away, 0 with none and no deep water for a long way */
-function ashScene(near) {
-  if (!ERUPTS) return false; const ang = atan2(wind.x, wind.z); let best = null, top = -1e9; for (let i = 0, n = 0; i < 1500 && n < 8; i++) {
-    const x = rand(-3300, 3300), z = rand(-3300, 3300), h = heightAt(x, z); if (h < .6 || hypot(...gradAt(x, z, 6)) > .3 || siteSafe(x, z) || homeSafe(x, z) || groundAt(x, z) || hypot(x - PLACES.volcano.x, z - PLACES.volcano.z) < 900 || shelterAt(x, z, ang)) continue;
+function atStrike(t) { if (!ashScene(1, 1) || !startImpact(t)) return false; P.yaw = camYaw = atan2(IMPACT.dir.x, IMPACT.dir.z); return true; }
+function ashScene(near, only) { // only: just stand there, nothing falls, and look far to the south-east
+  if (!ERUPTS) return false; const ang = atan2(wind.x, wind.z); let best = null, top = -1e9; for (let i = 0, n = 0; i < (only ? 4000 : 1500) && n < 8; i++) {
+    const x = rand(-3300, 3300), z = rand(-3300, 3300), h = heightAt(x, z); if (h < .6 || only && [60, 130, 260, 500, 900].some(d => heightAt(x + IMPACT.dir.x * d, z + IMPACT.dir.z * d) > h + d * .05) || hypot(...gradAt(x, z, 6)) > .3 || siteSafe(x, z) || homeSafe(x, z) || groundAt(x, z) || hypot(x - PLACES.volcano.x, z - PLACES.volcano.z) < 900 || shelterAt(x, z, ang)) continue;
     const s = shelterNear(x, z, near ? 75 : 230, ang, kOf(), !near); if (near ? !s || s.d < 35 || abs(heightAt(s.x, s.z) - h) > 14 : s) continue; n++; let q = -hypot(...gradAt(x, z, 14)) * 20; trunksNear(x, z, 30, () => { q -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - x, o.pos.z - z) < 80) q -= 9; if (q > top) { top = q; best = [x, z, s]; } }
-  if (!best) return false; const [x, z, s] = best; standAt(x, z); if (near) P.yaw = atan2(s.x - x, s.z - z) + .6; camYaw = P.yaw; startHeave(near ? { edge: 170, k: .7 } : { edge: 190, warn: 6, k: 1 }); return true;
+  if (!best) return false; const [x, z, s] = best; standAt(x, z); if (near) P.yaw = atan2(s.x - x, s.z - z) + .6; camYaw = P.yaw; if (!only) startHeave(near ? { edge: 170, k: .7 } : { edge: 190, warn: 6, k: 1 }); return true;
 }
 /* open country away from the nests, with nobody else about */
 function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { const q = openSpot(i < 30 ? PLACES.start.x + 300 : 300, i < 30 ? PLACES.start.z : 300, 450, 1.5, 40); let s = -bioAt(...q, 1) * 6 - hypot(...gradAt(...q, 12)) * 20 - (siteSafe(...q) || homeSafe(...q) ? 99 : 0) - (groundAt(...q) || colony && hypot(colony.x - q[0], colony.z - q[1]) < 260 ? 20 : 0); trunksNear(...q, 22, () => { s -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - q[0], o.pos.z - q[1]) < 90) s -= 8; if (s > top) { top = s; best = q; } } P.yaw = rand(TAU); return standAt(...best); }
@@ -10440,7 +10536,7 @@ const snd = (() => {
     croak: (v, p = 1) => { for (let i = 0; i < 5; i++) tone(.045, 'square', 210 * p, 175 * p, .1 * v, i * .05, 2); }, tock: v => { for (let i = 0; i < 3; i++) tone(.06, 'triangle', 1500, 1150, .12 * v, i * .13, 2); },
     honk: (v, p = 1) => { tone(.9, 'sawtooth', 118 * p, 152 * p, .16 * v, 0, 6); tone(1.1, 'triangle', 236 * p, 196 * p, .2 * v, .25, 9); noise(.9, 'bandpass', 420 * p, 300 * p, .12 * v, 2.5); }, // a low horn. Nobody knows how it sounded
     cry: (v, p = 1) => { tone(.42, 'sawtooth', 330 * p, 520 * p, .16 * v, 0, 27); tone(.55, 'sawtooth', 500 * p, 250 * p, .18 * v, .3, 31); noise(.8, 'bandpass', 1300 * p, 800 * p, .1 * v, 3); }, roar: v => { tone(1.5, 'sawtooth', 105, 42, .5 * v, 0, 21); tone(1.7, 'square', 58, 31, .32 * v, .05, 13); noise(1.5, 'lowpass', 750, 170, .65 * v, 1); }, growl: v => { tone(1.4, 'sawtooth', 52, 38, .3 * v, 0, 17); noise(1.2, 'lowpass', 240, 90, .3 * v); }, thunder: (v, d) => { noise(3.2, 'lowpass', 340, 40, .9 * v, .7, d); noise(.4, 'lowpass', 1500, 200, .4 * v * v, 1, d); }, chime: (k = 0) => { for (const [i, f] of (k ? [392, 523, 659] : [523, 659]).entries()) tone(.7, 'sine', f, f, .09, i * .11); },
-    step2: (dt, V, lift, inAir) => { if (!ok()) return; const t = ac.currentTime; wg.gain.setTargetAtTime(inAir ? clamp((V - 6) / 34) * .2 + .006 : .005 + wind.length() * .001, t, .15); wf.frequency.setTargetAtTime(220 + V * 26, t, .2); amb.gain.setTargetAtTime((light < .4 ? .055 * (.6 + .4 * sin(t * 13)) : .01) * (1 - hush) * (1 - weather.rain) * (P.agl < 60 ? 1 : 0), t, .3); rg.gain.setTargetAtTime(weather.rain * .16, t, .6); fg.gain.setTargetAtTime(SPRAY.loud * clamp(1 - fallNear / SPRAY.hear) ** 2, t, .4); vg?.gain.setTargetAtTime(ERUPT.loud * eruptHere() * (.8 + .2 * sin(t * .31) + .4 * ember.hot), t, .8); hg?.gain.setTargetAtTime(FALL.loud * heave.here * (heave.safe ? .5 : 1), t, .6); tg.gain.setTargetAtTime(inAir && lift > .7 && P.flap < .3 ? .022 : 0, t, .12); tn.frequency.setTargetAtTime(330 + clamp(lift, 0, 6) * 62, t, .15); } };
+    step2: (dt, V, lift, inAir) => { if (!ok()) return; const t = ac.currentTime; wg.gain.setTargetAtTime(inAir ? clamp((V - 6) / 34) * .2 + .006 : (.005 + wind.length() * .001) * impactHush(), t, .15); wf.frequency.setTargetAtTime(220 + V * 26, t, .2); amb.gain.setTargetAtTime((light < .4 ? .055 * (.6 + .4 * sin(t * 13)) : .01) * (1 - hush) * impactHush() * (1 - weather.rain) * (P.agl < 60 ? 1 : 0), t, .3); rg.gain.setTargetAtTime(weather.rain * .16, t, .6); fg.gain.setTargetAtTime(SPRAY.loud * clamp(1 - fallNear / SPRAY.hear) ** 2, t, .4); vg?.gain.setTargetAtTime(ERUPT.loud * eruptHere() * (.8 + .2 * sin(t * .31) + .4 * ember.hot) * impactHush(), t, .8); hg?.gain.setTargetAtTime(FALL.loud * heave.here * (heave.safe ? .5 : 1), t, .6); tg.gain.setTargetAtTime(inAir && lift > .7 && P.flap < .3 ? .022 : 0, t, .12); tn.frequency.setTargetAtTime(330 + clamp(lift, 0, 6) * 62, t, .15); } };
 })();
 
 /* ───────── 16. Input ───────── */
@@ -10588,7 +10684,7 @@ function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) kee
 
 function save() { if (staged || P.hp <= 0 || mode === 'title') return; keepMate(); const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, play, endless, cimi, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 4, seed: VALLEY, climate: CLIMATE_ID, tried: TRIED, home: bornAt, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow: min(1, grow + P.due), max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, play, endless, cimi, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { staged = null; partLives(); freshLife(s.p); bornAt = [s.born, s.home].find(k => NESTS[k]) || 'isle'; const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = [peers[P.endless?.mate]].find(q => q && suitor(q)) || peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } settleCimi(s); embody(); }
-function embody() { clearPlaced(); me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; clearOwn(); nestG.visible = false; seatOld(); clearRaiders(); clearLoads(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); clearScorpions(); clearSlain(); calmPacks(); calmGrounds(); calmMosas(); calmCliff(); calmHeave(); calmYoung(); calmBurrow(); calmStalk(); calmKin(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; chased = 0; }
+function embody() { clearPlaced(); me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; clearOwn(); nestG.visible = false; seatOld(); clearRaiders(); clearLoads(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); clearScorpions(); clearSlain(); calmPacks(); calmGrounds(); calmMosas(); calmCliff(); calmHeave(); calmStar(); calmImpact(); calmYoung(); calmBurrow(); calmStalk(); calmKin(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; chased = 0; }
 function newLife(n = slotNow, look = {}) { staged = null; slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); fresh.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); if (P.level === 'hard') P.flags.hardy = 1; P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { staged = null; mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }
@@ -10618,7 +10714,7 @@ function world1(dt) { // everything that lives without you
   stepSlain(dt);
   stepPacks(dt);
   stepEyes(dt);
-  stepGrounds(dt); stepLoaded(dt);
+  stepGrounds(dt); stepLoaded(dt); stepStar(dt); stepImpact(dt);
   stepCollide(dt);
   stepFear(dt);
   stepSolid(dt);

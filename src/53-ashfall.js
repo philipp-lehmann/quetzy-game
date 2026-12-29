@@ -33,7 +33,7 @@ const ashOnYou = () => heave.on === 2 && ashOver(P.pos.x, P.pos.z) > .05 && !she
 
 function calmHeave() { heave.on = heave.t = heave.here = heave.late = 0; heave.safe = ''; heave.wait = rand(FALL.again, FALL.again + 80); }
 /* not while something else has you: a hunter, a dance, a nest, a wound that could end it */
-const mayHeave = () => ERUPTS && !staged && (P.play === 'endless' || P.gen >= climateGen) && P.hp > 45 && !(P.invul > 3) && !nest && !dance && !P.fight && !P.catch && !P.tumble && !P.bane && !hunted() && (P.stats.lived?.[P.gen - 1] || 0) > FALL.settle;
+const mayHeave = () => ERUPTS && !staged && !impact.on && !gap.on && (P.play === 'endless' || P.gen >= climateGen) && P.hp > 45 && !(P.invul > 3) && !nest && !dance && !P.fight && !P.catch && !P.tumble && !P.bane && !hunted() && (P.stats.lived?.[P.gen - 1] || 0) > FALL.settle;
 const climateGen = LADDER.indexOf('ash') + 1;
 function stepHeave(dt) {
   const h = heave; if (mode === 'title') { h.on = h.here = h.dim = 0; return; } const live = mode === 'play' || mode === 'sleep';

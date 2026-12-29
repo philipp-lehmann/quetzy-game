@@ -33,6 +33,7 @@ const G = { // uniforms shared by every material
   uFl: { value: tex(flow, NF, NF, THREE.RGBAFormat, THREE.UnsignedByteType) }, // the current, 19-flow.js
   uSun: { value: V3(.5, .5, .5) }, uSunC: { value: C3(0) }, uZen: { value: C3(0) }, uHor: { value: C3(0) }, uGlow: { value: C3(0) }, uAmb: { value: C3(0) },
   uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 }, uFade: { value: 0 }, uLift: { value: 1 }, uReach: { value: 90 },
+  uGap: { value: new THREE.Vector4(0, 1, 0, 0) }, uNova: { value: 0 }, uBlast: { value: new THREE.Vector4(.7, .015, .7, 0) }, // the gap in the ash and the star in it (58-star.js), and the flash of the strike (58-impact.js): direction and strength
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
@@ -106,13 +107,16 @@ function shadeTerrain(all) {
 /* Sky dome */
 const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...G, uMoon: { value: V3() } },
   vertexShader: 'varying vec3 vQ;void main(){vQ=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: PARS + /* glsl */`uniform vec3 uMoon;
+  fragmentShader: PARS + /* glsl */`uniform vec3 uMoon;${ERUPTS ? 'uniform vec4 uGap,uBlast;uniform float uNova;' : ''}
   void main(){vec3 d=normalize(vQ-cameraPosition);vec3 c=qSky(d);float up=smoothstep(-.01,.12,d.y);
     if(uStar>.01){vec3 q=d*170.;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.98,78.23,37.71)))*43758.5);float s=smoothstep(.36,.0,length(fract(q)-.5))*step(.985,r);
       c+=vec3(.8,.88,1.)*s*uStar*up*max(.1,.4+.6*sin(uTime*3.+r*900.))*1.3; float m=dot(d,uMoon);c+=vec3(.9,.92,1.)*(smoothstep(.9995,.9997,m)*.95*(.75+.25*texture2D(uN,d.xy*9.).r)+pow(max(m,0.),300.)*.12)*uStar;}
     float s=dot(d,uSun);c+=uSunC*(smoothstep(.99955,.9998,s)*4.+pow(max(s,0.),900.)*.5)*(1.-uStar)*smoothstep(-.02,.01,d.y);
     if(d.y>.01){vec2 p=d.xz/(d.y+.14)*.35+uDrift*.00006;float n=texture2D(uN,p*vec2(.5,1.1)).r*.62+texture2D(uN,p*2.3).r*.38;float k=smoothstep(.55-.35*uCover,.95,n)*smoothstep(.01,.25,d.y);
       c=mix(c,uAmb*1.1+uSunC*(.2+.35*pow(max(s,0.),6.)),k*(.35+.5*uCover));}
+    ${ERUPTS ? `if(uGap.w>.004){float a=acos(clamp(dot(d,uGap.xyz),-1.,1.)),e=texture2D(uN,d.xz*.9).r-.5+(texture2D(uN,d.xy*2.7).r-.5)*.5;float g=uGap.w*smoothstep(.36,.17,a+e*.16);vec3 q=d*170.;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.98,78.23,37.71)))*43758.5);
+      vec3 o=vec3(.012,.02,.05)+vec3(.8,.88,1.)*smoothstep(.36,.0,length(fract(q)-.5))*step(.985,r)*.45;c=mix(c,o,g);c+=vec3(1.,.95,.86)*uNova*(3.*exp(-a*a/(.0000045*(1.+uNova)))+.38*exp(-a/.007)+.05*exp(-a/.035));}
+    if(uBlast.w>.003){float a=acos(clamp(dot(d,uBlast.xyz),-1.,1.));c+=vec3(1.,.98,.94)*uBlast.w*(9.*exp(-a*5.)+1.6*exp(-a*1.6));}` : ''}
     c=mix(c,uAmb*1.6+uSunC*.12,uWhite);
     gl_FragColor=vec4(qFade(c,uReach*.8),1.);
     #include <tonemapping_fragment>

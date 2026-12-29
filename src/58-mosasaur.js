@@ -41,7 +41,7 @@ function stepMosas(dt) {
   if (!mosas.length) return; const off = !test.hunt.mosa; inDeep = P.swim && P.hp > 0 && mode === 'play' && !dance ? inDeep + dt : 0;
   for (const r of mosas) {
     const p = r.pos, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz); r.pd = d; r.g.visible = !off && d < 420; if (off) { r.mode = 'roam'; continue; } if (d > 900) continue;
-    r.cool = max(0, r.cool - dt * test.hunt.mosa); r.t -= dt; const prey = inDeep > MOSA.wait && P.invul <= 0 && P.depth > MOSA.min + .1;
+    r.cool = max(0, r.cool - dt * test.hunt.mosa); r.t -= dt; const prey = inDeep > MOSA.wait && P.invul <= 0 && !impact.on && P.depth > MOSA.min + .1;
     if (r.mode === 'wake') { // a wake with a dark back in it
       r.want = d < 9 ? .12 : .24; const l = r.swim(dt, P.pos.x + FLOW.x, P.pos.z + FLOW.z, clamp(d / max(.6, r.left), MOSA.speed[0], MOSA.speed[1] * (r.left < 1 ? 1.15 : 1)), 1.5); r.left -= dt; r.gape = damp(r.gape, d < 6 ? 1 : 0, 6, dt); hint('wake', 'A wake is coming. Get to water you can stand in, or launch.', 8);
       for (const s of [-1, 1]) if (Math.random() < dt * 14) dust.puff(p.x + sin(r.yaw) * 1.4 + cos(r.yaw) * s * .6, .04, p.z + cos(r.yaw) * 1.4 - sin(r.yaw) * s * .6, 1, { water: 1, spread: .25, v: .8, up: .9, size: .5, a: .7 }); if (Math.random() < dt * 2.5) snd.splash(.3 * clamp(1 - d / 90));

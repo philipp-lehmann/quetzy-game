@@ -51,7 +51,7 @@ function besideBurrow(x, z) { const b = burrow, dx = x - b.x, dz = z - b.z, d = 
 const FLEES = { stalk: 48, sniff: 46, warn: 45, charge: 90, roam: 26, raptor: 32, night: 42, eggs: 34, pack: 22, dash: 32, lizard: 18, croc: 24, herd: 34, owner: 20, prowl: 130 };
 function cimiFears(x, z) {
   const you = P.mode === 'ground' && P.hp > 0 && hypot(P.pos.x - burrow.x, P.pos.z - burrow.z) < 45, F = FLEES, me1 = r => you ? hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) : 1e9, it = r => hypot(r.pos.x - x, r.pos.z - z), eggs = nest || brood, home = eggs && hypot(eggs.x - burrow.x, eggs.z - burrow.z) < 45;
-  if (heave.on || burrow.quake > 0) return ['ash', null];
+  if (heave.on || burrow.quake > 0 || impact.on && impact.shook) return ['ash', null];
   for (const r of rexes) if (!r.dead && !(r.nap > 0) && !(r.reel > 0) && (F[r.mode] && r.mode !== 'roam' && me1(r) < F[r.mode] || it(r) < F.roam)) return ['rex', r];
   for (const r of raptors) if (!r.dead && !(r.flee > 0) && (r.mode !== 'leave' && me1(r) < F.raptor || it(r) < 13)) return ['sauro', r];
   for (const r of raiders) if (!r.dead && !(r.flee > 0) && (home && hypot(r.pos.x - eggs.x, r.pos.z - eggs.z) < F.eggs || !eggs && me1(r) < F.night || it(r) < 16)) return ['troo', r];

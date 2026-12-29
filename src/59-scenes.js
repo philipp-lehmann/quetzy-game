@@ -89,6 +89,9 @@ const SCENES = {
     erupt: ['Smoking Hill erupts', 'Watch the mountain at dusk. Only in the ash years.', .8, 18.1, () => { if (!ERUPTS) return false; const v = PLACES.volcano; let best = null, top = -1e9; for (let a = 0; a < TAU; a += .1) for (const d of [1250, 1500, 1750]) { const x = v.x + sin(a) * d, z = v.z + cos(a) * d; if (max(abs(x), abs(z)) > HALF * .93) continue; const h = heightAt(x, z); let s = h > .6 ? 0 : -99; s -= hypot(...gradAt(x, z, 5)) * 40; trunksNear(x, z, 26, () => { s -= 3; }); for (let u = .04; u < .8; u += .04) s -= max(0, heightAt(lerp(x, v.x, u), lerp(z, v.z, u)) - lerp(h + 4, 560, u)) * .5; if (s > top) { top = s; best = [x, z]; } } standAt(...best, [v.x, v.z]); camYaw = P.yaw - .12; camPitch = .3; ember.next = 3; return true; }],
     heave: ['The mountain heaves', 'First the ground, then the small animals, then the sky. Only in the ash years.', .5, 16.2, () => ashScene(1)],
     ashfall: ['Caught in the open', 'Hot ash is about to come down here, and there is no rock around. Only in the ash years.', .7, 10, () => ashScene(0)],
+    star: ['The gap in the cloud', 'Night in the ash years. Look at the sky, away from the mountain.', 1, 20.6, () => { if (!ERUPTS || !open1()) return false; P.yaw = atan2(STAR.dir.x, STAR.dir.z); camYaw = P.yaw + .2; camPitch = .02; openGap(3); return true; }],
+    strike: ['The strike', 'The end of the last level, only to look at. In a real life it does not happen yet. Shelter is a short walk away.', 1, 17.7, () => atStrike(0)],
+    redsky: ['The sky turns red', 'The same, but it begins when the ground shakes.', 1, 16, () => atStrike(IMPACT.quake - 1)],
     birds: ['The bird colony', 'Walk in slowly, or run and see them all take off.', .5, 10, () => { if (!settled()) return false; standAt(...dryBy(colony.x, colony.z, 40), [colony.x, colony.z]); return true; }],
   },
 };
@@ -99,11 +102,12 @@ function standAt(x, z, to) { P.pos.set(x, max(heightAt(x, z), 0) + STAND * kOf()
 /* dry and fairly level ground d metres from a point */
 function dryBy(x, z, d) { let best = [x + d, z], top = -1e9; for (let a = rand(1), i = 0; i < 40; i++, a += TAU / 40) { const X = x + sin(a) * d, Z = z + cos(a) * d, h = heightAt(X, Z); let s = -hypot(...gradAt(X, Z, 3)) * 10 - (h < .4 ? 30 : 0) - abs(h - heightAt(x, z)) * .3; trunksNear(X, Z, 5, () => { s -= 4; }); for (let u = .15; u < .95; u += .1) if (heightAt(lerp(X, x, u), lerp(Z, z, u)) > lerp(h + 2.5, heightAt(x, z) + 1, u)) { s -= 15; break; } /* a hill in the way */ if (s > top) { top = s; best = [X, Z]; } } return best; }
 /* near: 1 with a rock shelter a short run away, 0 with none and no deep water for a long way */
-function ashScene(near) {
-  if (!ERUPTS) return false; const ang = atan2(wind.x, wind.z); let best = null, top = -1e9; for (let i = 0, n = 0; i < 1500 && n < 8; i++) {
-    const x = rand(-3300, 3300), z = rand(-3300, 3300), h = heightAt(x, z); if (h < .6 || hypot(...gradAt(x, z, 6)) > .3 || siteSafe(x, z) || homeSafe(x, z) || groundAt(x, z) || hypot(x - PLACES.volcano.x, z - PLACES.volcano.z) < 900 || shelterAt(x, z, ang)) continue;
+function atStrike(t) { if (!ashScene(1, 1) || !startImpact(t)) return false; P.yaw = camYaw = atan2(IMPACT.dir.x, IMPACT.dir.z); return true; }
+function ashScene(near, only) { // only: just stand there, nothing falls, and look far to the south-east
+  if (!ERUPTS) return false; const ang = atan2(wind.x, wind.z); let best = null, top = -1e9; for (let i = 0, n = 0; i < (only ? 4000 : 1500) && n < 8; i++) {
+    const x = rand(-3300, 3300), z = rand(-3300, 3300), h = heightAt(x, z); if (h < .6 || only && [60, 130, 260, 500, 900].some(d => heightAt(x + IMPACT.dir.x * d, z + IMPACT.dir.z * d) > h + d * .05) || hypot(...gradAt(x, z, 6)) > .3 || siteSafe(x, z) || homeSafe(x, z) || groundAt(x, z) || hypot(x - PLACES.volcano.x, z - PLACES.volcano.z) < 900 || shelterAt(x, z, ang)) continue;
     const s = shelterNear(x, z, near ? 75 : 230, ang, kOf(), !near); if (near ? !s || s.d < 35 || abs(heightAt(s.x, s.z) - h) > 14 : s) continue; n++; let q = -hypot(...gradAt(x, z, 14)) * 20; trunksNear(x, z, 30, () => { q -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - x, o.pos.z - z) < 80) q -= 9; if (q > top) { top = q; best = [x, z, s]; } }
-  if (!best) return false; const [x, z, s] = best; standAt(x, z); if (near) P.yaw = atan2(s.x - x, s.z - z) + .6; camYaw = P.yaw; startHeave(near ? { edge: 170, k: .7 } : { edge: 190, warn: 6, k: 1 }); return true;
+  if (!best) return false; const [x, z, s] = best; standAt(x, z); if (near) P.yaw = atan2(s.x - x, s.z - z) + .6; camYaw = P.yaw; if (!only) startHeave(near ? { edge: 170, k: .7 } : { edge: 190, warn: 6, k: 1 }); return true;
 }
 /* open country away from the nests, with nobody else about */
 function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { const q = openSpot(i < 30 ? PLACES.start.x + 300 : 300, i < 30 ? PLACES.start.z : 300, 450, 1.5, 40); let s = -bioAt(...q, 1) * 6 - hypot(...gradAt(...q, 12)) * 20 - (siteSafe(...q) || homeSafe(...q) ? 99 : 0) - (groundAt(...q) || colony && hypot(colony.x - q[0], colony.z - q[1]) < 260 ? 20 : 0); trunksNear(...q, 22, () => { s -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - q[0], o.pos.z - q[1]) < 90) s -= 8; if (s > top) { top = s; best = q; } } P.yaw = rand(TAU); return standAt(...best); }
