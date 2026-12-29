@@ -112,7 +112,7 @@ function vault(k, cost) {
   const c = P.crouch, f = fwd(P.yaw, T3), up = lerp(4.2, 7.6, c) * lerp(.86, 1, k) * (1 + .1 * trait('legs')) * (P.swim ? .8 : 1) * (1 - CARRY.heave * heft()), v = P.gs * (P.back ? -1 : 1) + lerp(3, 6.5, c) * lerp(.8, 1, k), n = 0; P.vel.set(f.x * v, up, f.z * v); P.mode = 'air'; P.back = 0; P.pitch = .35; P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.boost = 1.35; P.launchT = .35; P.crouch = 0; P.stam -= cost; P.spaceUsed = 1; mouseFly = false;
   dust.puff(P.pos.x, max(heightAt(P.pos.x, P.pos.z), 0) + .1, P.pos.z, 14, { spread: 1.2 * k + .4, v: 2.6, up: 1.4, size: 1.1 * k + .3 }); snd.flap(1); rumble(.25, .4, 120); if (!P.flags.launched) { P.flags.launched = 1; note('launch'); }
 }
-function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt * test.use.hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
+function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; markBite(d, why); P.hp -= d * ease().hurt * test.use.hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
 /* A meal turns into size bit by bit. GROWTH: share of the way to full size for each unit of food, three times that at the start.
    At .0012 adulthood at 8 m takes about 275 food on average, and full size about 460. P.due: growth still to come, P.dueT: seconds left for it. A snail takes a few seconds, a feast 30 */
 const GROWTH = .0012, eat = f => { const over = max(0, P.food + f - 100), big = P.grow + P.due; P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; P.due = min(1, big + (f - over * .5) * GROWTH * rung().grow * (3 - 2 * big)) - P.grow; /* the young grow fastest */ P.dueT = lerp(6, 30, clamp(P.due / .08)); };
@@ -175,7 +175,7 @@ function act(dt) {
   if (fn === 'tend' && nest) tendEggs(dt);
   if (fn === 'meal') eatSlain(dt);
   if (fn === 'gulp') gulpLoad();
-  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); way('scav', 'carcass', m / TALLY.food, m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
+  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
 /* ───────── 12. Prey ───────── */
@@ -219,7 +219,7 @@ function stepCritters(dt) {
 }
 function stepCatch(dt) { // prey in the beak, head up, down it goes
   const c = P.catch; c.t += dt; me.tipWorld(T0); const m = c.c.m || c.c.dino.g; m.position.copy(T0).lerp(T1.copy(me.head.position).applyMatrix4(me.g.matrixWorld), clamp((c.t - .75) * 2.6)); m.rotation.set(1.2, P.yaw + 1.4, sin(c.t * 24) * .25 * (1 - smooth(.5, .9, c.t))); if (c.c.dino) c.c.dino.pos.copy(m.position);
-  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; if (c.c.driven > G.uTime.value) { find('e-drive'); note('fear'); } foraged(c.c, f); eat(f); wayFood(c.c, f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own && !K.later ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
+  if (c.t > 1.15) { const K = KIND[c.c.kind], f = c.c.food ?? K.f; m.visible = false; c.c.gone = 1; P.catch = null; P.joy = 12; if (c.c.driven > G.uTime.value) { find('e-drive'); note('fear'); } foraged(c.c, f); eat(f); markMeal(c.c.kind); wayFood(c.c, f); popup('+' + f + ' food'); snd.gulp(); if (K.own) find(c.c.kind); if (!K.still) P.flags.hunted = 1; else { if (c.c.kind === 'snail') P.flags.snail = (P.flags.snail || 0) + 1; find(c.c.kind); } note(NOTES[c.c.kind] && K.own && !K.later ? c.c.kind : c.c.src?.id === 'salta' ? 'salta' : c.c.kind === 'egg' ? 'birds' : K.wet || K.still ? 'probe' : c.c.kind === 'hatchling' ? 'alamo' : c.c.kind === 'multi' ? 'multi' : c.c.kind === 'pachy' ? 'pachy' : 'stalk'); }
 }
 
 /* ───────── 13. The big animals ───────── */

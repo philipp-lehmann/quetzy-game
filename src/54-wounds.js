@@ -5,7 +5,7 @@ const WOUND = { limpAt: 8, wingAt: 25, still: 2.5, asleep: 10 }; // damage befor
 function wound(d, how) {
   const lv = ease(), crash = how === 'crash'; if (how === 'bolt') return;
   if (d >= WOUND.limpAt && lv.limp) { const t = clamp(6 + d * .4, 9, 32) * lv.limp; if (!(P.limp > t)) P.limp = t; P.lameS = P.lame > .2 ? P.lameS : pick([-1, 1]); }
-  if (crash && d >= WOUND.wingAt && lv.wing) { const t = clamp(12 + d * .4, 22, 42) * lv.wing; if (!(P.wing > t)) P.wing = P.wingT = t; P.limp = max(P.limp, P.wing); P.told = 0; }
+  if (crash && d >= WOUND.wingAt && lv.wing) { markBreak(); const t = clamp(12 + d * .4, 22, 42) * lv.wing; if (!(P.wing > t)) P.wing = P.wingT = t; P.limp = max(P.limp, P.wing); P.told = 0; }
 }
 function stepWounds(dt) {
   const asleep = mode === 'sleep', heal = dt * (asleep ? WOUND.asleep : P.mode === 'ground' && P.gs < .25 ? WOUND.still : 1), had = P.wing > 0; P.limp = max(0, P.limp - heal); P.wing = max(0, P.wing - heal); P.lame = damp(P.lame, P.limp > 0 ? smooth(0, 8, P.limp) * .5 + .5 : 0, 3, dt);
