@@ -39,7 +39,7 @@ const TESTS = {
 /* the tabs, and which parts stand on each */
 TESTS.Level = box => {
   const s = document.createElement('section'), h = document.createElement('h3'), p = document.createElement('p'), row = document.createElement('div'); h.textContent = 'Level of the story'; row.className = 'row'; s.append(h, p); box.append(s);
-  if (P.play === 'endless') { p.textContent = 'Levels count in a story only. This life is endless.'; return; } p.textContent = `This life is generation ${P.gen}${TRIED ? ', in a climate you picked, so the levels are off' : ''}. Another level starts in a new valley, and this life goes on there as that generation.`;
+  if (P.play === 'endless') { p.textContent = 'Levels count in a story only. This life is endless.'; return; } p.textContent = `This life is generation ${P.gen}${TRIED ? ', in a climate you picked, so the levels are off' : ''}. Another level starts in a new valley, with a copy of this life. ${slotNow === TRY ? 'You are playing a copy now, and it moves on to the new level.' : 'Your own life stays as it is. The copy stands under Saves as Trial, until the next one replaces it.'}`;
   for (let i = 1; i < STORY.length; i++) { const b = document.createElement('button'); b.className = 'quiet'; b.textContent = `${i}: ${CLIMATES[climateFor(i)].name}`; b.onclick = () => tryLevel(i); row.append(b); } s.append(row);
 };
 const TEST_TABS = { Valley: ['Level', 'Map', 'Day and time'], You: ['Your condition', 'How fast it changes'], 'Small animals': ['Small animals, how often'], 'Large animals': ['Large animals, how many', 'Hunters, how often'] };

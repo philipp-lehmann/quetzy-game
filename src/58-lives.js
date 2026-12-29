@@ -24,19 +24,19 @@ function lifeFacts(s) {
 }
 function drawLives(focus) {
   const playing = modeWas !== 'title', ul = $('lives').querySelector('ul'), free = freeSlot(); ul.textContent = ''; $('livesmsg').textContent = free ? 'Each slot holds one life and saves by itself. Copy a life to keep a second version of it.' : 'All slots are full. Delete a life to make room for a new one.';
-  for (const { n, s } of allLives()) {
-    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; li.onpointerenter = li.onpointerdown = () => showLife(n); li.addEventListener('focusin', () => showLife(n)); const no = document.createElement('small'); h.textContent = s ? s.p.name : 'Life ' + n; no.textContent = s ? 'Life ' + n : ''; no.hidden = !s; li.append(h, no, p, row); ul.append(li);
+  const trial = readLife(TRY); for (const { n, s } of [...allLives(), ...(trial ? [{ n: TRY, s: trial }] : [])]) {
+    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; li.onpointerenter = li.onpointerdown = () => showLife(n); li.addEventListener('focusin', () => showLife(n)); const no = document.createElement('small'); h.textContent = s ? s.p.name : 'Life ' + n; no.textContent = n === TRY ? 'Trial, a copy from the test menu' : s ? 'Life ' + n : ''; no.hidden = !s; li.append(h, no, p, row); ul.append(li);
     const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.setAttribute('aria-label', label + ', ' + (s ? s.p.name + ', ' : '') + 'life ' + n); b.onclick = fn; row.append(b); return b; };
     if (!s) { li.className = 'no'; p.textContent = 'Empty'; btn('Begin a life', 'quiet', () => startLife(n)); continue; }
     if (slotAsk === n) { p.textContent = `Delete ${s.p.name.toUpperCase()}? This life cannot be brought back.`; const keepIt = btn('Keep it', 'main', () => { slotAsk = 0; drawLives(n); }); btn('Delete', 'quiet', () => { dropLife(n); slotAsk = 0; drawLives(n); }); keepIt.focus(); continue; }
     p.textContent = lifeFacts(s).join('\n'); if (!port.wide) { const c = shoot(flier({ hy: .35 }, lookOf(s.p))); c.setAttribute('aria-hidden', 'true'); li.prepend(c); } if (here) { li.className = 'on'; no.textContent += ', playing now'; }
     const go = here ? btn('Keep living', 'main', () => { closePanel(); if (openId === 'pause') closePanel(); }) : btn(endedLife(s) ? 'Look at the fossil' : 'Continue', 'main', () => playLife(n));
-    if (free) btn('Copy', 'quiet', () => { const to = freeSlot(); if (to) writeLife(to, { ...s, when: (s.when || 1) - 1 }); drawLives(n); }); if (!here) btn('Delete', 'quiet', () => { slotAsk = n; drawLives(); }); if (focus === n) go.focus();
+    if (free) btn('Copy', 'quiet', () => { const to = freeSlot(); if (to) writeLife(to, { ...s, when: (s.when || 1) - 1, p: { ...s.p, flags: { ...s.p.flags, from: undefined } } }); drawLives(n); }); if (!here) btn('Delete', 'quiet', () => { slotAsk = n; drawLives(); }); if (focus === n) go.focus();
   }
   if (!port.n || !readLife(port.n)) port.n = playing ? slotNow : lastLife()?.n || 1; showLife(port.n);
   if (focus && !ul.contains(document.activeElement)) ul.children[focus - 1].querySelector('button')?.focus();
 }
 function titleLives() { // buttons on the title screen
-  const all = allLives().filter(l => l.s), last = lastLife(); for (const l of all) keepLife(l.s.p); callPair(); if (last) slotNow = last.n;
-  $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = endedLife(last?.s) ? `Look at the fossil of ${last.s.p.name}` : all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
+  if (slotNow === VISIT) dropLife(VISIT); const all = allLives().filter(l => l.s), last = lastLife(); for (const l of all) keepLife(l.s.p); callPair(); if (last) slotNow = last.n;
+  $('b-cont').hidden = !last; $('b-lives').hidden = !last && !readLife(TRY); $('b-cont').textContent = endedLife(last?.s) ? `Look at the fossil of ${last.s.p.name}` : all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
 }

@@ -264,6 +264,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-waste.js` | The wasteland: grey light, what is left to eat, your last days, and Cimi's return |
 | `58-stalk.js` | Hunters that follow you at night from the second level on, and the lightning you see |
 | `58-tally.js` | Counts time played and lifestyle silently, for the test menu |
+| `58-trial.js` | Copies for the test menu, so that trying a level, a climate or a scene leaves your life alone |
 | `58-valleys.js` | Moving to a new valley with each generation |
 | `59-death.js` | Dying |
 | `59-eyes.js` | Eyes that shine at night |

@@ -191,7 +191,7 @@ function flaw() {
 }
 
 { // the valley of the trip, or of the life played last
-  let life = null, seed = trip?.seed || 0; try { for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (trip ? n === trip.n : (s.when || 0) >= (life?.when || 0))) life = s; } } catch (e) { }
+  let life = null, seed = trip?.seed || 0; try { for (let n = 1; n <= (trip ? 6 : 4); n++) { /* 5 and 6 are copies, see 58-trial.js */ const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (trip ? n === trip.n : (s.when || 0) >= (life?.when || 0))) life = s; } } catch (e) { }
   if (!trip) seed = life?.seed || 0; CLIMATE = CLIMATES[CLIMATE_ID = life ? climateOf(life) : LADDER[0]]; TRIED = !!life && triedOf(life); ERUPTS = !!life && hotOf(life); // nobody yet: the valley of the very first life
   for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }

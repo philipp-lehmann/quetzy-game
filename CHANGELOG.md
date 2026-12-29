@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-30, trying things out never harms a life
+
+- **The test menu works on a copy.** Another level or climate used to move the life you were playing for good, and level 5 could even end it. Now a copy goes there. It stands under Saves as "Trial" until the next one replaces it, and the pause menu leads back to your life.
+- **Scenes that need another valley** offer to start there. "Start it in an ash valley" takes a copy there, and leaving the scene brings you home.
+
 ## 2026-12-30, the wasteland, and the story has an end
 
 - **The story now ends in the fifth generation.** Once you have found your partner and seen the star, the strike comes. You stay, or you go. Either way your line ends with its fossil, and it stays in the saves. Endless play has no strike.

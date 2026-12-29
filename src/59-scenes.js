@@ -211,10 +211,10 @@ function startScene(k) {
   endFossil(); const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
   const { max: size, name: who, crest, sex, body, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
   freshLife({ max: size, name: who, crest, sex, body, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
-  P.invul = 1; const ok = set(); if (!ok) { leaveScene(); hushAll(); say('Not in this valley', `"${name}" finds no place here. Try it in another valley.`, 7); return; } setMood(hour); hushAll(); say(name, what, 9);
+  P.invul = 1; const ok = set(); if (!ok) { offerValley(k, name); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
 function leaveScene() {
-  if (!staged) return; endFossil(); const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
+  if (!staged) return; endFossil(); if (slotNow === VISIT) { backHome(); return; } const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
 }
 
 /* the page in the test menu, and two buttons in the pause menu */
@@ -225,6 +225,7 @@ function drawScenes(box) {
   const button = (row, n, f, small) => { const b = document.createElement('button'); b.className = 'quiet'; b.textContent = n; if (small) { const s = document.createElement('small'); s.textContent = small; b.append(s); } b.onclick = f; row.append(b); return b; };
   const part = title => { const s = document.createElement('section'), h = document.createElement('h3'), d = document.createElement('div'); s.className = 'places scenes'; h.textContent = title; d.className = 'row'; s.append(h, d); box.append(s); return d; };
   if (staged) { const d = part('Now: ' + sceneOf(staged.k)[0]); d.parentNode.classList.add('now'); button(d, 'Start it again', () => startScene(staged.k)); button(d, 'Back to your life', leaveScene); }
+  else if (slotNow === TRY) { const d = part('You are playing a copy'); d.parentNode.classList.add('now'); button(d, 'Back to your life', backHome); }
   for (const g in SCENES) { const d = part(g); for (const k in SCENES[g]) button(d, SCENES[g][k][0], () => startScene(k), SCENES[g][k][1]); }
 }
-$('b-again').onclick = () => startScene(staged.k); $('b-unstage').onclick = leaveScene; $('b-test').onclick = () => { $('pause').hidden = true; openId = null; mode = modeWas; openPanel('test'); };
+$('b-again').onclick = () => startScene(staged.k); $('b-unstage').onclick = () => staged ? leaveScene() : backHome(); $('b-test').onclick = () => { $('pause').hidden = true; openId = null; mode = modeWas; openPanel('test'); };

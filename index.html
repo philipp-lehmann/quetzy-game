@@ -324,7 +324,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
   <span>Play</span><div><div class="row" id="s-pb"><b id="s-pn"></b><button class="quiet" id="b-long">Switch to endless</button><button class="quiet" id="b-short" hidden>Keep the story</button></div><small id="s-pw" role="status"></small></div>
 </div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-lives2">Saves</button><button class="quiet" id="b-quit">Leave to title</button></div><div class="row" id="inscene" hidden><button class="quiet" id="b-again">Start the scene again</button><button class="quiet" id="b-unstage">Back to your life</button></div><div class="row"><button class="quiet" data-finds>Field book</button><button class="quiet" id="b-tree">Evolution</button><button class="quiet" id="b-how2">How to survive</button><button class="quiet" id="b-binds">Controller buttons</button><button class="quiet" id="b-test">Test menu</button></div></div></section>
 <section class="panel" id="born" hidden><div><button class="x" data-close>Close</button><h2>Who hatches?</h2><div id="born2"><div><h3>Play</h3><div id="plays" role="group" aria-label="Play"></div><p id="playmsg" role="status"></p></div><div><h3>Difficulty</h3><div id="levels" role="group" aria-label="Difficulty"></div><p id="levelmsg" role="status"></p></div></div><p>Choose who to be and the life begins. Both play the same. Partners need one of each.</p><div id="bornlist"></div></div></section>
-<section class="panel tabbed" id="test" hidden><div><div class="head"><h2>Test menu</h2><button class="x" data-close>Close</button></div><div class="tabs" role="tablist" aria-label="Test menu"></div><div class="page" id="testpage" role="tabpanel"><p id="testword"></p><div id="testlist"></div><div id="climates"><h3>This life in a new valley</h3><div class="row"><button class="quiet" id="b-wet">New wetlands</button><button class="quiet" id="b-green">New green valley</button><button class="quiet" id="b-drought">New first drought</button><button class="quiet" id="b-dry">New drylands</button><button class="quiet" id="b-ash">New ash years</button></div></div></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button></div></div></section>
+<section class="panel tabbed" id="test" hidden><div><div class="head"><h2>Test menu</h2><button class="x" data-close>Close</button></div><div class="tabs" role="tablist" aria-label="Test menu"></div><div class="page" id="testpage" role="tabpanel"><p id="testword"></p><div id="testlist"></div><div id="climates"><h3>A copy of this life in a new valley</h3><div class="row"><button class="quiet" id="b-wet">New wetlands</button><button class="quiet" id="b-green">New green valley</button><button class="quiet" id="b-drought">New first drought</button><button class="quiet" id="b-dry">New drylands</button><button class="quiet" id="b-ash">New ash years</button></div></div></div><div class="row"><button class="main" data-close>Keep living</button><button class="quiet" id="b-untest">Animals and speeds back to normal</button></div></div></section>
 <section class="panel tabbed" id="book" hidden><div><div class="head"><h2>Field book</h2><button class="x" data-close>Close</button></div><div class="tabs" role="tablist" aria-label="Field book"></div><div class="page" id="bookpage" role="tabpanel"></div></div></section>
 <section class="panel" id="tree" hidden><div><button class="x" data-close>Close</button><h2>Evolution</h2><p id="treesay">Each time your eggs hatch, your line inherits one more step. You choose which, then live on as one of your descendants, in a new valley.</p><div id="treebox"></div></div></section>
 <section class="panel" id="lives" hidden><div><button class="x" data-close>Close</button><h2>Saves</h2><p id="livesmsg"></p><ul></ul></div></section>
@@ -4527,7 +4527,7 @@ function flaw() {
 }
 
 { // the valley of the trip, or of the life played last
-  let life = null, seed = trip?.seed || 0; try { for (let n = 1; n <= 4; n++) { const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (trip ? n === trip.n : (s.when || 0) >= (life?.when || 0))) life = s; } } catch (e) { }
+  let life = null, seed = trip?.seed || 0; try { for (let n = 1; n <= (trip ? 6 : 4); n++) { /* 5 and 6 are copies, see 58-trial.js */ const s = JSON.parse(localStorage.getItem('quetzal-life-' + n) || 'null'); if (s?.p && (trip ? n === trip.n : (s.when || 0) >= (life?.when || 0))) life = s; } } catch (e) { }
   if (!trip) seed = life?.seed || 0; CLIMATE = CLIMATES[CLIMATE_ID = life ? climateOf(life) : LADDER[0]]; TRIED = !!life && triedOf(life); ERUPTS = !!life && hotOf(life); // nobody yet: the valley of the very first life
   for (let i = 0; i < 500; i++) { layOut(seed); if (!seed || !flaw()) break; seed = (seed * 31 + 7) % 999983 + 1; } // always the same next try, so a number always leads to the same valley
 }
@@ -7736,7 +7736,7 @@ const TESTS = {
 /* the tabs, and which parts stand on each */
 TESTS.Level = box => {
   const s = document.createElement('section'), h = document.createElement('h3'), p = document.createElement('p'), row = document.createElement('div'); h.textContent = 'Level of the story'; row.className = 'row'; s.append(h, p); box.append(s);
-  if (P.play === 'endless') { p.textContent = 'Levels count in a story only. This life is endless.'; return; } p.textContent = `This life is generation ${P.gen}${TRIED ? ', in a climate you picked, so the levels are off' : ''}. Another level starts in a new valley, and this life goes on there as that generation.`;
+  if (P.play === 'endless') { p.textContent = 'Levels count in a story only. This life is endless.'; return; } p.textContent = `This life is generation ${P.gen}${TRIED ? ', in a climate you picked, so the levels are off' : ''}. Another level starts in a new valley, with a copy of this life. ${slotNow === TRY ? 'You are playing a copy now, and it moves on to the new level.' : 'Your own life stays as it is. The copy stands under Saves as Trial, until the next one replaces it.'}`;
   for (let i = 1; i < STORY.length; i++) { const b = document.createElement('button'); b.className = 'quiet'; b.textContent = `${i}: ${CLIMATES[climateFor(i)].name}`; b.onclick = () => tryLevel(i); row.append(b); } s.append(row);
 };
 const TEST_TABS = { Valley: ['Level', 'Map', 'Day and time'], You: ['Your condition', 'How fast it changes'], 'Small animals': ['Small animals, how often'], 'Large animals': ['Large animals, how many', 'Hunters, how often'] };
@@ -9455,21 +9455,21 @@ function lifeFacts(s) {
 }
 function drawLives(focus) {
   const playing = modeWas !== 'title', ul = $('lives').querySelector('ul'), free = freeSlot(); ul.textContent = ''; $('livesmsg').textContent = free ? 'Each slot holds one life and saves by itself. Copy a life to keep a second version of it.' : 'All slots are full. Delete a life to make room for a new one.';
-  for (const { n, s } of allLives()) {
-    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; li.onpointerenter = li.onpointerdown = () => showLife(n); li.addEventListener('focusin', () => showLife(n)); const no = document.createElement('small'); h.textContent = s ? s.p.name : 'Life ' + n; no.textContent = s ? 'Life ' + n : ''; no.hidden = !s; li.append(h, no, p, row); ul.append(li);
+  const trial = readLife(TRY); for (const { n, s } of [...allLives(), ...(trial ? [{ n: TRY, s: trial }] : [])]) {
+    const li = document.createElement('li'), h = document.createElement('b'), p = document.createElement('p'), row = document.createElement('div'), here = playing && n === slotNow; row.className = 'row'; li.onpointerenter = li.onpointerdown = () => showLife(n); li.addEventListener('focusin', () => showLife(n)); const no = document.createElement('small'); h.textContent = s ? s.p.name : 'Life ' + n; no.textContent = n === TRY ? 'Trial, a copy from the test menu' : s ? 'Life ' + n : ''; no.hidden = !s; li.append(h, no, p, row); ul.append(li);
     const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.setAttribute('aria-label', label + ', ' + (s ? s.p.name + ', ' : '') + 'life ' + n); b.onclick = fn; row.append(b); return b; };
     if (!s) { li.className = 'no'; p.textContent = 'Empty'; btn('Begin a life', 'quiet', () => startLife(n)); continue; }
     if (slotAsk === n) { p.textContent = `Delete ${s.p.name.toUpperCase()}? This life cannot be brought back.`; const keepIt = btn('Keep it', 'main', () => { slotAsk = 0; drawLives(n); }); btn('Delete', 'quiet', () => { dropLife(n); slotAsk = 0; drawLives(n); }); keepIt.focus(); continue; }
     p.textContent = lifeFacts(s).join('\n'); if (!port.wide) { const c = shoot(flier({ hy: .35 }, lookOf(s.p))); c.setAttribute('aria-hidden', 'true'); li.prepend(c); } if (here) { li.className = 'on'; no.textContent += ', playing now'; }
     const go = here ? btn('Keep living', 'main', () => { closePanel(); if (openId === 'pause') closePanel(); }) : btn(endedLife(s) ? 'Look at the fossil' : 'Continue', 'main', () => playLife(n));
-    if (free) btn('Copy', 'quiet', () => { const to = freeSlot(); if (to) writeLife(to, { ...s, when: (s.when || 1) - 1 }); drawLives(n); }); if (!here) btn('Delete', 'quiet', () => { slotAsk = n; drawLives(); }); if (focus === n) go.focus();
+    if (free) btn('Copy', 'quiet', () => { const to = freeSlot(); if (to) writeLife(to, { ...s, when: (s.when || 1) - 1, p: { ...s.p, flags: { ...s.p.flags, from: undefined } } }); drawLives(n); }); if (!here) btn('Delete', 'quiet', () => { slotAsk = n; drawLives(); }); if (focus === n) go.focus();
   }
   if (!port.n || !readLife(port.n)) port.n = playing ? slotNow : lastLife()?.n || 1; showLife(port.n);
   if (focus && !ul.contains(document.activeElement)) ul.children[focus - 1].querySelector('button')?.focus();
 }
 function titleLives() { // buttons on the title screen
-  const all = allLives().filter(l => l.s), last = lastLife(); for (const l of all) keepLife(l.s.p); callPair(); if (last) slotNow = last.n;
-  $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = endedLife(last?.s) ? `Look at the fossil of ${last.s.p.name}` : all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
+  if (slotNow === VISIT) dropLife(VISIT); const all = allLives().filter(l => l.s), last = lastLife(); for (const l of all) keepLife(l.s.p); callPair(); if (last) slotNow = last.n;
+  $('b-cont').hidden = !last; $('b-lives').hidden = !last && !readLife(TRY); $('b-cont').textContent = endedLife(last?.s) ? `Look at the fossil of ${last.s.p.name}` : all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
 }
 
 /* ───────── The monstersaur ─────────
@@ -10572,6 +10572,34 @@ TESTS['Counted silently'] = box => {
 TEST_TABS.You.push('Counted silently');
 TEST_WORD.You += ` Time and lifestyle are only counted. They change nothing yet, and each lifestyle gets at most ${TALLY.cap} points a day.`;
 
+/* ───────── 17c. Trials: the test menu never touches a saved life ─────────
+   Another level or climate is lived by a copy, in a place of its own beside the four slots. It stands under Saves as "Trial" until the next one replaces it.
+   A scene that needs another kind of valley starts there with a second, short-lived copy, and leaving the scene leads back home.
+   P.flags.from: the slot the copy was made from. */
+const TRY = 5, VISIT = 6, trialNow = () => slotNow === TRY || slotNow === VISIT;
+/* n: where the copy goes. change: called with it before it is kept. Returns false if the browser keeps nothing */
+function copyTo(n, change, climate, news = '') {
+  save(); const s = readLife(slotNow); if (!s) return false; const c = JSON.parse(JSON.stringify(s)), f = c.p.flags ||= {}; f.from = n === slotNow ? f.from : slotNow; f.tested = 1; delete f.waste; delete c.scene; change?.(c); writeLife(n, c);
+  if (travel(n, newSeed(), 'start', news, climate)) return true; dropLife(n); if (openId === 'end') shut(); if (mode !== 'play') { mode = 'play'; hits.clear(); snd.wake(); canvas.focus(); } say('Not possible here', 'This browser keeps no saves, so there is no way to another valley.', 6); return false;
+}
+/* from the test menu: a copy of this life in another climate, or as another generation of the story in a valley of its level */
+function tryClimate(id) { closePanel(); copyTo(TRY, null, id); }
+function tryLevel(gen) { closePanel(); copyTo(TRY, c => { c.p.gen = gen; }); }
+/* back to the life that the copy was made from */
+function backHome() {
+  const n = readLife(slotNow)?.p.flags?.from; if (openId) closePanel(); if (openId) closePanel(); shut(); if (slotNow === VISIT) { staged = null; sceneRow = null; dropLife(VISIT); } else save();
+  if (readLife(n)) playLife(n); else toTitle();
+}
+/* scenes that need the mountain. All others find their place in the wetlands */
+const needsAsh = k => !!(SCENES['The wasteland'][k] || SCENES['Stay or go'][k]) || ['erupt', 'heave', 'ashfall', 'star', 'strike', 'redsky'].includes(k);
+/* said when a scene finds no place in this valley. The first button leads to one where it does */
+function offerValley(k, name) {
+  const ash = needsAsh(k), again = slotNow === VISIT; if (!again) leaveScene(); if (mode === 'title') return; hushAll();
+  const stay = () => { if (again) { leaveScene(); return; } shut(); mode = 'play'; hits.clear(); snd.wake(); canvas.focus(); };
+  endPanel('Not in this valley', again ? `"${name}" finds no place here either. Another valley may have one.` : ash ? `"${name}" needs the ash years. A copy of your life can go there, and your own waits here.` : `"${name}" finds no place here. A copy of your life can go to a valley that has one, and your own waits here.`, null,
+    [[ash ? 'Start it in an ash valley' : 'Start it in the wetlands', () => copyTo(VISIT, c => { c.scene = k; }, ash ? 'ash' : 'wet', ash ? 'To an ash valley, only for this scene.' : 'To the wetlands, only for this scene.'), 'main'], [again ? 'Back to your life' : 'Stay here', stay, 'quiet']]);
+}
+
 /* ───────── Alarm spreads ─────────
    A loud noise is not only heard by whoever hunts you. It wakes sleeping herds, sets off the duckbills and the bird colony, and makes hunters look up. One can set off the next.
    A herd of Torosaurus that has been woken goes for the small hunters around it. So a noise in the right place can rid you of a pack.
@@ -10618,7 +10646,7 @@ const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed |
 /* what the screen on the way says. from: a climate chosen in the test menu */
 function tripWords(s, seed, born, news, from) {
   const land = CLIMATES[from || (born ? climateFor(s.p.gen) : climateOf(s))].name, name = s.p.name || 'Your life', common = { mood: moodOf(born ? 9 : s.p.hour) };
-  if (from) return { ...common, title: land, line: `${name} moves to a new valley.` }; if (!born) return { ...common, title: name, line: (s.near ? `Back to ${s.near}, day ` : 'Day ') + s.p.day + '.' };
+  if (from) return { ...common, title: land, line: news || `A copy of ${name} moves to a new valley.` }; if (!born) return { ...common, title: name, line: (s.near ? `Back to ${s.near}, day ` : 'Day ') + s.p.day + '.' };
   if (s.p.gen < 2) return { ...common, title: name, line: `A new life begins. ${land}.` };
   return { ...common, title: 'Generation ' + s.p.gen, line: `${name} hatches, many thousands of years later. ${news ? `Passed on: ${news.toLowerCase()}. ` : ''}${land}.` };
 }
@@ -10645,7 +10673,7 @@ async function leave(go, life) {
 }
 /* after a reload: straight on with the life that made the trip */
 function arrive() {
-  const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin(); if (!s.born) return;
+  if (!trip) dropLife(VISIT); const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin(); if (s.scene) { setTimeout(() => startScene(s.scene)); return; } if (!s.born) return;
   const landed = () => {
     if (s.born === 'start') { P.seen.add('start'); notes.add('place'); say(CLIMATE.hello || rung().word ? CLIMATE.name : 'Hatched', [CLIMATE.hello, rung().word].filter(Boolean).join(' ') || 'You are thirsty. The river is right in front of you.', 6); } else { if (s.born === 'isle') for (const k of ['isle', 'lake']) { P.seen.add(k); find('l-' + k); } say('Generation ' + P.gen, (s.news ? s.news + '. ' : '') + ([CLIMATE.hello, rung().word].filter(Boolean).join(' ') || 'A new valley, many thousands of years later.') + ' You are small again.', 9); } save();
   };
@@ -10653,10 +10681,6 @@ function arrive() {
 }
 /* the very first life stays in this valley and still sees it from above */
 function overValley() { tripScreen.show(tripWords(readLife(slotNow), VALLEY, 'start')); tripScreen.open(true); flyIn('valley', () => say('Hatched', 'You are thirsty. The river is right in front of you.', 6)); if (!voyage.on) tripScreen.hide(); }
-/* from the test menu: this life in another climate */
-function tryClimate(id) { closePanel(); save(); travel(slotNow, newSeed(), 'start', '', id); }
-/* from the test menu: this life as another generation of the story, in a valley of its level */
-function tryLevel(gen) { closePanel(); P.gen = gen; P.flags.tested = 1; save(); travel(slotNow, newSeed(), 'start', ''); }
 /* where a life begins that was born on the way here */
 function bornSpot(k) { const s = NESTS[k]; return s ? [s.x - 8, s.z + 6] : [PLACES.start.x, PLACES.start.z]; }
 $('b-green').onclick = () => tryClimate('green'); $('b-dry').onclick = () => tryClimate('dry');
@@ -11234,10 +11258,10 @@ function startScene(k) {
   endFossil(); const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
   const { max: size, name: who, crest, sex, body, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
   freshLife({ max: size, name: who, crest, sex, body, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
-  P.invul = 1; const ok = set(); if (!ok) { leaveScene(); hushAll(); say('Not in this valley', `"${name}" finds no place here. Try it in another valley.`, 7); return; } setMood(hour); hushAll(); say(name, what, 9);
+  P.invul = 1; const ok = set(); if (!ok) { offerValley(k, name); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
 function leaveScene() {
-  if (!staged) return; endFossil(); const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
+  if (!staged) return; endFossil(); if (slotNow === VISIT) { backHome(); return; } const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
 }
 
 /* the page in the test menu, and two buttons in the pause menu */
@@ -11248,9 +11272,10 @@ function drawScenes(box) {
   const button = (row, n, f, small) => { const b = document.createElement('button'); b.className = 'quiet'; b.textContent = n; if (small) { const s = document.createElement('small'); s.textContent = small; b.append(s); } b.onclick = f; row.append(b); return b; };
   const part = title => { const s = document.createElement('section'), h = document.createElement('h3'), d = document.createElement('div'); s.className = 'places scenes'; h.textContent = title; d.className = 'row'; s.append(h, d); box.append(s); return d; };
   if (staged) { const d = part('Now: ' + sceneOf(staged.k)[0]); d.parentNode.classList.add('now'); button(d, 'Start it again', () => startScene(staged.k)); button(d, 'Back to your life', leaveScene); }
+  else if (slotNow === TRY) { const d = part('You are playing a copy'); d.parentNode.classList.add('now'); button(d, 'Back to your life', backHome); }
   for (const g in SCENES) { const d = part(g); for (const k in SCENES[g]) button(d, SCENES[g][k][0], () => startScene(k), SCENES[g][k][1]); }
 }
-$('b-again').onclick = () => startScene(staged.k); $('b-unstage').onclick = leaveScene; $('b-test').onclick = () => { $('pause').hidden = true; openId = null; mode = modeWas; openPanel('test'); };
+$('b-again').onclick = () => startScene(staged.k); $('b-unstage').onclick = () => staged ? leaveScene() : backHome(); $('b-test').onclick = () => { $('pause').hidden = true; openId = null; mode = modeWas; openPanel('test'); };
 
 /* ───────── 15. Sound, all synthesised ───────── */
 const snd = (() => {
@@ -11305,7 +11330,7 @@ let openId = null, modeWas = 'play';
 const moodOf = h => h < 5 || h >= 20 ? 'night' : h < 8.5 ? 'dawn' : h < 12 ? 'garden' : h < 16.5 ? 'lagoon' : 'desert';
 function setMood(h = P.hour) { const m = moodOf(h), b = document.body; if (b.dataset.mood === m) return; b.dataset.mood = m; lineOf.clear(); }
 let howBack = false; // "How to survive" was opened from the pause menu and goes back there
-function openPanel(id) { if (mode === 'panel') return; if (id === 'pause') { const g = goalNow(); $('aim').textContent = `${g[0]}. ${words(g[1])}`; } setMood(); modeWas = mode; mode = 'panel'; openId = id; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); if (BOOKS[id]) turnTo(id, BOOKS[id].at); if (id === 'lives') { slotAsk = 0; port.n = 0; drawLives(); } if (id === 'pause') { $('inscene').hidden = !staged; $('s-d').value = P.level; $('s-dw').textContent = ease().what; drawPlay(); } if (id === 'how') howTo(); $(id).hidden = false; if (id === 'map') drawMap(); ($(id).querySelector('[role=tab][aria-selected=true]') || id === 'pause' && $(id).querySelector('.main') || $(id).querySelector('button'))?.focus(); snd.hush(); }
+function openPanel(id) { if (mode === 'panel') return; if (id === 'pause') { const g = goalNow(); $('aim').textContent = `${g[0]}. ${words(g[1])}`; } setMood(); modeWas = mode; mode = 'panel'; openId = id; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); if (BOOKS[id]) turnTo(id, BOOKS[id].at); if (id === 'lives') { slotAsk = 0; port.n = 0; drawLives(); } if (id === 'pause') { $('inscene').hidden = !staged && slotNow !== TRY; $('b-again').hidden = !staged; $('s-d').value = P.level; $('s-dw').textContent = ease().what; drawPlay(); } if (id === 'how') howTo(); $(id).hidden = false; if (id === 'map') drawMap(); ($(id).querySelector('[role=tab][aria-selected=true]') || id === 'pause' && $(id).querySelector('.main') || $(id).querySelector('button'))?.focus(); snd.hush(); }
 function closePanel() { if (openId === 'fossil') { backFossil(); return; } if (!openId || openId === 'end') return; const was = openId; $(openId).hidden = true; openId = null; mode = modeWas; if (was === 'binds') { pad.cap = null; openPanel('pause'); return; } if (was === 'book') { artJob++; const b = findsBack; findsBack = null; if (b === 'pause' && mode !== 'title') { openPanel('pause'); return; } } if (was === 'how' && howBack) { howBack = false; openPanel('pause'); return; } if (was === 'tree') { const b = treeBack; treeBack = null; if (b === 'pause') { openPanel('pause'); return; } } if (was === 'lives') { if (mode === 'title') titleLives(); else { openPanel('pause'); return; } } if (mode !== 'title') { snd.wake(); canvas.focus(); } }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = closePanel;
 $('b-map').onclick = () => openPanel('map'); $('b-notes').onclick = () => openBook('Notes'); for (const b of document.querySelectorAll('[data-finds]')) b.onclick = openFinds; $('b-pause').onclick = () => openPanel('pause'); $('b-how').onclick = () => openPanel('how'); $('b-how2').onclick = () => { closePanel(); openPanel('how'); howBack = true; }; $('b-binds').onclick = () => { closePanel(); openPanel('binds'); drawBinds(); }; $('b-rebind').onclick = () => { settings.pad = null; keep(); drawBinds(); }; $('b-quit').onclick = () => { save(); $('pause').hidden = true; openId = null; toTitle(); };
@@ -11403,11 +11428,11 @@ for (const type of ['keydown', 'keyup']) $('end').addEventListener(type, e => { 
 function endPanel(h, p, pick, btns) { mode = 'panel'; openId = 'end'; endCalm = performance.now() + 900; const e = $('end').firstElementChild; e.children[0].textContent = h; e.children[1].textContent = p; e.children[2].textContent = ''; e.children[3].textContent = ''; if (pick) drawTree(e.children[2], pick); for (const [l, f, c] of btns) { const b = document.createElement('button'); b.className = c; b.textContent = l; b.onclick = f; e.children[3].append(b); } if (document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } $('end').hidden = false; slideKey = ''; $('end').scrollTop = 0; ($('end').querySelector('.next') || $('end').querySelector('button'))?.focus({ preventScroll: true }); snd.hush(); }
 const shut = () => { $('end').hidden = true; openId = null; };
 function die() { if (mode === 'dying') return; if (waste.on) { wasteDown(); return; } mode = 'dying'; P.hp = 0; snd.cry(1, .8); if (dance) endDance(); if (skyTook()) writeEnd('left', 0); startDeath(); }
-function endLife() { if (parting.over) { titlesNow(); return; } if (staged) { endPanel(P.cause || 'You died', 'This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); return; } const s = readLife(slotNow); endPanel(P.cause || 'You died', lifeLine(), null, [...(s ? [['Go back to your last rest', () => { const t = P.stats.lived; shut(); load(s); if (t) P.stats.lived = t; /* time played stays played */ begin(); P.invul = 5; }, 'main']] : []), ['Begin a new life in this slot', () => { const n = slotNow; shut(); toTitle(); startLife(n); }, s ? 'quiet' : 'main'], ['Leave to title', () => { shut(); toTitle(); }, 'quiet']]); }
+function endLife() { if (parting.over) { titlesNow(); return; } if (staged) { endPanel(P.cause || 'You died', 'This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); return; } const s = readLife(slotNow); endPanel(P.cause || 'You died', lifeLine(), null, [...(s ? [['Go back to your last rest', () => { const t = P.stats.lived; shut(); load(s); if (t) P.stats.lived = t; /* time played stays played */ begin(); P.invul = 5; }, 'main']] : []), slotNow === TRY ? ['Back to your life', backHome, 'quiet'] : ['Begin a new life in this slot', () => { const n = slotNow; shut(); toTitle(); startLife(n); }, s ? 'quiet' : 'main'], ['Leave to title', () => { shut(); toTitle(); }, 'quiet']]); }
 function heir(t, n) { endPanel('Who do you live as?', (t ? `Passed on: ${TRAITS[t].steps[trait(t)].toLowerCase()}. ${TRAITS[t].gain[trait(t)]} ` : '') + 'Your line lives on. Many thousands of years later, one of them hatches in a new valley.', null, [['A female', () => nextGen(t, 'f'), 'main'], ['A male', () => nextGen(t, 'm'), 'main'], ...(t ? [['Choose again', () => inherit(n), 'quiet']] : [])]); }
 function inherit(n) { if (!staged) beginLand(P.gen + 1); if (openTraits().length) endPanel(`${n} of 6 hatched`, lifeLine(), t => heir(t, n), []); else heir(null, n); } // null: the tree is complete
 function hatch(n, old) { P.flags.hatched = 1; snd.chime(1); if (P.play === 'endless') { raise(n, old); return; } const on = staged; setTimeout(() => { if (staged === on) inherit(n); }, 900); }
-function nextGen(t, sex = pick(['m', 'f'])) { if (staged) { leaveScene(); return; } const o = { gen: P.gen + 1, play: P.play, name: freeName(), max: rollMax(), level: P.level, traits: t ? { ...P.traits, [t]: trait(t) + 1 } : { ...P.traits }, day: 1, stats: { ate: 0, top: 0, far: 0, air: 0, lived: P.stats.lived || [] }, crest: Math.random() < .7 ? P.crest : pick(CRESTS), sex, body: pick(SEX[sex].bodies), goal: 5, flags: { drank: 1, hunted: 1, launched: 1, roosted: 1, ...(P.flags.hardy && { hardy: 1 }) }, pos: V3(NESTS[bornAt].x - 8, 0, NESTS[bornAt].z + 6) }, seen = P.seen; shut(); for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } freshLife(o); P.seen = seen; embody(); begin(); save(); const news = t ? TRAITS[t].steps[trait(t) - 1] : ''; if (travel(slotNow, seedFor(P.gen), bornAt, news)) return; say('Generation ' + P.gen, (t ? TRAITS[t].steps[trait(t) - 1] + '. ' : '') + 'You are small again.', 6); }
+function nextGen(t, sex = pick(['m', 'f'])) { if (staged) { leaveScene(); return; } const o = { gen: P.gen + 1, play: P.play, name: freeName(), max: rollMax(), level: P.level, traits: t ? { ...P.traits, [t]: trait(t) + 1 } : { ...P.traits }, day: 1, stats: { ate: 0, top: 0, far: 0, air: 0, lived: P.stats.lived || [] }, crest: Math.random() < .7 ? P.crest : pick(CRESTS), sex, body: pick(SEX[sex].bodies), goal: 5, flags: { drank: 1, hunted: 1, launched: 1, roosted: 1, ...(P.flags.hardy && { hardy: 1 }), ...(P.flags.from && { from: P.flags.from, tested: 1 }) }, pos: V3(NESTS[bornAt].x - 8, 0, NESTS[bornAt].z + 6) }, seen = P.seen; shut(); for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } freshLife(o); P.seen = seen; embody(); begin(); save(); const news = t ? TRAITS[t].steps[trait(t) - 1] : ''; if (travel(slotNow, seedFor(P.gen), bornAt, news)) return; say('Generation ' + P.gen, (t ? TRAITS[t].steps[trait(t) - 1] + '. ' : '') + 'You are small again.', 6); }
 let best = 0; const BEST = 'quetzal-best-1'; try { best = +localStorage.getItem(BEST) || 0; } catch (e) { }
 /* the look of the largest is kept with its wingspan, so it outlives the save it came from */
 const BESTLOOK = 'quetzal-best-look-1'; let bestLook = null; try { bestLook = JSON.parse(localStorage.getItem(BESTLOOK) || 'null'); } catch (e) { }

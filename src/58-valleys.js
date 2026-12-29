@@ -5,7 +5,7 @@ const newSeed = () => 1 + floor(Math.random() * 999999), seedOf = s => s?.seed |
 /* what the screen on the way says. from: a climate chosen in the test menu */
 function tripWords(s, seed, born, news, from) {
   const land = CLIMATES[from || (born ? climateFor(s.p.gen) : climateOf(s))].name, name = s.p.name || 'Your life', common = { mood: moodOf(born ? 9 : s.p.hour) };
-  if (from) return { ...common, title: land, line: `${name} moves to a new valley.` }; if (!born) return { ...common, title: name, line: (s.near ? `Back to ${s.near}, day ` : 'Day ') + s.p.day + '.' };
+  if (from) return { ...common, title: land, line: news || `A copy of ${name} moves to a new valley.` }; if (!born) return { ...common, title: name, line: (s.near ? `Back to ${s.near}, day ` : 'Day ') + s.p.day + '.' };
   if (s.p.gen < 2) return { ...common, title: name, line: `A new life begins. ${land}.` };
   return { ...common, title: 'Generation ' + s.p.gen, line: `${name} hatches, many thousands of years later. ${news ? `Passed on: ${news.toLowerCase()}. ` : ''}${land}.` };
 }
@@ -32,7 +32,7 @@ async function leave(go, life) {
 }
 /* after a reload: straight on with the life that made the trip */
 function arrive() {
-  const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin(); if (!s.born) return;
+  if (!trip) dropLife(VISIT); const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin(); if (s.scene) { setTimeout(() => startScene(s.scene)); return; } if (!s.born) return;
   const landed = () => {
     if (s.born === 'start') { P.seen.add('start'); notes.add('place'); say(CLIMATE.hello || rung().word ? CLIMATE.name : 'Hatched', [CLIMATE.hello, rung().word].filter(Boolean).join(' ') || 'You are thirsty. The river is right in front of you.', 6); } else { if (s.born === 'isle') for (const k of ['isle', 'lake']) { P.seen.add(k); find('l-' + k); } say('Generation ' + P.gen, (s.news ? s.news + '. ' : '') + ([CLIMATE.hello, rung().word].filter(Boolean).join(' ') || 'A new valley, many thousands of years later.') + ' You are small again.', 9); } save();
   };
@@ -40,10 +40,6 @@ function arrive() {
 }
 /* the very first life stays in this valley and still sees it from above */
 function overValley() { tripScreen.show(tripWords(readLife(slotNow), VALLEY, 'start')); tripScreen.open(true); flyIn('valley', () => say('Hatched', 'You are thirsty. The river is right in front of you.', 6)); if (!voyage.on) tripScreen.hide(); }
-/* from the test menu: this life in another climate */
-function tryClimate(id) { closePanel(); save(); travel(slotNow, newSeed(), 'start', '', id); }
-/* from the test menu: this life as another generation of the story, in a valley of its level */
-function tryLevel(gen) { closePanel(); P.gen = gen; P.flags.tested = 1; save(); travel(slotNow, newSeed(), 'start', ''); }
 /* where a life begins that was born on the way here */
 function bornSpot(k) { const s = NESTS[k]; return s ? [s.x - 8, s.z + 6] : [PLACES.start.x, PLACES.start.z]; }
 $('b-green').onclick = () => tryClimate('green'); $('b-dry').onclick = () => tryClimate('dry');
