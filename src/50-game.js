@@ -88,7 +88,7 @@ function touchDown(k) {
 const BACKWARDS = 1.05; // m/s of a grown animal
 function walk(dt) {
   const k = kOf(), h = heightAt(P.pos.x, P.pos.z), depth = -h, swim = depth > SWIM.deep * k; P.swim = swim; P.depth = depth; P.pitch = damp(P.pitch, 0, 7, dt); /* the nose comes down after a landing */ if (!swim) (P.lastGround ||= {}).x = P.pos.x, P.lastGround.z = P.pos.z;
-  let mx = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) - stick.x, mz = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0) + stick.y; if (calling) mx = mz = 0; const ml = hypot(mx, mz), lock = P.busy > 0 || P.strike || P.hold || dance || P.catch;
+  let mx = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) - stick.x, mz = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0) + stick.y; if (calling) mx = mz = 0; const ml = hypot(mx, mz), lock = P.busy > 0 || parting.lie || P.strike || P.hold || dance || P.catch;
   const stalk = (down('KeyC', 'ControlLeft') || (hypot(stick.x, stick.y) > .12 && hypot(stick.x, stick.y) < .6)) && !swim, run = down('ShiftLeft', 'ShiftRight') && P.stam > 3 && !P.tired && P.rest > 0 && !stalk; let want = 0;
   // pulling back while you look ahead: slow steps backwards. With Shift you turn round and run. P.back: 1 while the feet go that way
   const back = ml > .15 && !lock && !P.hop && !run && mz < -.1 && abs(mx) < 1.3 * -mz && abs(angDiff(P.yaw, camYaw + atan2(mx, mz))) > (P.back ? 1.2 : 1.9); if (P.hop || P.gs > 1.6 || !back && P.gs < .25) P.back = 0; else if (back && P.gs < .5) P.back = 1;
@@ -127,7 +127,7 @@ function growBy(add) {
 /* ── striking ── */
 function beginStrike() {
   if (P.shell) { if (P.mode === 'air') dropShell(); else if (P.mode === 'ground' && !P.strike && !(P.busy > 0) && !P.hold && !dance) throwShell(); return; }
-  if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
+  if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance || parting.lie) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
   const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...troos, ...raptors, ...crocs, ...lizards, ...cliffLow(), ...openPachys()]) { if (c.off || c.jump) continue; const p = aimAt(c), d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); const s = d / R + a * .5 + (KIND[c.kind]?.later ? .8 : 0); if (d < R && a < (KIND[c.kind]?.later ? .7 : 1.25) && s < bs) { bs = s; best = c; } }
   const to = best && aimAt(best);
   if (best) P.yaw += clamp(angDiff(P.yaw, atan2(to.x - P.pos.x, to.z - P.pos.z)), -.7, .7); const g = best ? to.clone().setY(to.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : best.c && best.kind === 'pachy' ? 1.3 * best.k : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; if (!best) irk(5, 2); snd.whoosh(.5);
@@ -151,11 +151,12 @@ function stepStrike(dt) {
 let action = null;
 function findAction() {
   const k = kOf(), f = fwd(P.yaw, T0), x = P.pos.x + f.x * 2.6 * k, z = P.pos.z + f.z * 2.6 * k, hA = min(heightAt(x, z), heightAt(P.pos.x, P.pos.z)); if (P.mode !== 'ground' || P.catch || P.strike) return null;
+  if (parting.on || parting.meet) return partingAct();
   { const l = !dance && loadAct(); if (l) return l; }
   if (dance) return null;
   if (P.fight) return ['Let go', 'tap', () => endFight(0), true];
   { const n = careAct() || nestAct(); if (n) return n; }
-  if (P.mate && !nest && !brood && adult()) { const s = siteAct(); if (s) return s; }
+  if (P.mate && !nest && !brood && adult() && !lastOne()) { const s = siteAct(); if (s) return s; }
   if (adult() && !P.mate) for (const q of peers) if (q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13 && q.coy <= 0 && (q.site === 'dance' || q.came) && suitor(q)) return ['Bow to the other', 'tap', () => startDance(q)];
   if (carcass.meat > 0 && hypot(carcass.d.pos.x - P.pos.x, carcass.d.pos.z - P.pos.z) < 3.4 + 3 * k) return ['Tear at the carcass', 'hold', 'feed'];
   { const b = P.meal = mealAt(); if (b && P.food < 99.5) return [`Eat the ${PREYNAME[b.kind][0]}`, 'hold', 'meal']; }
@@ -276,7 +277,7 @@ function stepAlamo(r, dt, i) {
 }
 /* others of your kind */
 function stepPeer(q, dt) {
-  const m = q.m, p = q.pos; q.coy = max(0, q.coy - dt); q.t -= dt; q.call -= dt; const d = p.distanceTo(P.pos); if (q.call < 0 && d < 260) { q.call = rand(18, 50); snd.boom(.6 * (1 - d / 260), 1.1); q.show = 2; } if (q.clat > 0 && (q.clat -= dt) <= 0) snd.clatter(.5 * (1 - d / 130)); q.show = q.show > 0 ? max(0, q.show - dt) : min(0, (q.show || 0) + dt); const riv = rivalMoves(q, dt) || (q.prowl ? prowlMoves(q, dt) : ownerMoves(q, dt)); if (!riv) m.throat = damp(m.throat, q.show > .3 ? 1 : 0, 5, dt); if (!riv && !(dance && dance.q === q)) m.jawA = q.show < 0 ? .25 + .25 * sin(m.tm * 40) : 0; let bk = riv ? q.flare : 0;
+  const m = q.m, p = q.pos; q.coy = max(0, q.coy - dt); q.t -= dt; q.call -= dt; const d = p.distanceTo(P.pos); if (q.call < 0 && d < 260) { q.call = rand(18, 50); snd.boom(.6 * (1 - d / 260), 1.1); q.show = 2; } if (q.clat > 0 && (q.clat -= dt) <= 0) snd.clatter(.5 * (1 - d / 130)); q.show = q.show > 0 ? max(0, q.show - dt) : min(0, (q.show || 0) + dt); const riv = partingMoves(q, dt) || rivalMoves(q, dt) || (q.prowl ? prowlMoves(q, dt) : ownerMoves(q, dt)); if (!riv) m.throat = damp(m.throat, q.show > .3 ? 1 : 0, 5, dt); if (!riv && !(dance && dance.q === q)) m.jawA = q.show < 0 ? .25 + .25 * sin(m.tm * 40) : 0; let bk = riv ? q.flare : 0;
   if (riv); else if (q.mode === 'ground') {
     m.air = damp(m.air, 0, 5, dt); q.vy = 0; m.tuck = damp(m.tuck, 0, 3, dt); const watch = guardNest(q, dt) || greetPose(q, dt) || verdictPose(q, dt), busy = watch || dance && dance.q === q || givenTo(q); if (!watch) m.spread = damp(m.spread, 0, 4, dt); if (peerNight(q, dt, busy)); else if (!busy) { if (!q.spot || q.wait > 0) { q.wait = (q.wait || 0) - dt; q.v = damp(q.v, 0, 3, dt); if (!q.spot || q.wait <= 0) { const R = q.site === 'isle' ? 14 : 34, [sx, sz] = q.anchor || [p.x, p.z]; q.spot = [sx + rand(-R, R), sz + rand(-R, R)]; q.wait = 0; } } else { const a = atan2(q.spot[0] - p.x, q.spot[1] - p.z), e = angDiff(q.yaw, a), l = hypot(q.spot[0] - p.x, q.spot[1] - p.z); q.yaw += clamp(e, -1, 1) * dt; q.v = damp(q.v, abs(e) < .8 ? 1.7 : .3, 2, dt); if (l < 2.5) q.wait = rand(3, 11); } if (d < 12 && adult() && (q.site === 'dance' || q.came)) { q.v = damp(q.v, 0, 5, dt); q.yaw += clamp(angDiff(q.yaw, atan2(P.pos.x - p.x, P.pos.z - p.z)), -1, 1) * 2 * dt; } m.stoop = damp(m.stoop, q.wait > 2 && q.wait < 5 && !q.show ? 1 : 0, 2, dt); m.hy = damp(m.hy, sin(m.tm * .5) * .5, 2, dt); m.hp = damp(m.hp, q.show < 0 ? .7 : q.show > 0 ? -.25 : 0, 4, dt); } else q.v = damp(q.v, watch ? q.gv : 0, 5, dt);
     p.x += sin(q.yaw) * q.v * dt; p.z += cos(q.yaw) * q.v * dt; p.y = damp(p.y, max(heightAt(p.x, p.z), -.4) + m.hs * q.k, 9, dt); q.bank = damp(q.bank, 0, 5, dt); q.anchor ||= [p.x, p.z]; m.famp = damp(m.famp, 0, 5, dt);
@@ -298,7 +299,7 @@ function stepDance(dt) {
   if (dance.duel) { stepDuel(dt); return; }
   const D = dance, q = D.q; D.t -= dt; const show = () => { $('dance').innerHTML = D.seq.map((c, i) => `<b class="${D.phase === 'copy' && i < D.i ? 'y' : D.phase === 'show' && i > D.i ? 'n' : ''}">${D.phase === 'show' && i <= D.i || D.phase === 'copy' && i < D.i ? MOVES[c][0] : ''}</b>`).join(''); };
   { const l = hypot(stick.x, stick.y); if (l > .7 && !D.flick) { D.flick = 1; hits.add(abs(stick.x) > abs(stick.y) ? (stick.x > 0 ? 'KeyD' : 'KeyA') : stick.y > 0 ? 'KeyW' : 'KeyS'); } else if (l < .3) D.flick = 0; }
-  if (D.phase === 'wait' && D.t < 0) { if (D.miss >= 3) { q.coy = 60; endDance(); say('They walk away', 'Give it a minute, then try again.', 4); return; } if (D.round >= D.need) { q.mated = 1; P.mate = 1; P.mateQ = q; q.t = -1; q.site = 'isle'; endDance(); note('court'); snd.boom(.9, 1.1); P.joy = 20; say('You are paired', P.sex === 'f' ? 'You choose where to nest: Egg Island, the West Shore or High Shelf. All three are on your map.' : 'You choose where to nest: anywhere on open ground. Stand still and press E to test a spot. Three good places are on your map.', 8); scraped = ''; q.mode = 'air'; q.up = 4; q.v = 9; q.vy = 7; return; } D.seq = Array.from({ length: 3 + D.round }, () => pick(Object.keys(MOVES))); D.i = 0; D.phase = 'show'; D.t = .95 - .12 * D.round; snd.clack(); show(); }
+  if (D.phase === 'wait' && D.t < 0) { if (D.miss >= 3) { q.coy = 60; endDance(); say('They walk away', 'Give it a minute, then try again.', 4); return; } if (D.round >= D.need) { q.mated = 1; P.mate = 1; P.mateQ = q; q.t = -1; q.site = 'isle'; endDance(); note('court'); snd.boom(.9, 1.1); P.joy = 20; if (lastOne()) { q.anchor = [q.pos.x, q.pos.z]; q.spot = null; q.t = 1e4; say('You are paired', 'You have found each other.', 6); return; } say('You are paired', P.sex === 'f' ? 'You choose where to nest: Egg Island, the West Shore or High Shelf. All three are on your map.' : 'You choose where to nest: anywhere on open ground. Stand still and press E to test a spot. Three good places are on your map.', 8); scraped = ''; q.mode = 'air'; q.up = 4; q.v = 9; q.vy = 7; return; } D.seq = Array.from({ length: 3 + D.round }, () => pick(Object.keys(MOVES))); D.i = 0; D.phase = 'show'; D.t = .95 - .12 * D.round; snd.clack(); show(); }
   else if (D.phase === 'show') { const mv = MOVES[D.seq[D.i]]; D.head = D.t > .22 ? [mv[1], mv[2]] : [0, 0]; if (D.t < 0) { D.i++; if (D.i >= D.seq.length) { D.phase = 'copy'; D.i = 0; D.t = 9; D.head = [0, 0]; } else { D.t = .95 - .12 * D.round; snd.clack(); } show(); } }
   else if (D.phase === 'copy') { for (const c in MOVES) if (tap(c) || tap({ KeyW: 'ArrowUp', KeyS: 'ArrowDown', KeyA: 'ArrowLeft', KeyD: 'ArrowRight' }[c])) { D.mine = [MOVES[c][1], MOVES[c][2]]; D.mt = .5; if (D.seq[D.i] === c) { D.i++; snd.clack(1.2); show(); if (D.i >= D.seq.length) { D.round++; D.phase = 'wait'; D.t = 1; snd.boom(.5, 1.2); break; } } else { D.miss++; D.phase = 'wait'; D.t = 1.4; snd.peck(); popup('Wrong move'); break; } } if (D.t < 0) { D.miss++; D.phase = 'wait'; D.t = 1; } }
   D.mt = (D.mt || 0) - dt; if (D.mt < 0) D.mine = [0, 0]; q.m.hy = damp(q.m.hy, -D.head[0] * .95, 12, dt); q.m.hp = damp(q.m.hp, D.head[1], 12, dt); q.m.jawA = D.phase === 'show' && D.t > .5 ? .5 : 0; P.dy = D.mine[0] * -.95; P.dp = D.mine[1]; D.age = (D.age || 0) + dt; if (D.age > .5 && (tap('KeyE') || down('Space'))) { q.coy = 10; endDance(); }
@@ -329,6 +330,7 @@ function stepCalls(dt) {
   calling ||= { t: 0, done: 0 }; calling.t += dt; const far = hypot(stick.x, stick.y) > .6, k = tap('KeyW') || tap('ArrowUp') || (far && stick.y > abs(stick.x)) ? 'attract' : tap('KeyA') || tap('ArrowLeft') || (far && -stick.x > abs(stick.y)) ? 'scare' : tap('KeyD') || tap('ArrowRight') || (far && stick.x > abs(stick.y)) ? 'cheer' : ''; if (k && !calling.done) { calling.done = 1; doCall(k); } $('calls').hidden = !!calling.done;
 }
 function doCall(kind) {
+  if (partingCall(kind)) return;
   if (greet && !loaded() && !(P.callT > 0) && !P.catch && !P.strike && P.hp > 0 && answerGreet(kind)) return;
   if (loaded()) { hint('full', 'Your beak is full', 4); return; }
   if (dance?.duel && (kind !== 'scare' || dance.phase !== 'duel') || P.callT > 0 || P.catch || P.strike || P.hp <= 0) return; if (kind === 'scare' && P.stam < 12) { hint('hoarse', 'Too out of breath to threaten anything', 4); return; }
@@ -411,11 +413,11 @@ const NOTES = {
   dung: ['Droppings', 'A very large fossil dropping from Saskatchewan most likely came from a Tyrannosaurus. A third to half of it is broken bone. Droppings linked to pterosaurs are rare and come from other, much older kinds. None is known from Quetzalcoatlus, so its pale splash is borrowed from living birds.', 'cop', 'pco'],
   grown: ['The largest flier', 'Mass estimates for an adult mostly run from 200 to 250 kg. The game uses 230 for a wingspan of 10.5 m, and more for larger ones. How much adults varied is a guess here: 8.5 to 11.5 m, and only one in fifty passes 11.', 'wh'],
 };
-const notes = new Set(); function note(id) { if (notes.has(id) || mode === 'title') return; notes.add(id); fresh.add('n:' + id); setTimeout(() => popup('Field note: ' + NOTES[id][0]), 600); snd.chime(); }
+const notes = new Set(); function note(id) { if (notes.has(id) || mode === 'title') return; notes.add(id); fresh.add('n:' + id); if (parting.on) return; /* found, but not now */ setTimeout(() => { if (!parting.on) popup('Field note: ' + NOTES[id][0]); }, 600); snd.chime(); }
 function stepSummit() { // first landing on the crater of Smoking Hill
   if (notes.has('summit') || P.mode !== 'ground' || P.hp <= 0 || hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > 150) return;
   note('summit'); P.joy = 15; say('Top of Smoking Hill', 'You reached the crater. New field note.', 6); save();
 }
 /* growing up is news of its own: the next goal waits until you have read it */
 let newsT = 0;
-function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = GOALS[P.goal]; if (g && g[2]()) { P.goal++; snd.chime(1); const n = GOALS[P.goal]; if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
+function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = goalRow(); if (g && g[2]()) { P.goal++; snd.chime(1); const n = goalRow(); if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }

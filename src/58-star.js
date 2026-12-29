@@ -1,7 +1,7 @@
 /* ───────── The star behind the ash ─────────
    In the last generation of a story the wind tears a gap into the ash cloud on some nights. For about a minute a new star stands in it, on the side of the sky away from Smoking Hill, and it is brighter every time.
    Nothing in the game says so. Only the field note asks a question, once you have really looked at it. Endless play has no star.
-   dir: where it stands, x is east, z is south. lasts, fade: seconds. wide: half the width of the gap, in radians. bright: the first, second, third and every later time. from, till: hours between which a gap opens. chance: for a night, and one without a gap is always followed by one with it. far: metres from the crater, closer the column would hide it.
+   dir: where it stands, x is east, z is south. lasts, fade: seconds. wide: half the width of the gap, in radians. bright: the first, second, third and every later time. from, till: hours between which a gap opens. chance: for a night, and one without a gap is always followed by one with it. Once you have a mate in the last life, every night has one, so the strike is at most two nights away. far: metres from the crater, closer the column would hide it.
    look: seconds it has to be in your view. enough: gaps before the strike may come. bar: metres to the Dancing Bar.
    Kept with the life in P.flags: star, how many gaps there were. starSeen. starNight, the last night that was drawn. starBar, the day you first came to the Dancing Bar grown up. */
 const STAR = { dir: V3(.5, .28, .8).normalize(), lasts: 62, fade: 9, wide: .5, bright: [.3, .5, .8, 1.15, 1.5], from: 19.2, till: 23, chance: .55, far: 1300, look: 2, enough: 2, bar: 170 };
@@ -16,7 +16,7 @@ const nightNo = () => P.hour < 12 ? P.day - 1 : P.day;
 function planStar() {
   const f = P.flags, n = nightNo(), bar = adult() && !f.starSeen && f.starBar === n; if (f.starNight === n) return;
   if (P.hour < STAR.from || P.hour > STAR.till) return; // too late, or still too light
-  const due = bar || f.starMiss || Math.random() < STAR.chance; f.starNight = n; if (due) { gap.at = bar ? P.hour : min(rand(STAR.from, STAR.till - 1), max(P.hour, STAR.till - 1)); } else f.starMiss = 1;
+  const due = bar || f.starMiss || P.mate && ENDING.live || Math.random() < STAR.chance; f.starNight = n; if (due) { gap.at = bar ? P.hour : min(rand(STAR.from, STAR.till - 1), max(P.hour, STAR.till - 1)); } else f.starMiss = 1;
 }
 /* in the open sky of your view: inside the picture and no land in front of it */
 function starInView() {

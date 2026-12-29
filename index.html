@@ -223,7 +223,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 .panel .x{float:right}
 /* the end titles: a black cloth for the fades, the years, and the label beside the slab */
-#fossil{position:fixed;inset:0;color:#fff4e4}#fossil[hidden],#fcard[hidden],#fskip[hidden]{display:none}#fblack{position:absolute;inset:0;background:#120d0d;pointer-events:none}
+#fossil{position:fixed;inset:0;color:#fff4e4}#veil{position:fixed;inset:0;pointer-events:none;opacity:0}#veil[hidden]{display:none}#fossil[hidden],#fcard[hidden],#fskip[hidden]{display:none}#fblack{position:absolute;inset:0;background:#120d0d;pointer-events:none}
 #fyears{position:absolute;left:0;right:0;bottom:clamp(26px,7vh,80px);margin:0;text-align:center;font-size:clamp(20px,2.3vw,32px);font-weight:350;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #000a,0 0 3px #0006}
 #fossil #fskip{--card:#2a1c1ecc;--card2:#4a3437cc;color:#fff4e4;position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top))}
 #fcard{position:absolute;right:clamp(12px,2.6vw,44px);top:50%;transform:translateY(-50%);width:clamp(300px,31vw,430px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;--p:clamp(14px,1.8vw,26px);padding:var(--p);background:#f4ecdb;color:#33261f;box-shadow:0 14px 40px #0007;scrollbar-color:#a08c74 #0000;overscroll-behavior:contain}
@@ -331,6 +331,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 <section class="panel" id="binds" hidden><div><button class="x" data-close>Done</button><h2>Controller buttons</h2><p>Choose an action, then press the button or pull the trigger you want for it. A row lights up when its button is pressed. In menus, A always confirms and B always goes back.</p><div id="bindlist"></div><p id="padsees" aria-live="off"></p><div class="row"><button class="quiet" id="b-rebind">Reset to defaults</button></div></div></section>
 <section id="fossil" hidden><i id="fblack"></i><p id="fyears" aria-live="off"></p><button id="fskip" class="quiet" hidden>Skip</button><div id="fpins" aria-hidden="true"></div>
 <article id="fcard" hidden><h2 id="fname"></h2><p id="fhead"></p><ul id="flines"></ul><p id="freal"></p><footer><p id="ftrue"></p><div class="row" id="frow"></div></footer></article></section>
+<div id="veil" hidden></div>
 <section class="panel" id="end" hidden><div><h2></h2><p></p><div></div><div class="row"></div></div></section>
 <div id="shot" hidden><span class="for-keys">Drag to orbit, scroll to zoom. <kbd>P</kbd> returns to the valley.</span><span class="for-pad">Sticks orbit, triggers zoom. <kbd>B</kbd> returns to the valley.</span></div>
 <script>var THREE=(()=>{var Xc=Object.defineProperty;var wp=Object.getOwnPropertyDescriptor;var Ap=Object.getOwnPropertyNames;var Cp=Object.prototype.hasOwnProperty;var Rp=(s,t)=>{for(var e in t)Xc(s,e,{get:t[e],enumerable:!0})},Ip=(s,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of Ap(t))!Cp.call(s,i)&&i!==e&&Xc(s,i,{get:()=>t[i],enumerable:!(n=wp(t,i))||n.enumerable});return s};var Pp=s=>Ip(Xc({},"__esModule",{value:!0}),s);var Dy={};Rp(Dy,{ACESFilmicToneMapping:()=>kf,AddEquation:()=>ei,AddOperation:()=>Ff,AdditiveAnimationBlendMode:()=>_u,AdditiveBlending:()=>Ul,AgXToneMapping:()=>Hf,AlphaFormat:()=>uu,AlwaysCompare:()=>ip,AlwaysDepth:()=>Ga,AlwaysStencilFunc:()=>Bl,AmbientLight:()=>bc,AnimationAction:()=>Dc,AnimationClip:()=>Wi,AnimationLoader:()=>mh,AnimationMixer:()=>Lh,AnimationObjectGroup:()=>Ph,AnimationUtils:()=>gy,ArcCurve:()=>Vo,ArrayCamera:()=>Ao,ArrowHelper:()=>eu,AttachedBindMode:()=>Ol,Audio:()=>Pc,AudioAnalyser:()=>Rh,AudioContext:()=>Hr,AudioListener:()=>Ah,AudioLoader:()=>Th,AxesHelper:()=>nu,BackSide:()=>Be,BasicDepthPacking:()=>Zf,BasicShadowMap:()=>Np,BatchedMesh:()=>Fo,Bone:()=>br,BooleanKeyframeTrack:()=>Wn,Box2:()=>Hh,Box3:()=>we,Box3Helper:()=>jh,BoxGeometry:()=>Ui,BoxHelper:()=>Qh,BufferAttribute:()=>ne,BufferGeometry:()=>Wt,BufferGeometryLoader:()=>Rc,ByteType:()=>cu,Cache:()=>Fn,Camera:()=>bs,CameraHelper:()=>Kh,CanvasTexture:()=>hh,CapsuleGeometry:()=>Yo,CatmullRomCurve3:()=>Ho,CineonToneMapping:()=>zf,CircleGeometry:()=>Zo,ClampToEdgeWrapping:()=>en,Clock:()=>Ic,Color:()=>ut,ColorKeyframeTrack:()=>Br,ColorManagement:()=>Yt,CompressedArrayTexture:()=>ch,CompressedCubeTexture:()=>lh,CompressedTexture:()=>As,CompressedTextureLoader:()=>gh,ConeGeometry:()=>Jo,ConstantAlphaFactor:()=>Df,ConstantColorFactor:()=>Pf,Controls:()=>su,CubeCamera:()=>To,CubeReflectionMapping:()=>Hn,CubeRefractionMapping:()=>ii,CubeTexture:()=>Ni,CubeTextureLoader:()=>_h,CubeUVReflectionMapping:()=>Is,CubicBezierCurve:()=>Tr,CubicBezierCurve3:()=>Go,CubicInterpolant:()=>gc,CullFaceBack:()=>Dl,CullFaceFront:()=>mf,CullFaceFrontBack:()=>Up,CullFaceNone:()=>pf,Curve:()=>Ke,CurvePath:()=>qo,CustomBlending:()=>_f,CustomToneMapping:()=>Vf,CylinderGeometry:()=>Rs,Cylindrical:()=>kh,Data3DTexture:()=>mr,DataArrayTexture:()=>ys,DataTexture:()=>nn,DataTextureLoader:()=>xh,DataUtils:()=>Ym,DecrementStencilOp:()=>Jp,DecrementWrapStencilOp:()=>Kp,DefaultLoadingManager:()=>Mp,DepthFormat:()=>Ri,DepthStencilFormat:()=>Di,DepthTexture:()=>vr,DetachedBindMode:()=>Wf,DirectionalLight:()=>Sc,DirectionalLightHelper:()=>$h,DiscreteInterpolant:()=>_c,DodecahedronGeometry:()=>$o,DoubleSide:()=>gn,DstAlphaFactor:()=>wf,DstColorFactor:()=>Cf,DynamicCopyUsage:()=>dm,DynamicDrawUsage:()=>am,DynamicReadUsage:()=>lm,EdgesGeometry:()=>Ko,EllipseCurve:()=>Cs,EqualCompare:()=>jf,EqualDepth:()=>Xa,EqualStencilFunc:()=>em,EquirectangularReflectionMapping:()=>ar,EquirectangularRefractionMapping:()=>or,Euler:()=>Je,EventDispatcher:()=>sn,ExtrudeGeometry:()=>Qo,FileLoader:()=>dn,Float16BufferAttribute:()=>Yl,Float32BufferAttribute:()=>Mt,FloatType:()=>Ge,Fog:()=>Ro,FogExp2:()=>Co,FramebufferTexture:()=>oh,FrontSide:()=>Vn,Frustum:()=>Fi,GLBufferAttribute:()=>Fh,GLSL1:()=>pm,GLSL3:()=>zl,GreaterCompare:()=>tp,GreaterDepth:()=>Ya,GreaterEqualCompare:()=>np,GreaterEqualDepth:()=>qa,GreaterEqualStencilFunc:()=>rm,GreaterStencilFunc:()=>im,GridHelper:()=>Zh,Group:()=>ni,HalfFloatType:()=>Ps,HemisphereLight:()=>vc,HemisphereLightHelper:()=>Yh,IcosahedronGeometry:()=>jo,ImageBitmapLoader:()=>Eh,ImageLoader:()=>Xi,ImageUtils:()=>bo,IncrementStencilOp:()=>Zp,IncrementWrapStencilOp:()=>$p,InstancedBufferAttribute:()=>ri,InstancedBufferGeometry:()=>Cc,InstancedInterleavedBuffer:()=>Nh,InstancedMesh:()=>No,Int16BufferAttribute:()=>Xl,Int32BufferAttribute:()=>ql,Int8BufferAttribute:()=>Hl,IntType:()=>Nc,InterleavedBuffer:()=>ws,InterleavedBufferAttribute:()=>Oi,Interpolant:()=>ki,InterpolateDiscrete:()=>hr,InterpolateLinear:()=>So,InterpolateSmooth:()=>za,InvertStencilOp:()=>Qp,KeepStencilOp:()=>Si,KeyframeTrack:()=>Qe,LOD:()=>Lo,LatheGeometry:()=>Ir,Layers:()=>Ms,LessCompare:()=>Qf,LessDepth:()=>Wa,LessEqualCompare:()=>xu,LessEqualDepth:()=>Pi,LessEqualStencilFunc:()=>nm,LessStencilFunc:()=>tm,Light:()=>En,LightProbe:()=>wc,Line:()=>bn,Line3:()=>Gh,LineBasicMaterial:()=>Ae,LineCurve:()=>wr,LineCurve3:()=>Wo,LineDashedMaterial:()=>mc,LineLoop:()=>zo,LineSegments:()=>rn,LinearFilter:()=>ve,LinearInterpolant:()=>Or,LinearMipMapLinearFilter:()=>zp,LinearMipMapNearestFilter:()=>Bp,LinearMipmapLinearFilter:()=>xn,LinearMipmapNearestFilter:()=>$s,LinearSRGBColorSpace:()=>qi,LinearToneMapping:()=>Of,LinearTransfer:()=>Xr,Loader:()=>De,LoaderUtils:()=>Vr,LoadingManager:()=>zr,LoopOnce:()=>Xf,LoopPingPong:()=>Yf,LoopRepeat:()=>qf,LuminanceAlphaFormat:()=>pu,LuminanceFormat:()=>fu,MOUSE:()=>Lp,Material:()=>Ee,MaterialLoader:()=>Ac,MathUtils:()=>Pm,Matrix2:()=>Vh,Matrix3:()=>Bt,Matrix4:()=>Ut,MaxEquation:()=>Mf,Mesh:()=>pe,MeshBasicMaterial:()=>Sn,MeshDepthMaterial:()=>yr,MeshDistanceMaterial:()=>Mr,MeshLambertMaterial:()=>fc,MeshMatcapMaterial:()=>pc,MeshNormalMaterial:()=>dc,MeshPhongMaterial:()=>hc,MeshPhysicalMaterial:()=>lc,MeshStandardMaterial:()=>Fr,MeshToonMaterial:()=>uc,MinEquation:()=>yf,MirroredRepeatWrapping:()=>lr,MixOperation:()=>Nf,MultiplyBlending:()=>Fl,MultiplyOperation:()=>Gr,NearestFilter:()=>Te,NearestMipMapLinearFilter:()=>Op,NearestMipMapNearestFilter:()=>Fp,NearestMipmapLinearFilter:()=>ds,NearestMipmapNearestFilter:()=>ou,NeutralToneMapping:()=>Gf,NeverCompare:()=>Kf,NeverDepth:()=>Ha,NeverStencilFunc:()=>jp,NoBlending:()=>On,NoColorSpace:()=>Dn,NoToneMapping:()=>Bn,NormalAnimationBlendMode:()=>Vc,NormalBlending:()=>Ci,NotEqualCompare:()=>ep,NotEqualDepth:()=>Za,NotEqualStencilFunc:()=>sm,NumberKeyframeTrack:()=>Vi,Object3D:()=>Qt,ObjectLoader:()=>bh,ObjectSpaceNormalMap:()=>$f,OctahedronGeometry:()=>Ur,OneFactor:()=>bf,OneMinusConstantAlphaFactor:()=>Uf,OneMinusConstantColorFactor:()=>Lf,OneMinusDstAlphaFactor:()=>Af,OneMinusDstColorFactor:()=>Rf,OneMinusSrcAlphaFactor:()=>Va,OneMinusSrcColorFactor:()=>Tf,OrthographicCamera:()=>Ts,PCFShadowMap:()=>au,PCFSoftShadowMap:()=>gf,PMREMGenerator:()=>xr,Path:()=>Bi,PerspectiveCamera:()=>xe,Plane:()=>mn,PlaneGeometry:()=>Es,PlaneHelper:()=>tu,PointLight:()=>Mc,PointLightHelper:()=>qh,Points:()=>ko,PointsMaterial:()=>Er,PolarGridHelper:()=>Jh,PolyhedronGeometry:()=>ai,PositionalAudio:()=>Ch,PropertyBinding:()=>re,PropertyMixer:()=>Lc,QuadraticBezierCurve:()=>Ar,QuadraticBezierCurve3:()=>Cr,Quaternion:()=>Le,QuaternionKeyframeTrack:()=>Hi,QuaternionLinearInterpolant:()=>xc,RED_GREEN_RGTC2_Format:()=>yo,RED_RGTC1_Format:()=>gu,REVISION:()=>Ny,RGBADepthPacking:()=>Jf,RGBAFormat:()=>Oe,RGBAIntegerFormat:()=>kc,RGBA_ASTC_10x10_Format:()=>po,RGBA_ASTC_10x5_Format:()=>ho,RGBA_ASTC_10x6_Format:()=>uo,RGBA_ASTC_10x8_Format:()=>fo,RGBA_ASTC_12x10_Format:()=>mo,RGBA_ASTC_12x12_Format:()=>go,RGBA_ASTC_4x4_Format:()=>no,RGBA_ASTC_5x4_Format:()=>io,RGBA_ASTC_5x5_Format:()=>so,RGBA_ASTC_6x5_Format:()=>ro,RGBA_ASTC_6x6_Format:()=>ao,RGBA_ASTC_8x5_Format:()=>oo,RGBA_ASTC_8x6_Format:()=>co,RGBA_ASTC_8x8_Format:()=>lo,RGBA_BPTC_Format:()=>er,RGBA_ETC2_EAC_Format:()=>eo,RGBA_PVRTC_2BPPV1_Format:()=>Qa,RGBA_PVRTC_4BPPV1_Format:()=>Ka,RGBA_S3TC_DXT1_Format:()=>Qs,RGBA_S3TC_DXT3_Format:()=>js,RGBA_S3TC_DXT5_Format:()=>tr,RGBDepthPacking:()=>Wp,RGBFormat:()=>du,RGBIntegerFormat:()=>kp,RGB_BPTC_SIGNED_Format:()=>_o,RGB_BPTC_UNSIGNED_Format:()=>xo,RGB_ETC1_Format:()=>ja,RGB_ETC2_Format:()=>to,RGB_PVRTC_2BPPV1_Format:()=>$a,RGB_PVRTC_4BPPV1_Format:()=>Ja,RGB_S3TC_DXT1_Format:()=>Ks,RGDepthPacking:()=>Xp,RGFormat:()=>mu,RGIntegerFormat:()=>zc,RawShaderMaterial:()=>cc,Ray:()=>si,Raycaster:()=>Oh,RectAreaLight:()=>Ec,RedFormat:()=>Bc,RedIntegerFormat:()=>Wr,ReinhardToneMapping:()=>Bf,RenderTarget:()=>Eo,RepeatWrapping:()=>cr,ReplaceStencilOp:()=>Yp,ReverseSubtractEquation:()=>vf,RingGeometry:()=>tc,SIGNED_RED_GREEN_RGTC2_Format:()=>Mo,SIGNED_RED_RGTC1_Format:()=>vo,SRGBColorSpace:()=>He,SRGBTransfer:()=>se,Scene:()=>Io,ShaderChunk:()=>Gt,ShaderLib:()=>un,ShaderMaterial:()=>$e,ShadowMaterial:()=>oc,Shape:()=>kn,ShapeGeometry:()=>ec,ShapePath:()=>iu,ShapeUtils:()=>yn,ShortType:()=>lu,Skeleton:()=>Uo,SkeletonHelper:()=>Xh,SkinnedMesh:()=>Do,Source:()=>Nn,Sphere:()=>be,SphereGeometry:()=>Nr,Spherical:()=>zh,SphericalHarmonics3:()=>Tc,SplineCurve:()=>Rr,SpotLight:()=>yc,SpotLightHelper:()=>Wh,Sprite:()=>Po,SpriteMaterial:()=>Sr,SrcAlphaFactor:()=>ka,SrcAlphaSaturateFactor:()=>If,SrcColorFactor:()=>Ef,StaticCopyUsage:()=>um,StaticDrawUsage:()=>dr,StaticReadUsage:()=>cm,StereoCamera:()=>wh,StreamCopyUsage:()=>fm,StreamDrawUsage:()=>om,StreamReadUsage:()=>hm,StringKeyframeTrack:()=>Xn,SubtractEquation:()=>xf,SubtractiveBlending:()=>Nl,TOUCH:()=>Dp,TangentSpaceNormalMap:()=>oi,TetrahedronGeometry:()=>nc,Texture:()=>_e,TextureLoader:()=>vh,TextureUtils:()=>Tv,TorusGeometry:()=>ic,TorusKnotGeometry:()=>sc,Triangle:()=>_n,TriangleFanDrawMode:()=>Gp,TriangleStripDrawMode:()=>Hp,TrianglesDrawMode:()=>Vp,TubeGeometry:()=>rc,UVMapping:()=>Uc,Uint16BufferAttribute:()=>gr,Uint32BufferAttribute:()=>_r,Uint8BufferAttribute:()=>Gl,Uint8ClampedBufferAttribute:()=>Wl,Uniform:()=>Dh,UniformsGroup:()=>Uh,UniformsLib:()=>ct,UniformsUtils:()=>cp,UnsignedByteType:()=>Mn,UnsignedInt248Type:()=>Li,UnsignedInt5999Type:()=>hu,UnsignedIntType:()=>Gn,UnsignedShort4444Type:()=>Fc,UnsignedShort5551Type:()=>Oc,UnsignedShortType:()=>xs,VSMShadowMap:()=>pn,Vector2:()=>$,Vector3:()=>A,Vector4:()=>$t,VectorKeyframeTrack:()=>Gi,VideoTexture:()=>ah,WebGL3DRenderTarget:()=>Vl,WebGLArrayRenderTarget:()=>kl,WebGLCoordinateSystem:()=>vn,WebGLCubeRenderTarget:()=>wo,WebGLMultipleRenderTargets:()=>ru,WebGLRenderTarget:()=>Ze,WebGLRenderer:()=>ih,WebGLUtils:()=>pp,WebGPUCoordinateSystem:()=>fr,WireframeGeometry:()=>ac,WrapAroundEnding:()=>ur,ZeroCurvatureEnding:()=>Ti,ZeroFactor:()=>Sf,ZeroSlopeEnding:()=>wi,ZeroStencilOp:()=>qp,createCanvasElement:()=>rp});/**
@@ -5492,6 +5493,9 @@ const HARD = {
    young: share of sauropod hatchlings. Below 1 a herd also keeps the rest hidden until the next day once you have taken one (52-sauropods.js).
    thin: how much food there is on the small animals you find yourself. What others have caught, scorpions, eggs and a kill are worth as much as ever.
    word: one sentence when you hatch. lack: told once, when you first run short of food. The row counts for the generation, not for the climate. Endless play, scenes and a climate picked in the test menu use the first row, where nothing is changed. */
+/* THE SWITCH FOR THE ENDING. 0: in real lives there is no strike, no choice and no fossil, the fifth generation can nest and the line goes on, as before. Only the scenes in the test menu show it. 1: the last life ends with the strike (58-parting.js, 58-impact.js, 58-fossil.js).
+   Leave it at 0 until the wasteland is built: whoever reaches shelter alone would go straight to the fossil. */
+const ENDING = { live: 0 };
 const AS_BUILT = { prey: 1, young: 1, thin: 1, back: 1, hurt: 1, sight: 1, raid: 1, tire: 1, need: 1, night: 1, rain: 1, storm: 1, bolt: 1, calm: 0, stalk: 0, kin: 0, banks: 3, rival: 0, loaded: 0, grow: 1, word: '', lack: '' };
 const STORY = [
   AS_BUILT,
@@ -5610,7 +5614,7 @@ function touchDown(k) {
 const BACKWARDS = 1.05; // m/s of a grown animal
 function walk(dt) {
   const k = kOf(), h = heightAt(P.pos.x, P.pos.z), depth = -h, swim = depth > SWIM.deep * k; P.swim = swim; P.depth = depth; P.pitch = damp(P.pitch, 0, 7, dt); /* the nose comes down after a landing */ if (!swim) (P.lastGround ||= {}).x = P.pos.x, P.lastGround.z = P.pos.z;
-  let mx = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) - stick.x, mz = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0) + stick.y; if (calling) mx = mz = 0; const ml = hypot(mx, mz), lock = P.busy > 0 || P.strike || P.hold || dance || P.catch;
+  let mx = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) - stick.x, mz = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0) + stick.y; if (calling) mx = mz = 0; const ml = hypot(mx, mz), lock = P.busy > 0 || parting.lie || P.strike || P.hold || dance || P.catch;
   const stalk = (down('KeyC', 'ControlLeft') || (hypot(stick.x, stick.y) > .12 && hypot(stick.x, stick.y) < .6)) && !swim, run = down('ShiftLeft', 'ShiftRight') && P.stam > 3 && !P.tired && P.rest > 0 && !stalk; let want = 0;
   // pulling back while you look ahead: slow steps backwards. With Shift you turn round and run. P.back: 1 while the feet go that way
   const back = ml > .15 && !lock && !P.hop && !run && mz < -.1 && abs(mx) < 1.3 * -mz && abs(angDiff(P.yaw, camYaw + atan2(mx, mz))) > (P.back ? 1.2 : 1.9); if (P.hop || P.gs > 1.6 || !back && P.gs < .25) P.back = 0; else if (back && P.gs < .5) P.back = 1;
@@ -5649,7 +5653,7 @@ function growBy(add) {
 /* ── striking ── */
 function beginStrike() {
   if (P.shell) { if (P.mode === 'air') dropShell(); else if (P.mode === 'ground' && !P.strike && !(P.busy > 0) && !P.hold && !dance) throwShell(); return; }
-  if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
+  if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance || parting.lie) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
   const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...troos, ...raptors, ...crocs, ...lizards, ...cliffLow(), ...openPachys()]) { if (c.off || c.jump) continue; const p = aimAt(c), d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); const s = d / R + a * .5 + (KIND[c.kind]?.later ? .8 : 0); if (d < R && a < (KIND[c.kind]?.later ? .7 : 1.25) && s < bs) { bs = s; best = c; } }
   const to = best && aimAt(best);
   if (best) P.yaw += clamp(angDiff(P.yaw, atan2(to.x - P.pos.x, to.z - P.pos.z)), -.7, .7); const g = best ? to.clone().setY(to.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : best.c && best.kind === 'pachy' ? 1.3 * best.k : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; if (!best) irk(5, 2); snd.whoosh(.5);
@@ -5673,11 +5677,12 @@ function stepStrike(dt) {
 let action = null;
 function findAction() {
   const k = kOf(), f = fwd(P.yaw, T0), x = P.pos.x + f.x * 2.6 * k, z = P.pos.z + f.z * 2.6 * k, hA = min(heightAt(x, z), heightAt(P.pos.x, P.pos.z)); if (P.mode !== 'ground' || P.catch || P.strike) return null;
+  if (parting.on || parting.meet) return partingAct();
   { const l = !dance && loadAct(); if (l) return l; }
   if (dance) return null;
   if (P.fight) return ['Let go', 'tap', () => endFight(0), true];
   { const n = careAct() || nestAct(); if (n) return n; }
-  if (P.mate && !nest && !brood && adult()) { const s = siteAct(); if (s) return s; }
+  if (P.mate && !nest && !brood && adult() && !lastOne()) { const s = siteAct(); if (s) return s; }
   if (adult() && !P.mate) for (const q of peers) if (q.mode === 'ground' && q.pos.distanceTo(P.pos) < 13 && q.coy <= 0 && (q.site === 'dance' || q.came) && suitor(q)) return ['Bow to the other', 'tap', () => startDance(q)];
   if (carcass.meat > 0 && hypot(carcass.d.pos.x - P.pos.x, carcass.d.pos.z - P.pos.z) < 3.4 + 3 * k) return ['Tear at the carcass', 'hold', 'feed'];
   { const b = P.meal = mealAt(); if (b && P.food < 99.5) return [`Eat the ${PREYNAME[b.kind][0]}`, 'hold', 'meal']; }
@@ -5798,7 +5803,7 @@ function stepAlamo(r, dt, i) {
 }
 /* others of your kind */
 function stepPeer(q, dt) {
-  const m = q.m, p = q.pos; q.coy = max(0, q.coy - dt); q.t -= dt; q.call -= dt; const d = p.distanceTo(P.pos); if (q.call < 0 && d < 260) { q.call = rand(18, 50); snd.boom(.6 * (1 - d / 260), 1.1); q.show = 2; } if (q.clat > 0 && (q.clat -= dt) <= 0) snd.clatter(.5 * (1 - d / 130)); q.show = q.show > 0 ? max(0, q.show - dt) : min(0, (q.show || 0) + dt); const riv = rivalMoves(q, dt) || (q.prowl ? prowlMoves(q, dt) : ownerMoves(q, dt)); if (!riv) m.throat = damp(m.throat, q.show > .3 ? 1 : 0, 5, dt); if (!riv && !(dance && dance.q === q)) m.jawA = q.show < 0 ? .25 + .25 * sin(m.tm * 40) : 0; let bk = riv ? q.flare : 0;
+  const m = q.m, p = q.pos; q.coy = max(0, q.coy - dt); q.t -= dt; q.call -= dt; const d = p.distanceTo(P.pos); if (q.call < 0 && d < 260) { q.call = rand(18, 50); snd.boom(.6 * (1 - d / 260), 1.1); q.show = 2; } if (q.clat > 0 && (q.clat -= dt) <= 0) snd.clatter(.5 * (1 - d / 130)); q.show = q.show > 0 ? max(0, q.show - dt) : min(0, (q.show || 0) + dt); const riv = partingMoves(q, dt) || rivalMoves(q, dt) || (q.prowl ? prowlMoves(q, dt) : ownerMoves(q, dt)); if (!riv) m.throat = damp(m.throat, q.show > .3 ? 1 : 0, 5, dt); if (!riv && !(dance && dance.q === q)) m.jawA = q.show < 0 ? .25 + .25 * sin(m.tm * 40) : 0; let bk = riv ? q.flare : 0;
   if (riv); else if (q.mode === 'ground') {
     m.air = damp(m.air, 0, 5, dt); q.vy = 0; m.tuck = damp(m.tuck, 0, 3, dt); const watch = guardNest(q, dt) || greetPose(q, dt) || verdictPose(q, dt), busy = watch || dance && dance.q === q || givenTo(q); if (!watch) m.spread = damp(m.spread, 0, 4, dt); if (peerNight(q, dt, busy)); else if (!busy) { if (!q.spot || q.wait > 0) { q.wait = (q.wait || 0) - dt; q.v = damp(q.v, 0, 3, dt); if (!q.spot || q.wait <= 0) { const R = q.site === 'isle' ? 14 : 34, [sx, sz] = q.anchor || [p.x, p.z]; q.spot = [sx + rand(-R, R), sz + rand(-R, R)]; q.wait = 0; } } else { const a = atan2(q.spot[0] - p.x, q.spot[1] - p.z), e = angDiff(q.yaw, a), l = hypot(q.spot[0] - p.x, q.spot[1] - p.z); q.yaw += clamp(e, -1, 1) * dt; q.v = damp(q.v, abs(e) < .8 ? 1.7 : .3, 2, dt); if (l < 2.5) q.wait = rand(3, 11); } if (d < 12 && adult() && (q.site === 'dance' || q.came)) { q.v = damp(q.v, 0, 5, dt); q.yaw += clamp(angDiff(q.yaw, atan2(P.pos.x - p.x, P.pos.z - p.z)), -1, 1) * 2 * dt; } m.stoop = damp(m.stoop, q.wait > 2 && q.wait < 5 && !q.show ? 1 : 0, 2, dt); m.hy = damp(m.hy, sin(m.tm * .5) * .5, 2, dt); m.hp = damp(m.hp, q.show < 0 ? .7 : q.show > 0 ? -.25 : 0, 4, dt); } else q.v = damp(q.v, watch ? q.gv : 0, 5, dt);
     p.x += sin(q.yaw) * q.v * dt; p.z += cos(q.yaw) * q.v * dt; p.y = damp(p.y, max(heightAt(p.x, p.z), -.4) + m.hs * q.k, 9, dt); q.bank = damp(q.bank, 0, 5, dt); q.anchor ||= [p.x, p.z]; m.famp = damp(m.famp, 0, 5, dt);
@@ -5820,7 +5825,7 @@ function stepDance(dt) {
   if (dance.duel) { stepDuel(dt); return; }
   const D = dance, q = D.q; D.t -= dt; const show = () => { $('dance').innerHTML = D.seq.map((c, i) => `<b class="${D.phase === 'copy' && i < D.i ? 'y' : D.phase === 'show' && i > D.i ? 'n' : ''}">${D.phase === 'show' && i <= D.i || D.phase === 'copy' && i < D.i ? MOVES[c][0] : ''}</b>`).join(''); };
   { const l = hypot(stick.x, stick.y); if (l > .7 && !D.flick) { D.flick = 1; hits.add(abs(stick.x) > abs(stick.y) ? (stick.x > 0 ? 'KeyD' : 'KeyA') : stick.y > 0 ? 'KeyW' : 'KeyS'); } else if (l < .3) D.flick = 0; }
-  if (D.phase === 'wait' && D.t < 0) { if (D.miss >= 3) { q.coy = 60; endDance(); say('They walk away', 'Give it a minute, then try again.', 4); return; } if (D.round >= D.need) { q.mated = 1; P.mate = 1; P.mateQ = q; q.t = -1; q.site = 'isle'; endDance(); note('court'); snd.boom(.9, 1.1); P.joy = 20; say('You are paired', P.sex === 'f' ? 'You choose where to nest: Egg Island, the West Shore or High Shelf. All three are on your map.' : 'You choose where to nest: anywhere on open ground. Stand still and press E to test a spot. Three good places are on your map.', 8); scraped = ''; q.mode = 'air'; q.up = 4; q.v = 9; q.vy = 7; return; } D.seq = Array.from({ length: 3 + D.round }, () => pick(Object.keys(MOVES))); D.i = 0; D.phase = 'show'; D.t = .95 - .12 * D.round; snd.clack(); show(); }
+  if (D.phase === 'wait' && D.t < 0) { if (D.miss >= 3) { q.coy = 60; endDance(); say('They walk away', 'Give it a minute, then try again.', 4); return; } if (D.round >= D.need) { q.mated = 1; P.mate = 1; P.mateQ = q; q.t = -1; q.site = 'isle'; endDance(); note('court'); snd.boom(.9, 1.1); P.joy = 20; if (lastOne()) { q.anchor = [q.pos.x, q.pos.z]; q.spot = null; q.t = 1e4; say('You are paired', 'You have found each other.', 6); return; } say('You are paired', P.sex === 'f' ? 'You choose where to nest: Egg Island, the West Shore or High Shelf. All three are on your map.' : 'You choose where to nest: anywhere on open ground. Stand still and press E to test a spot. Three good places are on your map.', 8); scraped = ''; q.mode = 'air'; q.up = 4; q.v = 9; q.vy = 7; return; } D.seq = Array.from({ length: 3 + D.round }, () => pick(Object.keys(MOVES))); D.i = 0; D.phase = 'show'; D.t = .95 - .12 * D.round; snd.clack(); show(); }
   else if (D.phase === 'show') { const mv = MOVES[D.seq[D.i]]; D.head = D.t > .22 ? [mv[1], mv[2]] : [0, 0]; if (D.t < 0) { D.i++; if (D.i >= D.seq.length) { D.phase = 'copy'; D.i = 0; D.t = 9; D.head = [0, 0]; } else { D.t = .95 - .12 * D.round; snd.clack(); } show(); } }
   else if (D.phase === 'copy') { for (const c in MOVES) if (tap(c) || tap({ KeyW: 'ArrowUp', KeyS: 'ArrowDown', KeyA: 'ArrowLeft', KeyD: 'ArrowRight' }[c])) { D.mine = [MOVES[c][1], MOVES[c][2]]; D.mt = .5; if (D.seq[D.i] === c) { D.i++; snd.clack(1.2); show(); if (D.i >= D.seq.length) { D.round++; D.phase = 'wait'; D.t = 1; snd.boom(.5, 1.2); break; } } else { D.miss++; D.phase = 'wait'; D.t = 1.4; snd.peck(); popup('Wrong move'); break; } } if (D.t < 0) { D.miss++; D.phase = 'wait'; D.t = 1; } }
   D.mt = (D.mt || 0) - dt; if (D.mt < 0) D.mine = [0, 0]; q.m.hy = damp(q.m.hy, -D.head[0] * .95, 12, dt); q.m.hp = damp(q.m.hp, D.head[1], 12, dt); q.m.jawA = D.phase === 'show' && D.t > .5 ? .5 : 0; P.dy = D.mine[0] * -.95; P.dp = D.mine[1]; D.age = (D.age || 0) + dt; if (D.age > .5 && (tap('KeyE') || down('Space'))) { q.coy = 10; endDance(); }
@@ -5851,6 +5856,7 @@ function stepCalls(dt) {
   calling ||= { t: 0, done: 0 }; calling.t += dt; const far = hypot(stick.x, stick.y) > .6, k = tap('KeyW') || tap('ArrowUp') || (far && stick.y > abs(stick.x)) ? 'attract' : tap('KeyA') || tap('ArrowLeft') || (far && -stick.x > abs(stick.y)) ? 'scare' : tap('KeyD') || tap('ArrowRight') || (far && stick.x > abs(stick.y)) ? 'cheer' : ''; if (k && !calling.done) { calling.done = 1; doCall(k); } $('calls').hidden = !!calling.done;
 }
 function doCall(kind) {
+  if (partingCall(kind)) return;
   if (greet && !loaded() && !(P.callT > 0) && !P.catch && !P.strike && P.hp > 0 && answerGreet(kind)) return;
   if (loaded()) { hint('full', 'Your beak is full', 4); return; }
   if (dance?.duel && (kind !== 'scare' || dance.phase !== 'duel') || P.callT > 0 || P.catch || P.strike || P.hp <= 0) return; if (kind === 'scare' && P.stam < 12) { hint('hoarse', 'Too out of breath to threaten anything', 4); return; }
@@ -5933,14 +5939,14 @@ const NOTES = {
   dung: ['Droppings', 'A very large fossil dropping from Saskatchewan most likely came from a Tyrannosaurus. A third to half of it is broken bone. Droppings linked to pterosaurs are rare and come from other, much older kinds. None is known from Quetzalcoatlus, so its pale splash is borrowed from living birds.', 'cop', 'pco'],
   grown: ['The largest flier', 'Mass estimates for an adult mostly run from 200 to 250 kg. The game uses 230 for a wingspan of 10.5 m, and more for larger ones. How much adults varied is a guess here: 8.5 to 11.5 m, and only one in fifty passes 11.', 'wh'],
 };
-const notes = new Set(); function note(id) { if (notes.has(id) || mode === 'title') return; notes.add(id); fresh.add('n:' + id); setTimeout(() => popup('Field note: ' + NOTES[id][0]), 600); snd.chime(); }
+const notes = new Set(); function note(id) { if (notes.has(id) || mode === 'title') return; notes.add(id); fresh.add('n:' + id); if (parting.on) return; /* found, but not now */ setTimeout(() => { if (!parting.on) popup('Field note: ' + NOTES[id][0]); }, 600); snd.chime(); }
 function stepSummit() { // first landing on the crater of Smoking Hill
   if (notes.has('summit') || P.mode !== 'ground' || P.hp <= 0 || hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > 150) return;
   note('summit'); P.joy = 15; say('Top of Smoking Hill', 'You reached the crater. New field note.', 6); save();
 }
 /* growing up is news of its own: the next goal waits until you have read it */
 let newsT = 0;
-function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = GOALS[P.goal]; if (g && g[2]()) { P.goal++; snd.chime(1); const n = GOALS[P.goal]; if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
+function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = goalRow(); if (g && g[2]()) { P.goal++; snd.chime(1); const n = goalRow(); if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
 
 /* ───────── 16b. Rivals: before you may dance, another of your sex can claim the spot ─────────
    A contest of posture. Standing tall costs breath, letting go gives it back. edge runs from -1 (he holds the spot) to 1 (you do).
@@ -6419,7 +6425,7 @@ function shelterAt(x, z, ang = heave.ang, need = SHELTER.hide) {
   return hiddenSky(x, z, ang) > need ? 'rock' : '';
 }
 /* the same for you: in deep water you duck under, and in the air there is no shelter */
-const shelterNow = () => P.mode !== 'ground' ? '' : P.swim ? 'water' : shelterAt(P.pos.x, P.pos.z, heave.ang, SHELTER.hide * (heave.safe ? SHELTER.keep : .92));
+const shelterNow = () => P.mode !== 'ground' ? '' : P.swim || heave.safe === 'water' && P.depth > SWIM.deep * kOf() * .7 ? 'water' : shelterAt(P.pos.x, P.pos.z, heave.ang, SHELTER.hide * (heave.safe ? SHELTER.keep : .92));
 /* the closest shelter within R metres that you can stand in, or water deep enough to swim */
 function shelterNear(x, z, R, ang = heave.ang, k = kOf(), wet = true) {
   for (let r = 0; r <= R; r += 8) { const n = max(1, round(r * TAU / 8)); for (let j = 0; j < n; j++) { const a = j / n * TAU, X = x + sin(a) * r, Z = z + cos(a) * r, h = heightAt(X, Z); if (h < -SWIM.deep * k - .1) { if (wet) return { x: X, z: Z, d: r, kind: 'water' }; continue; } if (h < .05 || hypot(...gradAt(X, Z, 2)) > SHELTER.slope) continue; const kind = shelterAt(X, Z, ang); if (kind) return { x: X, z: Z, d: r, kind }; } } return null;
@@ -6644,7 +6650,7 @@ function judge(x, z) {
 }
 /* offered to a male with a mate, wherever nothing else is to be done */
 let refused = null; // the last spot that would not do
-const mayTry = () => P.sex === 'm' && P.mate && !nest && !brood && adult() && !hunted() && P.still < OWN.shy && !(refused && hypot(refused[0] - P.pos.x, refused[1] - P.pos.z) < 6);
+const mayTry = () => !lastOne() && P.sex === 'm' && P.mate && !nest && !brood && adult() && !hunted() && P.still < OWN.shy && !(refused && hypot(refused[0] - P.pos.x, refused[1] - P.pos.z) < 6);
 function tryHere() { const { x, z } = P.pos, no = noNest(x, z); if (no) { refused = [x, z]; popup(no); snd.rustle(.4); return; } refused = null; NESTS.free = judge(x, z); scrape('free'); }
 /* your mate has a look: it nods, or shakes its head once. You decide */
 let verdict = null;
@@ -6670,7 +6676,7 @@ function raidFrom(o = nest) {
   for (let i = 0; i < 14; i++) { const a = rand(TAU), R = from - (i > 6 && !s.from ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7 && !(frustum.containsPoint(T0.set(x, .5, z)) && hypot(x - camera.position.x, z - camera.position.z) < 120)) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
 }
 /* compass and map: every place you may choose, until there is a nest */
-const siteMarks = () => P.mate && !nest && !brood && adult() ? Object.entries(NESTS).filter(([k]) => k !== 'free' && !raisedAt(k)).map(([, s]) => s) : [];
+const siteMarks = () => !lastOne() && P.mate && !nest && !brood && adult() ? Object.entries(NESTS).filter(([k]) => k !== 'free' && !raisedAt(k)).map(([, s]) => s) : [];
 
 /* ───────── 16d. Looking after the eggs, and gathering for the nest ─────────
    The eggs lie in a bowl under loose ground, as those of Hamipterus did and those of megapodes do. Hold E at the nest: you uncover them, feel them with your beak and cover them again, just as much as the weather asks for. Then they hatch sooner, and a raider has to dig.
@@ -7611,7 +7617,8 @@ function troubled() {
       : P.water < 15 && starve ? 'You need water' : P.food < 15 && starve ? 'You need food' : air && P.lift > 1.6 && P.flap < .3 ? 'Lift. Circle here.' : '';
 }
 function goalNow() {
-  if (nest) return ['The nest', nestWords()]; if (brood) return ['Your young', broodWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = GOALS[P.goal] || taskNow(); return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
+  if (parting.on) return ['', '']; // no goal any more
+  if (nest) return ['The nest', nestWords()]; if (brood) return ['Your young', broodWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = goalRow() || taskNow(); return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
 }
 /* on a small screen, or with less display, the goal only stands there for a while after it changed. A nest always does */
 function drawMessage(dt) {
@@ -7623,7 +7630,7 @@ function drawMessage(dt) {
 const compact = () => document.body.classList.contains('compact');
 function fitScreen() { const c = document.body.classList; c.toggle('compact', c.contains('touch') && !padUsed() || innerWidth <= 760 || innerHeight <= 480); }
 /* what E does right now: a line at the bottom, or the words on the Act button */
-const VERB = [[/^look after/i, 'Tend'], [/^tear|^eat/i, 'Eat'], [/^let go/i, 'Let go'], [/^sleep/i, 'Sleep']];
+const VERB = [[/^lie down/i, 'Lie down'], [/^look after/i, 'Tend'], [/^tear|^eat/i, 'Eat'], [/^let go/i, 'Let go'], [/^sleep/i, 'Sleep']];
 function drawAsk() {
   const a = mode === 'sleep' ? ['Get up', 'tap'] : action && !P.hold && !action[3] && !idleRest() && !asked() ? action : null, w = mode === 'sleep' ? 'Resting. Press E to get up.' : a ? `${a[1] === 'hold' ? 'Hold E' : 'E'}: ${small1(a[0])}` : '', t = words(w); if ($('ask').textContent !== t) $('ask').textContent = t;
   const b = $('b-act'), now = mode === 'sleep' ? a : action, verb = now ? VERB.find(([r]) => r.test(now[0]))?.[1] || (now[0] === 'Get up' ? now[0] : now[0].match(/^[A-Za-z]+/)[0]) : 'Act', s = now ? now[1] === 'hold' ? 'hold Act' : 'Act' : ''; if (b.firstElementChild.textContent !== verb) b.firstElementChild.textContent = verb; if (b.lastElementChild.textContent !== s) b.lastElementChild.textContent = s; b.classList.toggle('idle', !now);
@@ -8374,7 +8381,8 @@ const TRAIT_MAX = 3, ALL_STEPS = Object.keys(TRAITS).length * TRAIT_MAX, openTra
 const CYCLE = ['Grow up', 'Find a mate', 'Nest', 'Hatch', 'Choose']; let treeBack = null;
 /* where this life stands in the cycle, and what to do about it */
 function cycleNow(choose) {
-  if (choose) return [4, `Choose what ${longLife() ? 'you take on' : 'your line inherits'}. Any marked step is open to you.`];
+  if (choose) return [4, `Choose what ${longLife() ? 'you take on' : 'your line inherits'}. Any marked step is open to you.` + (lastChoice() ? ' It is the last one for your line.' : '')];
+  if (P.mate && lastOne()) return [2, 'You have found your mate.'];
   if (brood) return [3, 'See your young off. Then nest again.'];
   if (nest) return [3, 'Guard your eggs until they hatch. Then you choose the next step.'];
   if (P.mate) return [2, 'Nest with your mate and lay your eggs.'];
@@ -8384,19 +8392,19 @@ function cycleNow(choose) {
 /* choose: called with a trait when its next step is picked. Without it the tree is only for looking */
 function drawTree(box, choose) {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, [at, todo] = cycleNow(choose); box.textContent = '';
-  const ol = el('ol', 'cycle'); CYCLE.forEach((c, i) => { const li = el('li', i < at ? 'did' : i === at ? 'now' : '', c); if (i === at) li.setAttribute('aria-current', 'step'); ol.append(li); });
+  const ol = el('ol', 'cycle'); CYCLE.slice(0, lastOne() ? 2 : 5).forEach((c, i) => { const li = el('li', i < at ? 'did' : i === at ? 'now' : '', c); if (i === at) li.setAttribute('aria-current', 'step'); ol.append(li); });
   const tree = el('div', 'tree' + (choose ? ' pick' : '')), arms = el('div', 'arms'), tell = el('p', 'tell'), keys5 = Object.keys(TRAITS); tell.setAttribute('role', 'status');
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
   keys5.forEach((k, b) => {
     const T = TRAITS[k], have = trait(k), arm = el('div', 'arm'), line = document.createElementNS(NS, 'path'); line.setAttribute('d', `M50 100L${10 + 20 * b} 0`); if (have) line.setAttribute('class', 'has'); svg.append(line); arm.setAttribute('role', 'group'); arm.setAttribute('aria-label', T.name);
     T.steps.forEach((name, i) => {
-      const state = i < have ? 'has' : i === have ? 'next' : 'later', word = { has: longLife() ? 'Yours' : 'Inherited', next: choose ? 'Choose' : 'Next', later: 'Later' }[state], n = el('button', state), text = `${name}. ${T.gain[i]}` + (state === 'later' ? ` Needs ${T.steps[i - 1].toLowerCase()} first.` : '');
+      const state = i < have ? 'has' : i === have ? 'next' : 'later', word = { has: longLife() ? 'Yours' : 'Inherited', next: choose ? 'Choose' : lastOne() ? 'Not reached' : 'Next', later: lastOne() || lastChoice() ? 'Not reached' : 'Later' }[state], n = el('button', state), text = `${name}. ${T.gain[i]}` + (state === 'later' ? ` Needs ${T.steps[i - 1].toLowerCase()} first.` : '');
       n.append(el('i'), el('b', '', name), el('small', '', word)); n.setAttribute('aria-label', `${word}: ${text}`); n.onfocus = n.onpointerenter = () => { tell.textContent = text; }; n.onclick = () => { tell.textContent = text; if (choose && state === 'next') choose(k); }; arm.append(n);
     }); arms.append(arm);
   });
   const root = el('div', 'root'), pic = shoot(flier({ hy: .35 }, myLook())), who = el('div'); pic.setAttribute('aria-hidden', 'true'); who.append(el('b', '', P.name), el('small', '', longLife() ? 'Day ' + P.day : 'Generation ' + P.gen)); root.append(pic, who);
   tree.append(arms, svg, root); tree.onkeydown = e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (d && treeMove(e.target, ...d)) e.preventDefault(); };
-  const who1 = longLife() ? 'You have' : 'Your line has'; tell.textContent = inherited() ? `${who1} ${inherited()} of ${ALL_STEPS} steps.` : longLife() ? 'You have not taken a step yet.' : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), ...(longLife() ? [] : [el('p', 'todo', CLIMATES[climateFor(P.gen + 1)][climateFor(P.gen + 1) === CLIMATE_ID ? 'again' : 'next'])]), tell, tree);
+  const who1 = longLife() ? 'You have' : 'Your line has'; tell.textContent = inherited() ? `${who1} ${inherited()} of ${ALL_STEPS} steps.` : longLife() ? 'You have not taken a step yet.' : 'Your line has not inherited anything yet.'; box.append(ol, el('p', 'todo', todo), ...(longLife() || lastOne() ? [] : [el('p', 'todo', CLIMATES[climateFor(P.gen + 1)][climateFor(P.gen + 1) === CLIMATE_ID ? 'again' : 'next'])]), tell, tree);
 }
 /* arrows and stick: along a branch or over to the next one. Branches stand upright, and lie down on narrow screens */
 function treeMove(e, dx, dy) {
@@ -8712,7 +8720,7 @@ for (const type of ['keydown', 'pointerdown']) addEventListener(type, e => { if 
    Asked for by Philipp: "a fossil reflection of your life". Ash settles over you, layers build up, the sea comes and goes, and 66 million years later someone brushes the sand off a bone.
    live: 0 is the switch. Nothing in a real life calls startFossil() yet, only the scenes in the test menu. It belongs to the end of the last life.
    ash, layers, hill, brush: seconds of each part. calm: seconds of each still picture when the player wants less motion. skip: seconds before it can be skipped. rise: metres of rock above you. sea: from and to, which part of the way up lies under water. close: seconds the light travels along the bones before the whole slab is seen. */
-const FOSSIL = { live: 0, ash: 13, layers: 22, hill: 9, brush: 13, calm: 5.5, skip: 2.5, rise: 62, sea: [.44, .7], close: 9 };
+const FOSSIL = { ash: 13, layers: 22, hill: 9, brush: 13, calm: 5.5, skip: 2.5, rise: 62, sea: [.44, .7], close: 9 };
 
 /* ───────── The skeleton of your animal, pressed flat in stone ─────────
    Not drawn by hand: the body of the game is laid down dead, and a bone goes between each pair of its joints. So it has your size and your proportions.
@@ -8845,10 +8853,10 @@ function labelLines(F) {
 }
 const labelHead = F => `Quetzalcoatlus. Wingspan about ${F.span.toFixed(F.span < 3 ? 1 : 0)} m. ${fossilAge(F)} million years old.`;
 /* what no label could know */
-const labelTrue = F => `${F.long ? 'Your long life' : `${ORDINAL[F.gen - 1] || F.gen + 'th'} generation of your line`}. ${F.day} ${F.day === 1 ? 'day' : 'days'} old.` + (F.days > 0 ? ` ${F.days} ${F.days === 1 ? 'day' : 'days'} after the strike.` : '');
+const labelTrue = F => `${F.long ? 'Your long life' : `${ORDINAL[F.gen - 1] || F.gen + 'th'} generation of your line`}. ${F.day} ${F.day === 1 ? 'day' : 'days'} old.` + (F.days === 0 ? ' The day of the strike.' : F.days > 0 ? ` ${F.days} ${F.days === 1 ? 'day' : 'days'} after the strike.` : '');
 const LABEL_REAL = 'In truth the giant one is known only from a few wing bones. No skeleton as whole as this has ever been found.';
 /* the field note joins the book only when a real life can end like this, so that nobody looks for a note that cannot be found */
-if (FOSSIL.live) NOTES.fossil = ['What stays', 'The giant Quetzalcoatlus is known only from a few wing bones. Most of what is known about its body comes from a smaller relative. A whole skeleton, with a last meal beside the ribs, is something this valley only dreams of.', 'ud'];
+if (ENDING.live) NOTES.fossil = ['What stays', 'The giant Quetzalcoatlus is known only from a few wing bones. Most of what is known about its body comes from a smaller relative. A whole skeleton, with a last meal beside the ribs, is something this valley only dreams of.', 'ud'];
 
 /* ───────── The end titles, played ─────────
    A small world of its own, with its own camera and light, built when it starts and thrown away when it ends. The valley waits behind it. */
@@ -9215,38 +9223,40 @@ FINDS.Events.push(FIND['e-horns'] = ['e-horns', 'Someone else\'s fight', 'Lead a
    A white flash at the horizon in the south-east, on the other side of the sky from Smoking Hill. Then silence. After a while the ground shakes, and the sky turns red and hot. In the open that is the end, quickly and without gore. In shelter you live, and it grows dark.
    Shelter is the same as for the falling ash (53-ashfall.js). The game never says where to go, but the small animals run there again, and Cimi is gone a few seconds before the ground shakes.
 
-   IT IS SWITCHED OFF IN REAL LIVES. live: 0 is the switch. As long as it is 0, only the scenes in the test menu can start it. Your partner's choice, the wasteland and the end titles are not built yet, and nobody may lose a life to half an ending. Nothing calls startImpact() in a real life yet either: that belongs where you have found your partner, with starReady() (58-star.js).
+   IT IS SWITCHED OFF IN REAL LIVES. ENDING.live in 49-difficulty.js is the switch. As long as it is 0, only the scenes in the test menu can start it: the wasteland is not built yet, and nobody may lose a life to half an ending. In a real life 58-parting.js starts it, once you have found your partner and starReady() (58-star.js).
+
+   t runs like a clock. sky is the time of the sky: it stands still for `wait` seconds after the shaking while your partner needs you (skyPace), otherwise the two are the same.
 
    dir: where it stands. quake: seconds from the flash until the ground shakes. By our own estimate that would take about five minutes, here it is a quarter of that. shake: how long it does. cimi: seconds before that at which Cimi vanishes. red: from and to, the sky changes. hot: from and to, the heat rises. cool: from and to, it fades and it gets dark. end: the scene is over.
    hurt: health per second in full heat, the same on every difficulty except Invincible. dark: how much of the light is gone afterwards. */
-const IMPACT = { live: 0, dir: V3(.7, .015, .7).normalize(), quake: 75, shake: 13, cimi: 6, red: [84, 122], hot: [106, 124], cool: [158, 186], end: 196, hurt: 13, dark: .86 };
-const impact = { on: 0, t: 0, flash: 0, red: 0, hot: 0, dark: 0, safe: '', safeT: 0, run: 0, told: 0, shook: 0, thud: 0, sore: 0 };
-const mayImpact = () => ERUPTS && (staged || IMPACT.live && finalGen() && starReady());
-function calmImpact() { Object.assign(impact, { on: 0, t: 0, flash: 0, red: 0, hot: 0, dark: 0, safe: '', told: 0 }); }
+const IMPACT = { dir: V3(.7, .015, .7).normalize(), quake: 75, shake: 13, cimi: 6, red: [84, 122], hot: [106, 124], cool: [158, 186], end: 196, hurt: 13, dark: .86 };
+const impact = { on: 0, t: 0, sky: 0, wait: 0, held: 0, flash: 0, red: 0, hot: 0, dark: 0, safe: '', safeT: 0, run: 0, told: 0, shook: 0, thud: 0, sore: 0 };
+const mayImpact = () => ERUPTS && (staged || ENDING.live && finalGen() && starReady());
+function calmImpact() { Object.assign(impact, { on: 0, t: 0, sky: 0, wait: 0, held: 0, flash: 0, red: 0, hot: 0, dark: 0, safe: '', told: 0 }); }
 /* t: for a scene that begins later in it */
 function startImpact(t = 0) {
-  if (!mayImpact()) return false; calmHeave(); calmStar(); heave.wait = 1e6; ember.wait = max(ember.wait, IMPACT.end - t); heave.ang = atan2(wind.x, wind.z); Object.assign(impact, { on: 1, t, flash: 0, red: 0, hot: 0, dark: 0, safe: '', safeT: 0, run: 0, told: 0, shook: t > IMPACT.quake ? 1 : 0, thud: 0, sore: 1 });
+  if (!mayImpact()) return false; calmHeave(); calmStar(); heave.wait = 1e6; ember.wait = max(ember.wait, IMPACT.end - t); heave.ang = atan2(wind.x, wind.z); Object.assign(impact, { on: 1, t, sky: t, wait: 0, held: 0, flash: 0, red: 0, hot: 0, dark: 0, safe: '', safeT: 0, run: 0, told: 0, shook: t > IMPACT.quake ? 1 : 0, thud: 0, sore: 1 });
   Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 1e6 }); if (t < 1 && !steady.matches) rumble(.15, .1, 200); return true;
 }
 /* how quiet it is: 1 is the valley as always */
 const impactHush = () => impact.on ? impact.t < IMPACT.quake ? 1 - smooth(0, 1.5, impact.t) : .3 : 1;
 function stepImpact(dt) {
   const s = impact, I = IMPACT; if (mode === 'title') calmImpact(); G.uBlast.value.w = s.flash; if (!s.on) return; if (mode !== 'play' && mode !== 'sleep' && mode !== 'dying') return;
-  s.t += dt; const t = s.t, live = mode !== 'dying' && P.hp > 0;
+  s.t += dt; s.sky += skyPace(dt); const t = s.t, u = s.sky, live = mode !== 'dying' && P.hp > 0;
   // reduced motion: no flash, a slow glow
   s.flash = steady.matches ? .34 * smooth(0, 9, t) * smooth(34, 14, t) : t < 34 ? smooth(0, .12, t) * (.75 * exp(-max(0, t - .5) / 1.3) + .25 * smooth(34, 3, t)) : 0;
-  s.red = smooth(...I.red, t) * (1 - .92 * smooth(...I.cool, t)); s.hot = smooth(...I.hot, t) * smooth(I.cool[1], I.cool[0], t); s.dark = smooth(...I.cool, t);
+  s.red = smooth(...I.red, u) * (1 - .92 * smooth(...I.cool, u)); s.hot = smooth(...I.hot, u) * smooth(I.cool[1], I.cool[0], u); s.dark = smooth(...I.cool, u);
   if (mode === 'sleep') wake(''); // nobody sleeps through this
   for (const l of [raptors, raiders, troos]) for (const r of l) if (!r.dead) r.flee = max(r.flee || 0, 5); for (const r of rexes) if (r.mode === 'charge' || r.mode === 'stalk') { r.mode = 'roam'; r.cool = 60; }
   if (t > I.quake - I.cimi && t < I.quake) burrow.quake = max(burrow.quake || 0, 4);
   if (t > I.quake && !s.shook) { s.shook = 1; snd.thunder(1, .1); rumble(1, .7, 2400); popup('The ground shakes', 3); uproar('heave', P.pos.x, P.pos.z); heave.run = 0; }
   const q = t - I.quake; if (q > 0 && q < I.shake && live) { if (!steady.matches) shake = max(shake, .45 * smooth(0, 1, q) * smooth(I.shake, 4, q)); if (t > s.thud) { s.thud = t + rand(1.4, 2.6); snd.thunder(.6, .2); rumble(.5, .3, 700); } }
-  if (s.shook && s.run < 5 && q > s.run * 7) { s.run++; if (live) scatterHeave(); }
+  if (s.shook && s.run < (parting.on ? 11 : 5) && q > s.run * 7) { s.run++; if (live) scatterHeave(); }
   if ((s.safeT -= dt) < 0) { s.safeT = .25; heave.safe = s.safe; s.safe = shelterNow(); heave.safe = ''; } // once in shelter, a step aside does not put you back in the open
   if (s.red > .25 && s.told < 1 && live) { s.told = 1; popup('The sky turns red and hot', 4); }
   if (s.safe && s.hot > .5 && s.told < 2 && live) { s.told = 2; popup(s.safe === 'water' ? 'The water keeps the heat off you.' : 'The heat does not reach you here.', 3); }
-  if (live && !s.safe && s.hot > .02 && ease().hurt * test.use.hurt > 0) { P.hp -= I.hurt * s.hot * dt; P.cause = 'The sky burned'; P.how = 'weak'; P.hurtT = max(P.hurtT || 0, .3 * s.hot); if ((s.sore -= dt) < 0) { s.sore = rand(3, 5); snd.cry(.12); } if (P.hp <= 0) die(); }
-  if (staged && live && t > I.end) { s.on = 2; endPanel('You are still here', 'It is dark in the middle of the day, and nothing answers. This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); }
+  if (live && !s.safe && !parting.lie && s.hot > .02 && ease().hurt * test.use.hurt > 0) { P.hp -= I.hurt * s.hot * dt; P.cause = 'The sky burned'; P.how = 'weak'; P.hurtT = max(P.hurtT || 0, .3 * s.hot); if ((s.sore -= dt) < 0) { s.sore = rand(3, 5); snd.cry(.12); } if (P.hp <= 0) die(); }
+  if (staged && !parting.on && live && t > I.end) { s.on = 2; endPanel('You are still here', 'It is dark in the middle of the day, and nothing answers. This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); }
 }
 const redZen = C3('#4a0a08'), redHor = C3('#ff4a14'), redGlow = C3('#ff7a30'), redLight = C3('#ff5a2c'), redFill = C3('#d8583a'), flashC = C3('#fffaf0');
 /* the light of it, called by setHour() before the shaders get their colours */
@@ -9376,11 +9386,11 @@ const spanOf = p => START_SPAN + ((p.max || SPAN) - START_SPAN) * p.grow, /* liv
 const lastLife = () => allLives().filter(l => l.s).sort((a, b) => (b.s.when || 0) - (a.s.when || 0))[0];
 /* what belongs to one life must not follow you into the next */
 function partLives() { for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } P.mateQ = null; P.carc = false; P.lastGround = null; P.joy = 0; P.gut = 0; P.idle = 0; P.callT = 0; }
-function playLife(n) { const s = readLife(n); snd.init(); shutLives(); if (elsewhere(s) && travel(n, seedOf(s))) return; slotNow = n; load(s); begin(); }
+function playLife(n) { const s = readLife(n); snd.init(); if (endedLife(s)) { showEnded(n); return; } shutLives(); if (elsewhere(s) && travel(n, seedOf(s))) return; slotNow = n; load(s); begin(); }
 function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); const first = !best && allLives().every(l => !l.s); chooseSex(look => { newLife(n, look); if (!first) travel(n, newSeed(), 'start'); else if (VALLEY || CLIMATE_ID !== LADDER[0]) travel(n, 0, 'start'); else overValley(); }); } // the very first life begins in the valley laid out by hand
 function shutLives() { slotAsk = 0; $('lives').hidden = true; if (openId === 'lives') openId = null; }
 function lifeFacts(s) {
-  const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [(p.play === 'endless' ? `Endless, day ${p.day}` : `Story, day ${p.day}, generation ${p.gen}`) + (climateOf(s) === 'green' ? '' : ', ' + CLIMATES[climateOf(s)].name.toLowerCase()), `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase() + (p.flags?.hardy ? ' from the start' : ''); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
+  const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [(p.play === 'endless' ? `Endless, day ${p.day}` : `Story, ${p.flags?.ended ? 'ended on ' : ''}day ${p.day}, generation ${p.gen}`) + (climateOf(s) === 'green' ? '' : ', ' + CLIMATES[climateOf(s)].name.toLowerCase()), `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase() + (p.flags?.hardy ? ' from the start' : ''); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
   if (killWords(p.stats)) out.push('Killed ' + killWords(p.stats));
   if (s.when) { const d = new Date(s.when), t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); out.push('Saved ' + (d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) + ', ' + t); } return out;
 }
@@ -9392,7 +9402,7 @@ function drawLives(focus) {
     if (!s) { li.className = 'no'; p.textContent = 'Empty'; btn('Begin a life', 'quiet', () => startLife(n)); continue; }
     if (slotAsk === n) { p.textContent = `Delete ${s.p.name.toUpperCase()}? This life cannot be brought back.`; const keepIt = btn('Keep it', 'main', () => { slotAsk = 0; drawLives(n); }); btn('Delete', 'quiet', () => { dropLife(n); slotAsk = 0; drawLives(n); }); keepIt.focus(); continue; }
     p.textContent = lifeFacts(s).join('\n'); if (!port.wide) { const c = shoot(flier({ hy: .35 }, lookOf(s.p))); c.setAttribute('aria-hidden', 'true'); li.prepend(c); } if (here) { li.className = 'on'; no.textContent += ', playing now'; }
-    const go = here ? btn('Keep living', 'main', () => { closePanel(); if (openId === 'pause') closePanel(); }) : btn('Continue', 'main', () => playLife(n));
+    const go = here ? btn('Keep living', 'main', () => { closePanel(); if (openId === 'pause') closePanel(); }) : btn(endedLife(s) ? 'Look at the fossil' : 'Continue', 'main', () => playLife(n));
     if (free) btn('Copy', 'quiet', () => { const to = freeSlot(); if (to) writeLife(to, { ...s, when: (s.when || 1) - 1 }); drawLives(n); }); if (!here) btn('Delete', 'quiet', () => { slotAsk = n; drawLives(); }); if (focus === n) go.focus();
   }
   if (!port.n || !readLife(port.n)) port.n = playing ? slotNow : lastLife()?.n || 1; showLife(port.n);
@@ -9400,7 +9410,7 @@ function drawLives(focus) {
 }
 function titleLives() { // buttons on the title screen
   const all = allLives().filter(l => l.s), last = lastLife(); for (const l of all) keepLife(l.s.p); callPair(); if (last) slotNow = last.n;
-  $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
+  $('b-cont').hidden = $('b-lives').hidden = !last; $('b-cont').textContent = endedLife(last?.s) ? `Look at the fossil of ${last.s.p.name}` : all.length > 1 ? 'Continue life ' + slotNow : 'Continue this life'; $('b-new').className = last ? 'quiet' : 'main'; $('b-new').textContent = last ? 'Begin a new life' : 'Begin a life';
 }
 
 /* ───────── The monstersaur ─────────
@@ -9838,6 +9848,136 @@ NOTES.troo[1] = 'Known here only from scraps that nobody could name. Relatives f
 FIND.troo[2] = 'Lives in small packs under the trees. Out early and late, and at night.';
 FINDS.Events.push(FIND['e-siesta'] = ['e-siesta', 'Midday rest', 'Watch troodontids asleep in the shade without waking them.', animal('troo', { doze: 1 })]);
 
+/* ───────── Your partner: stay or go ─────────
+   In the last life of a story you find a partner, and then the strike comes (58-impact.js). When the ground shakes your partner is hurt and cannot launch. It stays where it is, looks at you and calls.
+   You decide by what you do. Nothing asks you, and nothing tells you which is right.
+   Stay: lie down beside it. It leans against you, you greet each other once more, and the light comes. Whoever still stands close by when the heat comes stays as well.
+   Go: it calls after you, once. In shelter you live, and the wasteland will begin there. It is not built yet, so the end titles follow for now. In the open you die alone, on the same day, and the stone tells it so.
+
+   ENDING.live (49-difficulty.js) is the one switch for all of it. While it is 0 only the scenes in the test menu get here.
+
+   How it begins in a real life: seek() waits until you have a partner, the star has been seen in the sky twice (starReady), it is day, nothing hunts you and you stand on open ground with shelter in reach. If your partner is elsewhere, it comes to you. You greet each other, the life is saved, and the strike begins. There is no hurry: without a partner it never comes.
+   Until the end is written nothing is saved, so a reload at any moment goes back to just before the greeting. Then a line that has ended keeps its fossil: endLine().
+
+   shelter: least and most metres to shelter where it can begin. day: hours. near: metres at which you can lie down, and at which you count as having stayed. gone: metres at which it calls after you. follow: metres within which it keeps you company before the ground shakes, from the place where you greeted.
+   wait: seconds the sky waits after the shaking, so that there is time to understand. tries: seconds after the shaking at which it tries to launch. tell: when the words come. call: seconds between its calls.
+   lean, nod: seconds after lying down at which it leans on you and greets you. after: seconds after which the sky hurries on, and how much faster. light: seconds until all is light, the same with reduced motion. */
+const PARTING = { shelter: [30, 165], day: [6.2, 17.6], near: 11, gone: 27, follow: 26, wait: 40, tries: [5, 10.5], tell: 13.5, call: [6.5, 9], lean: 2.6, nod: 5.5, after: 11, faster: 3, light: 7 };
+const parting = { on: 0, meet: 0, q: null, t: 0, look: 0, ask: 0, home: [0, 0], fell: 0, tried: 0, told: 0, call: 0, left: 0, lie: 0, lieT: 0, side: 1, sore: 1, from: null, nod: 0, light: 0, over: '', dusk: 0, thr: 0, jaw: 0, dim: 0 };
+const lastOne = () => ENDING.live && !staged && finalGen() || !!(parting.on || parting.meet);
+/* after this generation comes the last life */
+const lastChoice = () => !!ENDING.live && !longLife() && P.gen + 1 >= STORY.length - 1;
+const TOGETHER = ['Stay together', 'Your mate looks for you. Rest on open ground by day, not far from water or rock.', () => false];
+const goalRow = () => P.mate && P.goal >= GOALS.length - 1 && lastOne() ? TOGETHER : GOALS[P.goal];
+function calmParting() { if (parting.on && weather.next > 1e5) weather.next = 60; Object.assign(parting, { on: 0, meet: 0, q: null, t: 0, look: 2, ask: 0, fell: 0, tried: 0, told: 0, call: 0, left: 0, lie: 0, lieT: 0, from: null, nod: 0, light: 0, over: '', dusk: 0, thr: 0, jaw: 0, dim: 0 }); if (!relic.on) veilOff(); }
+
+/* ── how it begins ── */
+/* open ground, and shelter in reach but not right here */
+function fitPlace(x, z) { const a = atan2(wind.x, wind.z), h = heightAt(x, z), [lo, hi] = PARTING.shelter; if (h < .3 || hypot(...gradAt(x, z, 4)) > .4 || max(abs(x), abs(z)) > PLAY - 40) return false; const s = shelterNear(x, z, hi, a); return !!s && s.d >= lo; }
+const mayPart = () => mode === 'play' && P.mode === 'ground' && !P.swim && P.hp > 35 && !hunted() && !heave.on && !gap.on && !nest && !brood && !dance && !P.fight && !P.catch && !P.bane && P.hour > PARTING.day[0] && P.hour < PARTING.day[1];
+function seek(dt) {
+  const s = parting; if ((s.look -= dt) > 0) return; s.look = .7; const q = P.mateQ; if (!P.mate || !q || !starReady() || !mayPart() || P.still < 1.5) return;
+  const d = q.pos.distanceTo(P.pos); if (!fitPlace(P.pos.x, P.pos.z)) return;
+  if (q.mode === 'ground' && d < 16) { if (fitPlace(q.pos.x, q.pos.z)) meetLast(q); else q.spot = [P.pos.x, P.pos.z]; return; }
+  if ((s.ask -= .7) > 0) return; s.ask = 40; let at = null; for (let i = 0; i < 24 && !at; i++) { const a = rand(TAU), x = P.pos.x + sin(a) * 9, z = P.pos.z + cos(a) * 9; if (fitPlace(x, z)) at = [x, z]; } if (!at) return; mateTo(...at); popup('Your mate is coming to you');
+}
+/* the last greeting before it. An alarm breaks a greeting off, then it is tried again */
+function meetLast(q) { parting.q = q; parting.meet = 1; parting.look = 1; q.mode = 'ground'; startGreet(q, GREET.long + 1, beginParting); }
+function beginParting() {
+  const q = parting.q; if (!q || parting.on) return; if (!staged) save(); if (!startImpact(0)) { parting.meet = 0; return; } enterParting(q);
+}
+function enterParting(q) { calmParting(); Object.assign(parting, { on: 1, q, home: [q.pos.x, q.pos.z], call: 4, side: 1 }); impact.wait = PARTING.wait; Object.assign(q, { mode: 'ground', site: 'isle', v: 0, vy: 0, dest: null, spot: null, asleep: 0, t: 999 }); }
+
+/* ── while it lasts ── */
+function stepParting(dt) {
+  const s = parting, I = impact; if (mode === 'title') { if (s.on || s.meet) calmParting(); return; }
+  if (!s.on) { if (s.meet) { if (!greet && (s.look -= dt) < 0) { if (staged && mayGreet(s.q)) meetLast(s.q); else if (!staged) s.meet = 0; } } else if (!staged && lastOne()) seek(dt); return; }
+  if (!staged && !(ENDING.live && finalGen()) || !I.on) { calmParting(); calmImpact(); calmHeave(); return; } // endless play was chosen in the middle of it
+  if (mode !== 'play' && mode !== 'dying') return; const q = s.q, live = mode === 'play' && P.hp > 0, d = hypot(q.pos.x - P.pos.x, q.pos.z - P.pos.z); s.t += dt; if (!live) return;
+  P.invul = max(P.invul, .5); P.food = max(P.food, 15); P.water = max(P.water, 15); // only the sky decides now
+  const since = I.t - IMPACT.quake; if (since > PARTING.tell && !s.told) { s.told = 1; say('Your partner is hurt', 'The wing is broken. It will not fly again.', 7); }
+  if (since > .5 && since < PARTING.tell && d < 45 && lookT <= 0 && P.mode === 'ground') camYaw += angDiff(camYaw, atan2(q.pos.x - P.pos.x, q.pos.z - P.pos.z) + .5) * (1 - exp(-.9 * dt)); // the view turns, so that you do not stand in front of it
+  if (since > PARTING.tell && !s.left && !s.lie && d > PARTING.gone) { s.left = 1; s.call = 1e9; s.thr = 2.6; snd.boom(clamp(1.1 - d / 400, .35, 1), 1.3); snd.cry(.22, .8); popup('Your partner calls after you', 4); }
+  if (I.hot > .1 && !s.lie && d < PARTING.near && P.mode === 'ground' && !I.safe) lieDown(); // you stayed
+  if (s.lie) stepLying2(dt); else if (I.sky > IMPACT.end - 9) {
+    if (!s.dusk) { s.dusk = .001; say('You are alone', staged ? 'The wasteland begins here. It is not built yet, so the fossil comes next.' : '', 6); } if (I.sky > IMPACT.end - 3) veil('#0b090c', s.dusk = min(1, s.dusk + dt / 2.6)); if (s.dusk >= 1) endLine('left', null);
+  }
+}
+/* the action on E, and nothing else counts now */
+function partingAct() {
+  const s = parting, q = s.q; if (s.light > 0 || !q) return null; if (s.lie) return s.lieT > 1.5 ? ['Get up', 'tap', getUp] : null;
+  return impact.t > IMPACT.quake + PARTING.tell - 2 && hypot(q.pos.x - P.pos.x, q.pos.z - P.pos.z) < PARTING.near && !P.swim ? ['Lie down beside your partner', 'tap', lieDown] : null;
+}
+function lieDown() {
+  const s = parting, q = s.q, a = angDiff(q.yaw, atan2(P.pos.x - q.pos.x, P.pos.z - q.pos.z)); if (P.shell) letGo(); s.side = a >= 0 ? 1 : -1; Object.assign(s, { lie: 1, lieT: 0, nod: 0, from: [P.pos.x, P.pos.z, P.yaw] }); P.strike = P.hold = P.call = null; P.crouch = 0; if (calling) { calling = null; $('calls').hidden = true; }
+}
+function getUp() { Object.assign(parting, { lie: 0, lieT: 0, nod: 0, from: null }); P.gs = 0; }
+/* where you lie: along its good side, a little behind, so that the necks can meet */
+const LIE = { side: 1.05, back: -.15, turn: .34 };
+function stepLying2(dt) {
+  const s = parting, q = s.q, I = impact, k = max(q.k, kOf()), e = smooth(0, 2.2, s.lieT), r = s.side; s.lieT += dt; const yaw = q.yaw - r * LIE.turn, sx = cos(q.yaw) * r, sz = -sin(q.yaw) * r, x = q.pos.x + sx * LIE.side * k + sin(q.yaw) * LIE.back * k, z = q.pos.z + sz * LIE.side * k + cos(q.yaw) * LIE.back * k;
+  P.pos.x = lerp(s.from[0], x, e); P.pos.z = lerp(s.from[1], z, e); P.yaw = s.from[2] + angDiff(s.from[2], yaw) * e; P.gs = e < .98 ? 1.1 * sin(e * PI) : 0; P.hp = max(P.hp, 5);
+  if (lookT <= 0) { camYaw += angDiff(camYaw, q.yaw + PI - r * .75) * (1 - exp(-.7 * dt)); camPitch = damp(camPitch, -.2, .7, dt); }
+  if (s.lieT > PARTING.nod && !s.nod) { s.nod = 1; snd.clatter(.3, 1.05); snd.boom(.3, 1.1); } if (s.nod === 1 && s.lieT > PARTING.nod + 2.4) { s.nod = 2; snd.clatter(.26, .95); snd.boom(.25, 1); }
+  if (I.sky > IMPACT.hot[0] - 1 && s.lieT > PARTING.nod + 4) { s.light += dt / PARTING.light; veil(steady.matches ? '#e9c9a4' : '#ffeeda', smooth(0, .92, s.light)); $('hud').classList.add('off'); if (s.light >= 1) endLine('stayed', 0); }
+}
+/* how fast the time of the sky runs. It waits after the shaking, and hurries once you have said goodbye */
+function skyPace(dt) {
+  const s = parting, I = impact; if (!s.on) return dt; if (s.lie && s.lieT > PARTING.after) return dt * PARTING.faster * (I.sky < IMPACT.hot[0] ? 1 : 1 / PARTING.faster);
+  if (I.sky >= IMPACT.quake + 7 && I.held < I.wait && !(s.lie && s.lieT > PARTING.after)) { I.held += dt; return 0; } return dt;
+}
+/* any call of yours is meant for it. It answers, as long as you have not gone */
+function partingCall(kind) {
+  const s = parting, q = s.q; if (!s.on) return false; if (P.callT > 0 || P.hp <= 0) return true; if (s.light > 0) return true; const v = lerp(2.2, 1, P.grow); P.call = { kind: kind === 'scare' ? 'attract' : kind, t: 0, T: 1.8 }; P.callT = 2.2; if (kind === 'cheer') snd.clatter(.6, v); else snd.boom(.7, v);
+  if (!s.left && impact.hot < .1) { s.call = 1.6; } return true;
+}
+
+/* ── your partner ── moved from here as long as it lasts. True while it does */
+function partingMoves(q, dt) {
+  const s = parting; if (!s.on || s.q !== q) return false; const m = q.m, p = q.pos, I = impact, k = q.k, since = I.t - IMPACT.quake, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = hypot(dx, dz), toYou = atan2(dx, dz); let hy = 0, hp = 0, sp = 0, crouch = 0, sl = 0, droop = 0, lame = 0, hop = 0, jaw = 0, thr = 0, v = 0, turn = 0, famp = 0, dead = 0, bank = 0;
+  s.thr = max(0, s.thr - dt); s.call -= dt;
+  if (since < 0) { // silence. It looks at the light, then at you, and stays close
+    const see = atan2(IMPACT.dir.x, IMPACT.dir.z), you = I.t > 9 && sin(I.t * .42) > -.1; hp = -.12; const far = d > 11 && P.mode === 'ground' && I.t > 6, tx = p.x + dx / (d || 1) * 3, tz = p.z + dz / (d || 1) * 3;
+    if (far && hypot(tx - s.home[0], tz - s.home[1]) < PARTING.follow && heightAt(tx, tz) > .3 && !shelterAt(tx, tz)) { turn = toYou; v = min(2.6, (d - 9) * .8); } else turn = I.t > 9 ? toYou + clamp(angDiff(toYou, see), -.7, .7) : see;
+    hy = clamp(angDiff(q.yaw, you ? toYou : see), -1.15, 1.15); if (s.call < 0) { s.call = rand(14, 22); s.thr = 1.2; snd.boom(.35 * clamp(1.2 - d / 200), 1.1); }
+  } else {
+    if (!s.fell) { s.fell = 1; s.call = PARTING.tell + 2; s.sore = angDiff(q.yaw, toYou) > 0 ? -1 : 1; snd.cry(.35, .85); snd.thud(.5); dust.puff(p.x, heightAt(p.x, p.z) + .1, p.z, 14, { spread: 1.6 * k, v: 2, up: 1.2, size: 1.1 * k }); }
+    const down = smooth(0, .8, since); turn = q.yaw; crouch = .92 * down; lame = down; droop = down; sp = .22 * down; hp = -.18; hy = clamp(angDiff(q.yaw, toYou), -1.15, 1.15) * smooth(1, 3, since);
+    if (since > PARTING.tell && !s.lie && abs(angDiff(q.yaw, toYou)) > .9 && d < 140) turn = toYou; // it drags itself round to see you
+    PARTING.tries.forEach((at, i) => { const u = since - at; if (u < 0 || u > 2.6) return; const push = smooth(.7, .95, u) * smooth(1.75, 1.45, u); if (u < .75) crouch = 1; else { crouch = lerp(.92, .1, push); sp = max(sp, push * (i ? .75 : .95)); famp = push * .8; hop = sin(clamp((u - .8) / .75) * PI) * (i ? .42 : .8) * k; droop = 1 - push * .7; bank = push * .22; } hp = -.5 * push; if (u > 1.5 && s.tried <= i) { s.tried = i + 1; snd.thud(.6); snd.cry(.2, .8); dust.puff(p.x, heightAt(p.x, p.z) + .1, p.z, 16, { spread: 2 * k, v: 2.6, up: 1.4, size: 1.2 * k }); } });
+    if (since > 13 && s.call < 0 && !s.lie) { s.call = rand(...PARTING.call); s.thr = 1.5; snd.boom(.55 * clamp(1.2 - d / 220), 1.12); }
+    if (s.thr > 0) { hp = -.42; }
+    if (s.lie) { // it lies down and leans over to you
+      const e = smooth(PARTING.lean - 1.6, PARTING.lean + 1.2, s.lieT), n = s.lieT - PARTING.nod, nod = n > 0 && n < 5 ? smooth(0, .4, n) * smooth(5, 4.2, n) : 0; sl = .62 * e; droop = lerp(droop, .5, e); hy = lerp(hy, s.side * .62, e); hp = lerp(hp, .1, e) + nod * .38 * sin(n * 5.2); jaw = nod * (.12 + .1 * sin(m.tm * 40)); bank = s.side * -.07 * e; sp = lerp(sp, .12, e);
+    } else if (I.hot > .25) { dead = smooth(.25, .8, I.hot); hp = .3; s.call = 1e9; } // out there, quietly: the head sinks, nothing more
+    s.dim = damp(s.dim, dead, .7, dt); if (I.dark > .3) s.dim = max(s.dim, I.dark); sl = max(sl, s.dim); sp *= 1 - s.dim; droop *= 1 - s.dim;
+  }
+  if (s.thr > 0) { thr = .6 + .4 * sin(s.thr * 7); jaw = max(jaw, .16); }
+  q.yaw += clamp(angDiff(q.yaw, turn), -1, 1) * (since < 0 ? 1.7 : .5) * dt; q.v = damp(q.v, v * (abs(angDiff(q.yaw, turn)) < 1 ? 1 : .2), 3, dt); p.x += sin(q.yaw) * q.v * dt; p.z += cos(q.yaw) * q.v * dt; q.vy = 0; q.mode = 'ground'; q.flare = 0; q.bank = damp(q.bank, bank, 4, dt);
+  m.air = damp(m.air, 0, 6, dt); m.tuck = damp(m.tuck, 0, 3, dt); m.stoop = damp(m.stoop, 0, 4, dt); m.crouch = damp(m.crouch, crouch, 7, dt); m.spread = damp(m.spread || 0, sp, 8, dt); m.sleep = damp(m.sleep, sl, 1.6, dt); m.lame = damp(m.lame, lame, 5, dt); m.lameS = s.sore; m.droop = damp(m.droop, droop, 6, dt); m.famp = damp(m.famp, famp, 9, dt); m.fph += dt * TAU * 1.4; m.hy = damp(m.hy, hy, 2.6, dt); m.hp = damp(m.hp, hp, 5, dt); s.jaw = damp(s.jaw, jaw, 12, dt); m.jawA = s.jaw; m.throat = damp(m.throat, thr, 6, dt);
+  const g = max(heightAt(p.x, p.z), -.4) + m.hs * k + hop; p.y = hop > .01 ? g : damp(p.y, g, 12, dt); return true;
+}
+/* your own body while you lie there, added in animateMe() */
+function lyingPose(m, dt) {
+  const s = parting; if (!s.lie) return; const e = smooth(1, 2.8, s.lieT), n = s.lieT - PARTING.nod - 2, nod = n > 0 && n < 4.4 ? smooth(0, .4, n) * smooth(4.4, 3.6, n) : 0; m.sleep = damp(m.sleep, .62 * e, 3, dt); m.crouch = damp(m.crouch, .5 * (1 - e), 4, dt); m.hy = lerp(m.hy, -s.side * .5, 1 - exp(-3 * dt)); m.hp = lerp(m.hp, .12 + nod * .38 * sin(n * 5.2), 1 - exp(-8 * dt)); if (nod) m.jawA = nod * (.12 + .1 * sin(m.tm * 40));
+}
+
+/* ── the end of the line ── */
+let veilT = 0;
+function veil(col, a) { const e = $('veil'); clearTimeout(veilT); e.style.transition = 'none'; e.style.background = col; e.style.opacity = a.toFixed(3); e.hidden = false; }
+function veilOff(slow) { const e = $('veil'); if (e.hidden) return; clearTimeout(veilT); if (!slow) { e.hidden = true; e.style.opacity = 0; return; } e.style.transition = 'opacity 3.5s ease-in'; e.style.opacity = 0; veilT = setTimeout(() => { e.hidden = true; }, 3700); }
+/* written the moment it is certain, so that a reload cannot take it back or leave it half done. days: after the strike, 0 for the same day, null for not known yet */
+function writeEnd(choice, days) {
+  const q = parting.q || P.mateQ, f = P.flags; if (f.ended) return; Object.assign(f, { ended: 1, choice }); if (days !== null) f.after = days; if (q) f.mateBones = { k: +q.k.toFixed(3), look: { sex: q.sex, crest: '#' + q.m.crest.getHexString(), body: '#' + q.m.body.getHexString() } }; parting.over = choice; if (!staged) save(true);
+}
+function endLine(choice, days) { writeEnd(choice, days); titlesNow(); }
+function titlesNow() { const F = fossilOf(P); startFossil(F, staged ? ['Back to your life', leaveScene] : ['Leave to title', () => { endFossil(); toTitle(); }]); veilOff(true); }
+/* the sky took you, away from your partner: the line ends here too */
+const skyTook = () => parting.on && !parting.lie && (impact.hot > .02 || impact.sky > IMPACT.hot[0]);
+/* a line that has ended, opened from the title or from the saves */
+function showEnded(n) { const s = readLife(n), was = openId === 'lives'; if (!s) return; slotNow = n; shutLives(); $('title').hidden = true; startFossil(fossilOf(s.p), ['Back', () => { endFossil(); toTitle(); if (was) openPanel('lives'); }]); }
+const endedLife = s => !!s?.p.flags?.ended;
+
 /* ───────── Robbing a loaded bill ─────────
    In the later levels (row `loaded` in 49-difficulty.js) others have caught something and hold it for a while: the owner of a bank stands there with a fish, and a lone troodontid runs past with a small animal in its jaws.
    What they hold is a real catch (c.heldBy). A strike from the side or from behind takes it straight into your own bill. From the front they pull their head away. A scare call makes them drop it.
@@ -9901,7 +10041,7 @@ function stepCarrier(r, dt) {
     else if (r.stop > 0) { r.v = damp(r.v, 0, 7, dt); r.ny = .5 * sin(r.age * 1.3); } else if (r.walk(dt, ...to, r.prize ? ROB.pace : 5, 3) < 4 && r.way.length > 1) { r.way.shift(); r.stop = 4; }
     if (d > 125 || r.age > 110 || r.age > 6 && r.way.length < 2 && d > 105) { dropCarrier(r); return; }
   }
-  if (r.prize && d < 40) { note('troo'); if (!r.told) { r.told = 1; if (!firstTime('rob', 'It has caught something', 'A troodontid runs past with food in its jaws. Come from behind and strike, or hold Q to scare it. It will want its catch back.', 9)) hint('rob', 'A troodontid with something in its jaws', 60); } }
+  if (r.prize && d < 40 && !parting.on) { note('troo'); if (!r.told) { r.told = 1; if (!firstTime('rob', 'It has caught something', 'A troodontid runs past with food in its jaws. Come from behind and strike, or hold Q to scare it. It will want its catch back.', 9)) hint('rob', 'A troodontid with something in its jaws', 60); } }
   r.step(dt); holdPrize(r);
 }
 function stepLoaded(dt) {
@@ -10278,7 +10418,7 @@ function stepThrown(dt) { const b = boltLook; if (b.t > BOLT.last) { if (b.m.vis
 /* ───────── The star behind the ash ─────────
    In the last generation of a story the wind tears a gap into the ash cloud on some nights. For about a minute a new star stands in it, on the side of the sky away from Smoking Hill, and it is brighter every time.
    Nothing in the game says so. Only the field note asks a question, once you have really looked at it. Endless play has no star.
-   dir: where it stands, x is east, z is south. lasts, fade: seconds. wide: half the width of the gap, in radians. bright: the first, second, third and every later time. from, till: hours between which a gap opens. chance: for a night, and one without a gap is always followed by one with it. far: metres from the crater, closer the column would hide it.
+   dir: where it stands, x is east, z is south. lasts, fade: seconds. wide: half the width of the gap, in radians. bright: the first, second, third and every later time. from, till: hours between which a gap opens. chance: for a night, and one without a gap is always followed by one with it. Once you have a mate in the last life, every night has one, so the strike is at most two nights away. far: metres from the crater, closer the column would hide it.
    look: seconds it has to be in your view. enough: gaps before the strike may come. bar: metres to the Dancing Bar.
    Kept with the life in P.flags: star, how many gaps there were. starSeen. starNight, the last night that was drawn. starBar, the day you first came to the Dancing Bar grown up. */
 const STAR = { dir: V3(.5, .28, .8).normalize(), lasts: 62, fade: 9, wide: .5, bright: [.3, .5, .8, 1.15, 1.5], from: 19.2, till: 23, chance: .55, far: 1300, look: 2, enough: 2, bar: 170 };
@@ -10293,7 +10433,7 @@ const nightNo = () => P.hour < 12 ? P.day - 1 : P.day;
 function planStar() {
   const f = P.flags, n = nightNo(), bar = adult() && !f.starSeen && f.starBar === n; if (f.starNight === n) return;
   if (P.hour < STAR.from || P.hour > STAR.till) return; // too late, or still too light
-  const due = bar || f.starMiss || Math.random() < STAR.chance; f.starNight = n; if (due) { gap.at = bar ? P.hour : min(rand(STAR.from, STAR.till - 1), max(P.hour, STAR.till - 1)); } else f.starMiss = 1;
+  const due = bar || f.starMiss || P.mate && ENDING.live || Math.random() < STAR.chance; f.starNight = n; if (due) { gap.at = bar ? P.hour : min(rand(STAR.from, STAR.till - 1), max(P.hour, STAR.till - 1)); } else f.starMiss = 1;
 }
 /* in the open sky of your view: inside the picture and no land in front of it */
 function starInView() {
@@ -10747,6 +10887,11 @@ const SCENES = {
     wing: ['A strained wing', 'You can\'t flap or launch until it has healed.', 1, 11, () => { open1(); P.wing = P.wingT = 25; P.limp = 25; P.told = 1; return true; }],
     cliff: ['Small pterosaurs on a ledge', 'Come near their nests and they dive at you.', 1, 10, () => { const s = cliff.at?.spots[0]; if (!s) return false; let best = null, low = 1e9; for (let a = 0; a < TAU; a += .3) { const x = s[0] + sin(a) * 190, z = s[1] + cos(a) * 190, h = heightAt(x, z); if (h < low) { low = h; best = [x, z]; } } aloft(...best, heightAt(...s) + 40, s); return true; }],
   },
+  'Stay or go': {
+    pair1: ['After the dance', 'You have found each other, in the last life of your line. Everything from the first greeting on.', 1, 15.6, () => withPartner(7) && (meetLast(P.mateQ), true)],
+    pair2: ['Staying', 'Your partner cannot launch. Lie down beside it.', 1, 15.6, () => afterShaking(8)],
+    pair3: ['Leaving', 'Your partner cannot launch. The deep water is not far, if you go.', 1, 15.6, () => afterShaking(19)],
+  },
   'The end titles': {
     fossil1: ['A fossil, alone', 'What is left of a life.', 1, 12, () => showFossil(LIVES_SHOWN.one, { choice: 'left', days: 11 })],
     fossil2: ['A fossil, as a pair', 'What is left of two.', 1, 12, () => showFossil(LIVES_SHOWN.two, { choice: 'stayed' })],
@@ -10787,6 +10932,13 @@ function ashScene(near, only) { // only: just stand there, nothing falls, and lo
     const x = rand(-3300, 3300), z = rand(-3300, 3300), h = heightAt(x, z); if (h < .6 || only && [60, 130, 260, 500, 900].some(d => heightAt(x + IMPACT.dir.x * d, z + IMPACT.dir.z * d) > h + d * .05) || hypot(...gradAt(x, z, 6)) > .3 || siteSafe(x, z) || homeSafe(x, z) || groundAt(x, z) || hypot(x - PLACES.volcano.x, z - PLACES.volcano.z) < 900 || shelterAt(x, z, ang)) continue;
     const s = shelterNear(x, z, near ? 75 : 230, ang, kOf(), !near); if (near ? !s || s.d < 35 || abs(heightAt(s.x, s.z) - h) > 14 : s) continue; n++; let q = -hypot(...gradAt(x, z, 14)) * 20; trunksNear(x, z, 30, () => { q -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - x, o.pos.z - z) < 80) q -= 9; if (q > top) { top = q; best = [x, z, s]; } }
   if (!best) return false; const [x, z, s] = best; standAt(x, z); if (near) P.yaw = atan2(s.x - x, s.z - z) + .6; camYaw = P.yaw; if (!only) startHeave(near ? { edge: 170, k: .7 } : { edge: 190, warn: 6, k: 1 }); return true;
+}
+/* you and your partner on the Dancing Bar, in the last life */
+function withPartner(d) { if (!ERUPTS) return false; const q = suitorBy(d); if (!q || !fitPlace(q.pos.x, q.pos.z)) return false; P.gen = STORY.length - 1; q.mated = 1; P.mate = 1; P.mateQ = q; greetWait = 20; return q; }
+/* the ground has just shaken */
+function afterShaking(d) {
+  const q = withPartner(d), t = IMPACT.quake + PARTING.tell - 1.5; if (!q || !startImpact(t)) return false; enterParting(q); Object.assign(impact, { sky: IMPACT.quake + 7, held: 4, thud: t + 1 }); Object.assign(parting, { fell: 1, tried: 2, call: 4, sore: 1 }); Object.assign(q.m, { crouch: .92, lame: 1, lameS: 1, droop: 1 });
+  camYaw = atan2(q.pos.x - P.pos.x, q.pos.z - P.pos.z) + .5; if (d > 12) { const s = shelterNear(P.pos.x, P.pos.z, PARTING.shelter[1]); if (s) { P.yaw = atan2(s.x - P.pos.x, s.z - P.pos.z); camYaw = P.yaw + .5; } } return true;
 }
 /* open country away from the nests, with nobody else about */
 function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { const q = openSpot(i < 30 ? PLACES.start.x + 300 : 300, i < 30 ? PLACES.start.z : 300, 450, 1.5, 40); let s = -bioAt(...q, 1) * 6 - hypot(...gradAt(...q, 12)) * 20 - (siteSafe(...q) || homeSafe(...q) ? 99 : 0) - (groundAt(...q) || colony && hypot(colony.x - q[0], colony.z - q[1]) < 260 ? 20 : 0); trunksNear(...q, 22, () => { s -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - q[0], o.pos.z - q[1]) < 90) s -= 8; if (s > top) { top = s; best = q; } } P.yaw = rand(TAU); return standAt(...best); }
@@ -10941,7 +11093,7 @@ function drawMap() {
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / W * HALF * 2 - HALF, z = (j + .5) / W * HALF * 2 - HALF, h = heightAt(x, z), k = (j * W + i) * 4; let p; const brook = creekAt(x, z) || !CLIMATE.drop && h > -.33 && h < 1.5 && brookNear(x * CA + z * SA, -x * SA + z * CA) < 10; if (h < 0 || brook) p = mix([124, 195, 181], [43, 111, 124], brook ? .7 : clamp(-h / 2)); else { const [gx, gz] = gradAt(x, z, 6), s = clamp(1 + (gx + gz) * .75, .35, 1.4); p = mix(CLIMATE.map[0], CLIMATE.map[1], bioAt(x, z, 1)); p = mix(p, CLIMATE.map[2], min(1, bioAt(x, z, 0) * 1.3)); p = mix(p, CLIMATE.ash ? [150, 142, 136] : [178, 158, 134], rockAt(x, z) * .85); p = mix(p, [205, 122, 128], bioAt(x, z, 3)); p = mix(p, [118, 72, 78], bioAt(x, z, 2)); p = mix(p, [228, 221, 240], smooth(300, 600, h) * .6); p = p.map(v => v * s); } d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; } c.putImageData(im, 0, 0); c.strokeStyle = "#3f8f97"; c.lineJoin = "round"; for (const F of falls) for (const [line, w] of [[F.up, 2], [F.down, 3]]) { c.lineWidth = w; c.beginPath(); for (const p of line) c.lineTo((p[0] + HALF) / HALF / 2 * W, (p[2] + HALF) / HALF / 2 * W); c.stroke(); } }
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, W); cut(mapBase, W); const m = document.createElement('canvas'); m.width = m.height = EX; const mg = m.getContext('2d'), mi = mg.createImageData(EX, EX); for (let i = 0; i < EX * EX; i++) { mi.data[i * 4 + 3] = seenMap[i] || test.map.open ? 255 : 14; } mg.putImageData(mi, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; cut(m, EX); g.globalCompositeOperation = 'source-over';
   g.textAlign = 'center'; g.lineJoin = 'round'; const px = max(1, 13 * 900 / (cv.clientWidth || 900) / 19), used = []; const label = (t, x, y, c = '#3a2440', s = 19) => { s *= px; const w = t.length * s * .31; for (const o of [0, 38 + s * .5, -s * 1.3]) if (!used.some(u => abs(u[0] - x) < u[2] + w && abs(u[1] - y - o) < s) || o < 0) { y += o; break; } used.push([x, y, w]); g.font = `600 ${s * 1.08}px Jost, sans-serif`; g.lineWidth = 5; g.strokeStyle = '#fff8ecdd'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
-  const goal = GOALS[P.goal]?.[3]; for (const [k, p] of Object.entries(PLACES)) { const [x, y] = q(p.x, p.z), on = P.seen?.has(k) || test.map.open, gl = goal === k; if (!on && !gl) continue; g.fillStyle = gl ? '#d9503f' : '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); if (p.roost) { g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); } else g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label(p.name, clamp(x, 90, W - 90), y - 15, gl ? '#a8352a' : '#3a2440'); }
+  const goal = goalRow()?.[3]; for (const [k, p] of Object.entries(PLACES)) { const [x, y] = q(p.x, p.z), on = P.seen?.has(k) || test.map.open, gl = goal === k; if (!on && !gl) continue; g.fillStyle = gl ? '#d9503f' : '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); if (p.roost) { g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); } else g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label(p.name, clamp(x, 90, W - 90), y - 15, gl ? '#a8352a' : '#3a2440'); }
   if (cliff.birds.length && (finds.has('cliff') || test.map.open)) for (const l of ledges) { const [x, y] = q(l.x, l.z); if (!test.map.open && !seenMap[floor((l.z + HALF) / HALF / 2 * EX) * EX + floor((l.x + HALF) / HALF / 2 * EX)]) continue; g.fillStyle = '#e0662f'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.stroke(); g.fill(); label('Ledge colony', clamp(x, 90, W - 90), y - 13); }
   if (colony && (finds.has('bird') || test.map.open || CLIMATE.ash && P.flags.colony)) { const [x, y] = q(colony.x, colony.z); g.fillStyle = '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label('Bird colony', clamp(x, 90, W - 90), y - 15); }
   for (const s of siteMarks()) { const [x, y] = q(s.x, s.z); g.fillStyle = '#d9503f'; g.strokeStyle = '#fff6e6'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.stroke(); g.fill(); const k = s === NESTS.isle ? 'isle' : s === NESTS.shelf ? 'shelf' : ''; if (!k || !P.seen?.has(k) && goal !== k) label(s.name, clamp(x, 90, W - 90), y - 15, '#a8352a'); }
@@ -10956,10 +11108,10 @@ const compass = $('compass'), cg = compass.getContext('2d'); let hudT = 0;
 const DIRS = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
 function hud(dt) {
   lids(); stepMessages(dt); hudT -= dt; const tg = $('tag'), n = P.near; P.hurtT = max(0, (P.hurtT || 0) - dt * 1.4); $('hurt').style.opacity = max(P.hurtT * .7, P.hp < 30 && ease().hurt ? .25 + .15 * sin(G.uTime.value * 4) : 0);
-  if (n && !n.gone && !n.caught && mode === 'play' && !dance) { T0.copy(n.pos); T0.y += n.dino ? .9 : .2 + .15 * min(1.5, n.s || 1); T0.project(camera); if (T0.z < 1) { tg.hidden = false; tg.style.transform = `translate(${(T0.x * .5 + .5) * innerWidth}px,${(-T0.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; const K = KIND[n.kind], u = robLabel(n) ?? lyingLabel(n) ?? shellLabel(n) ?? turtleLabel(n) ?? fishLabel(n) ?? scorpLabel(n) ?? cimiLabel(n), s = tooBig(n) ? 'too big for you yet' : K.still ? n.food + ' food' : n.fleeing ? 'fleeing' : n.aware > WARY ? 'wary, hold still' : 'unaware', t = u ?? `${nameOf(n)}, ${s}`; if (tg.textContent !== t) { tg.textContent = t; tg.className = n.fleeing ? 'bad' : n.aware > WARY ? 'warn' : ''; } } else tg.hidden = true; } else tg.hidden = true;
+  if (n && !n.gone && !n.caught && mode === 'play' && !dance && !parting.on) { T0.copy(n.pos); T0.y += n.dino ? .9 : .2 + .15 * min(1.5, n.s || 1); T0.project(camera); if (T0.z < 1) { tg.hidden = false; tg.style.transform = `translate(${(T0.x * .5 + .5) * innerWidth}px,${(-T0.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; const K = KIND[n.kind], u = robLabel(n) ?? lyingLabel(n) ?? shellLabel(n) ?? turtleLabel(n) ?? fishLabel(n) ?? scorpLabel(n) ?? cimiLabel(n), s = tooBig(n) ? 'too big for you yet' : K.still ? n.food + ' food' : n.fleeing ? 'fleeing' : n.aware > WARY ? 'wary, hold still' : 'unaware', t = u ?? `${nameOf(n)}, ${s}`; if (tg.textContent !== t) { tg.textContent = t; tg.className = n.fleeing ? 'bad' : n.aware > WARY ? 'warn' : ''; } } else tg.hidden = true; } else tg.hidden = true;
   const th = [...rexes.filter(r => r.mode === 'charge' || r.mode === 'warn' || ease().sight < 1 && r.mode === 'stalk'), ...raptors.filter(r => r.mode === 'rush'), ...pachys.filter(r => r.mode !== 'graze'), ...(bull?.mood ? [bull] : []), ...mosas.filter(r => r.mode === 'wake'), ...prowlers.filter(q => PROWL_ARROW[q.hunt]).map(q => ({ pos: q.pos, pd: q.pos.distanceTo(P.pos), mode: PROWL_ARROW[q.hunt] })), ...grounds.filter(G => G.mood).map(G => ({ pos: G.q.pos, pd: G.d, mode: G.mood === 'rush' ? 'rush' : 'warn' }))].sort((a, b) => a.pd - b.pd)[0], te = $('threat'); if (th) { const a = angDiff(atan2(th.pos.x - P.pos.x, th.pos.z - P.pos.z), camYaw); te.style.opacity = th.mode === 'stalk' || th.mode === 'warn' || th.mood === 'warn' ? .5 : 1; te.style.transform = `rotate(${a}rad)`; } else te.style.opacity = 0;
   if (hudT > 0) return; hudT = .08; fitScreen(); if (!P.flags.tested) keepBest(); /* a size set in the test menu is no record */ const sc = (id, v) => { const e = $(id); e.style.transform = `scaleX(${clamp(v / 100)})`; e.parentNode.classList.toggle('low', v < 22); }; sc('v-h', P.hp); sc('v-f', P.food); sc('v-w', P.water); needHud(); $('vit').classList.toggle('bare', !ease().hurt); $('stam').firstElementChild.style.transform = `scaleX(${clamp(P.stam / 100)})`; $('stam').classList.toggle('tired', !!P.tired); $('stam').classList.toggle('venom', P.venom > 0);
-  $('size').textContent = `Wingspan ${span().toFixed(1)} m${P.gen > 1 ? ', generation ' + P.gen : ''}`; const g = GOALS[P.goal];
+  $('size').textContent = `Wingspan ${span().toFixed(1)} m${P.gen > 1 ? ', generation ' + P.gen : ''}`; const g = goalRow();
   const h = floor(P.hour), m = floor((P.hour - h) * 6) * 10; $('clock').textContent = `Day ${P.day}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; $('windv').textContent = `${wind.length().toFixed(0)} m/s`; $('wind').style.transform = `rotate(${angDiff(atan2(wind.x, wind.z), camYaw)}rad)`;
   const air = P.mode === 'air'; $('air').style.opacity = air ? 1 : 0; if (air) { $('a-c').innerHTML = `${P.climb >= 0 ? '+' : '−'}${abs(P.climb).toFixed(1)}<small>m/s</small>`; $('a-s').innerHTML = `${(P.V * 3.6).toFixed(0)}<small>km/h</small>`; $('a-h').innerHTML = `${max(0, P.agl).toFixed(0)}<small>m up</small>`; const v = $('vario').firstElementChild, q = clamp(abs(P.climb) / 6) * 50; v.style.height = q + '%'; v.style.top = P.climb > 0 ? 50 - q + '%' : '50%'; v.style.background = P.climb > 0 ? 'var(--lake)' : 'var(--crest)'; }
   showParts(.08);
@@ -11002,7 +11154,7 @@ function animateMe(dt) {
   let hy = air ? clamp(angDiff(P.yaw, camYaw), -.7, .7) * .5 : clamp(angDiff(P.yaw, camYaw), -1.1, 1.1) * .5 * (1 - (P.stalk || 0) * .6), hp = 0; if (P.near && !air && !P.strike) { const a = angDiff(P.yaw, atan2(P.near.pos.x - P.pos.x, P.near.pos.z - P.pos.z)); if (abs(a) < 1.4) hy = a * .7; } if (P.yawn > 0) hp = .45 * sin(P.yawn / 1.9 * PI); if (bowing()) hp = 1; if (P.shell) hp = P.shell.slam ? 1 : P.shell.fly ? -1 : .3; if (P.catch) hp = 1.15 * smooth(.2, .6, P.catch.t); const cl = P.call?.kind; if (cl) hp = cl === 'cheer' ? .85 : cl === 'attract' ? -.2 : .05; if (dance) { hy = P.dy || 0; hp = P.dp || 0; } m.hy = damp(m.hy, hy, 5, dt); m.hp = damp(m.hp, hp, 7, dt); m.jawA = damp(m.jawA, P.strike && P.strike.t < .22 ? .8 : P.catch || P.fight || P.shell && !P.shell.fly ? .25 : P.hurtT > .5 ? .7 : P.yawn > 0 ? 1.1 * sin(P.yawn / 1.9 * PI) : cl === 'scare' ? .85 : cl === 'cheer' ? .22 + .22 * sin(G.uTime.value * 44) : 0, 18, dt); m.spread = damp(m.spread, (cl === 'scare' || duelTall()) && !air ? .85 : P.bask ? .72 : 0, cl === 'scare' || duelTall() ? 9 : P.bask ? 2 : m.spread > .1 && P.gs < .3 ? 4 : 9, dt); m.throat = damp(m.throat, cl === 'attract' ? .6 + .4 * sin(P.call.t * 7) : 0, 8, dt);
   if (!air) { m.feet ||= [0, 0, 0, 0]; const c = cos(P.yaw), s = sin(P.yaw), by = P.pos.y - m.hs * k; for (let w = 0; w < 2; w++) { const x = (w ? 1 : -1) * k; for (const [i, X, Z] of [[w * 2, x * .6, .8 * k], [w * 2 + 1, x * .26, -.4 * k]]) { const wx = P.pos.x + X * c + Z * s, wz = P.pos.z - X * s + Z * c; m.feet[i] = clamp((heightAt(wx, wz) - by) / k, -.7, .8); } } } else m.feet = null;
   stepWake();
-  m.lame = air ? 0 : P.lame; m.lameS = P.lameS; if (!P.death) m.limp = damp(m.limp || 0, P.tumble ? .5 : 0, 6, dt); m.droop = damp(m.droop, !air && P.wing > 0 ? 1 : 0, 4, dt); m.pose(dt); if (mode === 'sleep') P.pos.y = heightAt(P.pos.x, P.pos.z) + m.hs * k; /* walking does this otherwise */ const shiver = air || mode === 'title' ? 0 : chilled() * (.6 + .4 * sin(G.uTime.value * 1.7)); m.put(P.pos, P.yaw + sin(G.uTime.value * 61) * .014 * shiver, P.pitch, P.bank, k); m.g.position.y += sin(G.uTime.value * 73) * .008 * k * shiver; m.g.updateMatrixWorld();
+  m.lame = air ? 0 : P.lame; m.lameS = P.lameS; if (!P.death) m.limp = damp(m.limp || 0, P.tumble ? .5 : 0, 6, dt); m.droop = damp(m.droop, !air && P.wing > 0 ? 1 : 0, 4, dt); lyingPose(m, dt); m.pose(dt); if (mode === 'sleep') P.pos.y = heightAt(P.pos.x, P.pos.z) + m.hs * k; /* walking does this otherwise */ const shiver = air || mode === 'title' ? 0 : chilled() * (.6 + .4 * sin(G.uTime.value * 1.7)); m.put(P.pos, P.yaw + sin(G.uTime.value * 61) * .014 * shiver, P.pitch, P.bank, k); m.g.position.y += sin(G.uTime.value * 73) * .008 * k * shiver; m.g.updateMatrixWorld();
 }
 function survive(dt, fast = 1) {
   const lv = ease(), slow = (1 - .22 * trait('gut')) * lv.need, air = P.mode === 'air', hot = overheat(), sl = mode === 'sleep' ? .35 : 1; P.food -= dt * test.use.food * slow * sl * (.1 + .07 * P.grow + (P.flap > .3 && air ? .3 : 0) + (P.gs > 4 ? .1 : 0)); P.water -= dt * test.use.water * slow * sl * (.13 + .09 * hot * CLIMATE.thirst + (P.flap > .3 && air ? .12 : 0) - weather.rain * .12); P.food = clamp(P.food, 0, 100); P.water = clamp(P.water, 0, 100);
@@ -11021,8 +11173,8 @@ let endCalm = 0; const tooSoon = () => { const t = performance.now(), soon = t <
 for (const type of ['keydown', 'keyup']) $('end').addEventListener(type, e => { if (!['Space', 'Enter', 'NumpadEnter'].includes(e.code)) return; if (type === 'keydown' && e.repeat || tooSoon()) e.preventDefault(); }, true);
 function endPanel(h, p, pick, btns) { mode = 'panel'; openId = 'end'; endCalm = performance.now() + 900; const e = $('end').firstElementChild; e.children[0].textContent = h; e.children[1].textContent = p; e.children[2].textContent = ''; e.children[3].textContent = ''; if (pick) drawTree(e.children[2], pick); for (const [l, f, c] of btns) { const b = document.createElement('button'); b.className = c; b.textContent = l; b.onclick = f; e.children[3].append(b); } if (document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } $('end').hidden = false; slideKey = ''; $('end').scrollTop = 0; ($('end').querySelector('.next') || $('end').querySelector('button'))?.focus({ preventScroll: true }); snd.hush(); }
 const shut = () => { $('end').hidden = true; openId = null; };
-function die() { if (mode === 'dying') return; mode = 'dying'; P.hp = 0; snd.cry(1, .8); if (dance) endDance(); startDeath(); }
-function endLife() { if (staged) { endPanel(P.cause || 'You died', 'This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); return; } const s = readLife(slotNow); endPanel(P.cause || 'You died', lifeLine(), null, [...(s ? [['Go back to your last rest', () => { const t = P.stats.lived; shut(); load(s); if (t) P.stats.lived = t; /* time played stays played */ begin(); P.invul = 5; }, 'main']] : []), ['Begin a new life in this slot', () => { const n = slotNow; shut(); toTitle(); startLife(n); }, s ? 'quiet' : 'main'], ['Leave to title', () => { shut(); toTitle(); }, 'quiet']]); }
+function die() { if (mode === 'dying') return; mode = 'dying'; P.hp = 0; snd.cry(1, .8); if (dance) endDance(); if (skyTook()) writeEnd('left', 0); startDeath(); }
+function endLife() { if (parting.over) { titlesNow(); return; } if (staged) { endPanel(P.cause || 'You died', 'This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); return; } const s = readLife(slotNow); endPanel(P.cause || 'You died', lifeLine(), null, [...(s ? [['Go back to your last rest', () => { const t = P.stats.lived; shut(); load(s); if (t) P.stats.lived = t; /* time played stays played */ begin(); P.invul = 5; }, 'main']] : []), ['Begin a new life in this slot', () => { const n = slotNow; shut(); toTitle(); startLife(n); }, s ? 'quiet' : 'main'], ['Leave to title', () => { shut(); toTitle(); }, 'quiet']]); }
 function heir(t, n) { endPanel('Who do you live as?', (t ? `Passed on: ${TRAITS[t].steps[trait(t)].toLowerCase()}. ${TRAITS[t].gain[trait(t)]} ` : '') + 'Your line lives on. Many thousands of years later, one of them hatches in a new valley.', null, [['A female', () => nextGen(t, 'f'), 'main'], ['A male', () => nextGen(t, 'm'), 'main'], ...(t ? [['Choose again', () => inherit(n), 'quiet']] : [])]); }
 function inherit(n) { if (openTraits().length) endPanel(`${n} of 6 hatched`, lifeLine(), t => heir(t, n), []); else heir(null, n); } // null: the tree is complete
 function hatch(n, old) { P.flags.hatched = 1; snd.chime(1); if (P.play === 'endless') { raise(n, old); return; } const on = staged; setTimeout(() => { if (staged === on) inherit(n); }, 900); }
@@ -11034,9 +11186,10 @@ function keepBest(s = span(), look = myLook()) { if (staged) return; const up = 
 /* the record from a saved life. An heir from before sizes varied had a parent of 10.5 m */
 function keepLife(p) { if (p.flags?.tested) return; if (p.gen > 1 && !p.max) keepBest(SPAN, null); else keepBest(spanOf(p), lookOf(p)); }
 
-function save() { if (staged || P.hp <= 0 || mode === 'title') return; keepMate(); const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, play, endless, cimi, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 4, seed: VALLEY, climate: CLIMATE_ID, tried: TRIED, home: bornAt, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow: min(1, grow + P.due), max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, play, endless, cimi, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
+/* end: the last save of a line, written by writeEnd(). While the strike lasts nothing else is saved, so a reload goes back to just before it */
+function save(end) { if (staged || !end && (P.hp <= 0 || mode === 'title' || parting.on || P.flags.ended)) return; keepMate(); const { gs, grow, max: size, hp, food, water, stam, rest, warm, hour, day, gen, play, endless, cimi, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw } = P; let s = ''; for (let i = 0; i < seenMap.length; i += 4) s += (seenMap[i] | seenMap[i + 1] << 1 | seenMap[i + 2] << 2 | seenMap[i + 3] << 3).toString(16); const at = P.mode === 'air' ? [P.lastGround?.x ?? PLACES.start.x, P.lastGround?.z ?? PLACES.start.z] : [P.pos.x, P.pos.z], near = Object.entries(PLACES).filter(([k, q]) => q.name && P.seen?.has(k)).map(([, q]) => [hypot(q.x - at[0], q.z - at[1]), q.name]).sort((a, b) => a[0] - b[0])[0]?.[1] || ''; writeLife(slotNow, { v: 4, seed: VALLEY, climate: CLIMATE_ID, tried: TRIED, home: bornAt, near, when: Date.now(), at, p: JSON.parse(JSON.stringify({ grow: min(1, grow + P.due), max: size, hp: max(hp, 40), food: max(food, 25), water: max(water, 25), stam, rest, warm: clamp(warm, 34, 75), hour, day, gen, play, endless, cimi, name, crest, sex, body, traits, goal, level, flags, mate, stats, yaw })), seen: [...(P.seen || [])], map: s, notes: [...notes], finds: [...finds] }); }
 function load(s) { staged = null; partLives(); freshLife(s.p); bornAt = [s.born, s.home].find(k => NESTS[k]) || 'isle'; const at = s.born ? bornSpot(s.born) : s.at; P.pos.set(at[0], 0, at[1]); P.seen = new Set(s.seen); notes.clear(); s.notes.forEach(n => notes.add(n)); takeFinds(s); for (let i = 0; i < s.map.length; i++) { const v = parseInt(s.map[i], 16); for (let b = 0; b < 4; b++) seenMap[i * 4 + b] = v >> b & 1; } if (P.mate) { const q = [peers[P.endless?.mate]].find(q => q && suitor(q)) || peers.find(q => suitor(q) && q.site === 'dance') || peers.find(suitor); q.mated = 1; P.mateQ = q; q.site = 'isle'; q.mode = 'ground'; q.pos.set(PLACES.isle.x + 14, 2, PLACES.isle.z + 10); q.anchor = [q.pos.x, q.pos.z]; q.spot = null; } settleCimi(s); embody(); }
-function embody() { clearPlaced(); me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; clearOwn(); nestG.visible = false; seatOld(); clearRaiders(); clearLoads(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); clearScorpions(); clearSlain(); calmPacks(); calmGrounds(); calmMosas(); calmCliff(); calmHeave(); calmStar(); calmImpact(); calmYoung(); calmBurrow(); calmStalk(); calmKin(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; chased = 0; }
+function embody() { clearPlaced(); me?.dispose(); me = new Quetz(myLook()); me.pose(.016); P.pos.y = max(heightAt(P.pos.x, P.pos.z), 0) + STAND * kOf(); P.near = null; P.mode = 'ground'; nest = null; scraped = ''; clearOwn(); nestG.visible = false; seatOld(); clearRaiders(); clearLoads(); clearRaptors(); calmPachys(); calmHerd(); resetFlock(); clearLizards(); clearScorpions(); clearSlain(); calmPacks(); calmGrounds(); calmMosas(); calmCliff(); calmHeave(); calmStar(); calmImpact(); calmParting(); calmYoung(); calmBurrow(); calmStalk(); calmKin(); taken.length = 0; wakeAll(); if (dance) endDance(); for (const c of critters) c.gone = 1; for (const r of rexes) { r.mode = 'roam'; r.cool = 30; } for (const r of crocs) { r.mode = 'back'; r.t = 5; r.cool = 20; } echoes.length = 0; calling = null; P.call = null; chased = 0; }
 function newLife(n = slotNow, look = {}) { staged = null; slotNow = n; partLives(); seenMap.fill(0); notes.clear(); finds.clear(); fresh.clear(); freshLife({ max: rollMax(), name: freeName(), ...look }); if (P.level === 'hard') P.flags.hardy = 1; P.seen = new Set(['start']); embody(); begin(); notes.add('place'); say('Hatched', 'You are thirsty. The river is right in front of you.', 6); save(); }
 function begin() { $('title').hidden = true; $('hud').classList.remove('off'); mode = 'play'; camYaw = P.yaw - .3; camPitch = -.13; mouseFly = false; camDist = 6; hits.clear(); snd.init(); snd.wake(); canvas.focus(); zoom = 1; }
 function toTitle() { staged = null; mode = 'title'; $('title').hidden = false; $('hud').classList.add('off'); titleLives(); snd.hush(); show.t = 0; freshLife({ grow: 1, max: TYPICAL, hour: 6.9, crest: '#e8412c' }); setMood(); embody(); me.air = 1; }
@@ -11066,7 +11219,7 @@ function world1(dt) { // everything that lives without you
   stepSlain(dt);
   stepPacks(dt);
   stepEyes(dt);
-  stepGrounds(dt); stepLoaded(dt); stepStar(dt); stepImpact(dt);
+  stepGrounds(dt); stepLoaded(dt); stepStar(dt); stepParting(dt); stepImpact(dt);
   stepCollide(dt);
   stepFear(dt);
   stepSolid(dt);
@@ -11075,7 +11228,7 @@ function tick(dt) {
   if (relic.on) { stepFossil(dt); hits.clear(); return; } // the end titles have a world of their own
   if (mode === 'title') { if (voyage.on) stepVoyage(dt); else stepTitle(dt); world1(dt); }
   else if (mode === 'play' || mode === 'sleep' || mode === 'dying') {
-    if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate() * test.clock; if (P.hour >= 24) { P.hour -= 24; P.day++; } }
+    if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate() * test.clock * (parting.on ? .12 : 1); /* the light of that day stays */ if (P.hour >= 24) { P.hour -= 24; P.day++; } }
     if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCarry(dt); stepGreet(dt); stepShells(dt); stepCritters(dt); stepFish(dt); stepTurtles(dt); stepNest(dt); stepCare(dt); if (mode === 'play' || mode === 'sleep') { survive(dt); stepGrow(dt); stepNeeds(dt); stepWounds(dt); }
     if (P.mode === 'air') { P.stats.top = max(P.stats.top, P.agl); if (P.flap > .3) { glideX = P.pos.x; glideZ = P.pos.z; } else P.stats.far = max(P.stats.far, hypot(P.pos.x - glideX, P.pos.z - glideZ)); if (P.lift > 1.5 && P.climb > .6) note('soar'); } else P.lastGround = { x: P.pos.x, z: P.pos.z };
     stepTally(dt); if (mode === 'play') stepGoals(); stepEndless(dt); stepBurrow(dt); animateMe(dt); holdShell(); holdFish(); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');

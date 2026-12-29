@@ -34,7 +34,7 @@ function judge(x, z) {
 }
 /* offered to a male with a mate, wherever nothing else is to be done */
 let refused = null; // the last spot that would not do
-const mayTry = () => P.sex === 'm' && P.mate && !nest && !brood && adult() && !hunted() && P.still < OWN.shy && !(refused && hypot(refused[0] - P.pos.x, refused[1] - P.pos.z) < 6);
+const mayTry = () => !lastOne() && P.sex === 'm' && P.mate && !nest && !brood && adult() && !hunted() && P.still < OWN.shy && !(refused && hypot(refused[0] - P.pos.x, refused[1] - P.pos.z) < 6);
 function tryHere() { const { x, z } = P.pos, no = noNest(x, z); if (no) { refused = [x, z]; popup(no); snd.rustle(.4); return; } refused = null; NESTS.free = judge(x, z); scrape('free'); }
 /* your mate has a look: it nods, or shakes its head once. You decide */
 let verdict = null;
@@ -60,4 +60,4 @@ function raidFrom(o = nest) {
   for (let i = 0; i < 14; i++) { const a = rand(TAU), R = from - (i > 6 && !s.from ? 16 : 0), x = s.x + cos(a) * R, z = s.z + sin(a) * R, off = abs(max(heightAt(x, z), 0) - h0); if (off < 7 && !(frustum.containsPoint(T0.set(x, .5, z)) && hypot(x - camera.position.x, z - camera.position.z) < 120)) return [x, z]; if (off < low) { low = off; best = [x, z]; } } return best;
 }
 /* compass and map: every place you may choose, until there is a nest */
-const siteMarks = () => P.mate && !nest && !brood && adult() ? Object.entries(NESTS).filter(([k]) => k !== 'free' && !raisedAt(k)).map(([, s]) => s) : [];
+const siteMarks = () => !lastOne() && P.mate && !nest && !brood && adult() ? Object.entries(NESTS).filter(([k]) => k !== 'free' && !raisedAt(k)).map(([, s]) => s) : [];

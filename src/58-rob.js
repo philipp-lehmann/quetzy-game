@@ -61,7 +61,7 @@ function stepCarrier(r, dt) {
     else if (r.stop > 0) { r.v = damp(r.v, 0, 7, dt); r.ny = .5 * sin(r.age * 1.3); } else if (r.walk(dt, ...to, r.prize ? ROB.pace : 5, 3) < 4 && r.way.length > 1) { r.way.shift(); r.stop = 4; }
     if (d > 125 || r.age > 110 || r.age > 6 && r.way.length < 2 && d > 105) { dropCarrier(r); return; }
   }
-  if (r.prize && d < 40) { note('troo'); if (!r.told) { r.told = 1; if (!firstTime('rob', 'It has caught something', 'A troodontid runs past with food in its jaws. Come from behind and strike, or hold Q to scare it. It will want its catch back.', 9)) hint('rob', 'A troodontid with something in its jaws', 60); } }
+  if (r.prize && d < 40 && !parting.on) { note('troo'); if (!r.told) { r.told = 1; if (!firstTime('rob', 'It has caught something', 'A troodontid runs past with food in its jaws. Come from behind and strike, or hold Q to scare it. It will want its catch back.', 9)) hint('rob', 'A troodontid with something in its jaws', 60); } }
   r.step(dt); holdPrize(r);
 }
 function stepLoaded(dt) {

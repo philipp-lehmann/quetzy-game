@@ -83,6 +83,11 @@ const SCENES = {
     wing: ['A strained wing', 'You can\'t flap or launch until it has healed.', 1, 11, () => { open1(); P.wing = P.wingT = 25; P.limp = 25; P.told = 1; return true; }],
     cliff: ['Small pterosaurs on a ledge', 'Come near their nests and they dive at you.', 1, 10, () => { const s = cliff.at?.spots[0]; if (!s) return false; let best = null, low = 1e9; for (let a = 0; a < TAU; a += .3) { const x = s[0] + sin(a) * 190, z = s[1] + cos(a) * 190, h = heightAt(x, z); if (h < low) { low = h; best = [x, z]; } } aloft(...best, heightAt(...s) + 40, s); return true; }],
   },
+  'Stay or go': {
+    pair1: ['After the dance', 'You have found each other, in the last life of your line. Everything from the first greeting on.', 1, 15.6, () => withPartner(7) && (meetLast(P.mateQ), true)],
+    pair2: ['Staying', 'Your partner cannot launch. Lie down beside it.', 1, 15.6, () => afterShaking(8)],
+    pair3: ['Leaving', 'Your partner cannot launch. The deep water is not far, if you go.', 1, 15.6, () => afterShaking(19)],
+  },
   'The end titles': {
     fossil1: ['A fossil, alone', 'What is left of a life.', 1, 12, () => showFossil(LIVES_SHOWN.one, { choice: 'left', days: 11 })],
     fossil2: ['A fossil, as a pair', 'What is left of two.', 1, 12, () => showFossil(LIVES_SHOWN.two, { choice: 'stayed' })],
@@ -123,6 +128,13 @@ function ashScene(near, only) { // only: just stand there, nothing falls, and lo
     const x = rand(-3300, 3300), z = rand(-3300, 3300), h = heightAt(x, z); if (h < .6 || only && [60, 130, 260, 500, 900].some(d => heightAt(x + IMPACT.dir.x * d, z + IMPACT.dir.z * d) > h + d * .05) || hypot(...gradAt(x, z, 6)) > .3 || siteSafe(x, z) || homeSafe(x, z) || groundAt(x, z) || hypot(x - PLACES.volcano.x, z - PLACES.volcano.z) < 900 || shelterAt(x, z, ang)) continue;
     const s = shelterNear(x, z, near ? 75 : 230, ang, kOf(), !near); if (near ? !s || s.d < 35 || abs(heightAt(s.x, s.z) - h) > 14 : s) continue; n++; let q = -hypot(...gradAt(x, z, 14)) * 20; trunksNear(x, z, 30, () => { q -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - x, o.pos.z - z) < 80) q -= 9; if (q > top) { top = q; best = [x, z, s]; } }
   if (!best) return false; const [x, z, s] = best; standAt(x, z); if (near) P.yaw = atan2(s.x - x, s.z - z) + .6; camYaw = P.yaw; if (!only) startHeave(near ? { edge: 170, k: .7 } : { edge: 190, warn: 6, k: 1 }); return true;
+}
+/* you and your partner on the Dancing Bar, in the last life */
+function withPartner(d) { if (!ERUPTS) return false; const q = suitorBy(d); if (!q || !fitPlace(q.pos.x, q.pos.z)) return false; P.gen = STORY.length - 1; q.mated = 1; P.mate = 1; P.mateQ = q; greetWait = 20; return q; }
+/* the ground has just shaken */
+function afterShaking(d) {
+  const q = withPartner(d), t = IMPACT.quake + PARTING.tell - 1.5; if (!q || !startImpact(t)) return false; enterParting(q); Object.assign(impact, { sky: IMPACT.quake + 7, held: 4, thud: t + 1 }); Object.assign(parting, { fell: 1, tried: 2, call: 4, sore: 1 }); Object.assign(q.m, { crouch: .92, lame: 1, lameS: 1, droop: 1 });
+  camYaw = atan2(q.pos.x - P.pos.x, q.pos.z - P.pos.z) + .5; if (d > 12) { const s = shelterNear(P.pos.x, P.pos.z, PARTING.shelter[1]); if (s) { P.yaw = atan2(s.x - P.pos.x, s.z - P.pos.z); camYaw = P.yaw + .5; } } return true;
 }
 /* open country away from the nests, with nobody else about */
 function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { const q = openSpot(i < 30 ? PLACES.start.x + 300 : 300, i < 30 ? PLACES.start.z : 300, 450, 1.5, 40); let s = -bioAt(...q, 1) * 6 - hypot(...gradAt(...q, 12)) * 20 - (siteSafe(...q) || homeSafe(...q) ? 99 : 0) - (groundAt(...q) || colony && hypot(colony.x - q[0], colony.z - q[1]) < 260 ? 20 : 0); trunksNear(...q, 22, () => { s -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - q[0], o.pos.z - q[1]) < 90) s -= 8; if (s > top) { top = s; best = q; } } P.yaw = rand(TAU); return standAt(...best); }

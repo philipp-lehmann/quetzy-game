@@ -31,7 +31,8 @@ function troubled() {
       : P.water < 15 && starve ? 'You need water' : P.food < 15 && starve ? 'You need food' : air && P.lift > 1.6 && P.flap < .3 ? 'Lift. Circle here.' : '';
 }
 function goalNow() {
-  if (nest) return ['The nest', nestWords()]; if (brood) return ['Your young', broodWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = GOALS[P.goal] || taskNow(); return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
+  if (parting.on) return ['', '']; // no goal any more
+  if (nest) return ['The nest', nestWords()]; if (brood) return ['Your young', broodWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = goalRow() || taskNow(); return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
 }
 /* on a small screen, or with less display, the goal only stands there for a while after it changed. A nest always does */
 function drawMessage(dt) {
@@ -43,7 +44,7 @@ function drawMessage(dt) {
 const compact = () => document.body.classList.contains('compact');
 function fitScreen() { const c = document.body.classList; c.toggle('compact', c.contains('touch') && !padUsed() || innerWidth <= 760 || innerHeight <= 480); }
 /* what E does right now: a line at the bottom, or the words on the Act button */
-const VERB = [[/^look after/i, 'Tend'], [/^tear|^eat/i, 'Eat'], [/^let go/i, 'Let go'], [/^sleep/i, 'Sleep']];
+const VERB = [[/^lie down/i, 'Lie down'], [/^look after/i, 'Tend'], [/^tear|^eat/i, 'Eat'], [/^let go/i, 'Let go'], [/^sleep/i, 'Sleep']];
 function drawAsk() {
   const a = mode === 'sleep' ? ['Get up', 'tap'] : action && !P.hold && !action[3] && !idleRest() && !asked() ? action : null, w = mode === 'sleep' ? 'Resting. Press E to get up.' : a ? `${a[1] === 'hold' ? 'Hold E' : 'E'}: ${small1(a[0])}` : '', t = words(w); if ($('ask').textContent !== t) $('ask').textContent = t;
   const b = $('b-act'), now = mode === 'sleep' ? a : action, verb = now ? VERB.find(([r]) => r.test(now[0]))?.[1] || (now[0] === 'Get up' ? now[0] : now[0].match(/^[A-Za-z]+/)[0]) : 'Act', s = now ? now[1] === 'hold' ? 'hold Act' : 'Act' : ''; if (b.firstElementChild.textContent !== verb) b.firstElementChild.textContent = verb; if (b.lastElementChild.textContent !== s) b.lastElementChild.textContent = s; b.classList.toggle('idle', !now);

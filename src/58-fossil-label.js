@@ -29,7 +29,7 @@ function labelLines(F) {
 }
 const labelHead = F => `Quetzalcoatlus. Wingspan about ${F.span.toFixed(F.span < 3 ? 1 : 0)} m. ${fossilAge(F)} million years old.`;
 /* what no label could know */
-const labelTrue = F => `${F.long ? 'Your long life' : `${ORDINAL[F.gen - 1] || F.gen + 'th'} generation of your line`}. ${F.day} ${F.day === 1 ? 'day' : 'days'} old.` + (F.days > 0 ? ` ${F.days} ${F.days === 1 ? 'day' : 'days'} after the strike.` : '');
+const labelTrue = F => `${F.long ? 'Your long life' : `${ORDINAL[F.gen - 1] || F.gen + 'th'} generation of your line`}. ${F.day} ${F.day === 1 ? 'day' : 'days'} old.` + (F.days === 0 ? ' The day of the strike.' : F.days > 0 ? ` ${F.days} ${F.days === 1 ? 'day' : 'days'} after the strike.` : '');
 const LABEL_REAL = 'In truth the giant one is known only from a few wing bones. No skeleton as whole as this has ever been found.';
 /* the field note joins the book only when a real life can end like this, so that nobody looks for a note that cannot be found */
-if (FOSSIL.live) NOTES.fossil = ['What stays', 'The giant Quetzalcoatlus is known only from a few wing bones. Most of what is known about its body comes from a smaller relative. A whole skeleton, with a last meal beside the ribs, is something this valley only dreams of.', 'ud'];
+if (ENDING.live) NOTES.fossil = ['What stays', 'The giant Quetzalcoatlus is known only from a few wing bones. Most of what is known about its body comes from a smaller relative. A whole skeleton, with a last meal beside the ribs, is something this valley only dreams of.', 'ud'];

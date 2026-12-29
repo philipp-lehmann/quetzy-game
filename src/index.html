@@ -223,7 +223,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 .panel .x{float:right}
 /* the end titles: a black cloth for the fades, the years, and the label beside the slab */
-#fossil{position:fixed;inset:0;color:#fff4e4}#fossil[hidden],#fcard[hidden],#fskip[hidden]{display:none}#fblack{position:absolute;inset:0;background:#120d0d;pointer-events:none}
+#fossil{position:fixed;inset:0;color:#fff4e4}#veil{position:fixed;inset:0;pointer-events:none;opacity:0}#veil[hidden]{display:none}#fossil[hidden],#fcard[hidden],#fskip[hidden]{display:none}#fblack{position:absolute;inset:0;background:#120d0d;pointer-events:none}
 #fyears{position:absolute;left:0;right:0;bottom:clamp(26px,7vh,80px);margin:0;text-align:center;font-size:clamp(20px,2.3vw,32px);font-weight:350;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #000a,0 0 3px #0006}
 #fossil #fskip{--card:#2a1c1ecc;--card2:#4a3437cc;color:#fff4e4;position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top))}
 #fcard{position:absolute;right:clamp(12px,2.6vw,44px);top:50%;transform:translateY(-50%);width:clamp(300px,31vw,430px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;--p:clamp(14px,1.8vw,26px);padding:var(--p);background:#f4ecdb;color:#33261f;box-shadow:0 14px 40px #0007;scrollbar-color:#a08c74 #0000;overscroll-behavior:contain}
@@ -331,6 +331,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 <section class="panel" id="binds" hidden><div><button class="x" data-close>Done</button><h2>Controller buttons</h2><p>Choose an action, then press the button or pull the trigger you want for it. A row lights up when its button is pressed. In menus, A always confirms and B always goes back.</p><div id="bindlist"></div><p id="padsees" aria-live="off"></p><div class="row"><button class="quiet" id="b-rebind">Reset to defaults</button></div></div></section>
 <section id="fossil" hidden><i id="fblack"></i><p id="fyears" aria-live="off"></p><button id="fskip" class="quiet" hidden>Skip</button><div id="fpins" aria-hidden="true"></div>
 <article id="fcard" hidden><h2 id="fname"></h2><p id="fhead"></p><ul id="flines"></ul><p id="freal"></p><footer><p id="ftrue"></p><div class="row" id="frow"></div></footer></article></section>
+<div id="veil" hidden></div>
 <section class="panel" id="end" hidden><div><h2></h2><p></p><div></div><div class="row"></div></div></section>
 <div id="shot" hidden><span class="for-keys">Drag to orbit, scroll to zoom. <kbd>P</kbd> returns to the valley.</span><span class="for-pad">Sticks orbit, triggers zoom. <kbd>B</kbd> returns to the valley.</span></div>
 __SCRIPTS__

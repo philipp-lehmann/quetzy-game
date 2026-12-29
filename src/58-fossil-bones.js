@@ -2,7 +2,7 @@
    Asked for by Philipp: "a fossil reflection of your life". Ash settles over you, layers build up, the sea comes and goes, and 66 million years later someone brushes the sand off a bone.
    live: 0 is the switch. Nothing in a real life calls startFossil() yet, only the scenes in the test menu. It belongs to the end of the last life.
    ash, layers, hill, brush: seconds of each part. calm: seconds of each still picture when the player wants less motion. skip: seconds before it can be skipped. rise: metres of rock above you. sea: from and to, which part of the way up lies under water. close: seconds the light travels along the bones before the whole slab is seen. */
-const FOSSIL = { live: 0, ash: 13, layers: 22, hill: 9, brush: 13, calm: 5.5, skip: 2.5, rise: 62, sea: [.44, .7], close: 9 };
+const FOSSIL = { ash: 13, layers: 22, hill: 9, brush: 13, calm: 5.5, skip: 2.5, rise: 62, sea: [.44, .7], close: 9 };
 
 /* ───────── The skeleton of your animal, pressed flat in stone ─────────
    Not drawn by hand: the body of the game is laid down dead, and a bone goes between each pair of its joints. So it has your size and your proportions.

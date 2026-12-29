@@ -21,7 +21,7 @@ function shelterAt(x, z, ang = heave.ang, need = SHELTER.hide) {
   return hiddenSky(x, z, ang) > need ? 'rock' : '';
 }
 /* the same for you: in deep water you duck under, and in the air there is no shelter */
-const shelterNow = () => P.mode !== 'ground' ? '' : P.swim ? 'water' : shelterAt(P.pos.x, P.pos.z, heave.ang, SHELTER.hide * (heave.safe ? SHELTER.keep : .92));
+const shelterNow = () => P.mode !== 'ground' ? '' : P.swim || heave.safe === 'water' && P.depth > SWIM.deep * kOf() * .7 ? 'water' : shelterAt(P.pos.x, P.pos.z, heave.ang, SHELTER.hide * (heave.safe ? SHELTER.keep : .92));
 /* the closest shelter within R metres that you can stand in, or water deep enough to swim */
 function shelterNear(x, z, R, ang = heave.ang, k = kOf(), wet = true) {
   for (let r = 0; r <= R; r += 8) { const n = max(1, round(r * TAU / 8)); for (let j = 0; j < n; j++) { const a = j / n * TAU, X = x + sin(a) * r, Z = z + cos(a) * r, h = heightAt(X, Z); if (h < -SWIM.deep * k - .1) { if (wet) return { x: X, z: Z, d: r, kind: 'water' }; continue; } if (h < .05 || hypot(...gradAt(X, Z, 2)) > SHELTER.slope) continue; const kind = shelterAt(X, Z, ang); if (kind) return { x: X, z: Z, d: r, kind }; } } return null;
