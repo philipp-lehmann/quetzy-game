@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-29, what stays: a fossil of your life
+
+- **The end titles, as scenes only.** Under "The end titles" in the test menu. Ash settles over you, layers of rock build up, the sea comes and goes, and 66 million years later a hand with a brush finds a bone. It takes about a minute and can be skipped after a few seconds.
+- **The slab shows your skeleton, built from the body of your own animal.** Healed breaks, tooth marks, the last meal beside the ribs, how you lived and what you inherited are on it, and Cimi, if you have met it. Click or tap a line of the label to look closer.
+- **The label knows less than you do,** and some of it is wrong.
+- Two versions: alone, or two animals with crossed necks. "Your own life so far" shows what would be left of you today.
+- The game now quietly keeps healed breaks, bites and the last meal with each life. Older saves show less, and nothing is made up. At an ordinary death nothing changes yet.
+- With reduced motion there are still pictures with slow fades.
+
 ## 2026-12-29, a star behind the ash
 
 - **A gap in the ash cloud.** In the last generation of a story the sky opens on some nights for about a minute, and there is a new star in it. It is brighter every time. The game says nothing about it, only a field note asks a question.

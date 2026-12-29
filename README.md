@@ -120,8 +120,8 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [A valley that connects](ideas/connected-valley.md)
 - [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and all five levels have their difficulty and later lives grow faster, the problems and the ending open
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
-- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash, shelter and the star are in, the strike is only a scene in the test menu, the choice, the wasteland and the fossil are open
-- [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): part done, on the branch `idea/storyline`: the burrow, getting used to you, the warning and eating it are in, the return in the ash and the skeleton open
+- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash, shelter and the star are in, the strike is only a scene in the test menu, the fossil as end titles is only seen in scenes, the choice and the wasteland are open
+- [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): part done, on the branch `idea/storyline`: the burrow, getting used to you, the warning, eating it and the skeleton in the end titles (a scene) are in, the return in the ash is open
 - [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and three tasks are in, changing years, returning young and more tasks open
 - [x] [A calmer display on phones](ideas/mobile-display.md)
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees

@@ -2,7 +2,7 @@
 
 Show the inherited steps on the animal itself: a skeleton pressed into stone, whose bones grow longer or thicker with every step.
 
-**Status:** open. Asked for by Philipp on 24 December 2026.
+**Status:** open. The end titles have such a skeleton since 29 December 2026 (`src/58-fossil-bones.js`), which could serve here too. Asked for by Philipp on 24 December 2026.
 
 ## How it works today
 

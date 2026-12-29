@@ -2,7 +2,7 @@
 
 One small mammal that you get to know. It lives in a burrow near the place where you hatch, and in every generation a descendant of it is there again. It is the only one left when you are alone in the ash.
 
-**Status:** first part done on 28 December 2026, on the branch `idea/storyline`: burrow, getting used to you, warning, eating it. Its return in the ash and its skeleton are open. Suggested by Claude and agreed to by Philipp on 27 December 2026: the burrow near the nest, a descendant in every generation, leftovers, the warning, that you can eat it and lose your lookout, its return in the ash, and its skeleton in the end titles. Philipp chose the name on the same day: Cimi, after *Cimolestes*, a real small mammal from the end of the dinosaur age. The details below are Claude's suggestions.
+**Status:** first part done on 28 December 2026, on the branch `idea/storyline`: burrow, getting used to you, warning, eating it. Its skeleton is in the end titles since 29 December 2026, which are only a scene so far. Its return in the ash is open. Suggested by Claude and agreed to by Philipp on 27 December 2026: the burrow near the nest, a descendant in every generation, leftovers, the warning, that you can eat it and lose your lookout, its return in the ash, and its skeleton in the end titles. Philipp chose the name on the same day: Cimi, after *Cimolestes*, a real small mammal from the end of the dinosaur age. The details below are Claude's suggestions.
 
 ## How it works today
 
@@ -56,7 +56,7 @@ Different from the plan above:
 - It doesn't die in front of you by itself. Other hunters don't catch it. Troodontid packs chase every `mammal` today (`src/58-packs.js`), so it has to be left out there.
 - Scenes in the test menu: the first meeting, the warning, the look out of the burrow in the ash.
 - Endless play has it too, without the ending.
-- First part: burrow, getting used to you, warning, eating it. Done. Second part: the skeleton in the end titles. Third part: the return in the ash. If time gets short, the return and the end titles come first, with a simple burrow.
+- First part: burrow, getting used to you, warning, eating it. Done. Second part: the skeleton in the end titles. Done on 29 December 2026, as a scene: curled up in its burrow if you met it, an empty burrow if you ate it, nothing if you never met. Third part: the return in the ash. If time gets short, the return and the end titles come first, with a simple burrow.
 
 ## Sources
 

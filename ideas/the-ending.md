@@ -2,7 +2,7 @@
 
 The last of your line sees a new light in the sky. It grows, the strike comes, and what follows is a short, harsh chapter in the ash. The end titles show what is left of you 66 million years later: a fossil.
 
-**Status:** part done on its own branch `idea/storyline`: the eruption, falling ash that hurts, and shelter (28 December 2026), and the star behind the ash (29 December 2026). The strike can only be seen as a scene in the test menu and **is switched off in real lives**. The choice, the wasteland and the fossil are open. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
+**Status:** part done on its own branch `idea/storyline`: the eruption, falling ash that hurts, and shelter (28 December 2026), and the star behind the ash (29 December 2026). The strike and the end titles with the fossil (29 December 2026) can only be seen as scenes in the test menu and **are switched off in real lives**. The choice and the wasteland are open. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
 
 **Decided by Philipp, 26 December 2026:**
 - The story has five generations. The last one is the ash years with the erupting volcano, and the impact comes in the same life, right when you have found your partner. The separate short sixth life, decided earlier the same day, is dropped.
@@ -80,6 +80,21 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 
 The label states what the scientists can know, and quietly gets some of it wrong. Only you know the rest.
 
+**Built on 29 December 2026, as scenes only** (`src/58-fossil.js`, `src/58-fossil-bones.js`, `src/58-fossil-label.js`). Five scenes in the test menu under "The end titles": alone, as a pair, the last of a long line, a small one from an old save, and your own life so far.
+
+- **It is switched off in real lives.** Nothing calls `startFossil()` at a death yet. `live: 0` in `FOSSIL`, at the top of `src/58-fossil-bones.js`, also keeps its field note out of the book until it can be earned. The sentence about the few wing bones stands below the label meanwhile.
+- **The way there** takes 57 seconds: ash 13, layers and sea 22, hillside 9, brush 13. After 2.5 seconds any key, a tap or a button on the controller goes straight to the slab. The rock is a block of ground cut open in front, with the coloured beds of the valley.
+- **The sea** stands for the last inland sea of North America, which reached the Dakotas after the strike. That it reached this valley is a guess.
+- **The skeleton** is worked out from the joints of the body in the game, lying dead, so it has your size, sex and proportions. Inherited steps make the wing finger, the breastbone, the eye socket or the legs larger and a little redder. Hunger shows as a stain where the belly was.
+- **What a life keeps for it,** quietly in `P.stats` (`src/58-marks.js`): `breaks`, up to four crashes that strained a wing, `bites`, one for each kind of hunter and day, up to six, and `meal`, the last thing eaten. A break that has not healed is left out. Goring, kicks and trampling leave no tooth marks.
+- **Old saves** have none of this. Then only what they do know is shown. If a wing was ever strained, there is one healed break, without saying which bone.
+- **Lifestyle:** the strongest of the four, if it has at least 6 points and more than 40 % of all. River hunter: fish scales. Hill explorer: found high up. Scavenger: gnawed foreign bones. Puzzle solver: a cracked shell in the bill.
+- **Two versions** hang on one value, `P.flags.choice`: `'stayed'` gives two skeletons with crossed necks, `'left'` one alone, with another "some way off". Without it there is one alone. `P.flags.after` can hold the days after the strike, `P.flags.mateBones` the size and look of the partner. The later choice has to set them.
+- **The label is wrong about:** who made the tooth marks when, whether it could fly again, how the two came to lie together, and that you and Cimi never met. The line at the bottom says what only you know: which generation, and how many days.
+- **Different from the plan:** Cimi is drawn a good deal larger than it was, otherwise it could not be seen beside a ten-metre animal. If you ate it, the burrow is there and empty.
+- **Reduced motion:** six still pictures with slow fades. No drifting ash, no moving camera.
+- **Speed,** measured on the Mac mini at 1280 × 720: 0.7 to 1.9 ms for one picture on low graphics, 0.9 to 2.0 ms on high. Not measured on a phone.
+
 **6. The museum wall** (Claude's suggestion, not yet confirmed by Philipp). Every life leaves a fossil, not only the last one. A finished line hangs side by side: five slabs, each from its own rock, red, green-grey, pale, ash. Small at first, richer with every generation, and the last one with one skeleton or two. The wall can be opened from the title screen, and older lines stay on it. While a line is still going, the free places stay bare stone.
 
 ## Rules for building it
@@ -121,7 +136,7 @@ Not measured on a phone yet, neither the column nor a fall. The plan before buil
 ## Order of work
 
 1. The volcano erupts continuously in the ash years, first as a picture, then with falling ash and shelter (both done 28 December 2026). It stands alone and is useful without the rest.
-2. The fossil as end titles, first at the end of any line.
+2. The fossil as end titles (scenes since 29 December 2026, not yet at the end of a line).
 3. The light (done 29 December 2026) and the strike (a scene so far, switched off in real lives).
 4. The wasteland.
 
