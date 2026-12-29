@@ -83,6 +83,13 @@ const SCENES = {
     wing: ['A strained wing', 'You can\'t flap or launch until it has healed.', 1, 11, () => { open1(); P.wing = P.wingT = 25; P.limp = 25; P.told = 1; return true; }],
     cliff: ['Small pterosaurs on a ledge', 'Come near their nests and they dive at you.', 1, 10, () => { const s = cliff.at?.spots[0]; if (!s) return false; let best = null, low = 1e9; for (let a = 0; a < TAU; a += .3) { const x = s[0] + sin(a) * 190, z = s[1] + cos(a) * 190, h = heightAt(x, z); if (h < low) { low = h; best = [x, z]; } } aloft(...best, heightAt(...s) + 40, s); return true; }],
   },
+  'The end titles': {
+    fossil1: ['A fossil, alone', 'What is left of a life.', 1, 12, () => showFossil(LIVES_SHOWN.one, { choice: 'left', days: 11 })],
+    fossil2: ['A fossil, as a pair', 'What is left of two.', 1, 12, () => showFossil(LIVES_SHOWN.two, { choice: 'stayed' })],
+    fossil3: ['The last of a long line', 'Many inherited steps, and an empty burrow.', 1, 12, () => showFossil(LIVES_SHOWN.line)],
+    fossil4: ['A small one from an old save', 'Little is known about it, and nothing is made up.', 1, 12, () => showFossil(LIVES_SHOWN.old)],
+    fossil5: ['Your own life so far', 'What would be left of you today.', 1, 12, () => { const s = readLife(slotNow); return !!s && showFossil(s.p); }],
+  },
   Places: {
     young: ['Just hatched', 'The smallest size, by the river, at first light.', 0, 7.4, () => { standAt(PLACES.start.x, PLACES.start.z); return true; }],
     fall: ['Waterfall', 'Look at the water, the pool and the rock.', .8, 11, () => { const f = falls[0]; if (!f) return false; let best = null, top = -1e9; for (let a = 0; a < TAU; a += .2) for (const d of [30, 42]) { const x = f.x + sin(a) * d, z = f.z + cos(a) * d, h = heightAt(x, z), g = hypot(...gradAt(x, z, 3)); const s = -abs(h - heightAt(f.x, f.z)) - g * 14; if (s > top) { top = s; best = [x, z]; } } standAt(...best, [f.x, f.z]); return true; }],
@@ -95,6 +102,14 @@ const SCENES = {
     birds: ['The bird colony', 'Walk in slowly, or run and see them all take off.', .5, 10, () => { if (!settled()) return false; standAt(...dryBy(colony.x, colony.z, 40), [colony.x, colony.z]); return true; }],
   },
 };
+/* lives made up for the end titles, to look at them without living five of them */
+const LIVES_SHOWN = {
+  one: { name: 'Tsirru', gen: 5, day: 19, grow: 1, max: 10.2, sex: 'm', crest: CRESTS[0], traits: { wings: 1, legs: 1 }, stats: { breaks: [['forearm', 1, 6]], bites: [['croc', 'shin', -1, 9], ['troo', 'shin', 1, 3]], meal: ['melv', 19], ways: { river: { pts: 34 }, hill: { pts: 12 } } }, cimi: { met: 6, eaten: 0 }, flags: {} },
+  two: { name: 'Kaari', gen: 5, day: 23, grow: 1, max: 9.8, sex: 'f', crest: CRESTS[1], traits: { chest: 2, eyes: 1, wings: 1 }, stats: { breaks: [['humerus', -1, 4], ['palm', 1, 12]], bites: [['rex', 'thigh', 1, 15]], meal: ['turtle', 23], ways: { puzzle: { pts: 28 }, river: { pts: 9 } } }, cimi: { met: 9, eaten: 0 }, flags: {} },
+  line: { name: 'Oorro', gen: 5, day: 31, grow: 1, max: 11.2, sex: 'm', crest: CRESTS[2 % CRESTS.length], traits: { wings: 3, chest: 2, eyes: 3, legs: 2, gut: 3 }, stats: { breaks: [['finger', 1, 8], ['humerus', 1, 14], ['forearm', -1, 20]], bites: [['sauro', 'thigh', -1, 5], ['mosa', 'thigh', 1, 22], ['troo', 'foot', 1, 2]], meal: ['carcass', 31], ways: { scav: { pts: 60 }, hill: { pts: 20 } } }, cimi: { met: 2, eaten: 12 }, flags: {} },
+  old: { name: 'Pikk', gen: 2, day: 4, grow: .22, sex: 'f', crest: CRESTS[3 % CRESTS.length], traits: { eyes: 1 }, stats: { ate: 80, top: 60, far: 400, air: 90 }, flags: { strained: 1 } },
+};
+const showFossil = (p, o) => { startFossil(fossilOf(p, o), ['Back to your life', leaveScene]); return true; };
 const sceneOf = k => Object.values(SCENES).find(g => g[k])[k];
 
 /* where you stand, and what you look at */
@@ -170,13 +185,13 @@ function endless1(done = {}) { P.play = 'endless'; const e = longLife(); e.done 
 function relook() { P.body = pick(SEX[P.sex].bodies); me.dispose(); me = new Quetz(myLook()); me.pose(.016); }
 
 function startScene(k) {
-  const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
+  endFossil(); const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
   const { max: size, name: who, crest, sex, body, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
   freshLife({ max: size, name: who, crest, sex, body, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
   P.invul = 1; const ok = set(); if (!ok) { leaveScene(); hushAll(); say('Not in this valley', `"${name}" finds no place here. Try it in another valley.`, 7); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
 function leaveScene() {
-  if (!staged) return; const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
+  if (!staged) return; endFossil(); const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
 }
 
 /* the page in the test menu, and two buttons in the pause menu */

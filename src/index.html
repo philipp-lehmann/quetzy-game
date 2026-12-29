@@ -222,6 +222,18 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 @keyframes sheet{from{opacity:0;transform:translateX(-24px)}}
 body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 .panel .x{float:right}
+/* the end titles: a black cloth for the fades, the years, and the label beside the slab */
+#fossil{position:fixed;inset:0;color:#fff4e4}#fossil[hidden],#fcard[hidden],#fskip[hidden]{display:none}#fblack{position:absolute;inset:0;background:#120d0d;pointer-events:none}
+#fyears{position:absolute;left:0;right:0;bottom:clamp(26px,7vh,80px);margin:0;text-align:center;font-size:clamp(20px,2.3vw,32px);font-weight:350;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #000a,0 0 3px #0006}
+#fossil #fskip{--card:#2a1c1ecc;--card2:#4a3437cc;color:#fff4e4;position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top))}
+#fcard{position:absolute;right:clamp(12px,2.6vw,44px);top:50%;transform:translateY(-50%);width:clamp(300px,31vw,430px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;--p:clamp(14px,1.8vw,26px);padding:var(--p);background:#f4ecdb;color:#33261f;box-shadow:0 14px 40px #0007;scrollbar-color:#a08c74 #0000;overscroll-behavior:contain}
+#fcard h2{margin:0;font-size:clamp(30px,2.8vw,42px);font-weight:300;line-height:1.05}#fcard p{margin:0}#fhead{padding:4px 0 10px;font-weight:500}
+#flines{list-style:none;margin:0 0 12px;padding:0}#flines li{padding:5px 0}#flines button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;gap:10px;width:100%;cursor:pointer;padding:3px 0;color:inherit;font:inherit}#flines button:focus-visible{outline:3px solid #a8486a;outline-offset:2px}#flines button[aria-pressed=true]{color:#96402f}
+#flines b,#fpins b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#33261f;color:#f4ecdb;font:600 13px/1 var(--ui)}#flines button[aria-pressed=true] b{background:#96402f}@media(hover:hover){#flines button:hover b{background:#96402f}}
+#freal{font-size:15px;color:#6b584a;padding:10px 0}#fcard footer{position:sticky;bottom:calc(-1*var(--p));margin:0 calc(-1*var(--p)) calc(-1*var(--p));padding:12px var(--p) var(--p);background:#f4ecdb;border-top:1px solid #cdbda3}#ftrue{font-weight:600;padding-bottom:10px}#fcard .row{margin:0}#fcard button.quiet{--card:#e6d9c1;--card2:#efe5d2;color:#33261f}
+#fpins b{position:absolute;left:0;top:0;background:#f4ecdb;color:#33261f;box-shadow:0 1px 5px #0008;opacity:0;transition:opacity .5s;pointer-events:none}#fpins b.on{opacity:1}
+@media(max-aspect-ratio:1/1){#fcard{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:52vh;max-height:52dvh;--p:16px}#fcard footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#fcard{top:0;right:0;transform:none;width:44vw;max-height:none;height:100%;box-sizing:border-box;--p:14px;padding-right:max(14px,env(safe-area-inset-right))}#fcard footer{position:static}#fhead{padding-bottom:4px}#flines li{padding:2px 0}}
 .panel p{max-width:62ch;font-size:17px;margin:0 0 14px}
 .panel a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.row+.row{margin-top:12px}
@@ -317,6 +329,8 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 <section class="panel" id="tree" hidden><div><button class="x" data-close>Close</button><h2>Evolution</h2><p id="treesay">Each time your eggs hatch, your line inherits one more step. You choose which, then live on as one of your descendants, in a new valley.</p><div id="treebox"></div></div></section>
 <section class="panel" id="lives" hidden><div><button class="x" data-close>Close</button><h2>Saves</h2><p id="livesmsg"></p><ul></ul></div></section>
 <section class="panel" id="binds" hidden><div><button class="x" data-close>Done</button><h2>Controller buttons</h2><p>Choose an action, then press the button or pull the trigger you want for it. A row lights up when its button is pressed. In menus, A always confirms and B always goes back.</p><div id="bindlist"></div><p id="padsees" aria-live="off"></p><div class="row"><button class="quiet" id="b-rebind">Reset to defaults</button></div></div></section>
+<section id="fossil" hidden><i id="fblack"></i><p id="fyears" aria-live="off"></p><button id="fskip" class="quiet" hidden>Skip</button><div id="fpins" aria-hidden="true"></div>
+<article id="fcard" hidden><h2 id="fname"></h2><p id="fhead"></p><ul id="flines"></ul><p id="freal"></p><footer><p id="ftrue"></p><div class="row" id="frow"></div></footer></article></section>
 <section class="panel" id="end" hidden><div><h2></h2><p></p><div></div><div class="row"></div></div></section>
 <div id="shot" hidden><span class="for-keys">Drag to orbit, scroll to zoom. <kbd>P</kbd> returns to the valley.</span><span class="for-pad">Sticks orbit, triggers zoom. <kbd>B</kbd> returns to the valley.</span></div>
 __SCRIPTS__
