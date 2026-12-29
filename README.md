@@ -118,7 +118,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
-- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and levels 1 to 3 have their difficulty, levels 4 and 5, faster growth and the problems open
+- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and all five levels have their difficulty and later lives grow faster, the problems and the ending open
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash and shelter are in, the light and the strike are not
 - [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): part done, on the branch `idea/storyline`: the burrow, getting used to you, the warning and eating it are in, the return in the ash and the skeleton open
@@ -249,6 +249,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-horns.js` | Charges, stamps and stampedes that hit other animals |
 | `58-kin.js` | Large Quetzalcoatlus that hunt you in the third level: signs, landing, chase in the air |
 | `58-lives.js` | Save slots |
+| `58-rob.js` | Robbing a loaded bill: owners with a fish, troodontids with a catch, and how they take it |
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
 | `58-mosasaur.js` | The river mosasaur: its deep water, the wake, the bite |
 | `58-nights.js` | Nights of the plant-eaters: beds, the watch, hiding hatchlings |

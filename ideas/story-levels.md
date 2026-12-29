@@ -2,7 +2,7 @@
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** part done on the branch `idea/storyline`: the time played in each generation is counted, and the difficulty of levels 1 to 3 is built (28 and 29 December 2026). Levels 4 and 5, faster growth and the problems are open. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
+**Status:** part done on the branch `idea/storyline`: the time played in each generation is counted, and the difficulty of all five levels and faster growth are built (28 and 29 December 2026). The problems and the ending are open. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
@@ -31,8 +31,8 @@ What that changes against the game as it is (read from the code on 27 December 2
 | 1, done | Storms are more likely here than in the green valley (0.5 against 0.42). Packs and raptors hunt at night from the first life on. Three banks have an owner that attacks small animals | Rain without lightning. No night hunters that come for you, owners only threaten. Mild nights |
 | 2, done | Nights cool as in every normal valley, storms come and go | Storms with lightning as an event, nights cold enough to look for a roost or a sheltered place. Troodontids and raptors stalk you: signs first, then the attack |
 | 3, done | Owners never leave their bank. Only a male meets a rival at the dance, at most one, and always equally strong | One or two large ones that roam and hunt you while you are small, and give up at cover or once you are big. Less small prey, more banks with an owner. A stronger rival |
-| 4 | Fish, minnows and lizards are more frequent than in the green valley (1.5 to 1.8 times) | Turn that round: little small prey. Food is at a tyrannosaur's kill, in other animals' bills, under the scorpions' stones and on the ledges of the small pterosaurs |
-| 5 | About half the small prey, and fewer hunters | Eruption, ash fall and shelter, little food, then the ending |
+| 4, done | Fish, minnows and lizards are more frequent than in the green valley (1.5 to 1.8 times) | Turn that round: little small prey. Food is at a tyrannosaur's kill, in other animals' bills, under the scorpions' stones and on the ledges of the small pterosaurs |
+| 5, done but for the ending | About half the small prey, and fewer hunters | Eruption, ash fall and shelter, little food, then the ending |
 
 - Done: one table, a row for each generation, next to `HARD` in `src/49-difficulty.js`. The chosen difficulty multiplies it, so Easy stays easy in the ash years too.
 - It counts for the generation, not the climate, so endless play and the test menu can stay calm.
@@ -91,6 +91,31 @@ The hunters are in `src/58-kin.js`, the contest in `src/51-rival.js`. The number
 - The contest, twelve tries each: a scripted player that answers in time won 9 as a male and 8 as a female, a slow one 5 and 3.
 - Nobody has played it yet.
 
+### Built on 29 December 2026: levels 4 and 5
+
+Robbing is in `src/58-rob.js`, the numbers are in `STORY`. They are Claude's suggestions.
+
+- **Level 4:** small prey 0.27 of the valley as it was built. Hatchlings still find their first meals. Five banks with an owner, if the valley has room, and hunters that follow you at night as in level 2.
+- **The niches** are in every dry valley looked at (four): 3 to 5 banks, 7 scorpion stones, 4 ledges with 5 eggs each, and a kill. The nearest bank was 550 to 970 m from where you hatch, the ledges 2 to 3 km, so you fly there. A kill further than 1.5 km from you is replaced by a closer one once a day, at least 400 m away.
+- **Who can be robbed:** the owner of a bank, with a fish, and a lone troodontid that runs past every 50 to 90 seconds with a small animal. Crocodilians were left out, because a small animal would not survive the try.
+- **How:** a strike from the side or from behind takes the catch, from the front it fails three times in four. A scare call makes the animal drop it.
+- **The risk:** the owner attacks an animal below 6 m about 3.5 seconds later if it stays. The troodontid comes back for up to 11 seconds and bites for 6 health.
+- **Level 5:** small prey 0.55 on top of the ash years' own half, damage 1.15, hunters notice you from 1.2 times as far. Fewer raids. Robbing works here too.
+
+**Measured** with scripted animals over 2 to 8 days in four valleys. "Careful" uses the niches, sleeps at a roost and takes shelter. The script travels fast and catches well, so a person will find it harder.
+
+| | Lives | Grew up | Alive at the end |
+| --- | --- | --- | --- |
+| Level 4, careful, Normal | 4 | 4 | 4, after 46 to 80 minutes |
+| Level 4, careful, Hard | 2 | 2 | 1, the other starved after 41 minutes |
+| Level 5, careful, Normal | 4 | 4 | 4, after 24 to 32 minutes, one of them with 18 health in between |
+| Level 5, careful, Easy | 3 | 3 | 3, never below 81 health |
+
+- **Careless animals live as well.** One that only searched on foot survived in level 4 and in level 5. In level 4 it lived mostly on sauropod hatchlings. So the niches help, but nobody is forced to use them.
+- In separate runs that only measured growing up, crocodilians killed one careful animal in level 3 and one in level 4.
+- Food from small prey by day, one valley, half grown: about 37 for each hour in level 1, 28 in level 2, 21 in level 3, 14 in level 4 and 19 in level 5.
+- Nobody has played it yet.
+
 ## The problems
 
 One each, fitted to Philipp's levels. The usual goals stay, but in later generations they are only mentioned if you get stuck.
@@ -121,6 +146,18 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 - Suggested growth compared with today: 1 ×, 1.15 ×, 1.3 ×, 1.5 ×, and 1.7 × in the last life.
 - Estimate with it: 35 to 45 minutes for the first, 28 to 35 for the next three, and 40 to 55 for the last: about 25 to grow up under the eruption, then the partner, the impact and 10 to 20 minutes in the wasteland. Whoever stays with the partner is done sooner. In all roughly 2.5 to 3.5 hours. If that is too long, raise the growth factors, not the base.
 - The first generation stays as it is: there, growing up is the story.
+- **Built on 29 December 2026**, for the story only.
+- **Measured by script** (minutes of play to a wingspan of 8 m, careful animals, Normal, up to four valleys):
+
+| Generation | Growth | Scripted | Average |
+| --- | --- | --- | --- |
+| 1 | 1 × | 18 to 24 | 20 |
+| 2 | 1.15 × | 15 to 33 | 25 |
+| 3 | 1.3 × | 17 to 25 | 21 |
+| 4 | 1.5 × | 14 to 19 | 17 |
+| 5 | 1.7 × | 12 to 20 | 18 |
+
+- These times are only for growing up. The estimate above also has the partner and the nest in it. The script wastes little time, so a person will need longer.
 - In [Endless play](endless-play.md) growth stays as it is today.
 
 ## Rules for building it

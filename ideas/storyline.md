@@ -2,7 +2,7 @@
 
 Five generations of one family line, from a green wet valley to the day the sky falls. In the end, a fossil tells what your life was like.
 
-**Status:** open, branch `idea/storyline`. Asked for by Philipp on 26 December 2026. Built so far (28 December 2026): time played and lifestyle are counted silently, Smoking Hill erupts all through the ash years, and every few minutes hot ash falls and you need shelter. You choose between story and endless play, and endless play has its first three tasks. The first three levels have their own difficulty. Cimi lives in its burrow, gets used to you and warns you. This page is the overview, the details are on the linked pages.
+**Status:** open, branch `idea/storyline`. Asked for by Philipp on 26 December 2026. Built so far (28 December 2026): time played and lifestyle are counted silently, Smoking Hill erupts all through the ash years, and every few minutes hot ash falls and you need shelter. You choose between story and endless play, and endless play has its first three tasks. All five levels have their own difficulty. Cimi lives in its burrow, gets used to you and warns you. This page is the overview, the details are on the linked pages.
 
 ## The story in brief
 
@@ -74,7 +74,7 @@ Asked for by Philipp on 27 December 2026: build the branch over the next five da
 | --- | --- |
 | Mon 28 December | Count play time and lifestyle silently. The volcano erupts all through generation 5, with falling ash and shelter |
 | Tue 29 December | Story or endless play. Staying the adult after hatching, with the first three tasks. Cimi: the burrow, getting used to you and the warning |
-| Wed 30 December | The difficulty of the five levels, as Philipp set it (levels 1 and 2 done on 28 December, level 3 on 29 December), and faster growth. After that the lifestyle tasks and the half step, if there is time |
+| Wed 30 December | The difficulty of the five levels, as Philipp set it (levels 1 and 2 done on 28 December, the others on 29 December), and faster growth (done on 29 December). After that the lifestyle tasks and the half step, if there is time |
 | Thu 31 December | The star, the impact, stay or go. The fossil as end titles, with Cimi's skeleton |
 | Fri 1 January | The wasteland, with Cimi's return in the ash. Then test the whole line from the first hatching to the fossil, fix, and update the README |
 

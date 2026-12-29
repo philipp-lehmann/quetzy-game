@@ -2,9 +2,18 @@
 
 Newest first.
 
+## 2026-12-29, the drylands, the ash years, and growing faster
+
+- **4, Drylands: nothing comes to you.** Much less small prey. Food is where others eat: at a tyrannosaur's kill, in other animals' bills, under the scorpions' stones and on the ledges of the small pterosaurs. The first time you run short, the game says so once.
+- **Rob a loaded bill.** The owner of a bank stands there with a fish, and now and then a troodontid runs past with a catch in its jaws. Strike from the side or from behind to take it, or scare the animal with a call so that it drops it. It wants its catch back: the owner attacks small animals, the troodontid bites. A robbery counts for the scavenger.
+- **5, Ash years: hard.** Little food on top of the ash falls, and hunters that notice you from further away and hurt more. The ending is not built yet.
+- **Later generations grow faster:** 1.15, 1.3, 1.5 and 1.7 times for generations 2 to 5. Endless play stays as it is.
+- In both levels there is a tyrannosaur's kill within 1.5 km of you each day.
+- New: three scenes in the test menu under "The drylands", a find and a field note.
+
 ## 2026-12-29, the first drought
 
-- **3, First drought: too many of your own kind.** The third generation of a story now has its own difficulty. Generations 4 and 5 play as before, and so does endless play.
+- **3, First drought: too many of your own kind.** The third generation of a story now has its own difficulty. Endless play stays as it is.
 - **Two large Quetzalcoatlus hunt you while you are small.** First you hear a deep call and see a shadow, and one circles above you. Then it lands and comes on foot, or follows you through the air. Run, launch, turn sharply when it dives, or go under trees, below a rock or into deep water. From a wingspan of 6 m they leave you alone.
 - Nobody hunts you in the first minutes or near the place where you hatched. There one only flies over, and Cimi dives.
 - **Five banks have an owner** instead of three, and there is less small prey than in the first two levels.
