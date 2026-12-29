@@ -115,7 +115,7 @@ function vault(k, cost) {
 function hurt(d, why, how = '') { if (P.invul > 0 || mode === 'title' || P.hp <= 0) return; P.hp -= d * ease().hurt * test.use.hurt; wound(how === 'crash' && P.brushed ? d * 2.2 : d, how); P.brushed = 0; P.hurtT = 1; P.cause = why; P.how = how === 'caught' ? how : ''; shake = max(shake, min(1, d / 30)); if (d > 4) { snd.cry(.6); rumble(.35 + d / 45, .6, 280); } if (mode === 'sleep') wake('Something woke you'); }
 /* A meal turns into size bit by bit. GROWTH: share of the way to full size for each unit of food, three times that at the start.
    At .0012 adulthood at 8 m takes about 275 food on average, and full size about 460. P.due: growth still to come, P.dueT: seconds left for it. A snail takes a few seconds, a feast 30 */
-const GROWTH = .0012, eat = f => { const over = max(0, P.food + f - 100), big = P.grow + P.due; P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; P.due = min(1, big + (f - over * .5) * GROWTH * (3 - 2 * big)) - P.grow; /* the young grow fastest */ P.dueT = lerp(6, 30, clamp(P.due / .08)); };
+const GROWTH = .0012, eat = f => { const over = max(0, P.food + f - 100), big = P.grow + P.due; P.food = min(100, P.food + f); P.stats.ate += f; P.gut = (P.gut || 0) + f; P.due = min(1, big + (f - over * .5) * GROWTH * rung().grow * (3 - 2 * big)) - P.grow; /* the young grow fastest */ P.dueT = lerp(6, 30, clamp(P.due / .08)); };
 function stepGrow(dt) {
   if (!(P.due > 0)) return; P.dueV = damp(P.dueV, P.due / max(P.dueT, .8), 1.2, dt); P.dueT -= dt; const add = min(P.due, P.dueV * dt); if (P.due - add < 1e-5) { growBy(P.due); P.due = P.dueV = 0; } else { P.due -= add; growBy(add); }
 }
@@ -137,7 +137,8 @@ function pinch(c) { if (!(c.fleeing > 0 || c.aware > WARY) || P.invul > 0 || P.h
 function stepStrike(dt) {
   const s = P.strike, k0 = kOf(); s.t += dt; if (s.c && s.t < .16) s.g.lerp(T0.copy(aimAt(s.c)).setY(s.c.pos.y + (s.c.c && s.c.kind === 'pachy' ? 1.3 * s.c.k : .08)), .5);
   if (s.t > .2 && !s.done) { s.done = 1; const c = s.c; if (c?.kind === 'pachy' && c.dino) rouse(c); dust.puff(s.g.x, s.g.y, s.g.z, 6, { spread: .2, v: 1.2, size: .35 });
-    if (c?.lies) { if (!c.gone) takeUp(c); }
+    if (c?.heldBy) { if (hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z) < 4.2 * k0 + 1.2) snatch(c); }
+    else if (c?.lies) { if (!c.gone) { takeUp(c); if (c.robbed) stole(); } }
     else if (c?.kind === 'pachy' && !c.dino) { if (hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z) < 5 * k0 + 1.5) strikePachy(c); }
     else if (c?.kind === 'croc' && strikeCroc(c));
     else if (c?.kind === 'mon') peckLizard(c, 'you');
@@ -200,7 +201,7 @@ const nameOf = c => { const n = KIND[c.kind].n; return c.size ? c.size + n.toLow
 function stepCritters(dt) {
   if (P.agl < 140 && Math.random() < dt * 9 * mostPrey() && critters.length - stoneCount() - eggsOut() < 32 * mostPrey()) spawnCritter(); let near = null, nd = 1e9; const k = kOf(), see = (15 + 16 * k) * (1 + .5 * trait('eyes'));
   for (let i = critters.length - 1; i >= 0; i--) {
-    const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150 && c !== marked?.c) { /* the opened mussel under the ring waits for you */ scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) continue;
+    const c = critters[i], K = KIND[c.kind], p = c.pos, dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = hypot(dx, dz); if (c.gone || d > 150 && c !== marked?.c) { /* the opened mussel under the ring waits for you */ scene.remove(c.m); dropTrail(c); if (c.dino) { c.dino.gone = 1; scene.remove(c.dino.g); c.dino.f.geo.dispose(); } critters.splice(i, 1); continue; } if (c.caught) { if (c.heldBy && d < see && d < nd && P.mode === 'ground') { nd = d; near = c; } continue; }
     if (c.lies) { stepLying(c); if (d < see && d < nd && P.mode === 'ground') { nd = d; near = c; } continue; }
     if (K.own) { K.own(c, d, dt); const q = d + (K.later || 0); if (d < see && q < nd && P.mode === 'ground' && !c.off && !c.jump) { nd = q; near = c; } continue; }
     if (c.shut > 0 || c.kind === 'turtle' && c.open) { stepShut(c, dt); if (d < see && d < nd && P.mode === 'ground') { nd = d; near = c; } continue; } if (K.still) { stepStill(c, d, dt); if (d < see * .6 && d < nd && P.mode === 'ground' && shellLabel(c, d)) { nd = d; near = c; } continue; }
@@ -335,6 +336,7 @@ function doCall(kind) {
   if (kind === 'scare') startle(P.pos.x, P.pos.z, 8 + 14 * kOf(), 1);
   if (kind === 'scare') uproar('call', P.pos.x, P.pos.z);
   if (kind === 'scare') scareLizards(9 + 11 * kOf());
+  if (kind === 'scare') scareLoaded(9 + 11 * kOf());
   if (kind === 'scare') scareOwner(9 + 11 * kOf());
   for (const c of critters) if (at(c, kind === 'scare' ? 34 : 16)) c.aware = max(c.aware, kind === 'scare' ? 2 : .7);
   if (kind === 'attract') {

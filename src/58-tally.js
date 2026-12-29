@@ -30,7 +30,7 @@ let wetAt = '', wetNew = false; // the patch of water you are in, and whether it
 const newWater = (x, z) => { const k = `${round(x / TALLY.patch)},${round(z / TALLY.patch)},${P.day}`; if (k !== wetAt) { wetAt = k; const l = paced().wet, c = k.split(',', 2).join(); wetNew = !l.includes(c); if (wetNew && l.length < 200) l.push(c); } return wetNew; };
 /* called by find() each time, also when the find is an old one. Some are reported in every frame while they last */
 function wayFind(id) {
-  if (id === 'e-poach') { if (counting() && often(id)) way('scav', 'stolen', TALLY.stolen); return; } const part = TRICKS[id]; if (!part || !counting() || heave.on) return; // what runs from the mountain is not your trick
+  if (id === 'e-poach' || id === 'e-rob') { if (counting() && often('e-poach')) way('scav', 'stolen', TALLY.stolen); return; } const part = TRICKS[id]; if (!part || !counting() || heave.on) return; // what runs from the mountain is not your trick
   const t = G.uTime.value, old = lastTrick[id]; lastTrick[id] = t; if (!old || t - old > TALLY.again) if (often(id)) way('puzzle', part, TALLY.trick);
 }
 let leap = null; // the flight you are on: where it began, and for whom

@@ -12,15 +12,16 @@ const HARD = {
 };
 /* ── the levels of the story ── One row for each generation. The first seven factors have the same names as above and are multiplied by the chosen difficulty, so Easy stays easy later on too. 1 is the valley as it was built.
    night: how cold the nights are. rain: how much rain cools you. storm: how likely dark clouds are. bolt: lightning, 0 for none, above 1 a thunderstorm that builds up, with bolts you can see. calm: 1 when nobody hunts you at night, a scorpion does not kill and owners of banks only threaten. stalk: 1 when hunters follow you at night (58-stalk.js).
-   kin: how many large ones of your own kind roam and hunt you while you are small (58-kin.js). banks: how many banks have an owner. rival: 1 when a strong rival claims the spot at the dance, for males and females (51-rival.js).
-   word: one sentence when you hatch. The row counts for the generation, not for the climate. Endless play, scenes and a climate picked in the test menu use the first row, where nothing is changed. Generations 4 and 5 still wait for their own numbers. */
-const AS_BUILT = { prey: 1, back: 1, hurt: 1, sight: 1, raid: 1, tire: 1, need: 1, night: 1, rain: 1, storm: 1, bolt: 1, calm: 0, stalk: 0, kin: 0, banks: 3, rival: 0, word: '' };
+   kin: how many large ones of your own kind roam and hunt you while you are small (58-kin.js). banks: how many banks have an owner. rival: 1 when a strong rival claims the spot at the dance, for males and females (51-rival.js). loaded: how often others carry a catch that you can rob, 0 for never (58-rob.js). grow: how much a meal makes you grow (50-game.js).
+   word: one sentence when you hatch. lack: told once, when you first run short of food. The row counts for the generation, not for the climate. Endless play, scenes and a climate picked in the test menu use the first row, where nothing is changed. */
+const AS_BUILT = { prey: 1, back: 1, hurt: 1, sight: 1, raid: 1, tire: 1, need: 1, night: 1, rain: 1, storm: 1, bolt: 1, calm: 0, stalk: 0, kin: 0, banks: 3, rival: 0, loaded: 0, grow: 1, word: '', lack: '' };
 const STORY = [
   AS_BUILT,
   { ...AS_BUILT, prey: 1.5, back: .6, hurt: .7, sight: .8, raid: 1.5, night: .6, rain: .5, bolt: 0, calm: 1 },
-  { ...AS_BUILT, prey: 1.6, back: .6, night: 2.2, storm: 1.6, bolt: 1.7, stalk: 1, word: 'The nights are colder here, and you are not alone in the dark.' },
-  { ...AS_BUILT, prey: .85, stalk: 1, kin: 2, banks: 5, rival: 1, word: 'Large ones of your own kind hunt here.' },
-  AS_BUILT, AS_BUILT,
+  { ...AS_BUILT, prey: 1.6, back: .6, night: 2.2, storm: 1.6, bolt: 1.7, stalk: 1, grow: 1.15, word: 'The nights are colder here, and you are not alone in the dark.' },
+  { ...AS_BUILT, prey: .85, stalk: 1, kin: 2, banks: 5, rival: 1, grow: 1.3, word: 'Large ones of your own kind hunt here.' },
+  { ...AS_BUILT, prey: .27, stalk: 1, banks: 5, loaded: 1, grow: 1.5, word: 'Little comes to you here. Watch where the others eat.', lack: 'The others eat all the same. The tyrannosaur leaves its kill at times, whoever stands at the water has caught something, scorpions sit under flat stones, and small pterosaurs nest high on the rock.' },
+  { ...AS_BUILT, prey: .55, hurt: 1.15, sight: 1.2, raid: 1.5, stalk: 1, loaded: 1, grow: 1.7, word: 'There is little left to eat, and what hunts here is hungry.', lack: 'The ash has buried much. What is left gathers at the water, and where something large has died.' },
 ];
 let sceneRow = null; // set while a scene is played
 const rung = () => sceneRow || (P.play === 'endless' || TRIED ? AS_BUILT : STORY[min(P.gen || 1, STORY.length - 1)]);

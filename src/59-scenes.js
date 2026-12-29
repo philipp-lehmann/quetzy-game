@@ -50,6 +50,11 @@ const SCENES = {
     strongm: ['A strong rival, as a male', 'He is larger than you. Stand tall while he rests, and answer when he swings his head.', 1, 10, () => strongRival('m')],
     strongf: ['A strong rival, as a female', 'She is larger than you. Stand tall while she rests, and answer when she swings her head.', 1, 10, () => strongRival('f')],
   },
+  'The drylands': {
+    robbill: ['Rob a loaded bill', 'The owner of this bank has a fish. Come from the side and strike, or hold Q so that it drops it. Then get off its bank.', .3, 10, () => atBill()],
+    robjaws: ['A thief with a catch', 'A troodontid runs past with food in its jaws. Strike from behind, or scare it with Q.', .1, 10, () => { sceneRow = STORY[4]; return !!open1() && sendCarrier(); }],
+    dryday: ['A day in the drylands', 'You are hungry and little comes to you. Find out where the others eat.', .15, 7, () => { sceneRow = STORY[4]; const s = PLACES.start; standAt(...openSpot(s.x + 90, s.z, 60)); P.food = 40; P.water = 60; passT = 25; return true; }],
+  },
   'The neighbour in the burrow': {
     meet: ['Someone looks out', 'A small mammal lives in the hole in front of you. Stand still and wait.', .1, 9, () => neighbour(0, 11)],
     beside: ['It trusts you', 'Stay where you are. It comes out and eats beside you.', .35, 9, () => { if (!neighbour(1, 9)) return false; notes.add('cimi'); const c = ahead1('minnow', 3); layIt(c); return true; }],
@@ -106,7 +111,7 @@ function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { c
 function atWater([lo, hi], near = [7, 9, 11, 13]) {
   for (const c of [PLACES.palm, PLACES.lake, ...LAKES]) for (let i = 0, a = rand(TAU); i < 48; i++, a += TAU / 48) for (let d = c.r * 1.5; d > 20; d -= 4) { const x = c.x + sin(a) * d, z = c.z + cos(a) * d, h = heightAt(x, z); if (h > .7) continue; if (h < .15) break; const fits = near.some(m => { const w = heightAt(x - sin(a) * m, z - cos(a) * m); return w > lo && w < hi; }); if (!fits || siteSafe(x, z) || groundAt(x, z) || inBrook(x, z)) break; standAt(x, z, [c.x, c.z]); camYaw = P.yaw; return true; }
   // where the water stands lower, the lakes run out too gently. The river has steeper banks
-  for (let i = 0; i < 400; i++) { const x = rand(-2600, 2600), m = riverV(x), s = i % 2 ? 1 : -1; for (let d = 6; d < 150; d += 1.5) { const z = m + s * d, h = heightAt(x, z); if (h < .15) continue; if (h > .5) break; const w = near.map(n => heightAt(x, z - s * n)); if (!w.some(q => q > lo && q < hi) || siteSafe(x, z) || groundAt(x, z) || inBrook(x, z) || slabNear(x, z, 1)) break; standAt(x, z, [x, m]); camYaw = P.yaw; return true; } }
+  for (let i = 0; i < 1200; i++) { const x = rand(-2600, 2600), m = riverV(x), s = i % 2 ? 1 : -1; for (let d = 6; d < 150; d += 1.5) { const z = m + s * d, h = heightAt(x, z); if (h < .15) continue; if (h > .5) break; const w = near.map(n => heightAt(x, z - s * n)); if (!w.some(q => q > lo && q < hi) || siteSafe(x, z) || groundAt(x, z) || inBrook(x, z) || slabNear(x, z, 1)) break; standAt(x, z, [x, m]); camYaw = P.yaw; return true; } }
   // and in the dry climates the river is a trickle. The deep pools that are left are where the crocodilians live
   let best = null; for (const c of near[0] < 6 ? crocs : []) for (let k = 0; k < 24; k++) { const a = k * PI / 12, ux = sin(a), uz = cos(a); let deep = 99; for (let d = 0; d < 60; d += 1) { const x = c.pos.x + ux * d, z = c.pos.z + uz * d, h = heightAt(x, z); if (h > lo && h < hi) deep = d; if (h < .08) continue; if (h > .5 || d - deep > (best ? best[4] - .5 : 14) || siteSafe(x, z) || groundAt(x, z) || inBrook(x, z) || slabNear(x, z, 1)) break; best = [x, z, c.pos.x, c.pos.z, d - deep]; break; } }
   if (!best) return false; standAt(best[0], best[1], [best[2], best[3]]); camYaw = P.yaw; return true;
@@ -141,6 +146,10 @@ function suitorBy(d) {
   const x = c.x + sin(P.yaw) * d, z = c.z + cos(P.yaw) * d; Object.assign(q, { mode: 'ground', site: 'dance', yaw: P.yaw + PI, v: 0, vy: 0, bank: 0, coy: 0, dest: null, spot: null, anchor: [x, z], t: 300, gift: null }); q.m.air = 0; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); return q;
 }
 /* you, d metres in front of the hole. trust: how well it knows you */
+/* beside a bank whose owner holds a fish */
+function atBill() {
+  sceneRow = STORY[4]; countGrounds(); const G = grounds[0]; if (!G) return false; const q = G.q; Object.assign(G, { anger: 0, mood: '' }); q.mode = 'ground'; q.site = 'own'; q.t = 200; standAt(...dryBy(q.pos.x, q.pos.z, 24), [q.pos.x, q.pos.z]); G.d = 24; loadUp(q, 'fish'); q.prizeT = 60; return true;
+}
 function neighbour(trust, d) {
   P.cimi = null; Object.assign(cimiNow(), { at: 'start', trust, eaten: 0 }); digBurrow(P.cimi); const b = burrow; if (!b.ok) return false; let best = null, top = -1e9; for (let i = -8; i <= 8; i++) { const a = b.yaw + i * .15, x = b.x + sin(a) * d, z = b.z + cos(a) * d; let s = -abs(i) - (heightAt(x, z) < .4 ? 50 : 0); trunksNear(x, z, 3, () => { s -= 20; }); if (s > top) { top = s; best = [x, z]; } } standAt(...best, [b.x, b.z]); camYaw = P.yaw - .12; stepBurrow(.03); return !!b.c;
 }
