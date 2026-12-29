@@ -77,7 +77,7 @@ Every generation grows up in a new valley: other hills, another river, another c
 | ![Green valley with one clear river](docs/screenshots/climate-green.jpg) | ![First drought: paler ground and a narrower river](docs/screenshots/climate-drought.jpg) |
 | **2. Green valley.** Everything in balance. | **3. First drought.** The streams are dry, the river still flows. |
 | ![Drylands: sandy ground and pools left in the river bed](docs/screenshots/climate-dry.jpg) | ![Ash years: Smoking Hill erupts above grey ground](docs/screenshots/climate-ash.jpg) |
-| **4. Drylands.** Water is far apart, days are hot and nights cold, warm air is strong. | **5 and later. Ash years.** Dim light, little food, weak lift. |
+| **4. Drylands.** Water is far apart, days are hot and nights cold, warm air is strong. | **5 and later. Ash years.** Dim light, little food, weak lift. The story ends here. |
 
 ## How true is it?
 
@@ -118,10 +118,10 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
-- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and all five levels have their difficulty and later lives grow faster, the problems and the ending open
+- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and all five levels have their difficulty and later lives grow faster, and the ending is in, the problems open
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
-- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: the eruption, falling ash, shelter and the star are in, the strike, staying or going, and the fossil as end titles are only scenes in the test menu, the wasteland is open
-- [ ] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md): part done, on the branch `idea/storyline`: the burrow, getting used to you, the warning, eating it and the skeleton in the end titles (a scene) are in, the return in the ash is open
+- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: all of it is in, from the eruption to the fossil, only the museum wall is open
+- [x] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md)
 - [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and three tasks are in, changing years, returning young and more tasks open
 - [x] [A calmer display on phones](ideas/mobile-display.md)
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
@@ -260,7 +260,8 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
 | `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
 | `58-star.js` | The gap in the ash cloud and the new star, last generation of a story only |
-| `58-impact.js` | The strike: flash, shaking, red sky and shelter. Only as a scene, `live` is the switch |
+| `58-impact.js` | The strike: flash, shaking, red sky and shelter. `ENDING.live` in `49-difficulty.js` is the switch |
+| `58-waste.js` | The wasteland: grey light, what is left to eat, your last days, and Cimi's return |
 | `58-stalk.js` | Hunters that follow you at night from the second level on, and the lightning you see |
 | `58-tally.js` | Counts time played and lifestyle silently, for the test menu |
 | `58-valleys.js` | Moving to a new valley with each generation |

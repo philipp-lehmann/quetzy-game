@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-30, the wasteland, and the story has an end
+
+- **The story now ends in the fifth generation.** Once you have found your partner and seen the star, the strike comes. You stay, or you go. Either way your line ends with its fossil, and it stays in the saves. Endless play has no strike.
+- **If you go and reach shelter, you live on alone.** Grey light, cold, burnt trees, no rising air. What died lies in the open for the first days, then there are lost hatchlings, turtles and fish in deep water. A rock, a ledge or a thick trunk keeps the wind off at night.
+- **You are the last one.** You can call, and nobody answers. You can go back to where your partner lies.
+- **One morning someone looks out of a burrow.**
+- **You can't win and nothing kills you.** Whoever is brought down gets up again, with less strength left. Scripted lives lasted 5 to 9 days, about 10 to 21 minutes. One evening you lie down.
+- Four scenes in the test menu under "The wasteland". They only start in an ash valley.
+- Fixed: catching a hatchling that has no herd no longer stops the game.
+
 ## 2026-12-29, a shorter outro and a shorter way in
 
 - **The end titles take 30 seconds instead of 57** and can be skipped after 1.5 seconds. Still scenes only.

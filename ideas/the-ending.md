@@ -2,7 +2,7 @@
 
 The last of your line sees a new light in the sky. It grows, the strike comes, and what follows is a short, harsh chapter in the ash. The end titles show what is left of you 66 million years later: a fossil.
 
-**Status:** part done on its own branch `idea/storyline`: the eruption, falling ash that hurts, and shelter (28 December 2026), and the star behind the ash (29 December 2026). The strike, the choice to stay or go, and the end titles with the fossil (all 29 December 2026) can only be seen as scenes in the test menu and **are switched off in real lives**. The wasteland is open. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
+**Status:** part done on its own branch `idea/storyline`: the eruption, falling ash that hurts, and shelter (28 December 2026), and the star behind the ash (29 December 2026). The strike, the choice to stay or go, and the end titles with the fossil followed on 29 December 2026, the wasteland on 30 December 2026. Since then **the story really ends in generation 5**. The museum wall is open. Asked for by Philipp on 26 December 2026: sudden death by the strike and surviving in the wastelands as the last of your kind, an eruption of the volcano, and end titles that reflect your life as a fossil. Comes after [A valley that connects](connected-valley.md), because the wasteland only becomes interesting once those tricks keep you alive. It takes the place of step 6, "Apocalypse", in [A valley that changes](changing-valley.md).
 
 **Decided by Philipp, 26 December 2026:**
 - The story has five generations. The last one is the ash years with the erupting volcano, and the impact comes in the same life, right when you have found your partner. The separate short sixth life, decided earlier the same day, is dropped.
@@ -49,30 +49,30 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 - **In the open:** the end, quickly and without gore. Your line stops here.
 - **In shelter** (deep gully, ledge, waterfall, under water): you live. The game never says where to go. Whoever took shelter from the volcano knows.
 
-**Built on 29 December 2026, as a scene only** (`src/58-impact.js`). Two scenes in the test menu under "Places", in an ash valley: "The strike" from the flash on, and "The sky turns red" from the shaking on.
+**Built on 29 December 2026** (`src/58-impact.js`), in real lives since 30 December 2026. Two scenes in the test menu under "Places", in an ash valley: "The strike" from the flash on, and "The sky turns red" from the shaking on.
 
-- **It is switched off in real lives.** The one switch for the whole ending is `ENDING = { live: 0 }` in `src/49-difficulty.js`. With it on, `src/58-parting.js` starts the strike once you have found your partner and there were two gaps with the star.
+- **The one switch** for the whole ending is `ENDING = { live: 1 }` in `src/49-difficulty.js`. At 0 only the scenes show it. `src/58-parting.js` starts the strike once you have found your partner and there were two gaps with the star.
 - **The times,** shortened for play: the ground shakes 75 seconds after the flash instead of about five minutes. The sky reddens from second 84, the heat begins at 106 and is full at 124, and from 158 to 186 it fades and grows dark. So from the first shaking you have about half a minute to reach shelter.
 - **In the open** the health is gone about 20 seconds after the heat begins, on every difficulty except Invincible. Flying does not help.
 - **Shelter** is the test of the ash falls: rock or gully, ledge, waterfall, deep water. All four were tried in four valleys, and the animal lived in each. Hunters let go of you while it lasts.
 - **The hints:** Cimi is gone six seconds before the ground shakes, and the small animals run to shelter as they do before the ash.
 - **Reduced motion:** no flash and no shaking of the picture, but a slow glow at the horizon.
-- **Not built:** burning trees, what happens to the other animals, and everything after the dark.
+- **Not built:** trees that burn before your eyes, and what happens to the other animals meanwhile. After the dark they are gone.
 
 **Your partner: stay or go.** You have just found each other when the strike comes. Your partner can't leave: it is hurt when the ground shakes, and can't launch (Claude's suggestion). You decide by what you do. No menu, no question on the screen.
 - **You stay.** Lie down beside your partner. It leans against you, you greet each other once more, and the light comes. This is a full ending, not a defeat. The end titles follow at once.
 - **You leave.** Your partner calls after you, once. Then you are alone, and the wasteland begins. Later you can come back to the place. You can greet it. Nothing answers.
 - There is enough time to understand the choice: the partner stays where it is, looks at you and calls, while the sky turns red.
 
-**Built on 29 December 2026, as scenes only** (`src/58-parting.js`). Three scenes in the test menu under "Stay or go", in an ash valley: "After the dance", "Staying" and "Leaving".
+**Built on 29 December 2026** (`src/58-parting.js`), in real lives since 30 December 2026. Three scenes in the test menu under "Stay or go", in an ash valley: "After the dance", "Staying" and "Leaving".
 
-- **One switch:** `ENDING.live` in `src/49-difficulty.js` turns on the strike, the choice, the fossil and "no nest in the last life" together. It stays at 0 until the wasteland is built, because whoever reaches shelter alone would go straight to the fossil. All below was tested with the switch on, in a copy.
+- **One switch:** `ENDING.live` in `src/49-difficulty.js` turns on the strike, the choice, the fossil and "no nest in the last life" together. It has been on since 30 December 2026.
 - **How it begins:** after the dance your partner stays with you. By day, on open ground with shelter 30 to 165 m away, once you stand still and nothing hunts you, you greet each other, and the flash follows. If your partner is elsewhere it comes to you. The Dancing Bar fits: 72 to 152 m to deep water in ten measured valleys.
 - **No partner, no strike.** You may play on without one for as long as you like. If you have a partner but have not had two gaps with the star yet, every night has one, so it takes two nights at most.
 - **Your partner is hurt** when the ground shakes. It tries to launch twice, 5 and 10 seconds later, and falls back. Then come the only words: "Your partner is hurt. The wing is broken. It will not fly again." It turns to you and calls every 6 to 9 seconds.
 - **Time to understand:** the sky waits 40 seconds longer than in the strike alone. From the shaking to the heat it is a bit more than 70 seconds, and close to 60 from the words on. The daylight nearly stands still meanwhile.
 - **Staying:** E or the Act button within 11 m, "Lie down beside your partner". You can get up again. Whoever just stands within 11 m when the heat comes lies down by itself and has stayed as well. No health is lost, the picture grows light, and the fossil with two skeletons follows.
-- **Leaving:** at 27 m it calls after you, once, and then no more. In shelter you live, and that sets "left". Until the wasteland exists it says "You are alone", and the fossil comes next.
+- **Leaving:** at 27 m it calls after you, once, and then no more. In shelter you live, and that sets "left". It says "You are alone", it grows dark, and the first morning in the wasteland follows.
 - **Dying in the open, away from your partner:** you die alone, on the same day (Claude's choice). It counts as "left": one skeleton, another "some way off", and the last line says "The day of the strike". You left, and the stone does not know why. There is no way back to the last rest.
 - **Saves:** the life is saved right before the strike and not again until the end is certain. A reload in the middle goes back to just before the greeting. The end is written at once, so a reload while dying opens the fossil. An ended line shows "Look at the fossil" in the saves and on the title screen instead of "Continue". It can still be copied and deleted.
 - **Older saves:** whoever has a mate in generation 5 or later gets the strike with that mate and can no longer nest. A nest is never part of a save, so none is lost. Lines that are already past generation 5 end the same way. Endless play is left alone.
@@ -83,6 +83,18 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 - **You are the last one.** You can still call, and nobody answers. Once, perhaps, an echo.
 - **Cimi looks out.** One morning the burrow opens, and the small mammal you know is there. It stays a while. Why it lived through the strike stays open. See [Cimi, the neighbour in the burrow](burrow-neighbour.md).
 - The end comes quietly: you lie down, and the picture stays.
+
+**Built on 30 December 2026** (`src/58-waste.js`). Four scenes in the test menu under "The wasteland", in an ash valley: "The first morning", "Someone looks out", "Back at your partner" and "The last evening".
+
+- **What is left in you** is counted in days, never shown: 6.6 at the start. Hunger and cold use it up faster, food and warmth slow it down until about day 10. It is the same on every difficulty, so Invincible gets to the end as well.
+- **How long:** in about 30 scripted lives 5 to 9 days, 10 to 21 minutes. Five days for whoever only stands or only flies, 7 to 9 for whoever eats, drinks and sleeps out of the wind. A whole day awake is about two and a half minutes.
+- **Nothing kills you.** Whoever is brought down gets up once more and has lost a day.
+- **Food:** up to six bodies lie around you until the third day. Then hatchlings without a herd, turtles, and fish, fewer every day. A few troodontids with a catch still come by, food you drop still draws hunters, and now and then something follows you at night.
+- **Shelter:** a rock, a ledge or a waterfall is best. As they are far apart, a bank or a thick trunk helps too (Claude's choice).
+- **Alone:** all large animals and all others of your kind are gone, except half of the crocodilians. A call gets no answer, once there is an echo.
+- **Your partner** lies where you left it. You can greet it.
+- **The last evening** comes when nothing is left, never before the fifth day and not before the burrow has opened, up to day 8. You choose where to lie down, and can get up again in the first five seconds. Whoever does nothing lies down after a minute and a half. If the small one ever looked out, it is there as well.
+- **Saves:** it is saved from the first morning on, and a reload goes on from there. The pose of the fossil is at rest or curled up.
 
 **5. The end titles.** Snow of ash covers you. Layers settle, the sea comes and goes, the camera rises through the rock while the years run by. Then a dry hillside, wind and a shower that lay a bone bare. The fossil tells your life:
 - your wingspan, from the bones of this line,
@@ -95,9 +107,9 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 
 The label states what the scientists can know, and quietly gets some of it wrong. Only you know the rest.
 
-**Built on 29 December 2026, as scenes only** (`src/58-fossil.js`, `src/58-fossil-bones.js`, `src/58-fossil-label.js`). Five scenes in the test menu under "The end titles": alone, as a pair, the last of a long line, a small one from an old save, and your own life so far.
+**Built on 29 December 2026** (`src/58-fossil.js`, `src/58-fossil-bones.js`, `src/58-fossil-label.js`). Five scenes in the test menu under "The end titles": alone, as a pair, the last of a long line, a small one from an old save, and your own life so far.
 
-- **It is switched off in real lives,** with the same switch, `ENDING.live` in `src/49-difficulty.js`. It also keeps its field note out of the book until it can be earned. The sentence about the few wing bones stands below the label meanwhile.
+- **In real lives since 30 December 2026,** with the same switch, `ENDING.live` in `src/49-difficulty.js`. It also brings the field note into the book.
 - **Decided by Philipp on 29 December 2026:** no human hand and no brush in the animation, a shorter outro, different poses and an incomplete skeleton.
 - **The way there** takes 30 seconds instead of 57: ash 7, layers and sea 12, hillside 4.5, wind and rain 6.5. The last look along the slab takes 8 seconds instead of 9. After 1.5 seconds any key, a tap or a button on the controller goes straight to the slab. The rock is a block of ground cut open in front, with the coloured beds of the valley.
 - **The sea** stands for the last inland sea of North America, which reached the Dakotas after the strike. That it reached this valley is a guess.
@@ -154,9 +166,9 @@ Not measured on a phone yet, neither the column nor a fall. The plan before buil
 ## Order of work
 
 1. The volcano erupts continuously in the ash years, first as a picture, then with falling ash and shelter (both done 28 December 2026). It stands alone and is useful without the rest.
-2. The fossil as end titles (scenes since 29 December 2026, not yet at the end of a line).
-3. The light (done 29 December 2026), the strike, and stay or go (scenes so far, switched off in real lives).
-4. The wasteland.
+2. The fossil as end titles (done 29 December 2026).
+3. The light, the strike, and stay or go (done 29 December 2026).
+4. The wasteland (done 30 December 2026, and the whole ending switched on).
 
 ## Sources
 
