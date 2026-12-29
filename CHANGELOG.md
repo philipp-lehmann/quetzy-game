@@ -7,6 +7,7 @@ Newest first.
 - **Your partner, stay or go, as scenes only.** Under "Stay or go" in the test menu, in an ash valley: after the dance, staying, leaving. When the ground shakes your partner is hurt and cannot launch. It looks at you and calls. You decide by what you do, and nothing asks you.
 - **Staying:** lie down beside it. It leans against you, you greet each other once more, and the light comes. **Leaving:** it calls after you, once.
 - **Real lives have not changed.** In the fifth generation you can still nest, and no strike comes. One switch turns the whole ending on, once the wasteland is built.
+- One small fix for real lives: deep water keeps sheltering you from falling ash when a large animal drifts to a slightly shallower spot.
 - Prepared for that day: a line that has ended stays in the saves, and its fossil can be looked at again.
 
 ## 2026-12-29, what stays: a fossil of your life
