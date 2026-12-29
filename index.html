@@ -5470,21 +5470,25 @@ const HARD = {
 /* ── the levels of the story ── One row for each generation. The first seven factors have the same names as above and are multiplied by the chosen difficulty, so Easy stays easy later on too. 1 is the valley as it was built.
    night: how cold the nights are. rain: how much rain cools you. storm: how likely dark clouds are. bolt: lightning, 0 for none, above 1 a thunderstorm that builds up, with bolts you can see. calm: 1 when nobody hunts you at night, a scorpion does not kill and owners of banks only threaten. stalk: 1 when hunters follow you at night (58-stalk.js).
    kin: how many large ones of your own kind roam and hunt you while you are small (58-kin.js). banks: how many banks have an owner. rival: 1 when a strong rival claims the spot at the dance, for males and females (51-rival.js). loaded: how often others carry a catch that you can rob, 0 for never (58-rob.js). grow: how much a meal makes you grow (50-game.js).
+   young: share of sauropod hatchlings. Below 1 a herd also keeps the rest hidden until the next day once you have taken one (52-sauropods.js).
+   thin: how much food there is on the small animals you find yourself. What others have caught, scorpions, eggs and a kill are worth as much as ever.
    word: one sentence when you hatch. lack: told once, when you first run short of food. The row counts for the generation, not for the climate. Endless play, scenes and a climate picked in the test menu use the first row, where nothing is changed. */
-const AS_BUILT = { prey: 1, back: 1, hurt: 1, sight: 1, raid: 1, tire: 1, need: 1, night: 1, rain: 1, storm: 1, bolt: 1, calm: 0, stalk: 0, kin: 0, banks: 3, rival: 0, loaded: 0, grow: 1, word: '', lack: '' };
+const AS_BUILT = { prey: 1, young: 1, thin: 1, back: 1, hurt: 1, sight: 1, raid: 1, tire: 1, need: 1, night: 1, rain: 1, storm: 1, bolt: 1, calm: 0, stalk: 0, kin: 0, banks: 3, rival: 0, loaded: 0, grow: 1, word: '', lack: '' };
 const STORY = [
   AS_BUILT,
   { ...AS_BUILT, prey: 1.5, back: .6, hurt: .7, sight: .8, raid: 1.5, night: .6, rain: .5, bolt: 0, calm: 1 },
   { ...AS_BUILT, prey: 1.6, back: .6, night: 2.2, storm: 1.6, bolt: 1.7, stalk: 1, grow: 1.15, word: 'The nights are colder here, and you are not alone in the dark.' },
   { ...AS_BUILT, prey: .85, stalk: 1, kin: 2, banks: 5, rival: 1, grow: 1.3, word: 'Large ones of your own kind hunt here.' },
-  { ...AS_BUILT, prey: .27, stalk: 1, banks: 5, loaded: 1, grow: 1.5, word: 'Little comes to you here. Watch where the others eat.', lack: 'The others eat all the same. The tyrannosaur leaves its kill at times, whoever stands at the water has caught something, scorpions sit under flat stones, and small pterosaurs nest high on the rock.' },
+  { ...AS_BUILT, prey: .27, young: .15, thin: .64, stalk: 1, banks: 5, loaded: 1, grow: 1.5, word: 'Little comes to you here. Watch where the others eat.', lack: 'What you find here is thin. The others eat all the same. The tyrannosaur leaves its kill at times, whoever stands at the water has caught something, scorpions sit under flat stones, and small pterosaurs nest high on the rock.' },
   { ...AS_BUILT, prey: .55, hurt: 1.15, sight: 1.2, raid: 1.5, stalk: 1, loaded: 1, grow: 1.7, word: 'There is little left to eat, and what hunts here is hungry.', lack: 'The ash has buried much. What is left gathers at the water, and where something large has died.' },
 ];
 let sceneRow = null; // set while a scene is played
 const rung = () => sceneRow || (P.play === 'endless' || TRIED ? AS_BUILT : STORY[min(P.gen || 1, STORY.length - 1)]);
+const thinned = (kind, f) => rung().thin < 1 && !['scorp', 'egg', 'cegg', 'hatchling', 'cimi'].includes(kind) && f > 0 ? max(1, round(f * rung().thin)) : f;
+const SCARCE = .27; // the least a level and Hard together can leave of the small prey
 let easeOf = null, easeRow = null, eased = null;
 function ease() {
-  const h = HARD[P.level] || HARD.normal, r = rung(); if (r === AS_BUILT) return h; if (easeOf !== h || easeRow !== r) { easeOf = h; easeRow = r; eased = { ...h }; for (const k of ['prey', 'back', 'hurt', 'sight', 'raid', 'tire', 'need']) eased[k] = h[k] * r[k]; } return eased;
+  const h = HARD[P.level] || HARD.normal, r = rung(); if (r === AS_BUILT) return h; if (easeOf !== h || easeRow !== r) { easeOf = h; easeRow = r; eased = { ...h }; for (const k of ['prey', 'back', 'hurt', 'sight', 'raid', 'tire', 'need']) eased[k] = h[k] * r[k]; eased.prey = max(eased.prey, min(r.prey, SCARCE)); /* on Hard two shortages do not multiply without end */ } return eased;
 }
 /* a new danger of this level, told once in a life and more clearly than later. True the first time */
 function firstTime(id, h, t, secs = 8) { const f = 'new-' + id; if (P.flags[f] || staged) return false; P.flags[f] = 1; say(h, t, secs); return true; }
@@ -5642,7 +5646,7 @@ function stepStrike(dt) {
     else if (c?.kind === 'croc' && strikeCroc(c));
     else if (c?.kind === 'mon') peckLizard(c, 'you');
     else if (c?.kind === 'cliff') { if (c.pos.distanceTo(P.pos) < 2.4 + 4 * k0) swatCliff(c); }
-    else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { strikeHunter(c); } else if (c?.kind === 'scorp' && !c.gone && pokeScorp(c)); else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over five metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
+    else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { strikeHunter(c); } else if (c?.kind === 'scorp' && !c.gone && pokeScorp(c)); else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over five metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') { if (rung().young < 1) c.src.bare = P.day; } if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
   if (s.t > .52) P.strike = null;
 }
 
@@ -5694,7 +5698,7 @@ function spawnCritter() {
 /* q: 0 for the smallest of its kind, 1 for the largest. A young hunter meets more small ones */
 function addCritter(kind, x, z, shoal, q = Math.pow(Math.random(), lerp(2, .8, P.grow))) {
   const K = KIND[kind], sized = Array.isArray(K.f), m = new THREE.Mesh(small[kind], skinMat), s = sized ? lerp(K.s[0], K.s[1], q) : K.s * rand(.85, 1.2); m.receiveShadow = true; m.castShadow = kind !== 'minnow' && kind !== 'snail'; m.scale.setScalar(s); m.rotation.order = 'YXZ'; scene.add(m);
-  const c = { kind, m, pos: V3(x, heightAt(x, z), z), yaw: rand(TAU), aware: 0, t: rand(3), v: 0, s, ph: rand(9), shoal, food: sized ? round(lerp(K.f[0], K.f[1], q)) : K.f, size: !sized || kind === 'minnow' ? '' : q < .3 ? 'Small ' : q > .68 ? 'Large ' : '' }; critters.push(c); return c;
+  const c = { kind, m, pos: V3(x, heightAt(x, z), z), yaw: rand(TAU), aware: 0, t: rand(3), v: 0, s, ph: rand(9), shoal, food: thinned(kind, sized ? round(lerp(K.f[0], K.f[1], q)) : K.f), size: !sized || kind === 'minnow' ? '' : q < .3 ? 'Small ' : q > .68 ? 'Large ' : '' }; critters.push(c); return c;
 }
 const nameOf = c => { const n = KIND[c.kind].n; return c.size ? c.size + n.toLowerCase() : n; }, tooBig = c => c.kind === 'hatchling' ? span() < 5 : c.kind === 'melv' ? tooStrong(c) : (!!c.size || c.kind === 'pachy') && c.food > 4 + 3 * span();
 function stepCritters(dt) {
@@ -6296,7 +6300,7 @@ function keepUp(c, v, dt) { // walks after the herd
 }
 function stepNursery(dt) {
   if (!nurseries.includes(alamos[0].herd)) nurseries.push(Object.assign(alamos[0].herd, { kind: 'alamo', k: .062 }));
-  for (const h of nurseries) { const most = (h.n || NURSERY.n) * preyOf('hatchling'); if (hypot(h.x - P.pos.x, h.z - P.pos.z) < NURSERY.see && Math.random() < dt * preyOf('hatchling') && hatchlingsOf(h).length < most) newHatchling(h); }
+  const few = rung().young; for (const h of nurseries) { const most = (h.n || NURSERY.n) * preyOf('hatchling') * few; if (h.bare === P.day) continue; if (hypot(h.x - P.pos.x, h.z - P.pos.z) < NURSERY.see && Math.random() < dt * preyOf('hatchling') * few && hatchlingsOf(h).length < most) newHatchling(h); }
 }
 
 /* ───────── The ash years: falling ash, and Smoking Hill erupts all the time ─────────
@@ -9453,13 +9457,13 @@ FINDS.Events.push(FIND['e-siesta'] = ['e-siesta', 'Midday rest', 'Watch troodont
    What they hold is a real catch (c.heldBy). A strike from the side or from behind takes it straight into your own bill. From the front they pull their head away. A scare call makes them drop it.
    Nobody gives it up for free. The owner walks up and attacks at once if you are small, a grown animal can drive it off as before. The troodontid comes back for its catch, and bites whoever has it.
    first: seconds in this generation before the first troodontid passes. pass: seconds between two of them. from: metres at which it appears, by: metres at which it passes you. pace: its speed with a catch, dodge: when it has seen you, chase: when it wants it back. shy: metres at which it sees you in front of it.
-   hold: seconds an owner keeps a fish in its bill, rest: seconds until the next one. seen: metres up to which they carry something. back: seconds it runs from you, claim: seconds it then tries to get it back. kill: metres from you within which there is a tyrannosaur's kill each day. bite: health. front: angle off its nose that counts as the front. */
-const ROB = { first: 80, pass: [50, 90], from: 62, by: 11, pace: 2.5, dodge: 5.4, chase: 4.6, shy: 8, hold: [26, 40], rest: [8, 18], seen: 145, back: 3.5, claim: 11, bite: 6, front: 1, kill: 1500 };
+   hold: seconds an owner keeps a fish in its bill, rest: seconds until the next one. seen: metres up to which they carry something. back: seconds it runs from you, claim: seconds it then tries to get it back. kill: metres from you within which there is a tyrannosaur's kill each day. bite: health. front: angle off its nose that counts as the front. poor: below this much food they pass three times as often. fat: what others catch is worth this much more than what you find. */
+const ROB = { first: 80, pass: [40, 70], from: 62, by: 11, pace: 2.5, dodge: 5.4, chase: 4.6, shy: 8, hold: [26, 40], rest: [8, 18], seen: 145, back: 3.5, claim: 11, bite: 6, front: 1, kill: 1500, poor: 45, fat: 1.7 };
 const carriers = []; let passT = 20, killT = 3, killDay = -1;
 const calmNow = () => mode === 'play' && P.hp > 0 && !dance && !nest && !brood && !heave.on;
 
 /* something that fits its mouth, and yours */
-function loadUp(r, kind) { const q = clamp((limit() * .92 - 8) / 12) * rand(.75, 1), c = addCritter(kind, r.pos.x, r.pos.z, undefined, kind === 'fish' ? q : clamp(q + .5)); c.caught = 1; c.heldBy = r; r.prize = c; r.prizeT = rand(...ROB.hold); return c; }
+function loadUp(r, kind) { const q = clamp((limit() * .92 - 8) / 12) * rand(.9, 1), c = addCritter(kind, r.pos.x, r.pos.z, undefined, kind === 'fish' ? q : clamp(q + .5)); c.food = max(c.food, floor(min(limit(), c.food / rung().thin * ROB.fat))); c.caught = 1; c.heldBy = r; r.prize = c; r.prizeT = rand(...ROB.hold); return c; }
 /* gone: swallowed, or nobody is there to see it */
 function unload(r) { const c = r.prize; r.prize = null; if (c && c.heldBy === r) { c.heldBy = null; c.gone = 1; c.m.visible = false; } }
 function dropPrize(r) { const c = r.prize; if (!c) return null; r.prize = null; c.heldBy = null; c.pos.y = heightAt(c.pos.x, c.pos.z); if (heightAt(c.pos.x, c.pos.z) < 0) { c.pos.x = lerp(c.pos.x, P.pos.x, .4); c.pos.z = lerp(c.pos.z, P.pos.z, .4); } layIt(c); snd.clatter(.2); return c; }
@@ -9521,7 +9525,7 @@ function stepLoaded(dt) {
     if (q.prize) { if (!G.mood) { q.spot ||= [q.pos.x, q.pos.z]; q.wait = 4; q.prizeT -= dt; } q.t = max(q.t, 8); G.fish = 6; if (G.d < 70 && !G.told2) { G.told2 = 1; if (!firstTime('rob1', 'A fish in its bill', 'The owner of this bank has caught something. Strike from the side to take it, or hold Q so that it drops it. Then leave quickly.', 9)) hint('rob1', 'It has a fish in its bill', 60); } holdPrize(q); if (q.prizeT < 0) { unload(q); snd.gulp(); q.restT = rand(...ROB.rest) / on; } }
     else if (ok && !G.mood) { G.told2 = 0; q.restT = (q.restT ?? rand(2, 8)) - dt; if (q.restT < 0) { loadUp(q, 'fish'); q.restT = rand(...ROB.rest) / on; snd.splash(.3 * (1 - G.d / ROB.seen)); } }
   }
-  const lived = P.stats.lived?.[P.gen - 1] || 0; if (calmNow() && !staged && !carriers.length && lived > ROB.first && P.mode === 'ground' && !P.swim && light > .4 && !raiders.length && !raptors.length && !kinHunt() && !rexes.some(r => r.mode !== 'roam') && !grounds.some(G => G.mood) && test.hunt.troo > 0 && hypot(P.pos.x - PLACES.start.x, P.pos.z - PLACES.start.z) > 60) { if ((passT -= dt) < 0) passT = sendCarrier() ? rand(...ROB.pass) / on : 5; }
+  const lived = P.stats.lived?.[P.gen - 1] || 0; if (calmNow() && !staged && !carriers.length && lived > ROB.first && P.mode === 'ground' && !P.swim && light > .4 && !raiders.length && !raptors.length && !kinHunt() && !rexes.some(r => r.mode !== 'roam') && !grounds.some(G => G.mood) && test.hunt.troo > 0 && hypot(P.pos.x - PLACES.start.x, P.pos.z - PLACES.start.z) > 60) { if ((passT -= dt * (P.food < ROB.poor ? 3 : 1)) < 0) passT = sendCarrier() ? rand(...ROB.pass) / on : 5; }
   for (const r of [...carriers]) stepCarrier(r, dt);
   if (!staged && calmNow() && killDay !== P.day && (killT -= dt) < 0) { // a kill far away is replaced by a closer one once a day
     killT = 5; const far = () => fromKill(P.pos.x, P.pos.z); if (far() < ROB.kill) killDay = P.day; else { for (let i = 0; i < 12 && far() > ROB.kill; i++) newCarcass(); killDay = P.day; }
@@ -10623,7 +10627,7 @@ function tick(dt) {
   if (mode === 'title') { if (voyage.on) stepVoyage(dt); else stepTitle(dt); world1(dt); }
   else if (mode === 'play' || mode === 'sleep' || mode === 'dying') {
     if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate() * test.clock; if (P.hour >= 24) { P.hour -= 24; P.day++; } }
-    if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCarry(dt); stepGreet(dt); stepShells(dt); stepCritters(dt); stepFish(dt); stepTurtles(dt); stepNest(dt); stepCare(dt); if (mode !== 'dying') { survive(dt); stepGrow(dt); stepNeeds(dt); stepWounds(dt); }
+    if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCarry(dt); stepGreet(dt); stepShells(dt); stepCritters(dt); stepFish(dt); stepTurtles(dt); stepNest(dt); stepCare(dt); if (mode === 'play' || mode === 'sleep') { survive(dt); stepGrow(dt); stepNeeds(dt); stepWounds(dt); }
     if (P.mode === 'air') { P.stats.top = max(P.stats.top, P.agl); if (P.flap > .3) { glideX = P.pos.x; glideZ = P.pos.z; } else P.stats.far = max(P.stats.far, hypot(P.pos.x - glideX, P.pos.z - glideZ)); if (P.lift > 1.5 && P.climb > .6) note('soar'); } else P.lastGround = { x: P.pos.x, z: P.pos.z };
     stepTally(dt); if (mode === 'play') stepGoals(); stepEndless(dt); stepBurrow(dt); animateMe(dt); holdShell(); holdFish(); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
     revT -= dt; if (revT < 0) { revT = .5; reveal(); } setMood(); checkFinds(dt); stepDung(dt); stepFamily(dt); saveT += dt; if (saveT > 25 && P.mode === 'ground' && P.hp > 25 && !hunted() && !crocs.some(r => r.mode === 'creep' || r.mode === 'lunge') && !grounds.some(G => G.mood)) { saveT = 0; save(); }

@@ -81,5 +81,5 @@ function keepUp(c, v, dt) { // walks after the herd
 }
 function stepNursery(dt) {
   if (!nurseries.includes(alamos[0].herd)) nurseries.push(Object.assign(alamos[0].herd, { kind: 'alamo', k: .062 }));
-  for (const h of nurseries) { const most = (h.n || NURSERY.n) * preyOf('hatchling'); if (hypot(h.x - P.pos.x, h.z - P.pos.z) < NURSERY.see && Math.random() < dt * preyOf('hatchling') && hatchlingsOf(h).length < most) newHatchling(h); }
+  const few = rung().young; for (const h of nurseries) { const most = (h.n || NURSERY.n) * preyOf('hatchling') * few; if (h.bare === P.day) continue; if (hypot(h.x - P.pos.x, h.z - P.pos.z) < NURSERY.see && Math.random() < dt * preyOf('hatchling') * few && hatchlingsOf(h).length < most) newHatchling(h); }
 }
