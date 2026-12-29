@@ -75,7 +75,7 @@ Asked for by Philipp on 27 December 2026: build the branch over the next five da
 | Mon 28 December | Count play time and lifestyle silently. The volcano erupts all through generation 5, with falling ash and shelter |
 | Tue 29 December | Story or endless play. Staying the adult after hatching, with the first three tasks. Cimi: the burrow, getting used to you and the warning |
 | Wed 30 December | The difficulty of the five levels, as Philipp set it (levels 1 and 2 done on 28 December, the others on 29 December), and faster growth (done on 29 December). After that the lifestyle tasks and the half step, if there is time |
-| Thu 31 December | The star (done on 29 December), the impact (a scene since 29 December, switched off in real lives), stay or go. The fossil as end titles, with Cimi's skeleton (both scenes since 29 December) |
+| Thu 31 December | The star (done on 29 December), the impact and stay or go (scenes since 29 December, switched off in real lives until the wasteland is there). The fossil as end titles, with Cimi's skeleton (both scenes since 29 December) |
 | Fri 1 January | The wasteland, with Cimi's return in the ash. Then test the whole line from the first hatching to the fossil, fix, and update the README |
 
 What doesn't fit into a night moves to the next one. If time runs short, the lifestyle tasks and the later endless tasks wait first, never the ending. The museum wall is not in the plan, because it is not confirmed.
