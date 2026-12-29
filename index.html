@@ -8684,11 +8684,12 @@ LINK.melv = ['Overview of Melvius', 'https://en.wikipedia.org/wiki/Melvius'];
 /* ───────── 17e. Flights on the way into another valley ─────────
    Out: the old valley stays in view while the next one is made. A new generation: slowly around the nest and the parent beside it. Everything else: along the river behind a grown animal.
    In: the new valley from above, or around the nest, down to where the camera stands when you play. Any key or touch hurries it.
-   least: shortest flight out in seconds. nest, valley: seconds of the flight in. */
-const FLIGHT = { least: 4.5, nest: 6.5, valley: 7.5, hurry: 7, speed: 24, high: 46 };
-const voyage = { on: '', kind: '', t: 0, T: 0, fast: 1, x: 0, z: 0, u: 0, from: 0, end: { p: V3(), q: V3() }, then: null }, calmEyes = matchMedia('(prefers-reduced-motion:reduce)').matches;
+   A key or touch on the way out counts as well: then it goes on as soon as the land is there, and the flight in is left out.
+   least: shortest flight out in seconds. nest, valley: seconds of the flight in. Both about half as long since 29 December 2026, as Philipp asked. */
+const FLIGHT = { least: 2.2, nest: 3.2, valley: 3.7, hurry: 7, speed: 24, high: 46 };
+const voyage = { on: '', kind: '', skip: 0, go: null, t: 0, T: 0, fast: 1, x: 0, z: 0, u: 0, from: 0, end: { p: V3(), q: V3() }, then: null }, calmEyes = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function flyOut(kind) {
-  Object.assign(voyage, { on: 'out', kind, t: 0, fast: 1, from: rand(TAU) }); mode = 'title'; dropPair(); P.death = null; camera.fov = 52; camera.updateProjectionMatrix();
+  Object.assign(voyage, { on: 'out', kind, skip: 0, go: null, t: 0, fast: 1, from: rand(TAU) }); mode = 'title'; dropPair(); P.death = null; camera.fov = 52; camera.updateProjectionMatrix();
   freshLife({ grow: 1, max: TYPICAL, hour: kind === 'nest' ? 16.6 : 7.1, crest: P.crest, sex: P.sex, body: P.body, gen: 1, pos: P.pos.clone() }); $('hud').classList.add('off'); $('title').hidden = true;
   if (kind === 'nest') {
     const S = NESTS[bornAt]; P.pos.set(S.x - 3.1, 0, S.z + 1.2); P.yaw = 1.9; embody(); nestLook.base.geometry = nestLook.mounds[bornAt]; seat(nestG, S.x, S.z); nestG.children.forEach(c => { c.visible = true; }); nestLook.loads.forEach(l => { l.visible = true; }); voyage.x = S.x; voyage.z = S.z;
@@ -8701,7 +8702,9 @@ function flyIn(kind, then) {
   mode = 'title'; $('hud').classList.add('off'); hushAll(); $('say').classList.remove('on'); hits.clear();
 }
 function landHere() { const f = voyage.then; voyage.on = ''; voyage.then = null; tripScreen.hide(); mode = 'play'; $('hud').classList.remove('off'); hits.clear(); f?.(); }
-function hurry() { if (voyage.on === 'in') voyage.fast = FLIGHT.hurry; }
+function hurry() { if (voyage.on === 'in') voyage.fast = FLIGHT.hurry; else if (voyage.on === 'out') { voyage.skip = 1; voyage.go?.(); } }
+/* the flight out lasts at least `ms` more, or until someone is in a hurry */
+const outFor = ms => new Promise(done => { if (voyage.skip || ms <= 0) { done(); return; } voyage.go = done; setTimeout(done, ms); });
 function stepVoyage(dt) {
   const v = voyage; v.t += dt * v.fast; const t = calmEyes ? 0 : v.t; if (v.on === 'in') flightIn(clamp(v.t / v.T)); else if (v.kind === 'nest') aroundNest(t, dt); else alongRiver(t, dt);
   if (v.on === 'in') { P.gs = 0; animateMe(dt); if (v.t > v.T * .62) tripScreen.quiet(); if (v.t >= v.T) landHere(); }
@@ -9435,7 +9438,7 @@ const lastLife = () => allLives().filter(l => l.s).sort((a, b) => (b.s.when || 0
 /* what belongs to one life must not follow you into the next */
 function partLives() { for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } P.mateQ = null; P.carc = false; P.lastGround = null; P.joy = 0; P.gut = 0; P.idle = 0; P.callT = 0; }
 function playLife(n) { const s = readLife(n); snd.init(); if (endedLife(s)) { showEnded(n); return; } shutLives(); if (elsewhere(s) && travel(n, seedOf(s))) return; slotNow = n; load(s); begin(); }
-function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); const first = !best && allLives().every(l => !l.s); chooseSex(look => { newLife(n, look); if (!first) travel(n, newSeed(), 'start'); else if (VALLEY || CLIMATE_ID !== LADDER[0]) travel(n, 0, 'start'); else overValley(); }); } // the very first life begins in the valley laid out by hand
+function startLife(n) { snd.init(); if (openId === 'lives') closePanel(); if (openId === 'pause') closePanel(); const first = !best && allLives().every(l => !l.s); if (!first) beginLand(1); chooseSex(look => { newLife(n, look); if (!first) travel(n, seedFor(1), 'start'); else if (VALLEY || CLIMATE_ID !== LADDER[0]) travel(n, 0, 'start'); else overValley(); }); } // the very first life begins in the valley laid out by hand
 function shutLives() { slotAsk = 0; $('lives').hidden = true; if (openId === 'lives') openId = null; }
 function lifeFacts(s) {
   const p = s.p, near = 'near' in s ? s.near && [0, s.near] : Object.entries(PLACES).filter(([k, q]) => q.name && s.seen?.includes(k)).map(([, q]) => [hypot(q.x - s.at[0], q.z - s.at[1]), q.name]).sort((a, b) => a[0] - b[0])[0], out = [(p.play === 'endless' ? `Endless, day ${p.day}` : `Story, ${p.flags?.ended ? 'ended on ' : ''}day ${p.day}, generation ${p.gen}`) + (climateOf(s) === 'green' ? '' : ', ' + CLIMATES[climateOf(s)].name.toLowerCase()), `Wingspan ${spanOf(p).toFixed(1)} m`]; if (levelName(p)) out[1] += ', ' + levelName(p).toLowerCase() + (p.flags?.hardy ? ' from the start' : ''); if (near) out.push('Near ' + near[1].replace(/^The /, 'the '));
@@ -10619,17 +10622,26 @@ function travel(n, seed, born, news, climate) {
   } catch (e) { return false; }
   openId = null; for (const p of document.querySelectorAll('.panel')) p.hidden = true; snd.hush(); tripScreen.show(go.words); flyOut(NESTS[born] ? 'nest' : 'valley'); leave(go, life); return true;
 }
+/* The next valley is already begun while you still choose who hatches or what is passed on, so the way there is short. seedFor() gives the seed it was begun with */
+let begun = null;
+function beginLand(gen) { const climate = climateFor(gen); if (begun?.climate === climate) return; const a = begun = { seed: newSeed(), climate, p: 0, at: null }; a.made = makeLand({ n: 1, seed: a.seed }, JSON.stringify({ seed: a.seed, climate, tried: false, when: 1, p: { gen, play: 'story' } }), p => { a.p = p; a.at?.(p); }); a.made.catch(() => { if (begun === a) begun = null; }); }
+const seedFor = gen => begun?.climate === climateFor(gen) ? begun.seed : newSeed();
+function landFor(go, life) {
+  const s = JSON.parse(life), a = begun; begun = null; if (!a || a.seed !== go.seed || a.climate !== climateOf(s) || triedOf(s) || !!CLIMATES[a.climate].ash !== hotOf(s)) return makeLand(go, life, tripScreen.at);
+  tripScreen.at(a.p); a.at = tripScreen.at; return a.made;
+}
 /* makes the land in the background, then reloads into it. If that fails, the next page works it out itself */
 async function leave(go, life) {
-  const t = performance.now(); try { const land = await makeLand({ n: go.n, seed: go.seed }, life, tripScreen.at); await new Promise(r => setTimeout(r, FLIGHT.least * 1000 - (performance.now() - t))); go.still = lastLook(); const key = String(Date.now()); await keepLand(key, land); go.land = key; } catch (e) { go.still ||= lastLook(); }
-  go.p = tripScreen.p; try { sessionStorage.setItem(TRIP, JSON.stringify(go)); } catch (e) { delete go.still; sessionStorage.setItem(TRIP, JSON.stringify(go)); } location.reload();
+  const t = performance.now(); try { const land = await landFor({ n: go.n, seed: go.seed }, life); await outFor(FLIGHT.least * 1000 - (performance.now() - t)); go.still = lastLook(); const key = String(Date.now()); await keepLand(key, land); go.land = key; } catch (e) { go.still ||= lastLook(); }
+  go.p = tripScreen.p; go.skip = voyage.skip; try { sessionStorage.setItem(TRIP, JSON.stringify(go)); } catch (e) { delete go.still; sessionStorage.setItem(TRIP, JSON.stringify(go)); } location.reload();
 }
 /* after a reload: straight on with the life that made the trip */
 function arrive() {
   const s = trip && readLife(trip.n); if (!s) return; slotNow = trip.n; load(s); begin(); if (!s.born) return;
-  flyIn(NESTS[s.born] ? 'nest' : 'valley', () => {
+  const landed = () => {
     if (s.born === 'start') { P.seen.add('start'); notes.add('place'); say(CLIMATE.hello || rung().word ? CLIMATE.name : 'Hatched', [CLIMATE.hello, rung().word].filter(Boolean).join(' ') || 'You are thirsty. The river is right in front of you.', 6); } else { if (s.born === 'isle') for (const k of ['isle', 'lake']) { P.seen.add(k); find('l-' + k); } say('Generation ' + P.gen, (s.news ? s.news + '. ' : '') + ([CLIMATE.hello, rung().word].filter(Boolean).join(' ') || 'A new valley, many thousands of years later.') + ' You are small again.', 9); } save();
-  });
+  };
+  if (trip.skip) landed(); else flyIn(NESTS[s.born] ? 'nest' : 'valley', landed);
 }
 /* the very first life stays in this valley and still sees it from above */
 function overValley() { tripScreen.show(tripWords(readLife(slotNow), VALLEY, 'start')); tripScreen.open(true); flyIn('valley', () => say('Hatched', 'You are thirsty. The river is right in front of you.', 6)); if (!voyage.on) tripScreen.hide(); }
@@ -11223,9 +11235,9 @@ const shut = () => { $('end').hidden = true; openId = null; };
 function die() { if (mode === 'dying') return; mode = 'dying'; P.hp = 0; snd.cry(1, .8); if (dance) endDance(); if (skyTook()) writeEnd('left', 0); startDeath(); }
 function endLife() { if (parting.over) { titlesNow(); return; } if (staged) { endPanel(P.cause || 'You died', 'This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); return; } const s = readLife(slotNow); endPanel(P.cause || 'You died', lifeLine(), null, [...(s ? [['Go back to your last rest', () => { const t = P.stats.lived; shut(); load(s); if (t) P.stats.lived = t; /* time played stays played */ begin(); P.invul = 5; }, 'main']] : []), ['Begin a new life in this slot', () => { const n = slotNow; shut(); toTitle(); startLife(n); }, s ? 'quiet' : 'main'], ['Leave to title', () => { shut(); toTitle(); }, 'quiet']]); }
 function heir(t, n) { endPanel('Who do you live as?', (t ? `Passed on: ${TRAITS[t].steps[trait(t)].toLowerCase()}. ${TRAITS[t].gain[trait(t)]} ` : '') + 'Your line lives on. Many thousands of years later, one of them hatches in a new valley.', null, [['A female', () => nextGen(t, 'f'), 'main'], ['A male', () => nextGen(t, 'm'), 'main'], ...(t ? [['Choose again', () => inherit(n), 'quiet']] : [])]); }
-function inherit(n) { if (openTraits().length) endPanel(`${n} of 6 hatched`, lifeLine(), t => heir(t, n), []); else heir(null, n); } // null: the tree is complete
+function inherit(n) { if (!staged) beginLand(P.gen + 1); if (openTraits().length) endPanel(`${n} of 6 hatched`, lifeLine(), t => heir(t, n), []); else heir(null, n); } // null: the tree is complete
 function hatch(n, old) { P.flags.hatched = 1; snd.chime(1); if (P.play === 'endless') { raise(n, old); return; } const on = staged; setTimeout(() => { if (staged === on) inherit(n); }, 900); }
-function nextGen(t, sex = pick(['m', 'f'])) { if (staged) { leaveScene(); return; } const o = { gen: P.gen + 1, play: P.play, name: freeName(), max: rollMax(), level: P.level, traits: t ? { ...P.traits, [t]: trait(t) + 1 } : { ...P.traits }, day: 1, stats: { ate: 0, top: 0, far: 0, air: 0, lived: P.stats.lived || [] }, crest: Math.random() < .7 ? P.crest : pick(CRESTS), sex, body: pick(SEX[sex].bodies), goal: 5, flags: { drank: 1, hunted: 1, launched: 1, roosted: 1, ...(P.flags.hardy && { hardy: 1 }) }, pos: V3(NESTS[bornAt].x - 8, 0, NESTS[bornAt].z + 6) }, seen = P.seen; shut(); for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } freshLife(o); P.seen = seen; embody(); begin(); save(); const news = t ? TRAITS[t].steps[trait(t) - 1] : ''; if (travel(slotNow, newSeed(), bornAt, news)) return; say('Generation ' + P.gen, (t ? TRAITS[t].steps[trait(t) - 1] + '. ' : '') + 'You are small again.', 6); }
+function nextGen(t, sex = pick(['m', 'f'])) { if (staged) { leaveScene(); return; } const o = { gen: P.gen + 1, play: P.play, name: freeName(), max: rollMax(), level: P.level, traits: t ? { ...P.traits, [t]: trait(t) + 1 } : { ...P.traits }, day: 1, stats: { ate: 0, top: 0, far: 0, air: 0, lived: P.stats.lived || [] }, crest: Math.random() < .7 ? P.crest : pick(CRESTS), sex, body: pick(SEX[sex].bodies), goal: 5, flags: { drank: 1, hunted: 1, launched: 1, roosted: 1, ...(P.flags.hardy && { hardy: 1 }) }, pos: V3(NESTS[bornAt].x - 8, 0, NESTS[bornAt].z + 6) }, seen = P.seen; shut(); for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } freshLife(o); P.seen = seen; embody(); begin(); save(); const news = t ? TRAITS[t].steps[trait(t) - 1] : ''; if (travel(slotNow, seedFor(P.gen), bornAt, news)) return; say('Generation ' + P.gen, (t ? TRAITS[t].steps[trait(t) - 1] + '. ' : '') + 'You are small again.', 6); }
 let best = 0; const BEST = 'quetzal-best-1'; try { best = +localStorage.getItem(BEST) || 0; } catch (e) { }
 /* the look of the largest is kept with its wingspan, so it outlives the save it came from */
 const BESTLOOK = 'quetzal-best-look-1'; let bestLook = null; try { bestLook = JSON.parse(localStorage.getItem(BESTLOOK) || 'null'); } catch (e) { }
