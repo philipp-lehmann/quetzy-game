@@ -47,6 +47,17 @@ const blk = C3('#15100f'), glint = C3('#ffffff');
 const eye = (x, y, z, r, iris) => [-1, 1].flatMap(s => [{ at: [x * s, y, z], r: [r * .7, r, r], col: C3(iris), m: 10, n: 8 }, { at: [x * s + r * .32 * s, y, z + r * .06], r: [r * .5, r * .62, r * .62], col: blk, m: 8, n: 6 }, { at: [x * s + r * .72 * s, y + r * .3, z + r * .3], r: [r * .14, r * .16, r * .16], col: glint, m: 5, n: 4 }]);
 
 /* ───────── 9. Quetzalcoatlus ───────── */
+/* how a dead one lies. Seen from above, angles in radians, the side to which the neck bends first.
+   arm: from the shoulder to the last finger joint, 0 straight out, positive to the front. leg: thigh, shin, foot, 0 straight back, positive outwards. neck: six bones and the head, 0 straight ahead.
+   side: dying in the game. The others are for the end titles (58-fossil-bones.js) */
+const LAY = {
+  side: { arm: [[-.35, .5, .15, -.55, -.8, -1], [-.75, .85, -.2, -1.25, -1.4, -1.5]], neck: [.1, .25, .45, .6, .7, .75, .95], leg: [[.47, .16, .05], [.47, .16, .05]] },
+  back: { arm: [[-.55, .05, -.25, -.95, -1.15, -1.3], [.1, .75, .45, -.35, -.7, -.95]], neck: [-.35, .15, .85, 1.6, 2.25, 2.7, 2.95], leg: [[.2, .1, 0], [.65, .3, .15]] },
+  curl: { arm: [[-.95, 1.15, .2, -1.15, -1.45, -1.6], [-1.05, .95, -.35, -1.45, -1.6, -1.75]], neck: [.45, .9, 1.35, 1.75, 2.05, 2.2, 2.35], leg: [[1.75, .15, .5], [-.95, -1.5, -.6]] },
+  under: { arm: [[-1.45, 2.7, 2.95, 3.75, 3.95, 4.1], [.3, .95, .75, .05, -.3, -.6]], neck: [.2, .45, .6, .55, .35, .1, -.15], leg: [[.3, .45, .3], [.75, .05, -.1]] },
+  stretch: { arm: [[.05, .35, .2, -.15, -.35, -.5], [-.15, .2, .3, 0, -.25, -.5]], neck: [.05, .12, .1, 0, -.12, -.2, -.4], leg: [[.22, .3, .2], [.3, .12, .05]] },
+  rest: { arm: [[-1, 1.1, -.25, -1.35, -1.5, -1.6], [-.85, 1.25, .1, -1.2, -1.4, -1.55]], neck: [.25, .55, .8, .85, .65, .35, .15], leg: [[.5, .1, .1], [.35, .3, .2]] },
+};
 const LEN = [.62, .9, 1.42, 1.32, .74, .32], SPAN = 10.5, STAND = 2.15, NECK = .37, HEADL = 1.9;
 const wingMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'wing', { '#include <common>': '#include <common>\nattribute vec2 aS;varying vec2 vS;', '#include <begin_vertex>': 'vec3 transformed=position;vS=aS;' }, { '#include <common>': '#include <common>\nvarying vec2 vS;',
   '#include <color_fragment>': '#include <color_fragment>\nfloat fb=sin(vS.x*150.+vS.y*9.+texture2D(uN,vS*1.7).r*9.);diffuseColor.rgb*=.86+.08*fb+.3*(texture2D(uN,vS*vec2(1.3,.7)).r-.4);',
@@ -81,7 +92,7 @@ class Quetz {
     this.g.add(this.mesh, this.wing, this.head); for (const m of [this.mesh, this.wing, this.headM, this.jaw]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; }
     this.J = Array.from({ length: 40 }, () => V3()); this.D = Array.from({ length: 24 }, () => V3()); this.tip = V3(); this.mouth = V3();
     // pose state
-    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0, dead: 0, deadW: 0, deadN: 0, limp: 0, side: 1, lame: 0, lameS: 1, droop: 0, swim: 0, low: 0, push: 0 });
+    Object.assign(this, { air: 0, tuck: 0, brake: 0, fph: 0, famp: 0, wph: 0, wamp: 0, spd: 0, crouch: 0, stoop: 0, sleep: 0, reach: 0, goal: V3(0, 0, 3), hy: 0, hp: 0, jawA: 0, load: 1, bank: 0, tm: rand(9), hs: STAND, feet: null, spread: 0, throat: 0, dead: 0, deadW: 0, deadN: 0, limp: 0, side: 1, lame: 0, lameS: 1, droop: 0, lay: LAY.side, swim: 0, low: 0, push: 0 });
     scene.add(this.g);
   }
   gait(ph, duty, amp, lift) { ph -= floor(ph); if (ph < duty) return [(.5 - ph / duty) * amp, 0]; const t = (ph - duty) / (1 - duty), e = t * t * (3 - 2 * t); return [(e - .5) * amp, sin(t * PI) * lift]; }
@@ -109,21 +120,21 @@ class Quetz {
         let sw = lerp([-.15, .42, .2, -.28, -.5, -.72][i], [-.75, .98, .12, -1.22, -1.38, -1.5][i], tk) + up * [-.12, .34, -.1, -.5, -.6, -.65][i] - asy * .05 + bk * [.0, .12, .12, .1, .1, .1][i];
         if (rw) { const r = row - i * .28; el2 += rw * ([.06, .1, .12, .13, .13, .13][i] * cos(r) + .02); sw += rw * [.1, .16, .18, .16, .14, .12][i] * sin(r); }
         if (lp) { el2 += lp * [.25, .4, .6, .85, 1, 1.05][i]; sw -= lp * [.1, .1, .15, .2, .2, .2][i]; }
-        if (dw) { el2 = lerp(el2, [-.34, -.2, -.03, -.01, 0, 0][i], dw); sw = lerp(sw, (s * this.side > 0 ? [-.35, .5, .15, -.55, -.8, -1] : [-.75, .85, -.2, -1.25, -1.4, -1.5])[i], dw); }
+        if (dw) { el2 = lerp(el2, [-.34, -.2, -.03, -.01, 0, 0][i], dw); sw = lerp(sw, this.lay.arm[s * this.side > 0 ? 0 : 1][i], dw); }
         T0.set(s * cos(el2) * cos(sw), sin(el2), cos(el2) * sin(sw)); nl(T1, D[o + i], T0, Aw); x += T1.x * LEN[i]; y += T1.y * LEN[i]; z += T1.z * LEN[i]; J[E + 1 + i].set(x, y, z);
       }
       // leg
       const L = J[E + 7].set(s * .17, Hp.y - .04, Hp.z); [gz, gy] = this.gait(this.wph + q, duty, amp, .3); const hy = this.feet ? this.feet[w * 2 + 1] : 0;
       const an = J[38].set(s * .26, gy + hy + .15 + gy * .3, Hp.z + .06 + gz), kn = knee(L, an, .76, 1.12, s * .3, .2, 1, J[39]);
       D[20].subVectors(kn, L).normalize(); D[21].subVectors(an, kn).normalize(); D[22].set(s * .08, -.32 - gy * 2, 1).normalize(); if (sw0) { const kick = sin(pad0 + (w ? 0 : PI)) * this.wamp * (1 - pu); nl(D[20], D[20], T0.set(s * .35, -.4 - .25 * kick - .5 * pu, -.7).normalize(), sw0); nl(D[21], D[21], T0.set(s * .1, -.45 + .4 * kick - .6 * pu, -.9).normalize(), sw0); nl(D[22], D[22], T0.set(s * .06, -.5 + .3 * kick, -.8).normalize(), sw0); }
-      nl(T1, D[20], T0.set(s * .45, -.12 - bk * .5 - dd * .12, -.88).normalize(), max(A, dd)); const K = J[20 + w * 3].copy(L).addScaledVector(T1, .76); nl(T1, D[21], T0.set(s * .16, -.02 - bk * .5 - dd * .03, -1).normalize(), max(A, dd)); const Ak = J[21 + w * 3].copy(K).addScaledVector(T1, 1.12); nl(T1, D[22], T0.set(s * .05, -.12 + dd * .1, -1).normalize(), max(A, dd)); J[22 + w * 3].copy(Ak).addScaledVector(T1, .4);
+      const lg = this.lay.leg[s * this.side > 0 ? 0 : 1]; if (dd && this.lay !== LAY.side) for (let i = 0; i < 3; i++) nl(D[20 + i], D[20 + i], T0.set(s * sin(lg[i]), [-.24, -.05, -.02][i], -cos(lg[i])).normalize(), dd); /* any other pose */ const lf = this.lay === LAY.side ? max(A, dd) : A * (1 - dd); nl(T1, D[20], T0.set(s * .45, -.12 - bk * .5 - dd * .12, -.88).normalize(), lf); const K = J[20 + w * 3].copy(L).addScaledVector(T1, .76); nl(T1, D[21], T0.set(s * .16, -.02 - bk * .5 - dd * .03, -1).normalize(), lf); const Ak = J[21 + w * 3].copy(K).addScaledVector(T1, 1.12); nl(T1, D[22], T0.set(s * .05, -.12 + dd * .1, -1).normalize(), lf); J[22 + w * 3].copy(Ak).addScaledVector(T1, .4);
     }
     // neck and head
     const nb = J[26].set(0, S.y + .1 * Gd + by * .16, S.z + bz * .16); let np = nb; const hy = this.hy, bob = sin(this.wph * TAU * 2 + .6) * 3 * this.wamp;
     const R = this.reach; let jx; if (R > .01) { const g = J[37].copy(this.goal); jx = knee(nb, g, NECK * 6 * .98, HEADL, 0, 1, .15, J[36]); D[12].subVectors(jx, nb).normalize(); D[13].subVectors(g, jx).normalize(); }
     for (let i = 0; i <= 6; i++) {
       const hd = i === 6, air = hd ? -3 : NA[i], gr = hd ? -13 : NG[i], st = hd ? -24 : NS[i], zz = hd ? -34 : NZ[i];
-      let e = lerp(lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7) + (hd ? -4 : 7) * lm * nod * this.wamp, st, this.stoop), zz, sl), sw0 ? lerp([48, 60, 60, 50, 34, 18, -8][i], [10, 7, 3, 0, -2, -3, 1][i], this.low) : 0, sw0), air, A) * DEG + this.hp * (hd ? .5 : .12) + lp * .4, yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); if (dn) { e = lerp(e, [2, -8, -14, -13, -8, -3, -1][i] * DEG, dn); yw = lerp(yw, this.side * [.1, .25, .45, .6, .7, .75, .95][i], dn); } T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
+      let e = lerp(lerp(lerp(lerp(gr + (i < 3 ? bob : -bob * .7) + (hd ? -4 : 7) * lm * nod * this.wamp, st, this.stoop), zz, sl), sw0 ? lerp([48, 60, 60, 50, 34, 18, -8][i], [10, 7, 3, 0, -2, -3, 1][i], this.low) : 0, sw0), air, A) * DEG + this.hp * (hd ? .5 : .12) + lp * .4, yw = hy * (hd ? 1 : (i + 1) / 7) * (sl ? .3 : 1); if (dn) { e = lerp(e, [2, -8, -14, -13, -8, -3, -1][i] * DEG, dn); yw = lerp(yw, this.side * this.lay.neck[i], dn); } T0.set(sin(yw) * cos(e), sin(e), cos(yw) * cos(e));
       if (R > .01) { const src = hd ? D[13] : D[12]; if (!hd) { T2.copy(src); T2.y += (i - 2.5) * -.16; T2.normalize(); } else T2.copy(src); nl(T0, T0, T2, R); }
       if (hd) { D[14].copy(T0); break; } np = J[27 + i].copy(np).addScaledVector(T0, NECK);
     }
