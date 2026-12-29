@@ -32,6 +32,7 @@ function troubled() {
 }
 function goalNow() {
   if (parting.on) return ['', '']; // no goal any more
+  if (waste.on && !staged) return wasteGoal();
   if (nest) return ['The nest', nestWords()]; if (brood) return ['Your young', broodWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = goalRow() || taskNow(); return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
 }
 /* on a small screen, or with less display, the goal only stands there for a while after it changed. A nest always does */

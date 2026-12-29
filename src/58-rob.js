@@ -71,9 +71,9 @@ function stepLoaded(dt) {
     if (q.prize) { if (!G.mood) { q.spot ||= [q.pos.x, q.pos.z]; q.wait = 4; q.prizeT -= dt; } q.t = max(q.t, 8); G.fish = 6; if (G.d < 70 && !G.told2) { G.told2 = 1; if (!firstTime('rob1', 'A fish in its bill', 'The owner of this bank has caught something. Strike from the side to take it, or hold Q so that it drops it. Then leave quickly.', 9)) hint('rob1', 'It has a fish in its bill', 60); } holdPrize(q); if (q.prizeT < 0) { unload(q); snd.gulp(); q.restT = rand(...ROB.rest) / on; } }
     else if (ok && !G.mood) { G.told2 = 0; q.restT = (q.restT ?? rand(2, 8)) - dt; if (q.restT < 0) { loadUp(q, 'fish'); q.restT = rand(...ROB.rest) / on; snd.splash(.3 * (1 - G.d / ROB.seen)); } }
   }
-  const lived = P.stats.lived?.[P.gen - 1] || 0; if (calmNow() && !staged && !carriers.length && lived > ROB.first && P.mode === 'ground' && !P.swim && light > .4 && !raiders.length && !raptors.length && !kinHunt() && !rexes.some(r => r.mode !== 'roam') && !grounds.some(G => G.mood) && test.hunt.troo > 0 && hypot(P.pos.x - PLACES.start.x, P.pos.z - PLACES.start.z) > 60) { if ((passT -= dt * (P.food < ROB.poor ? 3 : 1)) < 0) passT = sendCarrier() ? rand(...ROB.pass) / on : 5; }
+  const lived = P.stats.lived?.[P.gen - 1] || 0; if (calmNow() && !staged && !carriers.length && lived > ROB.first && P.mode === 'ground' && !P.swim && light > .4 && !raiders.length && !raptors.length && !kinHunt() && !rexes.some(r => r.mode !== 'roam') && !grounds.some(G => G.mood) && test.hunt.troo > 0 && hypot(P.pos.x - PLACES.start.x, P.pos.z - PLACES.start.z) > 60) { if ((passT -= dt * (P.food < ROB.poor ? 3 : 1)) < 0) passT = sendCarrier() ? rand(...ROB.pass) / on * (waste.on ? WASTE.pass : 1) : 5; }
   for (const r of [...carriers]) stepCarrier(r, dt);
-  if (!staged && calmNow() && killDay !== P.day && (killT -= dt) < 0) { // a kill far away is replaced by a closer one once a day
+  if (!staged && !waste.on && calmNow() && killDay !== P.day && (killT -= dt) < 0) { // a kill far away is replaced by a closer one once a day
     killT = 5; const far = () => fromKill(P.pos.x, P.pos.z); if (far() < ROB.kill) killDay = P.day; else { for (let i = 0; i < 12 && far() > ROB.kill; i++) newCarcass(); killDay = P.day; }
   }
   /* once in a life, when you first run short: where the others eat */

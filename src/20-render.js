@@ -37,7 +37,7 @@ const G = { // uniforms shared by every material
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
-uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach; uniform vec2 uDrift,uWind;
+uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach,uWaste; uniform vec2 uDrift,uWind;
 uniform sampler2D uTS,uN,uB,uNm,uHs,uBand,uFl;
 varying vec3 vQ;
 vec3 qSky(vec3 d){
@@ -166,7 +166,7 @@ float grv=texture2D(uFl,uvw).b*smoothstep(-1.5,-.7,hh)*max(1.-smoothstep(${f1(.3
 if(grv>.01){vec4 s1=texture2D(uN,vQ.xz*.83),s2=texture2D(uN,vQ.xz*2.3+.4);float pb=mix(.5,smoothstep(.36,.6,s1.g*.45+s2.g*.55),nr);g=mix(g,mix(${cl('#5b5146')},mix(${cl('#b3a48c')},${cl('#857a6e')},s1.r),pb),grv*.85);}
 g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh)); g*=1.-uWet*.32;
 g*=mix(1.,.82+.36*a4.g,nr);
-diffuseColor.rgb=g;
+diffuseColor.rgb=mix(g,mix(vec3(.3,.29,.28),vec3(.56,.55,.53),smoothstep(.25,.7,a2.r))*(.72+.5*a3.r),uWaste*(1.-.55*rk)*smoothstep(-.35,.2,hh)*.86); // ash over everything after the strike
 gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN=normalize(gN);
 float gAO=nm.b;`;
 const lavaHeat = { value: 1 }; // how bright the streaks on Smoking Hill are

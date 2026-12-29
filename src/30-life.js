@@ -83,10 +83,12 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
 const SWAY = { '#include <common>': '#include <common>\nattribute float aSw;uniform float uTime;uniform vec2 uWind;varying float vT;', '#include <begin_vertex>': `vec3 transformed=position;vec3 ip=instanceMatrix[3].xyz;vT=fract(sin(dot(ip.xz,vec2(12.98,78.2)))*437.5);
   float ws=length(uWind);transformed.xz+=uWind*.05*aSw*(sin(uTime*(1.1+vT)+ip.x*.3+position.y*.4)+.8);transformed.y+=.05*aSw*ws*sin(uTime*4.+position.x*2.+vT*40.)*.3;` };
 const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' + (CLIMATE.wilt ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.12,1.,.86),' + CLIMATE.wilt.toFixed(2) + ');' : '') };
+/* after the strike: the leaves are gone, what stands is charred. Far trees are blunt shapes, so their crowns shrink to a thin pole */
+const CHAR = 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.032,.03)+diffuseColor.rgb*.1,uWaste);', BURNT = TINT['#include <color_fragment>'] + '\nif(uWaste>.5&&max(abs(vMapUv.x-.01),abs(vMapUv.y-.01))>.002)discard;' + CHAR;
 const SOFT = 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;';
 const GLOW = 'vec3 qd=normalize(vQ-cameraPosition);reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*qSun(vQ)*(.1+.32*pow(max(dot(qd,uSun),0.),3.));\n#include <aomap_fragment>';
-const nearMat = patch(new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }), 'plant', SWAY, { ...TINT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW });
-const farMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plantfar', { '#include <common>': '#include <common>\nvarying float vT;', '#include <begin_vertex>': 'vec3 transformed=position;vT=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.2)))*437.5);' }, TINT);
+const nearMat = patch(new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }), 'plant', SWAY, { ...TINT, '#include <color_fragment>': BURNT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW });
+const farMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plantfar', { '#include <common>': '#include <common>\nvarying float vT;uniform float uWaste;', '#include <begin_vertex>': 'vec3 transformed=position;transformed.xz*=1.-.88*uWaste;vT=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.2)))*437.5);' }, { ...TINT, '#include <color_fragment>': TINT['#include <color_fragment>'] + CHAR });
 const NEARCAP = [1500, 1500, 700, 900, 500, 120], FARCAP = [16000, 16000, 5000, 8000, 3000, 600];
 const treeMesh = TYPES.map((t, k) => [0, 1].map(l => { const m = new THREE.InstancedMesh(TREES[t][l], l ? farMat : nearMat, (l ? FARCAP : NEARCAP)[k]); m.frustumCulled = false; m.castShadow = !l; m.receiveShadow = !l; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; }));
 const treeLod = { near: 260, far: 2600, x: 1e9, z: 1e9, dx: 0, dz: 0 };
@@ -190,10 +192,10 @@ function setHour(h) {
   const moon = sunElev < -4; G.uSun.value.copy(moon ? moonDir : sunDir); if (!moon) G.uSun.value.y = max(G.uSun.value.y, .012);
   sun.color.lerp(dimC, CLIMATE.dim[2] * day); G.uZen.value.lerp(tmpC.copy(hazeC).multiplyScalar(.08 + .7 * day), CLIMATE.grey * (.5 + .5 * day)); sun.intensity = lerp(A[7], B[7], t) * CLIMATE.dim[0] * (1 - .86 * st); hemi.intensity = lerp(A[8], B[8], t) * (1 - .3 * st) + weather.flash * 3; light = day; { const dark = smooth(-3, -12, sunElev); G.uFade.value = NIGHT_FADE * dark; G.uLift.value = lerp(1, NIGHT_LIFT, dark); } renderer.toneMappingExposure = .84 + .34 * (1 - smooth(-3, 9, sunElev)) + .5 * (1 - smooth(-13, -3, sunElev));
   if (heave.dim > .01) { sun.intensity *= 1 - FALL.dark * heave.dim; hemi.intensity *= 1 - .4 * FALL.dark * heave.dim; }
-  impactLight();
-  G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey)) * (1 - impact.red) * (1 - impact.dark);
+  impactLight(); wasteLight();
+  G.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * .32); G.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .34); G.uStar.value = smooth(-3, -11, sunElev) * (1 - max(st, CLIMATE.grey)) * (1 - impact.red) * (1 - impact.dark) * (waste.on ? 0 : 1);
   if (weather.flash > .01) { G.uHor.value.addScalar(weather.flash * .5); G.uZen.value.addScalar(weather.flash * .35); }
-  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6 + wetAir, 9.4 + wetAir * 1.4, h)); G.uMist.value = dawn * .0026 * (1 + .5 * wetAir) + wetAir * (.00012 + .0013 * smooth(17, 18.6, h) * (1 - smooth(21, 23, h))) + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35) * (1 + FALL.haze * heave.dim);
+  const dawn = smooth(4.6, 6.2, h) * (1 - smooth(7.6 + wetAir, 9.4 + wetAir * 1.4, h)); G.uMist.value = dawn * .0026 * (1 + .5 * wetAir) + wetAir * (.00012 + .0013 * smooth(17, 18.6, h) * (1 - smooth(21, 23, h))) + smooth(19, 23, h) * .0004 + (h < 4.6 ? .0004 : 0) + st * .0007; G.uFog.value = lerp(1.25e-4 * CLIMATE.fog, max(3.4e-4, 1.8e-4 * CLIMATE.fog), st) * (1 + dawn * .35) * (1 + FALL.haze * heave.dim) * (waste.on ? lerp(WASTE.haze, 1.8, waste.glow) : 1);
 }
 
 /* ───────── 7. Particles, rain, birds ───────── */

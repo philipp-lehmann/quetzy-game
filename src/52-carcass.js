@@ -19,6 +19,6 @@ function wearCarcass(e) { // e: how much of it has been eaten, 0 to 1
 function stepCarcass(dt) {
   const d = carcass.d, e = 1 - clamp(carcass.meat / REMAINS.full); if (abs(e - (carcass.shown ?? -1)) > .015 || e === 1 && carcass.shown < 1) wearCarcass(e);
   if (carcass.meat > 0) { carcass.end = 0; P.carc = P.carc || hypot(d.pos.x - P.pos.x, d.pos.z - P.pos.z) < 320; }
-  else { carcass.end += dt; if (carcass.end > REMAINS.lie + REMAINS.sink) d.gone = 1; if (carcass.end > REMAINS.next) { newCarcass(); carcass.end = 0; } }
+  else { carcass.end += dt; if (carcass.end > REMAINS.lie + REMAINS.sink) d.gone = 1; if (carcass.end > REMAINS.next && !waste.on) { newCarcass(); carcass.end = 0; } }
   d.step(dt); d.g.position.y -= 2.6 * smooth(REMAINS.lie, REMAINS.lie + REMAINS.sink, carcass.end);
 }

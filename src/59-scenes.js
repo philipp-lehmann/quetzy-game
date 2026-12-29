@@ -88,6 +88,12 @@ const SCENES = {
     pair2: ['Staying', 'Your partner cannot launch. Lie down beside it.', 1, 15.6, () => afterShaking(8)],
     pair3: ['Leaving', 'Your partner cannot launch. The deep water is not far, if you go.', 1, 15.6, () => afterShaking(19)],
   },
+  'The wasteland': {
+    waste1: ['The first morning', 'It is day, and it stays grey. What died lies in the open.', 1, 6.8, () => inWaste({ day: 1 })],
+    waste2: ['Someone looks out', 'The third morning. Stay where you are for a while.', 1, 6.4, () => inWaste({ day: 3, hour: 6.4 })],
+    waste3: ['Back at your partner', 'You can greet it. Hold Q to call, if you like.', 1, 11, () => inWaste({ day: 4, hour: 11, seen: 3, mate: 13 })],
+    waste4: ['The last evening', 'Nothing is left to do. Lie down where you like to be.', 1, 16.6, () => inWaste({ day: 8, hour: 16.6, seen: 3, left: 0 })],
+  },
   'The end titles': {
     fossil1: ['A fossil, alone', 'What is left of a life.', 1, 12, () => showFossil(LIVES_SHOWN.one, { choice: 'left', days: 11 })],
     fossil2: ['A fossil, as a pair', 'What is left of two.', 1, 12, () => showFossil(LIVES_SHOWN.two, { choice: 'stayed' })],
@@ -102,7 +108,7 @@ const SCENES = {
     heave: ['The mountain heaves', 'First the ground, then the small animals, then the sky. Only in the ash years.', .5, 16.2, () => ashScene(1)],
     ashfall: ['Caught in the open', 'Hot ash is about to come down here, and there is no rock around. Only in the ash years.', .7, 10, () => ashScene(0)],
     star: ['The gap in the cloud', 'Night in the ash years. Look at the sky, away from the mountain.', 1, 20.6, () => { if (!ERUPTS || !open1()) return false; P.yaw = atan2(STAR.dir.x, STAR.dir.z); camYaw = P.yaw + .2; camPitch = .02; openGap(3); return true; }],
-    strike: ['The strike', 'The end of the last level, only to look at. In a real life it does not happen yet. Shelter is a short walk away.', 1, 17.7, () => atStrike(0)],
+    strike: ['The strike', 'The end of the last level. Shelter is a short walk away.', 1, 17.7, () => atStrike(0)],
     redsky: ['The sky turns red', 'The same, but it begins when the ground shakes.', 1, 16, () => atStrike(IMPACT.quake - 1)],
     birds: ['The bird colony', 'Walk in slowly, or run and see them all take off.', .5, 10, () => { if (!settled()) return false; standAt(...dryBy(colony.x, colony.z, 40), [colony.x, colony.z]); return true; }],
   },
@@ -135,6 +141,11 @@ function withPartner(d) { if (!ERUPTS) return false; const q = suitorBy(d); if (
 function afterShaking(d) {
   const q = withPartner(d), t = IMPACT.quake + PARTING.tell - 1.5; if (!q || !startImpact(t)) return false; enterParting(q); Object.assign(impact, { sky: IMPACT.quake + 7, held: 4, thud: t + 1 }); Object.assign(parting, { fell: 1, tried: 2, call: 4, sore: 1 }); Object.assign(q.m, { crouch: .92, lame: 1, lameS: 1, droop: 1 });
   camYaw = atan2(q.pos.x - P.pos.x, q.pos.z - P.pos.z) + .5; if (d > 12) { const s = shelterNear(P.pos.x, P.pos.z, PARTING.shelter[1]); if (s) { P.yaw = atan2(s.x - P.pos.x, s.z - P.pos.z); camYaw = P.yaw + .5; } } return true;
+}
+/* some days after the strike. mate: metres to where your partner lies */
+function inWaste(o) {
+  if (!ERUPTS || !open1()) return false; const q = peers.find(suitor), d = o.mate || 420; let at = null; for (let i = 0; i < 60 && !at; i++) { const a = o.mate ? P.yaw + (i % 2 ? 1 : -1) * i * .1 : rand(TAU), x = P.pos.x + sin(a) * d, z = P.pos.z + cos(a) * d; if (heightAt(x, z) > .4 && hypot(...gradAt(x, z, 4)) < .3) at = [x, z]; }
+  const m = q && at ? { x: at[0], z: at[1], yaw: P.yaw + 1.9, k: q.k, sex: q.sex, crest: '#' + q.m.crest.getHexString(), body: '#' + q.m.body.getHexString() } : null; beginWaste({ ...o, mate: m }); if (o.mate && at) { P.yaw = atan2(at[0] - P.pos.x, at[1] - P.pos.z); camYaw = P.yaw + .3; } if (o.day > 1) waste.w.told = 2; return true;
 }
 /* open country away from the nests, with nobody else about */
 function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { const q = openSpot(i < 30 ? PLACES.start.x + 300 : 300, i < 30 ? PLACES.start.z : 300, 450, 1.5, 40); let s = -bioAt(...q, 1) * 6 - hypot(...gradAt(...q, 12)) * 20 - (siteSafe(...q) || homeSafe(...q) ? 99 : 0) - (groundAt(...q) || colony && hypot(colony.x - q[0], colony.z - q[1]) < 260 ? 20 : 0); trunksNear(...q, 22, () => { s -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - q[0], o.pos.z - q[1]) < 90) s -= 8; if (s > top) { top = s; best = q; } } P.yaw = rand(TAU); return standAt(...best); }

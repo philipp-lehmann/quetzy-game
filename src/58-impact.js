@@ -2,7 +2,7 @@
    A white flash at the horizon in the south-east, on the other side of the sky from Smoking Hill. Then silence. After a while the ground shakes, and the sky turns red and hot. In the open that is the end, quickly and without gore. In shelter you live, and it grows dark.
    Shelter is the same as for the falling ash (53-ashfall.js). The game never says where to go, but the small animals run there again, and Cimi is gone a few seconds before the ground shakes.
 
-   IT IS SWITCHED OFF IN REAL LIVES. ENDING.live in 49-difficulty.js is the switch. As long as it is 0, only the scenes in the test menu can start it: the wasteland is not built yet, and nobody may lose a life to half an ending. In a real life 58-parting.js starts it, once you have found your partner and starReady() (58-star.js).
+   ENDING.live in 49-difficulty.js is the switch for real lives. At 0 only the scenes in the test menu can start it. In a real life 58-parting.js starts it, once you have found your partner and starReady() (58-star.js).
 
    t runs like a clock. sky is the time of the sky: it stands still for `wait` seconds after the shaking while your partner needs you (skyPace), otherwise the two are the same.
 
@@ -18,7 +18,7 @@ function startImpact(t = 0) {
   Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 1e6 }); if (t < 1 && !steady.matches) rumble(.15, .1, 200); return true;
 }
 /* how quiet it is: 1 is the valley as always */
-const impactHush = () => impact.on ? impact.t < IMPACT.quake ? 1 - smooth(0, 1.5, impact.t) : .3 : 1;
+const impactHush = () => impact.on ? impact.t < IMPACT.quake ? 1 - smooth(0, 1.5, impact.t) : .3 : waste.on ? .12 : 1;
 function stepImpact(dt) {
   const s = impact, I = IMPACT; if (mode === 'title') calmImpact(); G.uBlast.value.w = s.flash; if (!s.on) return; if (mode !== 'play' && mode !== 'sleep' && mode !== 'dying') return;
   s.t += dt; s.sky += skyPace(dt); const t = s.t, u = s.sky, live = mode !== 'dying' && P.hp > 0;

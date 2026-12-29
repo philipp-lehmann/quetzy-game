@@ -88,14 +88,14 @@ function touchDown(k) {
 const BACKWARDS = 1.05; // m/s of a grown animal
 function walk(dt) {
   const k = kOf(), h = heightAt(P.pos.x, P.pos.z), depth = -h, swim = depth > SWIM.deep * k; P.swim = swim; P.depth = depth; P.pitch = damp(P.pitch, 0, 7, dt); /* the nose comes down after a landing */ if (!swim) (P.lastGround ||= {}).x = P.pos.x, P.lastGround.z = P.pos.z;
-  let mx = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) - stick.x, mz = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0) + stick.y; if (calling) mx = mz = 0; const ml = hypot(mx, mz), lock = P.busy > 0 || parting.lie || P.strike || P.hold || dance || P.catch;
+  let mx = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0) - stick.x, mz = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0) + stick.y; if (calling) mx = mz = 0; const ml = hypot(mx, mz), lock = P.busy > 0 || laidDown() || P.strike || P.hold || dance || P.catch;
   const stalk = (down('KeyC', 'ControlLeft') || (hypot(stick.x, stick.y) > .12 && hypot(stick.x, stick.y) < .6)) && !swim, run = down('ShiftLeft', 'ShiftRight') && P.stam > 3 && !P.tired && P.rest > 0 && !stalk; let want = 0;
   // pulling back while you look ahead: slow steps backwards. With Shift you turn round and run. P.back: 1 while the feet go that way
   const back = ml > .15 && !lock && !P.hop && !run && mz < -.1 && abs(mx) < 1.3 * -mz && abs(angDiff(P.yaw, camYaw + atan2(mx, mz))) > (P.back ? 1.2 : 1.9); if (P.hop || P.gs > 1.6 || !back && P.gs < .25) P.back = 0; else if (back && P.gs < .5) P.back = 1;
   if (back) { const d = angDiff(P.yaw, camYaw + atan2(-mx, -mz)); P.yaw += clamp(d, -1, 1) * min(1, abs(d) * 4) * 1.1 * dt; P.turn = 0; want = P.back ? min(1, ml) * BACKWARDS * (.66 + .34 * k) * (1 - .38 * P.lame) * (1 - .4 * smooth(.2, 1.3 * k, depth)) : 0; } // afloat it paddles backwards
   else if (P.back) P.turn = 0;
   else if (ml > .15 && !lock) { const a = camYaw + atan2(mx, mz), d = angDiff(P.yaw, a); P.yaw += clamp(d, -1, 1) * min(1, abs(d) * 4) * (swim ? 1.7 - .6 * k : run ? 2.6 : 3.2 - k) * dt; want = swim ? min(1, ml) * paddleSpeed(k, run) * (1 - .38 * P.lame) * (abs(d) > 1.4 ? .3 : 1) : min(1, ml) * (stalk ? 1.15 : run ? 7 * (1 + .18 * trait('legs')) : 3.1) * (.66 + .34 * k) * (1 - .38 * P.lame) * (1 - .55 * smooth(.2, 1.3 * k, depth)) * (abs(d) > 1.4 ? .3 : 1); P.turn = d; } else P.turn = 0;
-  want *= 1 - CARRY.slow * heft(); P.stalk = damp(P.stalk || 0, stalk ? 1 : 0, 5, dt); if (!P.hop) P.gs = damp(P.gs, want, P.gs > want ? swim ? 1.6 : 3.2 : swim ? 2 : 4, dt);
+  want *= (1 - CARRY.slow * heft()) * (waste.on ? lerp(.62, 1, vigour()) : 1); P.stalk = damp(P.stalk || 0, stalk ? 1 : 0, 5, dt); if (!P.hop) P.gs = damp(P.gs, want, P.gs > want ? swim ? 1.6 : 3.2 : swim ? 2 : 4, dt);
   const f = fwd(P.yaw, T3), go = P.gs * (P.back ? -1 : 1), nx = P.pos.x + f.x * go * dt, nz = P.pos.z + f.z * go * dt, nh = max(heightAt(nx, nz), -1.35 * k), ch = max(h, -1.35 * k), gr = (nh - ch) / max(P.gs * dt, .001); P.launchT = 0;
   if (gr < 1.15) { const s = 1 - .5 * clamp(gr); P.pos.x += (nx - P.pos.x) * s; P.pos.z += (nz - P.pos.z) * s; } else P.gs *= .8;
   stepSwim(dt, k, lock, ml > .15, run && ml > .15); if (P.mode !== 'ground') return;
@@ -127,8 +127,8 @@ function growBy(add) {
 /* ── striking ── */
 function beginStrike() {
   if (P.shell) { if (P.mode === 'air') dropShell(); else if (P.mode === 'ground' && !P.strike && !(P.busy > 0) && !P.hold && !dance) throwShell(); return; }
-  if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance || parting.lie) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
-  const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...troos, ...raptors, ...crocs, ...lizards, ...cliffLow(), ...openPachys()]) { if (c.off || c.jump) continue; const p = aimAt(c), d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); const s = d / R + a * .5 + (KIND[c.kind]?.later ? .8 : 0); if (d < R && a < (KIND[c.kind]?.later ? .7 : 1.25) && s < bs) { bs = s; best = c; } }
+  if (P.mode !== 'ground' || P.strike || P.busy > 0 || P.catch || P.hold || dance || laidDown()) { if (P.mode === 'air') { hint('skim', 'You cannot hunt on the wing. Land first.', 20); note('skim'); } return; }
+  const k = kOf(), R = 3.9 * k + .55, o = fwd(P.yaw, V3()).multiplyScalar(.6 * k).add(P.pos); let best = null, bs = 9; for (const c of [...critters, ...raiders, ...troos, ...raptors, ...crocs, ...lizards, ...cliffLow(), ...openPachys()]) { if (c.off || c.jump || waste.on && c.kind === 'cimi') continue; const p = aimAt(c), d = hypot(p.x - o.x, p.z - o.z), a = abs(angDiff(P.yaw, atan2(p.x - o.x, p.z - o.z))); const s = d / R + a * .5 + (KIND[c.kind]?.later ? .8 : 0); if (d < R && a < (KIND[c.kind]?.later ? .7 : 1.25) && s < bs) { bs = s; best = c; } }
   const to = best && aimAt(best);
   if (best) P.yaw += clamp(angDiff(P.yaw, atan2(to.x - P.pos.x, to.z - P.pos.z)), -.7, .7); const g = best ? to.clone().setY(to.y + (best.kind === 'troo' ? .7 : best.kind === 'sauro' ? .55 : best.c && best.kind === 'pachy' ? 1.3 * best.k : .1)) : fwd(P.yaw, V3()).multiplyScalar(2.9 * k).add(P.pos); if (!best) g.y = heightAt(g.x, g.z) + .05; P.strike = { t: 0, g, c: best, done: 0 }; if (!best) irk(5, 2); snd.whoosh(.5);
 }
@@ -143,7 +143,7 @@ function stepStrike(dt) {
     else if (c?.kind === 'croc' && strikeCroc(c));
     else if (c?.kind === 'mon') peckLizard(c, 'you');
     else if (c?.kind === 'cliff') { if (c.pos.distanceTo(P.pos) < 2.4 + 4 * k0) swatCliff(c); }
-    else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { strikeHunter(c); } else if (c?.kind === 'scorp' && !c.gone && pokeScorp(c)); else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over five metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling') { if (rung().young < 1) c.src.bare = P.day; } if (c.kind === 'hatchling') c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
+    else if (c && c.kind === 'croc') { snd.thud(.4); if (P.grow > .45 || Math.random() < .5) { c.mode = 'back'; c.t = 6; c.cool = 15; popup('It lets go of the idea'); } } else if (c && (c.kind === 'troo' || c.kind === 'sauro')) { strikeHunter(c); } else if (c?.kind === 'scorp' && !c.gone && pokeScorp(c)); else if (c && !c.gone && c.kind === 'turtle') peckTurtle(c); else if (c && !c.gone && (c.kind === 'bowfin' || c.kind === 'melv')) struckFish(c); else if (c && !c.gone && KIND[c.kind].still && shellStruck(c)); else if (c?.kind === 'egg' && !c.gone && colony.up && Math.random() < BIRDS.miss) { hint('swoop', 'They swoop at your head. You miss', 8); snd.flutter(.5); } else if (c && !c.gone && Math.random() < (c.fleeing ? .5 : KIND[c.kind].still ? 1 : .96)) { if (tooBig(c)) { if (c.kind === 'hatchling') say('Too big to swallow', 'Come back with a wingspan over five metres.', 3); else { popup('Too big for you yet'); c.aware = 2; } } else { P.catch = { c, t: 0 }; c.caught = 1; if (c.kind === 'crab') pinch(c); if (c.kind === 'hatchling' && c.src) { if (rung().young < 1) c.src.bare = P.day; } /* one without a herd: nobody comes */ if (c.kind === 'hatchling' && c.src) c.src.robbed ? c.src.robbed() : robbed(); if (KIND[c.kind].still) snd.clatter(.25); else snd.squeal(); } } else if (c) { c.aware = 2; } snd.peck(); rumble(0, .4, 60); }
   if (s.t > .52) P.strike = null;
 }
 
@@ -152,6 +152,7 @@ let action = null;
 function findAction() {
   const k = kOf(), f = fwd(P.yaw, T0), x = P.pos.x + f.x * 2.6 * k, z = P.pos.z + f.z * 2.6 * k, hA = min(heightAt(x, z), heightAt(P.pos.x, P.pos.z)); if (P.mode !== 'ground' || P.catch || P.strike) return null;
   if (parting.on || parting.meet) return partingAct();
+  if (waste.on) { const l = wasteAct(); if (l !== null) return l; }
   { const l = !dance && loadAct(); if (l) return l; }
   if (dance) return null;
   if (P.fight) return ['Let go', 'tap', () => endFight(0), true];
@@ -164,7 +165,7 @@ function findAction() {
   if (ashOnYou()) return null;
   const roost = roostAt(P.pos) && !nest; if (roost && !hunted()) return [P.hour > 17.5 || P.hour < 5.5 ? 'Roost until dawn' : 'Rest and preen', 'tap', () => sleep(true)];
   if (P.gs < 2 && !hunted()) { const d = dungAt(); if (d) return ['Look at the droppings', 'tap', () => readDung(d)]; }
-  const night = P.hour > 19.5 || P.hour < 4.8; if (P.gs > .2) return null; if (mayTry()) return ['Scrape the ground, to nest here', 'tap', tryHere]; return [(night ? 'Sleep here, in the open' : P.rest < SLEEPY ? 'Nap here, in the open' : 'Rest here') + (rustling() ? '. Something rustles' : ''), 'tap', () => sleep(!!roost), !night && P.rest >= SLEEPY && !(P.still > 3)]; // always possible. The last one: works, but is not offered yet
+  const night = P.hour > 19.5 || P.hour < 4.8; if (P.gs > .2) return null; if (mayTry()) return ['Scrape the ground, to nest here', 'tap', tryHere]; return [(waste.on && P.lee ? night ? 'Sleep here, out of the wind' : 'Rest here, out of the wind' : night ? 'Sleep here, in the open' : P.rest < SLEEPY ? 'Nap here, in the open' : 'Rest here') + (rustling() ? '. Something rustles' : ''), 'tap', () => sleep(!!roost), !night && P.rest >= SLEEPY && !(P.still > 3)]; // always possible. The last one: works, but is not offered yet
 }
 const roostAt = p => Object.values(PLACES).find(q => (q.roost || q === PLACES.isle) && hypot(p.x - q.x, p.z - q.z) < q.flat[0] + 4);
 const hunted = () => rexes.some(r => r.mode === 'charge' || r.mode === 'warn' || (r.mode === 'stalk' && r.d < 90)) || raptors.some(r => r.mode === 'rush') || prowlers.some(q => q.hunt && !['come', 'circle', 'pass'].includes(q.hunt)) || pachys.some(r => r.mode !== 'graze') || bull?.mood && bull.mood !== 'warn' || ((nest || brood) && raiders.length);
@@ -342,7 +343,7 @@ function doCall(kind) {
   if (kind === 'scare') scareOwner(9 + 11 * kOf());
   for (const c of critters) if (at(c, kind === 'scare' ? 34 : 16)) c.aware = max(c.aware, kind === 'scare' ? 2 : .7);
   if (kind === 'attract') {
-    snd.boom(1, v); const near = peers.filter(q => q.pos.distanceTo(P.pos) < 1100).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)); near.slice(0, 2).forEach((q, i) => echoes.push({ q, t: 10.1 + i * 1.3 + q.pos.distanceTo(P.pos) / 340 })); if (!near.length) setTimeout(() => popup('Nobody answers'), 2600);
+    snd.boom(1, v); const near = peers.filter(q => q.pos.distanceTo(P.pos) < 1100).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)); near.slice(0, 2).forEach((q, i) => echoes.push({ q, t: 10.1 + i * 1.3 + q.pos.distanceTo(P.pos) / 340 })); if (!near.length) { if (waste.on) wasteEcho(); else setTimeout(() => popup('Nobody answers'), 2600); }
     if (adult() && !P.mate && P.mode === 'ground') { const q = near.find(q => q.mode === 'air' && !q.came && suitor(q)); if (q) { q.came = 1; q.coy = 0; q.site = 'call'; q.t = -1; q.dest = openSpot(P.pos.x, P.pos.z, 24, .3, 400); } }
     for (const r of rexes) if (r.mode === 'roam' && at(r, 170) && P.mode === 'ground') { r.tgt = [P.pos.x, P.pos.z]; r.t = r.meal = r.pause = r.nap = r.sip = 0; r.after = ''; r.cool = min(r.cool, 2); hint('heard', 'Something large heard you too', 30); }
   } else if (kind === 'scare') {

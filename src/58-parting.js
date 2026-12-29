@@ -2,9 +2,9 @@
    In the last life of a story you find a partner, and then the strike comes (58-impact.js). When the ground shakes your partner is hurt and cannot launch. It stays where it is, looks at you and calls.
    You decide by what you do. Nothing asks you, and nothing tells you which is right.
    Stay: lie down beside it. It leans against you, you greet each other once more, and the light comes. Whoever still stands close by when the heat comes stays as well.
-   Go: it calls after you, once. In shelter you live, and the wasteland will begin there. It is not built yet, so the end titles follow for now. In the open you die alone, on the same day, and the stone tells it so.
+   Go: it calls after you, once. In shelter you live, and the wasteland begins there (58-waste.js). In the open you die alone, on the same day, and the stone tells it so.
 
-   ENDING.live (49-difficulty.js) is the one switch for all of it. While it is 0 only the scenes in the test menu get here.
+   ENDING.live (49-difficulty.js) is the one switch for all of it. At 0 only the scenes in the test menu would get here.
 
    How it begins in a real life: seek() waits until you have a partner, the star has been seen in the sky twice (starReady), it is day, nothing hunts you and you stand on open ground with shelter in reach. If your partner is elsewhere, it comes to you. You greet each other, the life is saved, and the strike begins. There is no hurry: without a partner it never comes.
    Until the end is written nothing is saved, so a reload at any moment goes back to just before the greeting. Then a line that has ended keeps its fossil: endLine().
@@ -50,7 +50,7 @@ function stepParting(dt) {
   if (since > PARTING.tell && !s.left && !s.lie && d > PARTING.gone) { s.left = 1; s.call = 1e9; s.thr = 2.6; snd.boom(clamp(1.1 - d / 400, .35, 1), 1.3); snd.cry(.22, .8); popup('Your partner calls after you', 4); }
   if (I.hot > .1 && !s.lie && d < PARTING.near && P.mode === 'ground' && !I.safe) lieDown(); // you stayed
   if (s.lie) stepLying2(dt); else if (I.sky > IMPACT.end - 9) {
-    if (!s.dusk) { s.dusk = .001; say('You are alone', staged ? 'The wasteland begins here. It is not built yet, so the fossil comes next.' : '', 6); } if (I.sky > IMPACT.end - 3) veil('#0b090c', s.dusk = min(1, s.dusk + dt / 2.6)); if (s.dusk >= 1) endLine('left', null);
+    if (!s.dusk) { s.dusk = .001; say('You are alone', '', 6); } if (I.sky > IMPACT.end - 3) veil('#0b090c', s.dusk = min(1, s.dusk + dt / 2.6)); if (s.dusk >= 1) { beginWaste(); veilOff(true); }
   }
 }
 /* the action on E, and nothing else counts now */

@@ -14,7 +14,7 @@ function drawPlays() {
 /* the pause menu says how this life is played. A life from before the choice can be switched, once, after a second question */
 let playAsk = false;
 function drawPlay(ask = false) {
-  playAsk = ask; const old = !P.play && !staged; $('s-pn').textContent = PLAYS[P.play || 'story'].name; $('b-long').hidden = !old; $('b-short').hidden = !ask; $('b-long').textContent = ask ? 'Yes, for good' : 'Switch to endless';
+  playAsk = ask; const old = !P.play && !staged && !waste.on; $('s-pn').textContent = PLAYS[P.play || 'story'].name; $('b-long').hidden = !old; $('b-short').hidden = !ask; $('b-long').textContent = ask ? 'Yes, for good' : 'Switch to endless';
   $('s-pw').textContent = ask ? 'You stay this animal from now on, in this valley. You cannot switch back.' : '';
 }
 $('b-long').onclick = () => { if (!playAsk) { drawPlay(true); $('b-short').focus(); return; } setEndless(); };

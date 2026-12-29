@@ -8,7 +8,7 @@
    snap: a crocodilian on land snaps back, as [chance, seconds of warning, metres it reaches further, damage to a flapling, to a full-grown animal].
    back: days until another one lives in its place. lie: seconds a body stays, sink: seconds until it is gone, most: bodies at once. */
 const FIGHT = { life: { troo: 2, sauro: 4, pachy: 7, croc: 8 }, food: { troo: 26, sauro: 20, pachy: 60, croc: 45 }, blow: [[4, .5], [5, 1], [8, 2]], open: 2, slip: 1, lame: .5, daze: 6, body: .3, scared: .6, heal: 150, snap: [.6, .6, .7, 34, 16], back: 1, lie: 300, sink: 7, most: 5 };
-const PREYNAME = { troo: ['troodontid', 'troodontids'], sauro: ['raptor', 'raptors'], pachy: ['pachycephalosaur', 'pachycephalosaurs'], croc: ['crocodilian', 'crocodilians'] }, slain = []; // slain: the bodies
+const PREYNAME = { troo: ['troodontid', 'troodontids'], sauro: ['raptor', 'raptors'], pachy: ['pachycephalosaur', 'pachycephalosaurs'], croc: ['crocodilian', 'crocodilians'], toro: ['Torosaurus', 'Torosaurus'] }, slain = []; // slain: the bodies
 test.use.blow = 1; TESTS['How strong you are'] = [factor(test.use, 'blow', 'Your strikes against hunters')];
 function blowNow() {
   const s = span(), B = FIGHT.blow; if (s < B[0][0]) return 0; let i = 1; while (i < B.length - 1 && s > B[i][0]) i++;
