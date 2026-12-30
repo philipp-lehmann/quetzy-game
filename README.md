@@ -136,7 +136,9 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females in, the mate's choice open
 - [ ] [Small streams](ideas/small-streams.md): part done: three side streams in, swelling and drying out open
 - [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
-- [ ] [Geysers](ideas/geysers.md)
+- [ ] [Geysers](ideas/geysers.md): rhythm, launch and burn first
+- [ ] [Tar pits](ideas/tar-pits.md)
+- [ ] [Snow in the mountains](ideas/mountain-snow.md): the colour by climate first
 - [ ] [First escape from the nest](ideas/first-escape.md)
 - [ ] [The evolution tree as a fossil skeleton](ideas/evolution-skeleton.md)
 - [x] [Better walking and running for dinosaurs](ideas/dinosaur-movement.md)

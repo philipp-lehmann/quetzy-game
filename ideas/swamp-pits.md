@@ -2,7 +2,7 @@
 
 Soft ground that swallows whoever lands on it.
 
-**Status:** on hold since 24 December 2026. A crash already grounds you for a while, so a second way to be stuck adds little.
+**Status:** on hold since 24 December 2026. A crash already grounds you for a while, so a second way to be stuck adds little. [Tar pits](tar-pits.md) take up the bait instead: a trap for the others.
 
 ## Science check
 

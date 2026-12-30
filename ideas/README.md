@@ -55,7 +55,9 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females in, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
 | [Small streams](small-streams.md) | Part done: three side streams in, swelling and drying out open | Supported | Water only works at height zero so far |
 | [Drought and wildfire](drought-and-wildfire.md) | Open | Dry climate supported, fire here a guess | Water level is fixed at height zero |
-| [Geysers](geysers.md) | Open | Volcanoes yes, geysers a guess | Only around Smoking Hill |
+| [Geysers](geysers.md) | Open: rhythm, launch and burn first | Volcanoes yes, geysers here a guess | Only around Smoking Hill, and always announced |
+| [Tar pits](tar-pits.md) | Open | Known from far younger times, invented here | A trap for the others first, not a second way to be stuck |
+| [Snow in the mountains](mountain-snow.md) | Open: the colour by climate first | Too warm here, so invented | Not in all ages, and never on the valley floor |
 | [First escape from the nest](first-escape.md) | Open | Plausible, debated | Experts disagree on whether hatchlings could fly |
 | [The evolution tree as a fossil skeleton](evolution-skeleton.md) | Open | Places on the skeleton supported, the steps a guess | Must stay as clear as the tree |
 | [Better walking and running for dinosaurs](dinosaur-movement.md) | Done 2026-12-25 | Tail and speed from models, details a guess | Feet must not slide |
