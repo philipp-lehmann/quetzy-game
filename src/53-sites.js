@@ -30,7 +30,7 @@ function judge(x, z) {
   wood /= n; const sand = h < 3.5 && shore < OWN.sand && bioAt(x, z, 0) < .4, island = wet > .85, pack = packs.some(g => hypot(g.home[0] - x, g.home[1] - z) < OWN.pack), rex = rexes.some(r => hypot(r.home[0] - x, r.home[1] - z) < r.home[2] * .55), far = clamp(food / 400), warm = sand || hot;
   const T = 1 + (warm ? -.18 : 0) + .3 * high * (hot ? .3 : 1), raid = max(.5, (lerp(.8, 2.4, high) + (island ? .25 : 0)) * (pack ? .72 : 1) * (wood > .3 ? .85 : 1)), away = round(lerp(15, 36, far));
   const say = [[hot, 6, 'The ground is warm here, so the eggs hatch early'], [pack, 5, 'a troodontid pack lives close by'], [island, 4.5, 'water all around, so raiders have to swim'], [high > .4 && !hot, 4, 'it is cold up here, so the eggs take longer'], [high > .4, 4.2, 'few raiders climb this high'], [sand, 3.8, 'the sand is warm, so the eggs hatch early'], [rex, 3.6, 'a tyrannosaur roams here'], [wood > .3, 3.4, 'raiders can hide in the trees close by'], [far > .7, 3, 'your mate has to fly far for food'], [far < .15, 2, 'food is close by'], [true, 1, 'open ground, you see raiders from afar']].filter(s => s[0]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(s => s[2][0].toUpperCase() + s[2].slice(1) + '.').join(' ');
-  return { name: 'A place of your own', x, z, R: OWN.R, T, raid, most: high > .55 ? [1, 2] : [2, 3], away, test: say, lay: island ? 'Raiders have to swim to get here.' : high > .55 ? 'Few raiders climb up here.' : pack ? 'Raiders will come often.' : 'Raiders can come from any side.', soil: high > .4 ? 'shelf' : sand ? 'shore' : 'isle', like: island ? 'isle' : high > .4 ? 'shelf' : 'shore', worth: raid ** .5 / T * (20 / away) ** .3 };
+  return { name: 'A place of your own', x, z, R: OWN.R, T, raid, most: high > .55 ? [1, 2] : [2, 3], away, test: say, lay: island ? 'Raiders have to swim to get here.' : high > .55 ? 'Few raiders climb up here.' : pack ? 'Raiders will come often.' : 'Raiders can come from any side.', soil: high > .4 ? 'shelf' : sand ? 'shore' : 'isle', like: island ? 'isle' : high > .4 ? 'shelf' : 'shore', way: island ? 'river' : high > .4 ? 'hill' : pack ? 'either' : 'scav', worth: raid ** .5 / T * (20 / away) ** .3 };
 }
 /* offered to a male with a mate, wherever nothing else is to be done */
 let refused = null; // the last spot that would not do
@@ -46,7 +46,7 @@ function clearOwn() { delete NESTS.free; verdict = null; refused = null; }
 function scrape(k) {
   const s = NESTS[k], f = fwd(P.yaw, V3()), x = P.pos.x + f.x * 1.6, z = P.pos.z + f.z * 1.6; scraped = k; P.busy = .5; dust.puff(x, heightAt(x, z) + .1, z, 14, { spread: .8, v: 1.8, up: 1.2, size: .7 }); snd.rustle(.8); rumble(.1, .3, 160);
   if (P.mateQ && P.mateQ.pos.distanceTo(P.pos) > 45) mateTo(P.pos.x + 7, P.pos.z + 5); else if (P.mateQ) { snd.boom(.5, 1); P.mateQ.show = 2; }
-  if (P.sex === 'm') verdict = { x, z, t: 0, good: k !== 'free' || s.worth >= OWN.frown }; find('e-scrape'); say(s.name, s.test + ' Press E again to nest here, or look elsewhere.', 9);
+  if (P.sex === 'm') verdict = { x, z, t: 0, good: k !== 'free' || s.worth >= OWN.frown }; find('e-scrape'); say(s.name, s.test + suits(k) + ' Press E again to nest here, or look elsewhere.', 9);
 }
 /* send your mate to a spot. From far away and out of sight it joins behind you, so nobody waits minutes for it */
 function mateTo(x, z) {

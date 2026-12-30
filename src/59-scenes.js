@@ -83,6 +83,16 @@ const SCENES = {
     wing: ['A strained wing', 'You can\'t flap or launch until it has healed.', 1, 11, () => { open1(); P.wing = P.wingT = 25; P.limp = 25; P.told = 1; return true; }],
     cliff: ['Small pterosaurs on a ledge', 'Come near their nests and they dive at you.', 1, 10, () => { const s = cliff.at?.spots[0]; if (!s) return false; let best = null, low = 1e9; for (let a = 0; a < TAU; a += .3) { const x = s[0] + sin(a) * 190, z = s[1] + cos(a) * 190, h = heightAt(x, z); if (h < low) { low = h; best = [x, z]; } } aloft(...best, heightAt(...s) + 40, s); return true; }],
   },
+  'Ways of life': {
+    wayriver: ['River hunter', 'A small task: catch three animals in or by the water.', .6, 10, () => SCENES.Food.fish[4]() && task1('river', 'catch')],
+    wayhill: ['Hill explorer', 'A small task: land a kilometre from where you are now.', 1, 11, () => SCENES['In the air'].high[4]() && task1('hill', 'far')],
+    wayscav: ['Scavenger', 'A small task: eat from a kill that is not yours, while its owner is away.', .8, 9, () => SCENES.Food.kill[4]() && task1('scav', 'left')],
+    waypuzzle: ['Puzzle solver', 'A small task: drop your fish beside the crocodilian, and drink while it eats.', .5, 10, () => SCENES.Hunters.cross[4]() && task1('puzzle', 'sip')],
+    wayhalf: ['Half a step on top', 'You lived by the river. Your eggs hatch in a few seconds.', 1, 10, () => { lived({ river: 34, hill: 12, puzzle: 5 }, 'river'); return SCENES.Nest.hatch[4](); }],
+    waynone: ['A bit of everything', 'No way of life stands out. Your eggs hatch in a few seconds.', 1, 10, () => { lived({ hill: 24, scav: 10, river: 6 }); return SCENES.Nest.hatch[4](); }],
+    waybones: ['A fossil from the heights', 'What is left of a hill explorer.', 1, 12, () => showFossil({ ...LIVES_SHOWN.one, stats: { ...LIVES_SHOWN.one.stats, ways: { hill: { pts: 40 }, river: { pts: 9 } } } })],
+    waymix: ['A fossil of many ways', 'What is left of someone who did a bit of everything.', 1, 12, () => showFossil({ ...LIVES_SHOWN.two, stats: { ...LIVES_SHOWN.two.stats, ways: { hill: { pts: 15 }, river: { pts: 16 }, scav: { pts: 14 } } } })],
+  },
   'Stay or go': {
     pair1: ['After the dance', 'You have found each other, in the last life of your line. Everything from the first greeting on.', 1, 15.6, () => withPartner(7) && (meetLast(P.mateQ), true)],
     pair2: ['Staying', 'Your partner cannot launch. Lie down beside it.', 1, 15.6, () => afterShaking(8)],
@@ -202,6 +212,9 @@ function paired() {
 /* with eggs, and your mate on watch. No raid comes on its own */
 function clutch() { if (!paired()) return false; layEggs(); Object.assign(nest, { role: 'guard', next: 90 }); P.flags.raid = 1; return true; }
 function aloft(x, z, up, to) { const h = max(heightAt(x, z), 0), y = to ? max(up, h + 40) : h + up; P.pos.set(x, y, z); P.yaw = to ? atan2(to[0] - x, to[1] - z) : 1; P.mode = 'air'; P.agl = y - h; P.vel.set(sin(P.yaw) * 17, 0, cos(P.yaw) * 17); P.V = 17; me.air = 1; camYaw = P.yaw; camPitch = -.12; return true; }
+/* a small task that is already on, and a life that was lived in a certain way */
+function task1(k, id) { errand = { k, q: ERRANDS[k].find(q => q.id === id), n: 0, got: 0, idle: 0, age: 0, shown: 0 }; errand.n = errand.q.n[0]; return true; }
+function lived(pts, nest) { P.stats = { ...P.stats, ways: { ...Object.fromEntries(Object.entries(pts).map(([k, n]) => [k, { pts: n, of: {} }])), ...(nest && { nest }) } }; }
 /* this scene is played as endless play. done: the tasks that are already behind you */
 function endless1(done = {}) { P.play = 'endless'; const e = longLife(); e.done = done; return e; }
 /* your body again, after the sex has changed */

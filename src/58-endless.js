@@ -39,7 +39,7 @@ let brood = null; const fledged = []; // the young at the nest, and those in the
 /* n eggs hatched in the nest `old` */
 function raise(n, old) {
   const e = longLife(), now = eggDay(), q = P.mateQ, look = () => { const sex = pick(['m', 'f']); return { sex, crest: Math.random() < .6 || !q ? P.crest : '#' + q.m.crest.getHexString(), body: pick(SEX[sex].bodies), k: START_SPAN / SPAN * rand(.92, 1.06) }; };
-  if (inherited() + e.steps < ALL_STEPS) e.steps++; if (['isle', 'shore', 'shelf'].includes(old.site)) e.sites[old.site] = 1;
+  const h = halfNow(); e.half = h ? halfWords(h) : ''; e.steps = min(e.steps, Math.ceil(ALL_STEPS - inherited())); if (inherited() + e.steps < ALL_STEPS) e.steps++; if (['isle', 'shore', 'shelf'].includes(old.site)) e.sites[old.site] = 1;
   { const soil = NESTS[old.site]?.soil || old.site; e.shells = { x: old.x, z: old.z, soil: EARTH[soil] ? soil : 'isle' }; }
   const [a, b] = YOUNG.leave;
   e.brood = { x: old.x, z: old.z, site: old.site, n, seen: 0, all: Array.from({ length: n }, (_, i) => ({ ...look(), st: 0, leave: now + (n < 2 ? 4 : lerp(a, b, i / (n - 1))) / 24, raid: i === 1 ? 1 : i === 3 ? 2 : 0 })) };
@@ -130,10 +130,10 @@ function endBrood(b) {
 }
 
 /* ── one evolution step for yourself, for each clutch, until the tree is full ── */
-function takeStep(t) { if (!(P.endless?.steps > 0)) return; P.traits = { ...P.traits, [t]: trait(t) + 1 }; P.endless.steps = min(P.endless.steps - 1, ALL_STEPS - inherited()); save(); }
+function takeStep(t) { if (!(P.endless?.steps > 0)) return; P.traits = withStep(t); P.endless.steps = min(P.endless.steps - 1, Math.ceil(ALL_STEPS - inherited())); save(); }
 function askStep(b) {
   const back = () => { shut(); mode = 'play'; hits.clear(); snd.wake(); canvas.focus(); };
-  endPanel('A step for yourself', `${b.n} of 6 hatched, and you stay who you are. Choose one step now, or later in the pause menu under Evolution.`, t => { takeStep(t); back(); say(TRAITS[t].steps[trait(t) - 1], TRAITS[t].gain[trait(t) - 1], 6); }, [['Choose later', back, 'quiet']]);
+  endPanel('A step for yourself', `${b.n} of 6 hatched, and you stay who you are. Choose one step now, or later in the pause menu under Evolution.${longLife()?.half || ''}`, t => { takeStep(t); back(); say(stepName(t), stepGain(t), 6); }, [['Choose later', back, 'quiet']]);
 }
 const openSteps = () => longLife()?.steps > 0 && openTraits().length > 0;
 
