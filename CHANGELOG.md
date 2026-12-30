@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-30, the whole line in one go
+
+- **The end always comes.** Whoever slept through every night of the last life never saw the star, and so the strike never came. Now, once you have a mate, a night without a gap in the ash counts as well.
+- **Nothing can go wrong between the eggs and the choice.** You could still starve in the second after they hatched, and the panel of your death covered the choice.
+- **The first goal stays in view.** On a phone, "First time: Lizard" and the like pushed "Drink" off the screen before anyone could read it. Now it stays until you have drunk. A goal no longer fades while another message stands in front of it, and the one about hunting is shorter.
+- **How you live is counted more fairly.** Everyone is asked to see the valley, so landmarks and the flights to them count only a quarter for the hill explorer while that is your goal. Small tasks also stay away while you court, and until you have a nest.
+- **The field book** says how you live, at the top of the notes: "Mostly a river hunter, sometimes a hill explorer."
+- **Small screens.** In Safari on a phone held sideways, "Call" covered the clock. The buttons are a little smaller there now. Names of prey no longer hide behind the buttons, and the sizes on the title screen keep clear of the text.
+
 ## 2026-12-30, older lives are asked first
 
 - **Lives from before there was an ending** are asked once, when they are in the fifth generation or later: stay in the story and see the end, or change to endless play. Until you answer, nothing happens. A reload asks again. Younger lives go on as before and are asked when they get there.

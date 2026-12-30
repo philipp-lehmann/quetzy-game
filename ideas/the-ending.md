@@ -69,6 +69,7 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 
 - **One switch:** `ENDING.live` in `src/49-difficulty.js` turns on the strike, the choice, the fossil and "no nest in the last life" together. It has been on since 30 December 2026.
 - **How it begins:** after the dance your partner stays with you. By day, on open ground with shelter 30 to 165 m away, once you stand still and nothing hunts you, you greet each other, and the flash follows. If your partner is elsewhere it comes to you. The Dancing Bar fits: 72 to 152 m to deep water in ten measured valleys.
+- **Sleeping through it** (30 December 2026). Whole lines played by script showed that a player who sleeps every night never got a gap, and so no end. With a partner, a night without one now counts too, in the morning (`dawnStar()`).
 - **No partner, no strike.** You may play on without one for as long as you like. If you have a partner but have not had two gaps with the star yet, every night has one, so it takes two nights at most.
 - **Your partner is hurt** when the ground shakes. It tries to launch twice, 5 and 10 seconds later, and falls back. Then come the only words: "Your partner is hurt. The wing is broken. It will not fly again." It turns to you and calls every 6 to 9 seconds.
 - **Time to understand:** the sky waits 40 seconds longer than in the strike alone. From the shaking to the heat it is a bit more than 70 seconds, and close to 60 from the words on. The daylight nearly stands still meanwhile.

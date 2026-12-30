@@ -159,7 +159,17 @@ So that the problems fit every [lifestyle](evolution-by-lifestyle.md) and a seco
 | 4 | 1.5 × | 14 to 19 | 17 |
 | 5 | 1.7 × | 12 to 20 | 18 |
 
-- These times are only for growing up. The estimate above also has the partner and the nest in it. The script wastes little time, so a person will need longer.
+- **Whole lines, measured on 30 December 2026** (minutes played, twelve lines by script from hatching to the fossil, both sexes, all ways of life, time lost by dying included):
+
+| | 1 | 2 | 3 | 4 | 5 | All |
+| --- | --- | --- | --- | --- | --- | --- |
+| Easy, 3 lines | 40 | 35 | 33 | 30 | 50 | 188 |
+| Normal, 5 lines | 38 | 34 | 36 | 37 | 56 | 201 |
+| Hard, 4 lines | 45 | 40 | 48 | 49 | 49 | 230 |
+| Shortest and longest | 27 to 51 | 27 to 50 | 25 to 56 | 26 to 59 | 38 to 65 | 150 to 253 |
+
+- So a line takes about three and a half hours, at the upper end of the estimate. Generations 2 to 4 are a little longer than planned, mostly on Hard, where the script often died of thirst or hunger. A person looks for water better than it does. The growth stays as it is until somebody has played a line.
+- The table before is only for growing up. The estimate above also has the partner and the nest in it. The script wastes little time, so a person will need longer.
 - In [Endless play](endless-play.md) growth stays as it is today.
 
 ## Rules for building it

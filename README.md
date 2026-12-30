@@ -119,7 +119,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
 - [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and all five levels have their difficulty and later lives grow faster, and the ending is in, the problems open
-- [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counting, twelve small tasks, the nest site and the half step are in, only a line in the field book is open
+- [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counting, twelve small tasks, the nest site, the half step and the line in the field book are in
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: all of it is in, from the eruption to the fossil, only the museum wall is open
 - [x] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md)
 - [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and three tasks are in, changing years, returning young and more tasks open

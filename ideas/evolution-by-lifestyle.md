@@ -2,7 +2,7 @@
 
 How you live gives you tasks of your own and decides what your line becomes. River hunter, hill explorer, scavenger or puzzle solver: the game notices, you never pick a class.
 
-**Status:** part done on the branch `idea/storyline`: counted since 28 December 2026, tasks, nest site and half step since 30 December 2026. Only the line in the field book is open. Asked for by Philipp on 24 December 2026 as evolution by lifestyle and put aside for later. Taken up again on 26 December 2026: "Individual tasks. Maybe we can nudge the players to different lifestyles. River hunters, hill explorers, scavengers, puzzle solvers". The tasks and the mapping to branches are Claude's suggestions. Goes with [Five levels, five problems](story-levels.md).
+**Status:** part done on the branch `idea/storyline`: counted since 28 December 2026, tasks, nest site and half step since 30 December 2026. Nothing of the plan is open. Asked for by Philipp on 24 December 2026 as evolution by lifestyle and put aside for later. Taken up again on 26 December 2026: "Individual tasks. Maybe we can nudge the players to different lifestyles. River hunters, hill explorers, scavengers, puzzle solvers". The tasks and the mapping to branches are Claude's suggestions. Goes with [Five levels, five problems](story-levels.md).
 
 ## How it works today
 
@@ -34,6 +34,8 @@ In `src/58-ways.js`. The numbers are Claude's suggestions.
 
 - **When:** in the first generation after the first five goals, from a wingspan of 3 m, never with a nest, in danger, hungry or thirsty. Twice from the way you lean to, then once from the one you have tried least. One goes after 2.5 minutes away from the chance, or 5.5 without progress. Each comes at most twice in a life.
 - A task done gives 4 points, within the daily limit.
+- **Landmarks** and the flights to them count a quarter while the goal is "See the valley", because everyone has to do that. Before, river hunters came out as hill explorers.
+- **The line in the field book** stands at the top of the notes (`wayLine()`).
 - **Tried with 13 scripted lives** of 12 to 20 minutes in all five climates: the ten that kept to one way were all recognised as that way. Of three mixed ones, one got no half step, one leaned towards scavenging, and in one the nest site decided. The script could not die, jumped from chance to chance, and set off the tricks of the puzzle solver directly. Nobody has played it yet, so whether the tasks come at the right moments is open.
 
 ## Science check
