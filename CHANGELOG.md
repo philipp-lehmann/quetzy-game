@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-30, how you live counts
+
+- **Small tasks.** Now and then, when a chance is close, one is offered that suits a way of life: river hunter, hill explorer, scavenger or puzzle solver. There are twelve, one at a time, each at most twice in a life. Leave it, and it goes by itself. The pause menu shows the one you have.
+- **Half a step on top.** When your eggs hatch, you choose a step as before. If one way of life stands out, half a step on its branch comes on top: Legs for the river, Wings for the hills, Hunger for scavengers, Eyes for puzzle solvers. Two halves make a whole one, and a half has half the effect. Endless play gets it with every clutch.
+- **Where you nest counts most.** Egg Island suits a river hunter, High Shelf a hill explorer, the West Shore a puzzle solver or a scavenger. The game says so when you scrape the ground.
+- **The evolution screen** shows how you have lived so far and what will come of it, with half filled diamonds for half steps.
+- The label of the fossil follows the same count, and has a line for those who did a bit of everything.
+- Eight scenes in the test menu under "Ways of life".
+
 ## 2026-12-30, trying things out never harms a life
 
 - **The test menu works on a copy.** Another level or climate used to move the life you were playing for good, and level 5 could even end it. Now a copy goes there. It stands under Saves as "Trial" until the next one replaces it, and the pause menu leads back to your life.

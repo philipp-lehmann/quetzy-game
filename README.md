@@ -119,7 +119,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
 - [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and all five levels have their difficulty and later lives grow faster, and the ending is in, the problems open
-- [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counted silently, tasks and the half step open
+- [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counting, twelve small tasks, the nest site and the half step are in, only a line in the field book is open
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: all of it is in, from the eruption to the fossil, only the museum wall is open
 - [x] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md)
 - [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and three tasks are in, changing years, returning young and more tasks open
@@ -261,6 +261,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
 | `58-star.js` | The gap in the ash cloud and the new star, last generation of a story only |
 | `58-impact.js` | The strike: flash, shaking, red sky and shelter. `ENDING.live` in `49-difficulty.js` is the switch |
+| `58-ways.js` | Ways of life: small tasks, the nest site, and half a step on top |
 | `58-waste.js` | The wasteland: grey light, what is left to eat, your last days, and Cimi's return |
 | `58-stalk.js` | Hunters that follow you at night from the second level on, and the lightning you see |
 | `58-tally.js` | Counts time played and lifestyle silently, for the test menu |
