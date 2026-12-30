@@ -54,6 +54,7 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **A body with needs.** Food, water, stamina, sleep and warmth.
 - **A field book.** Events, animals, plants and places in colour once you saw them in this life, grey from earlier lives, an outline for what is still out there. The last page has notes on what the fossils say about what you just did, with sources.
 - **No two alike.** Each one has its own full size, from 8.5 to 11.5 metres, mostly around 10. Hardly any reach 11. You are an adult at 8 metres and find out the rest by growing up.
+- **Wings of your own.** Everyone has a wing pattern for life: bars, spots, rings, blotches or streaks. The young take after both parents.
 - **Injuries that show.** Bites and hard landings make you limp, and a crash grounds you until the wing has healed.
 - **Four difficulty levels.** Hard, Normal, Easy and Invincible, for each life and changeable at any time.
 - **Story or endless.** Live on as one of your young in a new valley each time, or stay the same animal, see your young off and nest again.
@@ -130,7 +131,8 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
 - [ ] [A picture-book look](ideas/picture-book-look.md): trial on a branch, pictures first
 - [ ] [Better animal models](ideas/better-models.md): Quetzalcoatlus now, the other animals later, between larger builds
-- [ ] [Individuals](ideas/individuals.md)
+- [x] [Wing patterns](ideas/wing-patterns.md)
+- [ ] [Individuals](ideas/individuals.md): part done: the wing patterns are in
 - [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females in, the mate's choice open
 - [ ] [Small streams](ideas/small-streams.md): part done: three side streams in, swelling and drying out open
 - [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
@@ -204,6 +206,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `31-falls.js` | Waterfalls, pools and mountain streams: drawing, mist, drinking |
 | `32-stones.js` | Pebbles, stones in the river and the foam behind them |
 | `40-creatures.js` | Animal bodies and poses |
+| `41-wings.js` | Wing patterns: genes, colours, heredity, and how they are painted |
 | `49-difficulty.js` | The four difficulty levels, and the row for each generation of the story, every factor in one table |
 | `50-game.js` | Flight, walking, prey, predators, goals, field notes |
 | `51-rival.js` | A rival before the dance, and the strong one of the third level |
@@ -272,6 +275,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `59-place.js` | Test menu: placing animals nearby |
 | `59-portraits.js` | The animals in the saved lives, and your largest on the title screen |
 | `59-scenes.js` | Test menu: situations to try out, without touching the saved life |
+| `59-wings.js` | Test menu: wing patterns side by side |
 | `60-main.js` | Sound, input, HUD, camera, saving, main loop |
 
 New animals, plants, places or events also belong in the `FINDS` list in `56-finds.js`, so they show up in the field book. A new note in `NOTES` needs a hint in `NOTE_HINT` in `57-book.js`.

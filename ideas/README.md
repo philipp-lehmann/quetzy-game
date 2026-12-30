@@ -50,7 +50,8 @@ The checklist in the main README is written from this table by `node build.mjs`.
 | [Scavenge nests](scavenge-nests.md) | Open | Plausible, no direct evidence | Hatchlings are a safer bet than eggs |
 | [A picture-book look](picture-book-look.md) | Open: trial on a branch, pictures first | Nothing to check | Hunters and water depth must stay readable |
 | [Better animal models](better-models.md) | Open: Quetzalcoatlus now, the other animals later, between larger builds | Supported, wing shape debated | Close-up detail must not cost frame rate |
-| [Individuals](individuals.md) | Open | Variation is normal, these traits are invented | Differences must be felt, not only read |
+| [Wing patterns](wing-patterns.md) | Done, on the branch `idea/storyline` | No colours of these wings are known, all patterns are invented | Told apart at a glance |
+| [Individuals](individuals.md) | Part done: the wing patterns are in | Variation is normal, these traits are invented | Differences must be felt, not only read |
 | [Rivals and nest sites](rivals-and-nest-sites.md) | Part done: rivals for males in, nest sites for females in, the mate's choice open | Crests as display supported, the behaviour a guess | Depends on whether you play a male or a female |
 | [Small streams](small-streams.md) | Part done: three side streams in, swelling and drying out open | Supported | Water only works at height zero so far |
 | [Drought and wildfire](drought-and-wildfire.md) | Open | Dry climate supported, fire here a guess | Water level is fixed at height zero |

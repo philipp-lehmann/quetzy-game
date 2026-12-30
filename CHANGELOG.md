@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-30, wings of your own
+
+- **Every Quetzalcoatlus has its own wing pattern.** Blotches, bars, spots, rings or streaks, in eight wing colours that blend into each other, many with dark tips. The grain of the membrane stays as it was.
+- **It stays for life:** while you grow, after a reload, in the saves and on the title screen. Older lives get one too, and keep it.
+- **It runs in the family.** Your young take after both parents, and a little is their own. The others of your kind have patterns as well.
+- **Your mate stays the same one after a reload.** In a story it could be another animal of the same sex.
+- Fixed: the upper side of the wings was lit as if it were the underside, and so it was always dark.
+- Three scenes in the test menu under "Wing patterns".
+
 ## 2026-12-30, the whole line in one go
 
 - **The end always comes.** Whoever slept through every night of the last life never saw the star, and so the strike never came. Now, once you have a mate, a night without a gap in the ash counts as well.
