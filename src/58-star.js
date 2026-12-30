@@ -3,7 +3,7 @@
    Nothing in the game says so. Only the field note asks a question, once you have really looked at it. Endless play has no star.
    dir: where it stands, x is east, z is south. lasts, fade: seconds. wide: half the width of the gap, in radians. bright: the first, second, third and every later time. from, till: hours between which a gap opens. chance: for a night, and one without a gap is always followed by one with it. Once you have a mate in the last life, every night has one, so the strike is at most two nights away. far: metres from the crater, closer the column would hide it.
    look: seconds it has to be in your view. enough: gaps before the strike may come. bar: metres to the Dancing Bar.
-   Kept with the life in P.flags: star, how many gaps there were. starSeen. starNight, the last night that was drawn. starBar, the day you first came to the Dancing Bar grown up. */
+   Kept with the life in P.flags: star, how many gaps there were. starSeen. starNight, the last night that was drawn. starHad, the last night with a gap. starDawn, the last morning that was looked at. starBar, the day you first came to the Dancing Bar grown up. */
 const STAR = { dir: V3(.5, .28, .8).normalize(), lasts: 62, fade: 9, wide: .5, bright: [.3, .5, .8, 1.15, 1.5], from: 19.2, till: 23, chance: .55, far: 1300, look: 2, enough: 2, bar: 170 };
 const gap = { on: 0, t: 0, k: 0, b: 0, seen: 0, look: 0, at: 0 }; // on: 1 while it is open. k: how far, 0 to 1. b: how bright the star is. at: the hour planned for tonight, 0 for none
 const finalGen = () => ERUPTS && !TRIED && P.play !== 'endless' && P.gen >= STORY.length - 1;
@@ -23,12 +23,14 @@ function starInView() {
   const c = camera.position; if (!frustum.containsPoint(T0.copy(c).addScaledVector(STAR.dir, 3000))) return false;
   for (let d = 20; d < 2600; d *= 1.35) { const x = c.x + STAR.dir.x * d, z = c.z + STAR.dir.z * d; if (max(abs(x), abs(z)) > HALF) break; if (heightAt(x, z) > c.y + STAR.dir.y * d) return false; } return true;
 }
+/* Whoever sleeps every night would never see the end. So once you have a mate, a night without a gap counts as well, in the morning */
+function dawnStar() { const f = P.flags; if (!P.mate || !ENDING.live) return; f.starDawn ??= P.day; if (P.day <= f.starDawn || P.hour < 5) return; if (f.starHad !== P.day - 1) f.star = (f.star || 0) + 1; f.starDawn = P.day; }
 function stepStar(dt) {
   const g = gap, f = P.flags; if (mode === 'title') { calmStar(); G.uNova.value = 0; G.uGap.value.w = 0; return; }
   if (!staged && finalGen() && mode === 'play' && P.hp > 0) {
     if (adult() && !f.starBar && hypot(P.pos.x - PLACES.dance.x, P.pos.z - PLACES.dance.z) < STAR.bar) f.starBar = nightNo();
-    // asleep, in danger, under falling ash or right at the mountain it waits. A night slept through does not count
-    if (!g.on) { planStar(); if (g.at && P.hour < 12) { g.at = 0; f.starMiss = 1; } else if (g.at && P.hour >= g.at && !hunted() && !heave.on && !impact.on && hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > STAR.far) { openGap(); f.star = (f.star || 0) + 1; f.starMiss = 0; } }
+    // asleep, in danger, under falling ash or right at the mountain it waits. A night slept through does not count, but see dawnStar()
+    dawnStar(); if (!g.on) { planStar(); if (g.at && P.hour < 12) { g.at = 0; f.starMiss = 1;} else if (g.at && P.hour >= g.at && !hunted() && !heave.on && !impact.on && hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > STAR.far) { openGap(); f.star = (f.star || 0) + 1; f.starMiss = 0; f.starHad = nightNo(); } }
   } else if (!staged && !finalGen()) g.on = 0;
   if (g.on) { g.t += dt; if (g.t > STAR.lasts || mode === 'sleep') g.on = 0; }
   const night = smooth(-3, -9, sunElev); g.k = damp(g.k, g.on ? smooth(0, STAR.fade, g.t) * smooth(STAR.lasts, STAR.lasts - STAR.fade, g.t) * night : 0, 2.5, dt); if (g.k < .002) g.k = 0;

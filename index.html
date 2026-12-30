@@ -188,6 +188,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 .compact #touch{--up:var(--b);--in:var(--r)}.compact #stick{left:var(--l);bottom:var(--b)}
 .touch:not(.pad) #ask{display:none}#b-act span,#b-act small{display:block;line-height:1.1}#b-act small{font-size:12px;opacity:.85}#b-act small:empty{display:none}#b-act.idle{opacity:.6}
 @media(max-width:374px){.compact #vit{grid-template-columns:auto 60px}.compact #needs{left:calc(100% + 8px)}.compact #needs p{grid-template-columns:auto 26px}}
+@media(max-height:370px){#pair{display:none}.compact #touch button{width:60px!important;height:60px!important;bottom:calc(var(--up) + var(--y) * .8)}.compact #touch button[data-k=Space]{width:72px!important;height:72px!important}}
 @media(max-height:480px){.compact #sky{line-height:1.15}.compact #sky .menu{margin-bottom:2px}.compact #say{top:var(--t);width:calc(100vw - 420px)}}
 /* less display, see 57-display.js. calm: nothing to say right now. The pause button stays for touch */
 #hud :is(#compass,#sky,#sky .menu,#sky .menu button,#vit>*,#stam,#air,#ask){transition:opacity .4s,visibility .4s}
@@ -294,7 +295,7 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 </style>
 <section class="panel" id="map" hidden><div><button class="x" data-close>Close</button><h2>The valley</h2><div class="chart"><canvas width="900" height="900"></canvas><ul id="mapkey" hidden></ul></div><p id="mapword"></p></div></section>
 <section class="panel" id="how" hidden><div><button class="x" data-close>Close</button><h2>How to survive</h2><div id="howto">
-  <p><b>Choose how hard it is</b>Normal, Easy or Invincible, when a life begins. You can change it at any time in the pause menu.</p>
+  <p><b>Choose how hard it is</b>Hard, Normal, Easy or Invincible, when a life begins. You can change it at any time in the pause menu.</p>
   <p><b>Eat on foot</b>You hunt like a stork, not a hawk. Hold C to stalk with your head low, close in, then strike. Snails on the wet sand and mussels in the shallows stay put, an easy first meal. Crabs pinch if they see you coming. Wade in for fish, or probe the mud with E. Keep strike held and you carry the catch instead of swallowing it: a gift for a partner.</p>
   <p><b>Lean, but not too far</b>A gentle lean carries you round for as long as you like. Keep holding and you lean deeper, turn tighter and sink. When the view trembles, ease off, or the wing stalls and you tumble. The slower you are, the sooner that happens. To get out of it, let go or steer against it, and leave yourself room below.</p>
   <p><b>Launch early</b>Hold Space to crouch, let go to vault, then hold Space again to flap. It takes more than a second. A charging tyrannosaur covers ten metres in that time.</p>
@@ -5906,7 +5907,7 @@ function stepCroc(r, dt) {
 /* ───────── 14. Goals and field notes ───────── */
 const GOALS = [
   ['Drink', 'Walk to the edge of the river and hold E.', () => P.flags.drank, 'start'],
-  ['Catch something small', 'Hold C to stalk through the ferns or along the bank. Freeze when it looks up, then click to strike.', () => P.flags.hunted],
+  ['Catch something small', 'Hold C to stalk. Freeze when it looks up, then click to strike.', () => P.flags.hunted],
   ['Take off', 'Face open ground and hold Space: crouch, vault, flap.', () => P.flags.launched && P.agl > 25],
   ['Ride warm air to 250 m', 'Look for puffy clouds, circling birds and dust. Bank inside the lift while the climb bar stays up.', () => P.mode === 'air' && P.agl > 250],
   ['Rest on Needle Roost', 'A flat-topped spire at the edge of the badlands. Glide in low and flare with S.', () => P.flags.roosted, 'needle'],
@@ -6537,7 +6538,7 @@ function driveOff(r) {
   if (r.kind === 'mon') { peckLizard(r, 'mate'); return; }
   r.hp = 0; r.flee = 30; dropYoung(r); if (r.egg) { r.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } snd.squeal(); }
 function stepNest(dt) {
-  if (!nest) return; const q = P.mateQ; nest.t += dt * careSpeed(); nest.next -= dt * test.hunt.troo;
+  if (!nest || mode === 'dying') return; const q = P.mateQ; nest.t += dt * careSpeed(); nest.next -= dt * test.hunt.troo;
   if (nest.next < 0 && lizardRaid()) nest.next = 24 * ease().raid * NESTS[nest.site].raid; // the lizard takes the place of one of them
   // raids: far apart, two at a time, a third only towards the end
   if (nest.next < 0 && nest.t < nest.T - 10 && raiders.filter(r => !(r.flee > 0)).length < NESTS[nest.site].most[nest.t > nest.T * .65 && nest.role === 'guard' ? 1 : 0]) { nest.next = lerp(21, 14, nest.t / nest.T) * rand(.85, 1.2) * ease().raid * NESTS[nest.site].raid; const r = new Dino('troo', rand(.95, 1.15)); put(r, ...raidFrom()); Object.assign(r, { hp: 1, flee: 0, t: 0 }); raiders.push(r); if (!P.flags.raid) { P.flags.raid = 1; snd.squeal(); } }
@@ -7620,6 +7621,7 @@ function hushAll() { told = toldNext = toldRest = null; foundQ.length = 0; showW
 function stepMessages(dt) {
   if (told) { told.age += dt; told.t -= dt; const free = told.age >= (told.kind === 'news' ? MESSAGE.keep : told.hot ? MESSAGE.warn : 0); if (told.t <= 0 || toldNext && free) { const old = told; told = null; if (toldNext) { const m = toldNext; toldNext = null; told = old.t > 0 ? old : null; tell(m); } } }
   if (!told && toldRest) { if (toldRest.t > MESSAGE.rest) told = toldRest; toldRest = null; }
+  if (!P.goal && P.gen === 1 && !staged) foundQ.length = 0; // nothing in front of the very first goal
   if (!told && foundQ.length && !asked() && !troubled()) told = { kind: 'find', a: '', b: 'First time: ' + foundQ.shift(), t: MESSAGE.find, age: 0 };
 }
 /* what a fight or a dance wants from you right now */
@@ -7634,11 +7636,12 @@ function troubled() {
 function goalNow() {
   if (parting.on) return ['', '']; // no goal any more
   if (waste.on && !staged) return wasteGoal();
+  if (P.flags?.hatched && !staged && !longLife()) return ['', '']; // hatched, the choice comes in a moment
   if (nest) return ['The nest', nestWords()]; if (brood) return ['Your young', broodWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = goalRow() || taskNow(); return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
 }
 /* on a small screen, or with less display, the goal only stands there for a while after it changed. A nest always does */
 function drawMessage(dt) {
-  const e = $('say'), g = goalNow(), brief = compact() || settings.show === 'some', fresh = showFor('goal', !!nest || showWas.goal === undefined | changed('goal', g[0]), dt, DISPLAY.goal), live = words(asked()), bad = live || told ? '' : words(troubled());
+  const e = $('say'), g = goalNow(), brief = compact() || settings.show === 'some', first = !P.goal && !staged && P.gen === 1, fresh = showFor('goal', first || !!nest || showWas.goal === undefined | changed('goal', g[0]), told ? 0 : dt, DISPLAY.goal), live = words(asked()), bad = live || told ? '' : words(troubled());
   const m = live || bad ? { kind: 'line', a: '', b: live || bad } : told || (!brief || fresh ? { kind: 'goal', a: g[0], b: words(g[1]) } : null);
   e.classList.toggle('on', !!m); if (!m) return; e.dataset.kind = m.kind; const [a, b] = e.children; if (a.textContent !== m.a) a.textContent = m.a; if (b.textContent !== m.b) b.textContent = m.b;
 }
@@ -10486,7 +10489,7 @@ function stepThrown(dt) { const b = boltLook; if (b.t > BOLT.last) { if (b.m.vis
    Nothing in the game says so. Only the field note asks a question, once you have really looked at it. Endless play has no star.
    dir: where it stands, x is east, z is south. lasts, fade: seconds. wide: half the width of the gap, in radians. bright: the first, second, third and every later time. from, till: hours between which a gap opens. chance: for a night, and one without a gap is always followed by one with it. Once you have a mate in the last life, every night has one, so the strike is at most two nights away. far: metres from the crater, closer the column would hide it.
    look: seconds it has to be in your view. enough: gaps before the strike may come. bar: metres to the Dancing Bar.
-   Kept with the life in P.flags: star, how many gaps there were. starSeen. starNight, the last night that was drawn. starBar, the day you first came to the Dancing Bar grown up. */
+   Kept with the life in P.flags: star, how many gaps there were. starSeen. starNight, the last night that was drawn. starHad, the last night with a gap. starDawn, the last morning that was looked at. starBar, the day you first came to the Dancing Bar grown up. */
 const STAR = { dir: V3(.5, .28, .8).normalize(), lasts: 62, fade: 9, wide: .5, bright: [.3, .5, .8, 1.15, 1.5], from: 19.2, till: 23, chance: .55, far: 1300, look: 2, enough: 2, bar: 170 };
 const gap = { on: 0, t: 0, k: 0, b: 0, seen: 0, look: 0, at: 0 }; // on: 1 while it is open. k: how far, 0 to 1. b: how bright the star is. at: the hour planned for tonight, 0 for none
 const finalGen = () => ERUPTS && !TRIED && P.play !== 'endless' && P.gen >= STORY.length - 1;
@@ -10506,12 +10509,14 @@ function starInView() {
   const c = camera.position; if (!frustum.containsPoint(T0.copy(c).addScaledVector(STAR.dir, 3000))) return false;
   for (let d = 20; d < 2600; d *= 1.35) { const x = c.x + STAR.dir.x * d, z = c.z + STAR.dir.z * d; if (max(abs(x), abs(z)) > HALF) break; if (heightAt(x, z) > c.y + STAR.dir.y * d) return false; } return true;
 }
+/* Whoever sleeps every night would never see the end. So once you have a mate, a night without a gap counts as well, in the morning */
+function dawnStar() { const f = P.flags; if (!P.mate || !ENDING.live) return; f.starDawn ??= P.day; if (P.day <= f.starDawn || P.hour < 5) return; if (f.starHad !== P.day - 1) f.star = (f.star || 0) + 1; f.starDawn = P.day; }
 function stepStar(dt) {
   const g = gap, f = P.flags; if (mode === 'title') { calmStar(); G.uNova.value = 0; G.uGap.value.w = 0; return; }
   if (!staged && finalGen() && mode === 'play' && P.hp > 0) {
     if (adult() && !f.starBar && hypot(P.pos.x - PLACES.dance.x, P.pos.z - PLACES.dance.z) < STAR.bar) f.starBar = nightNo();
-    // asleep, in danger, under falling ash or right at the mountain it waits. A night slept through does not count
-    if (!g.on) { planStar(); if (g.at && P.hour < 12) { g.at = 0; f.starMiss = 1; } else if (g.at && P.hour >= g.at && !hunted() && !heave.on && !impact.on && hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > STAR.far) { openGap(); f.star = (f.star || 0) + 1; f.starMiss = 0; } }
+    // asleep, in danger, under falling ash or right at the mountain it waits. A night slept through does not count, but see dawnStar()
+    dawnStar(); if (!g.on) { planStar(); if (g.at && P.hour < 12) { g.at = 0; f.starMiss = 1;} else if (g.at && P.hour >= g.at && !hunted() && !heave.on && !impact.on && hypot(P.pos.x - PLACES.volcano.x, P.pos.z - PLACES.volcano.z) > STAR.far) { openGap(); f.star = (f.star || 0) + 1; f.starMiss = 0; f.starHad = nightNo(); } }
   } else if (!staged && !finalGen()) g.on = 0;
   if (g.on) { g.t += dt; if (g.t > STAR.lasts || mode === 'sleep') g.on = 0; }
   const night = smooth(-3, -9, sunElev); g.k = damp(g.k, g.on ? smooth(0, STAR.fade, g.t) * smooth(STAR.lasts, STAR.lasts - STAR.fade, g.t) * night : 0, 2.5, dt); if (g.k < .002) g.k = 0;
@@ -10527,8 +10532,9 @@ NOTES.star = ['A gap in the ash', 'For a moment the sky was open. Was that star 
    P.stats.lived: seconds played in each generation, in the valley or asleep, not in menus or scenes. It goes on into the next generation.
    P.stats.ways: for this life only, points and what they came from, for each of the four lifestyles. Only what succeeded counts, and no more than `cap` points a day for each, so repeating one thing does not pay.
    food: this much food is one point. km, wade: kilometres from launch to landing, straight, and metres walked in water, for one point. hop: flights shorter than this many metres don't count. high: metres above the ground that count as a climb. again: seconds until the same trick counts once more. same: how often one trick counts on one day.
+   asked: everyone is asked to see the valley, so landmarks and the flights to them count only this much while that is the goal.
    New ground only: a landing within `apart` metres of an earlier one of that day counts for nothing, and neither does water within `patch` metres that you have waded that day. So flying or wading in circles brings no points. */
-const TALLY = { cap: 12, food: 10, km: 1, wade: 100, hop: 300, high: 300, again: 20, same: 2, apart: 300, patch: 25, place: 2, night: 3, climb: 1, stolen: 2, trick: 2 };
+const TALLY = { cap: 12, food: 10, km: 1, wade: 100, hop: 300, high: 300, again: 20, same: 2, apart: 300, patch: 25, place: 2, asked: .25, night: 3, climb: 1, stolen: 2, trick: 2 };
 const WAYS = {
   river: { n: 'River hunter', parts: { food: ['food from the water', 0], wade: ['m walked in water', 0], tasks: ['tasks', 0] } },
   hill: { n: 'Hill explorer', parts: { places: ['landmarks', 0], km: ['km flown from launch to landing', 1], climbs: ['high flights', 0], nights: ['nights at a roost', 0], tasks: ['tasks', 0] } },
@@ -10562,7 +10568,7 @@ let leap = null; // the flight you are on: where it began, and for whom
 function stepTally(dt) {
   if (!counting()) { if (staged && P.mode === 'air') leap = leap?.me === me ? leap : { me, x: P.pos.x, z: P.pos.z, top: 0 }; else { if (leap?.me === me && staged) wayEvent('flew', hypot(P.pos.x - leap.x, P.pos.z - leap.z) / 1000); leap = null; } return; } const l = P.stats.lived ||= []; for (let i = 0; i < P.gen; i++) l[i] ??= 0; l[P.gen - 1] += dt;
   if (P.mode === 'air') { if (leap?.me !== me) { newLanding(P.pos.x, P.pos.z); leap = { me, x: P.pos.x, z: P.pos.z, top: 0 }; } leap.top = max(leap.top, P.agl || 0); return; }
-  if (leap) { const d = hypot(P.pos.x - leap.x, P.pos.z - leap.z); if (leap.me === me) { wayEvent('flew', d / 1000); const fresh1 = newLanding(P.pos.x, P.pos.z); if (fresh1 && d > TALLY.hop) way('hill', 'km', d / 1000 / TALLY.km, d / 1000); if (fresh1 && leap.top > TALLY.high) way('hill', 'climbs', TALLY.climb); } leap = null; }
+  if (leap) { const d = hypot(P.pos.x - leap.x, P.pos.z - leap.z); if (leap.me === me) { wayEvent('flew', d / 1000); const fresh1 = newLanding(P.pos.x, P.pos.z); if (fresh1 && d > TALLY.hop) way('hill', 'km', d / 1000 / TALLY.km * (leap.asked ? TALLY.asked : 1), d / 1000); if (fresh1 && leap.top > TALLY.high) way('hill', 'climbs', TALLY.climb); } leap = null; }
   if (mode === 'play' && P.gs > .3 && heightAt(P.pos.x, P.pos.z) < -.08 && newWater(P.pos.x, P.pos.z)) way('river', 'wade', P.gs * dt / TALLY.wade, P.gs * dt);
 }
 
@@ -10872,6 +10878,11 @@ const halfWords = h => h ? ` On top, from a life as a ${WAYS[h.k].n.toLowerCase(
 function halfNow() { const h = halfFor(P.traits), w = P.stats.ways ||= {}; P.traits = withHalf(P.traits, h); for (const k in WAYS) if (w[k]) w[k].from = w[k].pts; delete w.nest; delete w.seen; return h; }
 const nestWay = k => { const w = siteWay(k); if (w) (P.stats.ways ||= {}).nest = w; };
 
+/* the line in the field book. p: a life, also a saved one */
+function wayLine(p) {
+  const L = wayLean(p.stats, p.play === 'endless'), a = k => 'a ' + WAYS[k].n.toLowerCase(), [one, two] = L.list; if (L.all < LEANS.least) return 'It is too early to say.';
+  if (!L.lead) return `A bit of everything, most of all ${a(one[0])} and ${a(two[0])}.`; return `Mostly ${a(L.lead)}${two[1] >= max(3, one[1] / 5) ? `, sometimes ${a(two[0])}` : ''}.`;
+}
 /* ── on the evolution screen ── what is counted so far, and what comes of it */
 function leanWords(choose) {
   const L = wayLean(P.stats), last = lastOne(), full = !openTraits().length, h = halfFor(P.traits), more = !last && !full;
@@ -10914,7 +10925,9 @@ const ERRANDS = {
 const errandSeen = () => (P.stats.ways ||= {}).seen ||= {}; // offered in this life, done or not
 const DONE_WAY = { river: 'The river feeds you.', hill: 'You know the valley from above.', scav: 'Nothing goes to waste.', puzzle: 'That is one way to do it.' };
 let errand = null, errandT = ERRAND.first, errandLook = 0, errandWait = 0; // the task you were offered, seconds until the next may come, until the next look, and how long one has been looked for
-const errandsOn = () => !waste.on && !parting.on && !(P.mate && lastOne()) && !impact.on && !P.flags.ended && (!staged || !!SCENES['Ways of life'][staged.k]);
+/* not while you look for a mate on the Dancing Bar, and not between the mate and the nest */
+const courting = () => !!dance || adult() && !P.mate && offMe(PLACES.dance) < 260 || !!P.mate && !longLife() && P.goal === 9;
+const errandsOn = () => (staged || !courting()) && !waste.on && !parting.on && !(P.mate && lastOne()) && !impact.on && !P.flags.ended && (!staged || !!SCENES['Ways of life'][staged.k]);
 function offerErrand(k, q) {
   const did = (P.stats.tasks ||= {})[q.id] || 0, n = q.n[min(did, q.n.length - 1)]; errand = { k, q, n, got: 0, idle: 0, age: 0, shown: 0 }; errandSeen()[q.id] = (errandSeen()[q.id] || 0) + 1; errandWait = 0; const first = !P.flags['new-way'] && !staged; if (first) P.flags['new-way'] = 1;
   say(q.a, q.b(n) + (first ? ' Only if you like. The pause menu shows it as well.' : ''), first ? 10 : 7);
@@ -11140,8 +11153,10 @@ function callPair() { // after the record or the lives changed
 function stepPair(dt, right, gap) {
   const m = pair.q, k = clamp(best, START_SPAN, 12.5) / SPAN, t = show.t, p = pair.at.copy(P.pos).addScaledVector(right, gap); p.y += .5 * sin(t * .5 + 1) - .2; m.famp = damp(m.famp, sin(t * .31 + 2) > .4 ? .55 : 0, 3, dt); m.fph += dt * TAU * lerp(2.3, 1.35, k); m.load = 1.1; m.bank = P.bank; m.hy = .25 * sin(t * .4); m.pose(dt); m.put(p, P.yaw, P.pitch, P.bank + .05 * sin(t * .6), k);
 }
+/* the labels stay above the text of the title. In a wide window it stands beside them */
+let lidT = 0, lidY = 1e9; const pairLid = () => { const t = performance.now(); if (t > lidT) { lidT = t + 700; const p = $('title').querySelector('p'); lidY = p && innerWidth < innerHeight ? p.getBoundingClientRect().top : 1e9; } return lidY; };
 function pairTags() { // names under the two
-  const on = !!pair.q && mode === 'title', e = $('pair'); e.hidden = !on; if (!on) return; const put = (b, p, k) => { T0.copy(p); T0.y -= .3 + 1.2 * k; T0.project(camera); b.style.transform = `translate(${((T0.x * .5 + .5) * innerWidth).toFixed(1)}px,${((-T0.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,0)`; }; put(e.children[0], P.pos, kOf()); put(e.children[1], pair.at, best / SPAN); const s = `Your largest, ${best.toFixed(1)} m`; if (e.children[1].textContent !== s) e.children[1].textContent = s;
+  const on = !!pair.q && mode === 'title', e = $('pair'); e.hidden = !on; if (!on) return; const put = (b, p, k) => { T0.copy(p); T0.y -= .3 + 1.2 * k; T0.project(camera); b.style.transform = `translate(${((T0.x * .5 + .5) * innerWidth).toFixed(1)}px,${min((-T0.y * .5 + .5) * innerHeight, pairLid() - (b === e.children[0] ? 64 : 32)).toFixed(1)}px) translate(-50%,0)`; }; put(e.children[0], P.pos, kOf()); put(e.children[1], pair.at, best / SPAN); const s = `Your largest, ${best.toFixed(1)} m`; if (e.children[1].textContent !== s) e.children[1].textContent = s;
 }
 
 /* ───────── Test menu: scenes ─────────
@@ -11452,7 +11467,7 @@ try { Object.assign(settings, JSON.parse(localStorage.getItem(KEYS2) || '{}')); 
 
 /* map */
 const EX = 80, seenMap = new Uint8Array(EX * EX); let mapBase = null;
-function reveal() { const R = 260 + min(P.agl || 0, 500) * 1.7, c = HALF * 2 / EX, i0 = (P.pos.x + HALF) / c, j0 = (P.pos.z + HALF) / c, r = R / c; for (let j = max(0, floor(j0 - r)); j <= min(EX - 1, j0 + r); j++) for (let i = max(0, floor(i0 - r)); i <= min(EX - 1, i0 + r); i++) if (hypot(i + .5 - i0, j + .5 - j0) < r) seenMap[j * EX + i] = 1; P.seen ||= new Set(); for (const [k, p] of Object.entries(PLACES)) if (!P.seen.has(k) && hypot(P.pos.x - p.x, P.pos.z - p.z) < 260 + min(P.agl || 0, 300)) { P.seen.add(k); if (k !== 'start') { way('hill', 'places', TALLY.place); say(p.name, p.roost ? 'A safe roost.' : '', 3.5); } } }
+function reveal() { const R = 260 + min(P.agl || 0, 500) * 1.7, c = HALF * 2 / EX, i0 = (P.pos.x + HALF) / c, j0 = (P.pos.z + HALF) / c, r = R / c; for (let j = max(0, floor(j0 - r)); j <= min(EX - 1, j0 + r); j++) for (let i = max(0, floor(i0 - r)); i <= min(EX - 1, i0 + r); i++) if (hypot(i + .5 - i0, j + .5 - j0) < r) seenMap[j * EX + i] = 1; P.seen ||= new Set(); for (const [k, p] of Object.entries(PLACES)) if (!P.seen.has(k) && hypot(P.pos.x - p.x, P.pos.z - p.z) < 260 + min(P.agl || 0, 300)) { P.seen.add(k); if (k !== 'start') { way('hill', 'places', TALLY.place * (P.goal === 6 ? TALLY.asked : 1)); if (P.goal === 6 && leap) leap.asked = 1; say(p.name, p.roost ? 'A safe roost.' : '', 3.5); } } }
 function drawMap() {
   $('mapkey').hidden = !test.map.all; const cv = $('map').querySelector('canvas'), g = cv.getContext('2d'), W = 900, MH = 4350, q = (x, z) => [(x + MH) / MH / 2 * W, (z + MH) / MH / 2 * W], cut = (img, S) => { const s = S * (1 - MH / HALF) / 2; g.drawImage(img, s, s, S - s * 2, S - s * 2, 0, 0, W, W); };
   if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = W; const c = mapBase.getContext('2d'), im = c.createImageData(W, W), d = im.data; const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -11474,7 +11489,7 @@ const compass = $('compass'), cg = compass.getContext('2d'); let hudT = 0;
 const DIRS = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
 function hud(dt) {
   lids(); stepMessages(dt); hudT -= dt; const tg = $('tag'), n = P.near; P.hurtT = max(0, (P.hurtT || 0) - dt * 1.4); $('hurt').style.opacity = max(P.hurtT * .7, P.hp < 30 && ease().hurt ? .25 + .15 * sin(G.uTime.value * 4) : 0);
-  if (n && !n.gone && !n.caught && mode === 'play' && !dance && !parting.on && !(waste.on && n.kind === 'cimi')) { T0.copy(n.pos); T0.y += n.dino ? .9 : .2 + .15 * min(1.5, n.s || 1); T0.project(camera); if (T0.z < 1) { tg.hidden = false; tg.style.transform = `translate(${(T0.x * .5 + .5) * innerWidth}px,${(-T0.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; const K = KIND[n.kind], u = robLabel(n) ?? lyingLabel(n) ?? shellLabel(n) ?? turtleLabel(n) ?? fishLabel(n) ?? scorpLabel(n) ?? cimiLabel(n), s = tooBig(n) ? 'too big for you yet' : K.still ? n.food + ' food' : n.fleeing ? 'fleeing' : n.aware > WARY ? 'wary, hold still' : 'unaware', t = u ?? `${nameOf(n)}, ${s}`; if (tg.textContent !== t) { tg.textContent = t; tg.className = n.fleeing ? 'bad' : n.aware > WARY ? 'warn' : ''; } } else tg.hidden = true; } else tg.hidden = true;
+  if (n && !n.gone && !n.caught && mode === 'play' && !dance && !parting.on && !(waste.on && n.kind === 'cimi')) { T0.copy(n.pos); T0.y += n.dino ? .9 : .2 + .15 * min(1.5, n.s || 1); T0.project(camera); if (T0.z < 1) { tg.hidden = false; const ty = (-T0.y * .5 + .5) * innerHeight, side = document.body.classList.contains('touch') && !padUsed() && ty > innerHeight - 290 ? innerWidth - 180 - tg.textContent.length * 3.8 : 1e9; /* not behind the buttons */ tg.style.transform = `translate(${min((T0.x * .5 + .5) * innerWidth, side)}px,${ty}px) translate(-50%,-100%)`; const K = KIND[n.kind], u = robLabel(n) ?? lyingLabel(n) ?? shellLabel(n) ?? turtleLabel(n) ?? fishLabel(n) ?? scorpLabel(n) ?? cimiLabel(n), s = tooBig(n) ? 'too big for you yet' : K.still ? n.food + ' food' : n.fleeing ? 'fleeing' : n.aware > WARY ? 'wary, hold still' : 'unaware', t = u ?? `${nameOf(n)}, ${s}`; if (tg.textContent !== t) { tg.textContent = t; tg.className = n.fleeing ? 'bad' : n.aware > WARY ? 'warn' : ''; } } else tg.hidden = true; } else tg.hidden = true;
   const th = [...rexes.filter(r => r.mode === 'charge' || r.mode === 'warn' || ease().sight < 1 && r.mode === 'stalk'), ...raptors.filter(r => r.mode === 'rush'), ...pachys.filter(r => r.mode !== 'graze'), ...(bull?.mood ? [bull] : []), ...mosas.filter(r => r.mode === 'wake'), ...prowlers.filter(q => PROWL_ARROW[q.hunt]).map(q => ({ pos: q.pos, pd: q.pos.distanceTo(P.pos), mode: PROWL_ARROW[q.hunt] })), ...grounds.filter(G => G.mood).map(G => ({ pos: G.q.pos, pd: G.d, mode: G.mood === 'rush' ? 'rush' : 'warn' }))].sort((a, b) => a.pd - b.pd)[0], te = $('threat'); if (th) { const a = angDiff(atan2(th.pos.x - P.pos.x, th.pos.z - P.pos.z), camYaw); te.style.opacity = th.mode === 'stalk' || th.mode === 'warn' || th.mood === 'warn' ? .5 : 1; te.style.transform = `rotate(${a}rad)`; } else te.style.opacity = 0;
   if (hudT > 0) return; hudT = .08; fitScreen(); if (!P.flags.tested) keepBest(); /* a size set in the test menu is no record */ const sc = (id, v) => { const e = $(id); e.style.transform = `scaleX(${clamp(v / 100)})`; e.parentNode.classList.toggle('low', v < 22); }; sc('v-h', P.hp); sc('v-f', P.food); sc('v-w', P.water); needHud(); $('vit').classList.toggle('bare', !ease().hurt); $('stam').firstElementChild.style.transform = `scaleX(${clamp(P.stam / 100)})`; $('stam').classList.toggle('tired', !!P.tired); $('stam').classList.toggle('venom', P.venom > 0);
   $('size').textContent = `Wingspan ${span().toFixed(1)} m${P.gen > 1 ? ', generation ' + P.gen : ''}`; const g = goalRow();
@@ -11543,7 +11558,7 @@ function die() { if (mode === 'dying') return; if (waste.on) { wasteDown(); retu
 function endLife() { if (parting.over) { titlesNow(); return; } if (staged) { endPanel(P.cause || 'You died', 'This was only a scene. Your life goes on.', null, [['Start it again', () => startScene(staged.k), 'main'], ['Back to your life', leaveScene, 'quiet']]); return; } const s = readLife(slotNow); endPanel(P.cause || 'You died', lifeLine(), null, [...(s ? [['Go back to your last rest', () => { const t = P.stats.lived; shut(); load(s); if (t) P.stats.lived = t; /* time played stays played */ begin(); P.invul = 5; }, 'main']] : []), slotNow === TRY ? ['Back to your life', backHome, 'quiet'] : ['Begin a new life in this slot', () => { const n = slotNow; shut(); toTitle(); startLife(n); }, s ? 'quiet' : 'main'], ['Leave to title', () => { shut(); toTitle(); }, 'quiet']]); }
 function heir(t, n) { endPanel('Who do you live as?', (t ? `Passed on: ${stepName(t, withStep(t)[t]).toLowerCase()}. ${stepGain(t, withStep(t)[t])}` : '') + halfWords(halfFor(withStep(t))) + ' Your line lives on. Many thousands of years later, one of them hatches in a new valley.', null, [['A female', () => nextGen(t, 'f'), 'main'], ['A male', () => nextGen(t, 'm'), 'main'], ...(t ? [['Choose again', () => inherit(n), 'quiet']] : [])]); }
 function inherit(n) { if (!staged) beginLand(P.gen + 1); if (openTraits().length) endPanel(`${n} of 6 hatched`, lifeLine(), t => heir(t, n), []); else heir(null, n); } // null: the tree is complete
-function hatch(n, old) { P.flags.hatched = 1; snd.chime(1); if (P.play === 'endless') { raise(n, old); return; } const on = staged; setTimeout(() => { if (staged === on) inherit(n); }, 900); }
+function hatch(n, old) { P.flags.hatched = 1; P.invul = max(P.invul, 3); P.hp = max(P.hp, 8); /* no dying between the eggs and the choice */ snd.chime(1); if (P.play === 'endless') { raise(n, old); return; } const on = staged; setTimeout(() => { if (staged === on) inherit(n); }, 900); }
 function nextGen(t, sex = pick(['m', 'f'])) { if (staged) { leaveScene(); return; } const h = halfFor(withStep(t)), o = { gen: P.gen + 1, play: P.play, name: freeName(), max: rollMax(), level: P.level, traits: withHalf(withStep(t), h), day: 1, stats: { ate: 0, top: 0, far: 0, air: 0, lived: P.stats.lived || [], tasks: P.stats.tasks, asked: P.stats.asked }, crest: Math.random() < .7 ? P.crest : pick(CRESTS), sex, body: pick(SEX[sex].bodies), goal: 5, flags: { drank: 1, hunted: 1, launched: 1, roosted: 1, ...(P.flags.hardy && { hardy: 1 }), ...(P.flags.from && { from: P.flags.from, tested: 1 }), ...(P.flags.older && { older: 1 }) }, pos: V3(NESTS[bornAt].x - 8, 0, NESTS[bornAt].z + 6) }, seen = P.seen; shut(); for (const q of peers) if (q.mated) { q.mated = 0; q.t = 5; } freshLife(o); P.seen = seen; embody(); begin(); save(); const news = [t && stepName(t, floor(trait(t) - (h?.b === t ? .5 : 0))), h && (t ? halfName(h) : halfName(h).replace(/^./, c => c.toUpperCase()))].filter(Boolean).join(' and '); if (travel(slotNow, seedFor(P.gen), bornAt, news)) return; say('Generation ' + P.gen, (news ? news + '. ' : '') + 'You are small again.', 6); }
 let best = 0; const BEST = 'quetzal-best-1'; try { best = +localStorage.getItem(BEST) || 0; } catch (e) { }
 /* the look of the largest is kept with its wingspan, so it outlives the save it came from */

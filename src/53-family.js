@@ -25,7 +25,7 @@ function driveOff(r) {
   if (r.kind === 'mon') { peckLizard(r, 'mate'); return; }
   r.hp = 0; r.flee = 30; dropYoung(r); if (r.egg) { r.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } snd.squeal(); }
 function stepNest(dt) {
-  if (!nest) return; const q = P.mateQ; nest.t += dt * careSpeed(); nest.next -= dt * test.hunt.troo;
+  if (!nest || mode === 'dying') return; const q = P.mateQ; nest.t += dt * careSpeed(); nest.next -= dt * test.hunt.troo;
   if (nest.next < 0 && lizardRaid()) nest.next = 24 * ease().raid * NESTS[nest.site].raid; // the lizard takes the place of one of them
   // raids: far apart, two at a time, a third only towards the end
   if (nest.next < 0 && nest.t < nest.T - 10 && raiders.filter(r => !(r.flee > 0)).length < NESTS[nest.site].most[nest.t > nest.T * .65 && nest.role === 'guard' ? 1 : 0]) { nest.next = lerp(21, 14, nest.t / nest.T) * rand(.85, 1.2) * ease().raid * NESTS[nest.site].raid; const r = new Dino('troo', rand(.95, 1.15)); put(r, ...raidFrom()); Object.assign(r, { hp: 1, flee: 0, t: 0 }); raiders.push(r); if (!P.flags.raid) { P.flags.raid = 1; snd.squeal(); } }

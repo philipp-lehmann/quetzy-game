@@ -31,6 +31,8 @@ function callPair() { // after the record or the lives changed
 function stepPair(dt, right, gap) {
   const m = pair.q, k = clamp(best, START_SPAN, 12.5) / SPAN, t = show.t, p = pair.at.copy(P.pos).addScaledVector(right, gap); p.y += .5 * sin(t * .5 + 1) - .2; m.famp = damp(m.famp, sin(t * .31 + 2) > .4 ? .55 : 0, 3, dt); m.fph += dt * TAU * lerp(2.3, 1.35, k); m.load = 1.1; m.bank = P.bank; m.hy = .25 * sin(t * .4); m.pose(dt); m.put(p, P.yaw, P.pitch, P.bank + .05 * sin(t * .6), k);
 }
+/* the labels stay above the text of the title. In a wide window it stands beside them */
+let lidT = 0, lidY = 1e9; const pairLid = () => { const t = performance.now(); if (t > lidT) { lidT = t + 700; const p = $('title').querySelector('p'); lidY = p && innerWidth < innerHeight ? p.getBoundingClientRect().top : 1e9; } return lidY; };
 function pairTags() { // names under the two
-  const on = !!pair.q && mode === 'title', e = $('pair'); e.hidden = !on; if (!on) return; const put = (b, p, k) => { T0.copy(p); T0.y -= .3 + 1.2 * k; T0.project(camera); b.style.transform = `translate(${((T0.x * .5 + .5) * innerWidth).toFixed(1)}px,${((-T0.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,0)`; }; put(e.children[0], P.pos, kOf()); put(e.children[1], pair.at, best / SPAN); const s = `Your largest, ${best.toFixed(1)} m`; if (e.children[1].textContent !== s) e.children[1].textContent = s;
+  const on = !!pair.q && mode === 'title', e = $('pair'); e.hidden = !on; if (!on) return; const put = (b, p, k) => { T0.copy(p); T0.y -= .3 + 1.2 * k; T0.project(camera); b.style.transform = `translate(${((T0.x * .5 + .5) * innerWidth).toFixed(1)}px,${min((-T0.y * .5 + .5) * innerHeight, pairLid() - (b === e.children[0] ? 64 : 32)).toFixed(1)}px) translate(-50%,0)`; }; put(e.children[0], P.pos, kOf()); put(e.children[1], pair.at, best / SPAN); const s = `Your largest, ${best.toFixed(1)} m`; if (e.children[1].textContent !== s) e.children[1].textContent = s;
 }

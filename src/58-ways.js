@@ -25,6 +25,11 @@ const halfWords = h => h ? ` On top, from a life as a ${WAYS[h.k].n.toLowerCase(
 function halfNow() { const h = halfFor(P.traits), w = P.stats.ways ||= {}; P.traits = withHalf(P.traits, h); for (const k in WAYS) if (w[k]) w[k].from = w[k].pts; delete w.nest; delete w.seen; return h; }
 const nestWay = k => { const w = siteWay(k); if (w) (P.stats.ways ||= {}).nest = w; };
 
+/* the line in the field book. p: a life, also a saved one */
+function wayLine(p) {
+  const L = wayLean(p.stats, p.play === 'endless'), a = k => 'a ' + WAYS[k].n.toLowerCase(), [one, two] = L.list; if (L.all < LEANS.least) return 'It is too early to say.';
+  if (!L.lead) return `A bit of everything, most of all ${a(one[0])} and ${a(two[0])}.`; return `Mostly ${a(L.lead)}${two[1] >= max(3, one[1] / 5) ? `, sometimes ${a(two[0])}` : ''}.`;
+}
 /* ── on the evolution screen ── what is counted so far, and what comes of it */
 function leanWords(choose) {
   const L = wayLean(P.stats), last = lastOne(), full = !openTraits().length, h = halfFor(P.traits), more = !last && !full;
@@ -67,7 +72,9 @@ const ERRANDS = {
 const errandSeen = () => (P.stats.ways ||= {}).seen ||= {}; // offered in this life, done or not
 const DONE_WAY = { river: 'The river feeds you.', hill: 'You know the valley from above.', scav: 'Nothing goes to waste.', puzzle: 'That is one way to do it.' };
 let errand = null, errandT = ERRAND.first, errandLook = 0, errandWait = 0; // the task you were offered, seconds until the next may come, until the next look, and how long one has been looked for
-const errandsOn = () => !waste.on && !parting.on && !(P.mate && lastOne()) && !impact.on && !P.flags.ended && (!staged || !!SCENES['Ways of life'][staged.k]);
+/* not while you look for a mate on the Dancing Bar, and not between the mate and the nest */
+const courting = () => !!dance || adult() && !P.mate && offMe(PLACES.dance) < 260 || !!P.mate && !longLife() && P.goal === 9;
+const errandsOn = () => (staged || !courting()) && !waste.on && !parting.on && !(P.mate && lastOne()) && !impact.on && !P.flags.ended && (!staged || !!SCENES['Ways of life'][staged.k]);
 function offerErrand(k, q) {
   const did = (P.stats.tasks ||= {})[q.id] || 0, n = q.n[min(did, q.n.length - 1)]; errand = { k, q, n, got: 0, idle: 0, age: 0, shown: 0 }; errandSeen()[q.id] = (errandSeen()[q.id] || 0) + 1; errandWait = 0; const first = !P.flags['new-way'] && !staged; if (first) P.flags['new-way'] = 1;
   say(q.a, q.b(n) + (first ? ' Only if you like. The pause menu shows it as well.' : ''), first ? 10 : 7);

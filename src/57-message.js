@@ -19,6 +19,7 @@ function hushAll() { told = toldNext = toldRest = null; foundQ.length = 0; showW
 function stepMessages(dt) {
   if (told) { told.age += dt; told.t -= dt; const free = told.age >= (told.kind === 'news' ? MESSAGE.keep : told.hot ? MESSAGE.warn : 0); if (told.t <= 0 || toldNext && free) { const old = told; told = null; if (toldNext) { const m = toldNext; toldNext = null; told = old.t > 0 ? old : null; tell(m); } } }
   if (!told && toldRest) { if (toldRest.t > MESSAGE.rest) told = toldRest; toldRest = null; }
+  if (!P.goal && P.gen === 1 && !staged) foundQ.length = 0; // nothing in front of the very first goal
   if (!told && foundQ.length && !asked() && !troubled()) told = { kind: 'find', a: '', b: 'First time: ' + foundQ.shift(), t: MESSAGE.find, age: 0 };
 }
 /* what a fight or a dance wants from you right now */
@@ -33,11 +34,12 @@ function troubled() {
 function goalNow() {
   if (parting.on) return ['', '']; // no goal any more
   if (waste.on && !staged) return wasteGoal();
+  if (P.flags?.hatched && !staged && !longLife()) return ['', '']; // hatched, the choice comes in a moment
   if (nest) return ['The nest', nestWords()]; if (brood) return ['Your young', broodWords()]; if (staged) return sceneOf(staged.k).slice(0, 2); const g = goalRow() || taskNow(); return g ? [g[0], typeof g[1] === 'function' ? g[1]() : g[1]] : ['Live on', 'The valley is yours.'];
 }
 /* on a small screen, or with less display, the goal only stands there for a while after it changed. A nest always does */
 function drawMessage(dt) {
-  const e = $('say'), g = goalNow(), brief = compact() || settings.show === 'some', fresh = showFor('goal', !!nest || showWas.goal === undefined | changed('goal', g[0]), dt, DISPLAY.goal), live = words(asked()), bad = live || told ? '' : words(troubled());
+  const e = $('say'), g = goalNow(), brief = compact() || settings.show === 'some', first = !P.goal && !staged && P.gen === 1, fresh = showFor('goal', first || !!nest || showWas.goal === undefined | changed('goal', g[0]), told ? 0 : dt, DISPLAY.goal), live = words(asked()), bad = live || told ? '' : words(troubled());
   const m = live || bad ? { kind: 'line', a: '', b: live || bad } : told || (!brief || fresh ? { kind: 'goal', a: g[0], b: words(g[1]) } : null);
   e.classList.toggle('on', !!m); if (!m) return; e.dataset.kind = m.kind; const [a, b] = e.children; if (a.textContent !== m.a) a.textContent = m.a; if (b.textContent !== m.b) b.textContent = m.b;
 }

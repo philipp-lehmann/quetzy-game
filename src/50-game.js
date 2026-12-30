@@ -367,7 +367,7 @@ function stepCroc(r, dt) {
 /* ───────── 14. Goals and field notes ───────── */
 const GOALS = [
   ['Drink', 'Walk to the edge of the river and hold E.', () => P.flags.drank, 'start'],
-  ['Catch something small', 'Hold C to stalk through the ferns or along the bank. Freeze when it looks up, then click to strike.', () => P.flags.hunted],
+  ['Catch something small', 'Hold C to stalk. Freeze when it looks up, then click to strike.', () => P.flags.hunted],
   ['Take off', 'Face open ground and hold Space: crouch, vault, flap.', () => P.flags.launched && P.agl > 25],
   ['Ride warm air to 250 m', 'Look for puffy clouds, circling birds and dust. Bank inside the lift while the climb bar stays up.', () => P.mode === 'air' && P.agl > 250],
   ['Rest on Needle Roost', 'A flat-topped spire at the edge of the badlands. Glide in low and flare with S.', () => P.flags.roosted, 'needle'],
