@@ -7516,13 +7516,14 @@ const NOTE_HINT = {
 let lastHint = '';
 function drawNotes() {
   const box = $('bookpage'), [, mine] = whoseBook(), ul = document.createElement('ul'), end = document.createElement('div'), sum = document.createElement('b'), tip = document.createElement('p'), all = Object.keys(NOTES); box.textContent = ''; ul.className = 'notes'; end.className = 'sofar';
+  if (modeWas !== 'title' || readLife(slotNow)) { const p1 = modeWas === 'title' ? readLife(slotNow).p : P, li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('p'); b.textContent = 'How you live'; p.textContent = wayLine(p1); li.append(b, p); ul.append(li); }
   for (const id of mine.reverse()) {
     const n = NOTES[id], li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('p'); b.textContent = n[0]; p.textContent = n[1]; li.append(b, p); if (fresh.has('n:' + id)) li.className = 'new';
     n.slice(2).forEach((l, i) => { const a = document.createElement('a'); a.href = LINK[l][1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LINK[l][0]; if (i) li.append(document.createElement('br')); li.append(a); }); ul.append(li);
   }
   for (const k of fresh) if (k.startsWith('n:')) fresh.delete(k);
   sum.textContent = `${mine.length} of ${all.length} discovered`; const left = all.filter(id => !mine.includes(id) && NOTE_HINT[id]), other = left.filter(id => id !== lastHint); lastHint = pick(other.length ? other : left) || '';
-  tip.textContent = modeWas === 'title' && !readLife(slotNow) ? 'Notes belong to a life. Begin one, and they gather here.' : lastHint ? 'One way to the next: ' + NOTE_HINT[lastHint].replace(/^./, c => c.toLowerCase()) : ''; end.append(sum, tip); if (mine.length) box.append(ul); box.append(end);
+  tip.textContent = modeWas === 'title' && !readLife(slotNow) ? 'Notes belong to a life. Begin one, and they gather here.' : lastHint ? 'One way to the next: ' + NOTE_HINT[lastHint].replace(/^./, c => c.toLowerCase()) : ''; end.append(sum, tip); if (ul.children.length) box.append(ul); box.append(end);
 }
 
 /* ───────── How much of the display you see ─────────
