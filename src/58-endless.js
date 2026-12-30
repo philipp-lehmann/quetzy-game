@@ -36,7 +36,7 @@ function askEnding(dt) {
 function longLife() {
   if (P.play !== 'endless') return null; const e = P.endless ||= { v: VALLEY, steps: 0, sites: {}, banks: {} }; if (e.v !== VALLEY) { e.v = VALLEY; e.banks = {}; delete e.brood; delete e.shells; } return e;
 }
-function keepMate() { const e = longLife(), i = peers.indexOf(P.mateQ); if (e) e.mate = P.mate && i >= 0 && i < 6 ? i : undefined; }
+function keepMate() { const e = longLife(), i = peers.indexOf(P.mateQ); P.mateI = P.mate && i >= 0 && i < 6 ? i : undefined; if (e) e.mate = P.mateI; }
 
 /* ── the young ── Pterosaur hatchlings had well formed wings, so they are on their own soon. They climb out one after the other, stay about the nest and leave it over about a day, by daylight.
    climb: seconds between two that climb out, and how long one takes. leave: hours after hatching at which the first and the last one set off. gap: seconds between two at least. near: metres within which you see one off. far: metres from which nobody looks and they simply go.
@@ -45,7 +45,7 @@ const YOUNG = { climb: [1.7, 4], leave: [1.5, 22], gap: 22, near: 130, far: 650,
 let brood = null; const fledged = []; // the young at the nest, and those in the air
 /* n eggs hatched in the nest `old` */
 function raise(n, old) {
-  const e = longLife(), now = eggDay(), q = P.mateQ, look = () => { const sex = pick(['m', 'f']); return { sex, crest: Math.random() < .6 || !q ? P.crest : '#' + q.m.crest.getHexString(), body: pick(SEX[sex].bodies), k: START_SPAN / SPAN * rand(.92, 1.06) }; };
+  const e = longLife(), now = eggDay(), q = P.mateQ, look = () => { const sex = pick(['m', 'f']); return { sex, crest: Math.random() < .6 || !q ? P.crest : '#' + q.m.crest.getHexString(), body: pick(SEX[sex].bodies), marks: youngMarks(marksOf(P), q ? q.m.marks : newMarks()), k: START_SPAN / SPAN * rand(.92, 1.06) }; };
   const h = halfNow(); e.half = h ? halfWords(h) : ''; e.steps = min(e.steps, Math.ceil(ALL_STEPS - inherited())); if (inherited() + e.steps < ALL_STEPS) e.steps++; if (['isle', 'shore', 'shelf'].includes(old.site)) e.sites[old.site] = 1;
   { const soil = NESTS[old.site]?.soil || old.site; e.shells = { x: old.x, z: old.z, soil: EARTH[soil] ? soil : 'isle' }; }
   const [a, b] = YOUNG.leave;

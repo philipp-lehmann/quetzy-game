@@ -59,11 +59,11 @@ const LAY = {
   rest: { arm: [[-1, 1.1, -.25, -1.35, -1.5, -1.6], [-.85, 1.25, .1, -1.2, -1.4, -1.55]], neck: [.25, .55, .8, .85, .65, .35, .15], leg: [[.5, .1, .1], [.35, .3, .2]] },
 };
 const LEN = [.62, .9, 1.42, 1.32, .74, .32], SPAN = 10.5, STAND = 2.15, NECK = .37, HEADL = 1.9;
-const wingMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'wing', { '#include <common>': '#include <common>\nattribute vec2 aS;varying vec2 vS;', '#include <begin_vertex>': 'vec3 transformed=position;vS=aS;' }, { '#include <common>': '#include <common>\nvarying vec2 vS;',
-  '#include <color_fragment>': '#include <color_fragment>\nfloat fb=sin(vS.x*150.+vS.y*9.+texture2D(uN,vS*1.7).r*9.);diffuseColor.rgb*=.86+.08*fb+.3*(texture2D(uN,vS*vec2(1.3,.7)).r-.4);',
-  '#include <aomap_fragment>': 'vec3 qd=normalize(vQ-cameraPosition);vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);float bl=max(-dot(wn,uSun),0.);reflectedLight.directDiffuse+=uSunC*qSun(vQ)*vec3(1.,.42,.24)*(.16+.5*pow(max(dot(qd,uSun),0.),2.))*bl*(.8+.2*fb)*(.35+diffuseColor.rgb);\n#include <aomap_fragment>' });
+const wingSkin = (genes, ash) => patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'wing', { '#include <common>': '#include <common>\nattribute vec2 aS;attribute float aW;varying vec2 vS;varying float vW;', '#include <begin_vertex>': 'vec3 transformed=position;vS=aS;vW=aW;' }, { '#include <common>': '#include <common>\nvarying vec2 vS;', 'void main() {': WING_GLSL + '\nvoid main() {',
+  '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb=wingMarks(diffuseColor.rgb,vS);float fb=sin(vS.x*150.+vS.y*9.+texture2D(uN,vS*1.7).r*9.);diffuseColor.rgb*=.86+.08*fb+.3*(texture2D(uN,vS*vec2(1.3,.7)).r-.4);',
+  '#include <aomap_fragment>': 'vec3 qd=normalize(vQ-cameraPosition);vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);float bl=max(-dot(wn,uSun),0.);reflectedLight.directDiffuse+=uSunC*qSun(vQ)*vec3(1.,.42,.24)*(.16+.5*pow(max(dot(qd,uSun),0.),2.))*bl*(.8+.2*fb)*(.1+1.7*diffuseColor.rgb);\n#include <aomap_fragment>' }, wingPaint(genes, ash));
 const WS = 18, WC = 6; // wing membrane grid
-const wingIndex = (() => { const X = []; for (let w = 0; w < 2; w++) for (let i = 0; i < WS - 1; i++) for (let j = 0; j < WC - 1; j++) { const a = w * WS * WC + i * WC + j, s = a + WC, r = a + 1, d = s + 1; w ? X.push(a, r, s, s, r, d) : X.push(a, s, r, s, d, r); } return X; })();
+const wingIndex = (() => { const X = []; for (let w = 0; w < 2; w++) for (let i = 0; i < WS - 1; i++) for (let j = 0; j < WC - 1; j++) { const a = w * WS * WC + i * WC + j, s = a + WC, r = a + 1, d = s + 1; w ? X.push(a, s, r, s, d, r) : X.push(a, r, s, s, r, d); /* the front faces up */ } return X; })();
 function quetzHead(crest, body, fem) {
   if (fem) crest = crest.clone().lerp(C3('#7a5a44'), .55);
   const horn = C3('#d8b25e'), hornD = C3('#6b4a34'), iv = C3('#efe6d4'), cr2 = crest.clone().multiplyScalar(.55), sl = body.clone();
@@ -85,10 +85,10 @@ class Quetz {
       if (t === 0) { k.copy(belly).lerp(body, smooth(-.35, .35, a)); const n = smooth(.42, .56, u); k.lerp(belly, n * .85).lerp(dark, n * smooth(.72, .95, a)); if (u > .5) k.lerp(dark, .55 * smooth(.55, .95, sin(u * 58)) * smooth(-.1, .6, a)); if (!fem) k.lerp(crest, smooth(.72, .92, u) * smooth(.25, -.5, a) * .9); else if (u < .5) k.lerp(dark, .3 * smooth(.3, .9, sin(u * 70)) * smooth(0, .6, a)); }
       else if (t < 3) k.copy(body).lerp(limb, smooth(.15, .6, u)).lerp(belly, smooth(-.2, -.9, a) * (1 - u) * .5); else if (t < 5) k.copy(limb).lerp(dark, u); else if (t < 7) k.copy(body).lerp(limb, smooth(.3, .7, u)); else k.copy(dark); });
     this.mesh = new THREE.Mesh(this.f.geo, skinMat);
-    const wg = this.wg = new THREE.BufferGeometry(), n = WS * WC * 2; this.wp = new Float32Array(n * 3); this.wn = new Float32Array(n * 3); const wc = new Float32Array(n * 3), ws = new Float32Array(n * 2), a = C3('#a66a58'), b = C3('#5b3c3e'), k = C3(0);
-    for (let w = 0; w < 2; w++) for (let i = 0; i < WS; i++) for (let j = 0; j < WC; j++) { const q = w * WS * WC + i * WC + j, u = i / (WS - 1), v = j / (WC - 1); k.copy(a).lerp(b, clamp(smooth(.7, 1, v) * .8 + smooth(.55, 1, u) * .5)).lerp(body, (1 - smooth(0, .14, u)) * .7); wc.set([k.r, k.g, k.b], q * 3); ws[q * 2] = u; ws[q * 2 + 1] = v; }
-    wg.setAttribute('position', new THREE.BufferAttribute(this.wp, 3).setUsage(THREE.DynamicDrawUsage)); wg.setAttribute('normal', new THREE.BufferAttribute(this.wn, 3).setUsage(THREE.DynamicDrawUsage)); wg.setAttribute('color', new THREE.BufferAttribute(wc, 3)); wg.setAttribute('aS', new THREE.BufferAttribute(ws, 2)); wg.setIndex(wingIndex);
-    this.wing = new THREE.Mesh(wg, wingMat); this.head = new THREE.Group(); const [up, lo] = quetzHead(crest, body, fem); this.headM = new THREE.Mesh(up, skinMat); this.jaw = new THREE.Mesh(lo, skinMat); this.jaw.position.set(0, -.07, .05); this.head.add(this.headM, this.jaw);
+    const wg = this.wg = new THREE.BufferGeometry(), n = WS * WC * 2; this.wp = new Float32Array(n * 3); this.wn = new Float32Array(n * 3); const wc = new Float32Array(n * 3), ws = new Float32Array(n * 2), wo = new Float32Array(n), marks = this.marks = o.marks || marksFrom(o.sex, o.body, o.crest), a = paintOf(marks, o.ash).base, b = a.clone().lerp(C3('#2f2026'), .6), k = C3(0);
+    for (let w = 0; w < 2; w++) for (let i = 0; i < WS; i++) for (let j = 0; j < WC; j++) { const q = w * WS * WC + i * WC + j, u = i / (WS - 1), v = j / (WC - 1); k.copy(a).lerp(b, clamp(smooth(.7, 1, v) * .8 + smooth(.55, 1, u) * .5)).lerp(body, (1 - smooth(0, .14, u)) * .7); wc.set([k.r, k.g, k.b], q * 3); ws[q * 2] = u; ws[q * 2 + 1] = v; wo[q] = w; }
+    wg.setAttribute('position', new THREE.BufferAttribute(this.wp, 3).setUsage(THREE.DynamicDrawUsage)); wg.setAttribute('normal', new THREE.BufferAttribute(this.wn, 3).setUsage(THREE.DynamicDrawUsage)); wg.setAttribute('color', new THREE.BufferAttribute(wc, 3)); wg.setAttribute('aS', new THREE.BufferAttribute(ws, 2)); wg.setAttribute('aW', new THREE.BufferAttribute(wo, 1)); wg.setIndex(wingIndex);
+    this.wing = new THREE.Mesh(wg, wingSkin(marks, o.ash)); this.head = new THREE.Group(); const [up, lo] = quetzHead(crest, body, fem); this.headM = new THREE.Mesh(up, skinMat); this.jaw = new THREE.Mesh(lo, skinMat); this.jaw.position.set(0, -.07, .05); this.head.add(this.headM, this.jaw);
     this.g.add(this.mesh, this.wing, this.head); for (const m of [this.mesh, this.wing, this.headM, this.jaw]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; }
     this.J = Array.from({ length: 40 }, () => V3()); this.D = Array.from({ length: 24 }, () => V3()); this.tip = V3(); this.mouth = V3();
     // pose state
@@ -165,7 +165,7 @@ class Quetz {
   // body centre position, heading, pitch up, bank right
   put(p, yaw, pitch, bank, k) { this.k = k; this.g.scale.setScalar(k); const A = this.air; this.g.rotation.set(-pitch * A, yaw, bank * A + (this.roll || 0) + this.swim * (1 - A) * .05 * sin(this.tm * 1.1)); this.g.position.set(p.x, p.y - this.hs * k * (1 - A), p.z); }
   tipWorld(o) { return o.copy(this.tip).applyMatrix4(this.g.matrixWorld); }
-  dispose() { scene.remove(this.g); this.f.geo.dispose(); this.wg.dispose(); this.headM.geometry.dispose(); this.jaw.geometry.dispose(); }
+  dispose() { scene.remove(this.g); this.f.geo.dispose(); this.wg.dispose(); this.wing.material.dispose(); this.headM.geometry.dispose(); this.jaw.geometry.dispose(); }
 }
 
 /* ───────── 10. The neighbours ───────── */

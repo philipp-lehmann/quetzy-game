@@ -72,7 +72,7 @@ const LONE = {
   m: ['Quetzalcoatlus, male', () => addKin('m')], f: ['Quetzalcoatlus, female', () => addKin('f')],
 };
 function addKin(sex) {
-  const at = placeSpot(24, NEAR_YOU.reach[1], dryLand('troo')); if (!at) return null; const B = SEX[sex].bodies, m = new Quetz({ sex, crest: pick(['#f08a24', '#d92f6a', '#f2c230', '#2f9fb0']), body: pick(B) }), k = rollMax() / SPAN;
+  const at = placeSpot(24, NEAR_YOU.reach[1], dryLand('troo')); if (!at) return null; const B = SEX[sex].bodies, m = new Quetz({ sex, crest: pick(['#f08a24', '#d92f6a', '#f2c230', '#2f9fb0']), body: pick(B), marks: newMarks() }), k = rollMax() / SPAN;
   const q = { m, k, sex, pos: V3(at[0], heightAt(...at) + m.hs * k, at[1]), yaw: 0, bank: 0, vy: 0, v: 0, mode: 'ground', site: 'call', came: 1, t: rand(120, 180), coy: 0, call: 3, spot: null, th: pick(thermals) }; peers.push(q); return q;
 }
 function placeLone(k) { const [n, make] = LONE[k], r = make(); if (!r) { say1(k, n); return null; } r.placed = 1; placed.push(r); present(r, r.pos.x, r.pos.z); if (placing.angry && ANGRY[k]) ANGRY[k](r); return r; }

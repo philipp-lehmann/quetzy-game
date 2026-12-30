@@ -155,7 +155,7 @@ function afterShaking(d) {
 /* some days after the strike. mate: metres to where your partner lies */
 function inWaste(o) {
   if (!ERUPTS || !open1()) return false; const q = peers.find(suitor), d = o.mate || 420; let at = null; for (let i = 0; i < 60 && !at; i++) { const a = o.mate ? P.yaw + (i % 2 ? 1 : -1) * i * .1 : rand(TAU), x = P.pos.x + sin(a) * d, z = P.pos.z + cos(a) * d; if (heightAt(x, z) > .4 && hypot(...gradAt(x, z, 4)) < .3) at = [x, z]; }
-  const m = q && at ? { x: at[0], z: at[1], yaw: P.yaw + 1.9, k: q.k, sex: q.sex, crest: '#' + q.m.crest.getHexString(), body: '#' + q.m.body.getHexString() } : null; beginWaste({ ...o, mate: m }); if (o.mate && at) { P.yaw = atan2(at[0] - P.pos.x, at[1] - P.pos.z); camYaw = P.yaw + .3; } if (o.day > 1) waste.w.told = 2; return true;
+  const m = q && at ? { x: at[0], z: at[1], yaw: P.yaw + 1.9, k: q.k, sex: q.sex, crest: '#' + q.m.crest.getHexString(), body: '#' + q.m.body.getHexString(), marks: q.m.marks } : null; beginWaste({ ...o, mate: m }); if (o.mate && at) { P.yaw = atan2(at[0] - P.pos.x, at[1] - P.pos.z); camYaw = P.yaw + .3; } if (o.day > 1) waste.w.told = 2; return true;
 }
 /* open country away from the nests, with nobody else about */
 function open1() { let best = null, top = -1e9; for (let i = 0; i < 60; i++) { const q = openSpot(i < 30 ? PLACES.start.x + 300 : 300, i < 30 ? PLACES.start.z : 300, 450, 1.5, 40); let s = -bioAt(...q, 1) * 6 - hypot(...gradAt(...q, 12)) * 20 - (siteSafe(...q) || homeSafe(...q) ? 99 : 0) - (groundAt(...q) || colony && hypot(colony.x - q[0], colony.z - q[1]) < 260 ? 20 : 0); trunksNear(...q, 22, () => { s -= 1; }); for (const o of everyBody()) if (hypot(o.pos.x - q[0], o.pos.z - q[1]) < 90) s -= 8; if (s > top) { top = s; best = q; } } P.yaw = rand(TAU); return standAt(...best); }
@@ -222,8 +222,8 @@ function relook() { P.body = pick(SEX[P.sex].bodies); me.dispose(); me = new Que
 
 function startScene(k) {
   endFossil(); const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
-  const { max: size, name: who, crest, sex, body, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
-  freshLife({ max: size, name: who, crest, sex, body, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
+  const { max: size, name: who, crest, sex, body, marks, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
+  freshLife({ max: size, name: who, crest, sex, body, marks, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
   P.invul = 1; const ok = set(); if (!ok) { offerValley(k, name); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
 function leaveScene() {

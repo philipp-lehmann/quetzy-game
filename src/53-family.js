@@ -4,12 +4,12 @@ const SEX = {
   f: { name: 'Female', what: 'Low, dull crest and a pale throat. Brown body, broader hips.', bodies: ['#7b6551', '#6e5d50', '#857058', '#746a58'] },
 };
 const other = s => s === 'm' ? 'f' : 'm', suitor = q => q.sex !== P.sex && !q.mated;
-const myLook = () => ({ crest: P.crest, sex: P.sex, body: P.body || SEX[P.sex].bodies[0] });
+const myLook = () => ({ crest: P.crest, sex: P.sex, body: P.body || SEX[P.sex].bodies[0], marks: P.marks = marksOf(P) });
 /* choose who hatches; go(sex) starts the life */
 let bornGo = null, bornKind = [];
 function chooseSex(go) {
   bornGo = go; bornLevel = 'normal'; bornPlay = 'story'; drawLevels(); drawPlays(); const box = $('bornlist'); box.textContent = ''; bornKind = ['f', 'm'].map(sex => {
-    const crest = pick(CRESTS), body = pick(SEX[sex].bodies), b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), c = shoot(flier({ hy: .35 }, { sex, crest, body })); n.textContent = SEX[sex].name; s.textContent = SEX[sex].what; c.setAttribute('aria-hidden', 'true'); b.append(c, n, s); b.onclick = () => { snd.init(); $('born').hidden = true; openId = null; bornGo({ sex, crest, body, level: bornLevel, play: bornPlay }); }; box.append(b); return b;
+    const crest = pick(CRESTS), body = pick(SEX[sex].bodies), marks = newMarks(), b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), c = shoot(flier({ hy: .35 }, { sex, crest, body, marks })); n.textContent = SEX[sex].name; s.textContent = SEX[sex].what; c.setAttribute('aria-hidden', 'true'); b.append(c, n, s); b.onclick = () => { snd.init(); $('born').hidden = true; openId = null; bornGo({ sex, crest, body, marks, level: bornLevel, play: bornPlay }); }; box.append(b); return b;
   }); openPanel('born'); bornKind[0].focus({ preventScroll: true }); $('born').scrollTop = 0;
 }
 

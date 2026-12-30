@@ -118,7 +118,7 @@ function veil(col, a) { const e = $('veil'); clearTimeout(veilT); e.style.transi
 function veilOff(slow) { const e = $('veil'); if (e.hidden) return; clearTimeout(veilT); if (!slow) { e.hidden = true; e.style.opacity = 0; return; } e.style.transition = 'opacity 3.5s ease-in'; e.style.opacity = 0; veilT = setTimeout(() => { e.hidden = true; }, 3700); }
 /* written the moment it is certain, so that a reload cannot take it back or leave it half done. days: after the strike, 0 for the same day, null for not known yet */
 function writeEnd(choice, days) {
-  const q = parting.q || P.mateQ, f = P.flags; if (f.ended) return; Object.assign(f, { ended: 1, choice }); if (choice === 'left' && days === 0) f.end = P.mode === 'air' ? 'fall' : 'heat'; if (days !== null) f.after = days; if (q) f.mateBones = { k: +q.k.toFixed(3), look: { sex: q.sex, crest: '#' + q.m.crest.getHexString(), body: '#' + q.m.body.getHexString() } }; parting.over = choice; if (!staged) save(true);
+  const q = parting.q || P.mateQ, f = P.flags; if (f.ended) return; Object.assign(f, { ended: 1, choice }); if (choice === 'left' && days === 0) f.end = P.mode === 'air' ? 'fall' : 'heat'; if (days !== null) f.after = days; if (q) f.mateBones = { k: +q.k.toFixed(3), look: { sex: q.sex, crest: '#' + q.m.crest.getHexString(), body: '#' + q.m.body.getHexString(), marks: q.m.marks } }; parting.over = choice; if (!staged) save(true);
 }
 function endLine(choice, days) { writeEnd(choice, days); titlesNow(); }
 function titlesNow() { const F = fossilOf(P); startFossil(F, staged ? ['Back to your life', leaveScene] : ['Leave to title', () => { endFossil(); toTitle(); }]); veilOff(true); }

@@ -7,7 +7,7 @@ const FLIGHT = { least: 2.2, nest: 3.2, valley: 3.7, hurry: 7, speed: 24, high: 
 const voyage = { on: '', kind: '', skip: 0, go: null, t: 0, T: 0, fast: 1, x: 0, z: 0, u: 0, from: 0, end: { p: V3(), q: V3() }, then: null }, calmEyes = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function flyOut(kind) {
   Object.assign(voyage, { on: 'out', kind, skip: 0, go: null, t: 0, fast: 1, from: rand(TAU) }); mode = 'title'; dropPair(); P.death = null; camera.fov = 52; camera.updateProjectionMatrix();
-  freshLife({ grow: 1, max: TYPICAL, hour: kind === 'nest' ? 16.6 : 7.1, crest: P.crest, sex: P.sex, body: P.body, gen: 1, pos: P.pos.clone() }); $('hud').classList.add('off'); $('title').hidden = true;
+  freshLife({ grow: 1, max: TYPICAL, hour: kind === 'nest' ? 16.6 : 7.1, crest: P.crest, sex: P.sex, body: P.body, marks: P.marks, gen: 1, pos: P.pos.clone() }); $('hud').classList.add('off'); $('title').hidden = true;
   if (kind === 'nest') {
     const S = NESTS[bornAt]; P.pos.set(S.x - 3.1, 0, S.z + 1.2); P.yaw = 1.9; embody(); nestLook.base.geometry = nestLook.mounds[bornAt]; seat(nestG, S.x, S.z); nestG.children.forEach(c => { c.visible = true; }); nestLook.loads.forEach(l => { l.visible = true; }); voyage.x = S.x; voyage.z = S.z;
   } else { embody(); me.air = 1; voyage.u = PLACES.start.u - 620; }

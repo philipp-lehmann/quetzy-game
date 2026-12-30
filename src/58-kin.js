@@ -12,7 +12,7 @@ function calmKin() { kinWait = rand(40, 110); for (const q of prowlers) q.hunt =
 function roamAgain() { prowlers.forEach((q, i) => { const t = thermals[(5 + i * 7) % thermals.length]; q.th = t; q.hunt = ''; q.mode = 'air'; q.t = rand(40, 90); q.pos.set(t.x, 200 + i * 45, t.z); q.v = 18; q.vy = 0; q.m.air = 1; }); }
 function countKin() {
   const want = rung().kin; while (prowlers.length > want) { const q = prowlers.pop(); q.m.dispose(); q.shade.geometry.dispose(); scene.remove(q.shade); }
-  while (prowlers.length < want) { const i = prowlers.length, sex = i % 2 ? 'f' : 'm', q = { prowl: 1, hunt: '', m: new Quetz({ sex, crest: i % 2 ? '#c9b48a' : '#8a2b2b', body: i % 2 ? '#4a4038' : '#3b3d44' }), k: rand(1.06, 1.14), sex, pos: V3(), yaw: rand(TAU), bank: 0, vy: 0, v: 18, mode: 'air', site: 'prowl', t: 60, coy: 1e9, call: rand(20), spot: null, shade: kinShade() }; prowlers.push(q); const t = thermals[(5 + i * 7) % thermals.length]; q.th = t; q.pos.set(t.x, 200 + i * 45, t.z); q.m.air = 1; }
+  while (prowlers.length < want) { const i = prowlers.length, sex = i % 2 ? 'f' : 'm', q = { prowl: 1, hunt: '', m: new Quetz({ sex, crest: i % 2 ? '#c9b48a' : '#8a2b2b', body: i % 2 ? '#4a4038' : '#3b3d44', marks: marksFrom(VALLEY, 'large', i) }), k: rand(1.06, 1.14), sex, pos: V3(), yaw: rand(TAU), bank: 0, vy: 0, v: 18, mode: 'air', site: 'prowl', t: 60, coy: 1e9, call: rand(20), spot: null, shade: kinShade() }; prowlers.push(q); const t = thermals[(5 + i * 7) % thermals.length]; q.th = t; q.pos.set(t.x, 200 + i * 45, t.z); q.m.air = 1; }
 }
 /* ── the shadow ── wing-shaped, following the ground, where the sun throws it. The real one is only drawn close by, and not at all on low graphics */
 const SHADE = { n: 14, half: 4.9, dark: .42 };

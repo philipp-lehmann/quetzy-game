@@ -25,8 +25,8 @@ const vigour = () => waste.on ? smooth(0, 3.2, waste.w.left) : 1;
 /* ── how it begins and ends ── */
 /* o: for scenes: { day, hour, left, seen, mate } */
 function beginWaste(o = {}) {
-  const q = parting.q || P.mateQ, f = P.flags, day0 = P.day, m = o.mate || (q && { x: q.pos.x, z: q.pos.z, yaw: q.yaw, k: q.k, sex: q.sex, crest: '#' + q.m.crest.getHexString(), body: '#' + q.m.body.getHexString() });
-  if (m) f.mateBones = { k: +m.k.toFixed(3), look: { sex: m.sex, crest: m.crest, body: m.body } }; f.choice = 'left'; calmParting(); calmImpact(); calmHeave(); heave.wait = rand(150, 220);
+  const q = parting.q || P.mateQ, f = P.flags, day0 = P.day, m = o.mate || (q && { x: q.pos.x, z: q.pos.z, yaw: q.yaw, k: q.k, sex: q.sex, crest: '#' + q.m.crest.getHexString(), body: '#' + q.m.body.getHexString(), marks: q.m.marks });
+  if (m) f.mateBones = { k: +m.k.toFixed(3), look: { sex: m.sex, crest: m.crest, body: m.body, marks: m.marks } }; f.choice = 'left'; calmParting(); calmImpact(); calmHeave(); heave.wait = rand(150, 220);
   P.day += o.day || 1; P.hour = o.hour || 6.7; ontoLand(); P.hp = max(P.hp, 60); P.food = clamp(P.food, 40, 65); P.water = clamp(P.water, 45, 70); P.warm = min(P.warm, 40); P.strike = P.hold = P.call = null; P.mate = 0; P.mateQ = null;
   f.waste = { day0, left: o.left ?? WASTE.left, at: wasteHours(), mate: m ? { ...m, x: +m.x.toFixed(2), z: +m.z.toFixed(2), yaw: +m.yaw.toFixed(3), k: +m.k.toFixed(3) } : null, bodies: null, hole: null, cimi: null, seen: o.seen || 0, echo: 0, calls: 0, met: 0, told: 0 };
   enterWaste(); if (!staged) save();
@@ -46,7 +46,7 @@ function enterWaste() {
   if (colony) { for (const m of colony.mesh || []) m.visible = false; if (colony.eggMesh) colony.eggMesh.visible = false; colony.up = 0; for (const e of colony.eggs || []) { if (e.c) e.c.gone = 1; e.c = null; } }
   for (const c of critters) if (c !== P.catch?.c) c.gone = 1; for (const b of basks) { b.left = min(b.left, 1); b.grow = 1e9; } for (const t of thermals) t.k = 0; Object.assign(weather, { kind: 0, storm: 0, rain: 0, flash: 0, next: 1e6 });
   carcass.meat = 0; carcass.end = 1e3; carcass.d.gone = 1; carcass.d.g.visible = false; P.carc = false; if (!w.bodies) w.bodies = wasteDay() < WASTE.rot ? strewBodies() : []; w.bodies.forEach((b, i) => { const d = put(new Dino(b[0], b[3]), b[1], b[2]); Object.assign(d, { yaw: b[4], dead: 1, v: 0, tm0: i * 3.7, np: -.45, jawA: .3 }); slain.push({ d, kind: b[0], food: b[5], full: b[6], t: -1e9, end: 0, by: 0, old: b }); });
-  const m = w.mate; if (m) { const ash = C3('#8b8783'), g = (c, t) => '#' + C3(c).lerp(ash, t).getHexString(), Q = waste.body = new Quetz({ sex: m.sex, crest: g(m.crest, .45), body: g(m.body, .5) }); Object.assign(Q, { sleep: 1, dead: 0, air: 0, hy: .5, hp: .15 }); Q.pose(.016); Q.sleep = 1; Q.pose(.016); Q.put(T0.set(m.x, max(heightAt(m.x, m.z), -.2) + Q.hs * m.k, m.z), m.yaw, 0, 0, m.k); Q.g.updateMatrixWorld(true); }
+  const m = w.mate; if (m) { const ash = C3('#8b8783'), g = (c, t) => '#' + C3(c).lerp(ash, t).getHexString(), Q = waste.body = new Quetz({ sex: m.sex, crest: g(m.crest, .45), body: g(m.body, .5), marks: m.marks, ash }); Object.assign(Q, { sleep: 1, dead: 0, air: 0, hy: .5, hp: .15 }); Q.pose(.016); Q.sleep = 1; Q.pose(.016); Q.put(T0.set(m.x, max(heightAt(m.x, m.z), -.2) + Q.hs * m.k, m.z), m.yaw, 0, 0, m.k); Q.g.updateMatrixWorld(true); }
   calmBurrow(); if (w.hole) { openHole(...w.hole); burrow.key = 'waste'; waste.holeT = 1e6; }
 }
 /* another life, a scene that is over, or the title: everything is there again */

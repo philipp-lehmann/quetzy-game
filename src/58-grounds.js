@@ -26,7 +26,7 @@ function countGrounds() {
   const want = max(BANK.n, rung().banks); if (staged || !grounds.length || grounds.length >= want && grounds.length <= max(want, BANK.n)) return; let more = 0;
   while (grounds.length > want) { const G = grounds.pop(), i = peers.indexOf(G.q); if (i >= 0) peers.splice(i, 1); G.q.m.dispose(); lateOwners.pop(); }
   for (const [, x, z] of bankSpots) { if (grounds.length >= want) break; if (!grounds.every(G => hypot(G.x - x, G.z - z) > BANK.apart)) continue;
-    const sex = grounds.length % 2 ? 'f' : 'm', q = { m: new Quetz({ sex, crest: CRESTS[(grounds.length * 2 + 1) % CRESTS.length], body: SEX[sex].bodies[grounds.length % SEX[sex].bodies.length] }), k: rollMax() / SPAN, sex, pos: V3(), yaw: rand(TAU), bank: 0, vy: 0, v: 0, mode: 'ground', site: 'own', t: 200, coy: 0, call: rand(20), spot: null }, G = { i: grounds.length, x, z, q, anger: 0, mood: '', tall: 0, free: 0, out: 99, fish: 5, d: 1e9 }; q.land = G; peers.push(q); lateOwners.push(q); grounds.push(G); more = 1; }
+    const sex = grounds.length % 2 ? 'f' : 'm', q = { m: new Quetz({ sex, crest: CRESTS[(grounds.length * 2 + 1) % CRESTS.length], body: SEX[sex].bodies[grounds.length % SEX[sex].bodies.length], marks: marksFrom(VALLEY, 'bank', grounds.length) }), k: rollMax() / SPAN, sex, pos: V3(), yaw: rand(TAU), bank: 0, vy: 0, v: 0, mode: 'ground', site: 'own', t: 200, coy: 0, call: rand(20), spot: null }, G = { i: grounds.length, x, z, q, anger: 0, mood: '', tall: 0, free: 0, out: 99, fish: 5, d: 1e9 }; q.land = G; peers.push(q); lateOwners.push(q); grounds.push(G); more = 1; }
   if (more) calmGrounds(); else BANK_FULL.v = 1;
 }
 const BANK_FULL = { v: 0 }; // no room for another one in this valley
