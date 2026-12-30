@@ -20,9 +20,16 @@ function drawPlay(ask = false) {
 $('b-long').onclick = () => { if (!playAsk) { drawPlay(true); $('b-short').focus(); return; } setEndless(); };
 $('b-short').onclick = () => { drawPlay(); $('b-long').focus(); };
 /* counts for the last save too, so that going back after a death keeps it */
-function setEndless() {
-  if (P.play || staged) return; P.play = 'endless'; const s = readLife(slotNow); if (s) { s.p.play = 'endless'; writeLife(slotNow, s); } drawPlay(); $('pause').querySelector('.main').focus();
+function setEndless(sure) {
+  if (P.play && !sure || staged) return; P.play = 'endless'; const s = readLife(slotNow); if (s) { s.p.play = 'endless'; writeLife(slotNow, s); } drawPlay(); $('pause').querySelector('.main').focus();
   if (s && hotOf({ ...s, tried: TRIED }) !== ERUPTS) { closePanel(); save(); travel(slotNow, VALLEY); } // the same valley again, with a quiet mountain
+}
+/* A story from before there was an ending (P.flags.older, set by grown()). In its last generation it is told once, and nothing happens until it has been answered. dt: called while you play such a life */
+let askT = 5;
+function askEnding(dt) {
+  if (mode !== 'play') { askT = 5; return; } if (P.mode !== 'ground' || P.swim || talking() || asked() || hunted() || heave.on || dance || greet || P.fight || P.catch || P.hp < 20) return; if ((askT -= dt) > 0) return; askT = 5;
+  const done = () => { delete P.flags.older; shut(); mode = 'play'; hits.clear(); snd.wake(); canvas.focus(); save(); };
+  endPanel('The story has an ending now', `${P.name} is from before there was one. The line now ends in this generation, ${P.mate ? 'and as you have a mate, that will be soon' : 'some time after you have found a mate'}. You can stay in the story and see it. Or you change to endless play: the same animal in the same valley, and no end. You can't change back from there.`, null, [['Stay in the story', () => { done(); parting.look = 120; /* not in the same breath */ }, 'main'], ['Change to endless play', () => { done(); setEndless(true); }, 'quiet']]);
 }
 
 /* what belongs to an endless life, or null in a story. In another valley, from the test menu, nests and banks stay behind */

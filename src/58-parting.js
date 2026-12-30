@@ -41,7 +41,7 @@ function enterParting(q) { calmParting(); Object.assign(parting, { on: 1, q, hom
 /* ── while it lasts ── */
 function stepParting(dt) {
   const s = parting, I = impact; if (mode === 'title') { if (s.on || s.meet) calmParting(); return; }
-  if (!s.on) { if (s.meet) { if (!greet && (s.look -= dt) < 0) { if (staged && mayGreet(s.q)) meetLast(s.q); else if (!staged) s.meet = 0; } } else if (!staged && lastOne()) seek(dt); return; }
+  if (!s.on) { if (s.meet) { if (!greet && (s.look -= dt) < 0) { if (staged && mayGreet(s.q)) meetLast(s.q); else if (!staged) s.meet = 0; } } else if (!staged && lastOne()) { if (P.flags.older) askEnding(dt); else seek(dt); } return; }
   if (!staged && !(ENDING.live && finalGen()) || !I.on) { calmParting(); calmImpact(); calmHeave(); return; } // endless play was chosen in the middle of it
   if (mode !== 'play' && mode !== 'dying') return; const q = s.q, live = mode === 'play' && P.hp > 0, d = hypot(q.pos.x - P.pos.x, q.pos.z - P.pos.z); s.t += dt; if (!live) return;
   P.invul = max(P.invul, .5); P.food = max(P.food, 15); P.water = max(P.water, 15); // only the sky decides now

@@ -4,7 +4,7 @@ function readLife(n) { try { const s = JSON.parse(localStorage.getItem(lifeKey(n
 function writeLife(n, s) { lifeMem[n] = s; try { localStorage.setItem(lifeKey(n), JSON.stringify(s)); } catch (e) { } }
 function dropLife(n) { delete lifeMem[n]; try { localStorage.removeItem(lifeKey(n)); } catch (e) { } }
 /* before version 2 a life began at 4.2 m: keep the wingspan it had reached */
-function grown(s) { if ((s.v || 1) < 2) { s.p.grow = clamp((4.2 + 6.3 * s.p.grow - START_SPAN) / (SPAN - START_SPAN)); s.v = 2; } if (s.v < 3) { s.p.name = oldName(s.p); s.v = 3; } if (s.v < 4) { resize4(s.p); s.v = 4; } return s; } // version 3 brought the names, version 4 smaller full sizes
+function grown(s) { if ((s.v || 1) < 2) { s.p.grow = clamp((4.2 + 6.3 * s.p.grow - START_SPAN) / (SPAN - START_SPAN)); s.v = 2; } if (s.v < 3) { s.p.name = oldName(s.p); s.v = 3; } if (s.v < 4) { resize4(s.p); s.v = 4; } if (s.v < 5) { if (s.p.play !== 'endless' && !s.p.flags?.ended) (s.p.flags ||= {}).older = 1; s.v = 5; } return s; } // version 3 brought the names, version 4 smaller full sizes, version 5 the ending: lives from before are asked first, see askEnding()
 /* full sizes ran from 10 to 12.5 m before. Nobody shrinks: who is already larger than the new full size keeps the old one, the others keep their wingspan and have less left to grow */
 function resize4(p) { const now = spanOf(p), size = MAX_LOW + (clamp(p.max || SPAN, 10, 12.5) - 10) * (MAX_HIGH - MAX_LOW) / 2.5; if (now >= size - .05) return; p.max = size; p.grow = (now - START_SPAN) / (size - START_SPAN); }
 const freeName = () => newName(Math.random, [P.name, ...allLives().map(l => l.s?.p.name)]);

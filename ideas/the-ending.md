@@ -51,6 +51,7 @@ The last of your line sees a new light in the sky. It grows, the strike comes, a
 
 **Built on 29 December 2026** (`src/58-impact.js`), in real lives since 30 December 2026. Two scenes in the test menu under "Places", in an ash valley: "The strike" from the flash on, and "The sky turns red" from the shaking on.
 
+- **Older lives are asked first** (30 December 2026). A save from before there was an ending gets one question in generation 5 or later: stay in the story, or change to endless play (`askEnding()` in `src/58-endless.js`). The strike waits for the answer, and for two more minutes after it.
 - **The one switch** for the whole ending is `ENDING = { live: 1 }` in `src/49-difficulty.js`. At 0 only the scenes show it. `src/58-parting.js` starts the strike once you have found your partner and there were two gaps with the star.
 - **The times,** shortened for play: the ground shakes 75 seconds after the flash instead of about five minutes. The sky reddens from second 84, the heat begins at 106 and is full at 124, and from 158 to 186 it fades and grows dark. So from the first shaking you have about half a minute to reach shelter.
 - **In the open** the health is gone about 20 seconds after the heat begins, on every difficulty except Invincible. Flying does not help.

@@ -5,7 +5,7 @@
 const TRY = 5, VISIT = 6, trialNow = () => slotNow === TRY || slotNow === VISIT;
 /* n: where the copy goes. change: called with it before it is kept. Returns false if the browser keeps nothing */
 function copyTo(n, change, climate, news = '') {
-  save(); const s = readLife(slotNow); if (!s) return false; const c = JSON.parse(JSON.stringify(s)), f = c.p.flags ||= {}; f.from = n === slotNow ? f.from : slotNow; f.tested = 1; delete f.waste; delete c.scene; change?.(c); writeLife(n, c);
+  save(); const s = readLife(slotNow); if (!s) return false; const c = JSON.parse(JSON.stringify(s)), f = c.p.flags ||= {}; f.from = n === slotNow ? f.from : slotNow; f.tested = 1; delete f.waste; delete f.older; delete c.scene; change?.(c); writeLife(n, c);
   if (travel(n, newSeed(), 'start', news, climate)) return true; dropLife(n); if (openId === 'end') shut(); if (mode !== 'play') { mode = 'play'; hits.clear(); snd.wake(); canvas.focus(); } say('Not possible here', 'This browser keeps no saves, so there is no way to another valley.', 6); return false;
 }
 /* from the test menu: a copy of this life in another climate, or as another generation of the story in a valley of its level */

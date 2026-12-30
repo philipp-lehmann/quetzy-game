@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-30, older lives are asked first
+
+- **Lives from before there was an ending** are asked once, when they are in the fifth generation or later: stay in the story and see the end, or change to endless play. Until you answer, nothing happens. A reload asks again. Younger lives go on as before and are asked when they get there.
+
 ## 2026-12-30, how you live counts
 
 - **Small tasks.** Now and then, when a chance is close, one is offered that suits a way of life: river hunter, hill explorer, scavenger or puzzle solver. There are twelve, one at a time, each at most twice in a life. Leave it, and it goes by itself. The pause menu shows the one you have.
