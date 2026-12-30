@@ -93,6 +93,11 @@ const SCENES = {
     waybones: ['A fossil from the heights', 'What is left of a hill explorer.', 1, 12, () => showFossil({ ...LIVES_SHOWN.one, stats: { ...LIVES_SHOWN.one.stats, ways: { hill: { pts: 40 }, river: { pts: 9 } } } })],
     waymix: ['A fossil of many ways', 'What is left of someone who did a bit of everything.', 1, 12, () => showFossil({ ...LIVES_SHOWN.two, stats: { ...LIVES_SHOWN.two.stats, ways: { hill: { pts: 15 }, river: { pts: 16 }, scav: { pts: 14 } } } })],
   },
+  'Wing patterns': {
+    wing12: ['Twelve side by side', 'Tap one to fly with its wings, or draw twelve new ones.', 1, 10, () => { if (!open1()) return false; twelveWings(); return true; }],
+    wingkin: ['Parents and young', 'What the young take from each parent, and what is their own.', 1, 10, () => { if (!open1()) return false; familyWings(); return true; }],
+    wingfly: ['A new pattern in the air', 'Each time you call, your wings get another one.', 1, 10, () => wingsAloft(newMarks())],
+  },
   'Stay or go': {
     pair1: ['After the dance', 'You have found each other, in the last life of your line. Everything from the first greeting on.', 1, 15.6, () => withPartner(7) && (meetLast(P.mateQ), true)],
     pair2: ['Staying', 'Your partner cannot launch. Lie down beside it.', 1, 15.6, () => afterShaking(8)],

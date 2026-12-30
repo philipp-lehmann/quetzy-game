@@ -332,6 +332,7 @@ function stepCalls(dt) {
 }
 function doCall(kind) {
   if (partingCall(kind)) return;
+  if (staged && P.callT <= 0) callWings();
   if (greet && !loaded() && !(P.callT > 0) && !P.catch && !P.strike && P.hp > 0 && answerGreet(kind)) return;
   if (loaded()) { hint('full', 'Your beak is full', 4); return; }
   if (dance?.duel && (kind !== 'scare' || dance.phase !== 'duel') || P.callT > 0 || P.catch || P.strike || P.hp <= 0) return; if (kind === 'scare' && P.stam < 12) { hint('hoarse', 'Too out of breath to threaten anything', 4); return; }
