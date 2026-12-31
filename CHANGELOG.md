@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-31, the way to the water
+
+- **Small fliers show the way to water.** When you grow thirsty, a small flock comes past, flies to the nearest safe water and circles low above it. Nobody says so, you see it. Scene in the test menu under "Hunters".
+- **The first two generations forgive more.** Hunger and thirst come a little more slowly there, and an empty bar costs less health. In a test, a scripted player who only looks for water once the warning comes, and follows the flock, played 40 games of 25 minutes with the old version and 40 with the new one. It died of thirst 16 times before and 3 times after. In the first generation it was twice before and never after. It never starved in either.
+- **Crocodilians come through shallow water.** Where a pool ran out too gently, they stopped too far away to lunge and stayed there. Now they crawl on, belly on the ground and easy to see.
+- **The scene with the small fish** finds a place in the drylands too.
+- **Streaked wings differ more:** broad or fine, whole or in dashes, and some of them pale.
+- **The label beside the fossil** shows more of its text on small phones.
+- **An icon** for the browser tab and the home screen of a phone.
+
 ## 2026-12-30, wings of your own
 
 - **Every Quetzalcoatlus has its own wing pattern.** Blotches, bars, spots, rings or streaks, in eight wing colours that blend into each other, many with dark tips. The grain of the membrane stays as it was.

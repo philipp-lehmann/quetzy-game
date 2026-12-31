@@ -266,6 +266,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
 | `58-star.js` | The gap in the ash cloud and the new star, last generation of a story only |
 | `58-impact.js` | The strike: flash, shaking, red sky and shelter. `ENDING.live` in `49-difficulty.js` is the switch |
+| `58-thirst.js` | The small flock that flies to the nearest water when you are thirsty |
 | `58-ways.js` | Ways of life: small tasks, the nest site, and half a step on top |
 | `58-waste.js` | The wasteland: grey light, what is left to eat, your last days, and Cimi's return |
 | `58-stalk.js` | Hunters that follow you at night from the second level on, and the lightning you see |
