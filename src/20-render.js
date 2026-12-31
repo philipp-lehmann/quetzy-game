@@ -18,6 +18,17 @@ const noiseTex = (() => { // R broad fbm, G fine fbm, B and A the slopes of a ri
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, a = r[j * S + (i + 1) % S] - r[j * S + (i + S - 1) % S], b = r[((j + 1) % S) * S + i] - r[((j + S - 1) % S) * S + i]; d[k * 4 + 2] = clamp(a * 3.2 + .5) * 255; d[k * 4 + 3] = clamp(b * 3.2 + .5) * 255; }
   return tex(d, S, S, THREE.RGBAFormat, THREE.UnsignedByteType, REP);
 })();
+const detailTex = (() => { // R height of a stony, cracked ground, G litter: short strokes, B and A the slopes of R
+  const S = 512, C = 22, r = rng(91), px = new Float32Array(C * C), pz = px.slice(), ph = px.slice(), h = new Float32Array(S * S), l = new Float32Array(S * S), d = new Uint8Array(S * S * 4), w = (i, n) => (i % n + n) % n;
+  for (let i = 0; i < C * C; i++) { px[i] = r(); pz[i] = r(); ph[i] = r(); }
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = (i + fbm(i / 32, j / 32, 2, 16) * 16) / S * C, v = (j + fbm(i / 32 + 7, j / 32, 2, 16) * 16) / S * C, a = floor(u), b = floor(v); let m = 9, n = 9, q = 0;
+    for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { const k = w(b + y, C) * C + w(a + x, C), e = (a + x + px[k] - u) ** 2 + (b + y + pz[k] - v) ** 2; if (e < m) { n = m; m = e; q = ph[k]; } else if (e < n) n = e; }
+    const edge = min(1, (sqrt(n) - sqrt(m)) * 3.2); h[j * S + i] = clamp(sqrt(edge) * (.35 + .5 * q) + fbm(i / 8, j / 8, 3, 64) * .28 + .08); }
+  for (let k = 0; k < 2600; k++) { const x = r() * S, z = r() * S, a = r() * TAU, n = 8 + r() * 22, c = .3 + r() * .7; for (let t = 0; t < n; t += .5) for (let o = -1; o < 1.1; o += .5) { const q = w(floor(z + sin(a) * t + cos(a) * o), S) * S + w(floor(x + cos(a) * t - sin(a) * o), S); l[q] = c * (1 - abs(o) * .5); } }
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, H = (x, y) => h[w(y, S) * S + w(x, S)] + .35 * l[w(y, S) * S + w(x, S)]; d[k * 4] = h[k] * 255; d[k * 4 + 1] = l[k] * 255; d[k * 4 + 2] = clamp((H(i - 1, j) - H(i + 1, j)) * .9 + .5) * 255; d[k * 4 + 3] = clamp((H(i, j - 1) - H(i, j + 1)) * .9 + .5) * 255; }
+  return tex(d, S, S, THREE.RGBAFormat, THREE.UnsignedByteType, REP);
+})();
+const TRN = 2048, shadeMap = new Uint8Array(TRN * TRN).fill(255); // how much sky the trees leave free, filled in 30-life.js
 const bandTex = (() => { // mudstone beds: mauve, red, grey, bone
   const r = rng(12), S = 256, d = new Uint8Array(S * 4), pal = ['#8d7079', '#a4705c', '#b9ab9c', '#7f6872', '#bd917a', '#d3c7b2', '#94767e', '#aa7862', '#9c908c'].map(h => parseInt(h.slice(1), 16)); let i = 0, p = 0;
   while (i < S) { p = (p + 1 + floor(r() * (pal.length - 1))) % pal.length; const n = 4 + floor(r() * 20), c = pal[p]; for (let k = 0; k < n && i < S; k++, i++) { const q = .93 + r() * .1; d[i * 4] = min(255, (c >> 16) * q); d[i * 4 + 1] = min(255, (c >> 8 & 255) * q); d[i * 4 + 2] = min(255, (c & 255) * q); d[i * 4 + 3] = 255; } }
@@ -30,6 +41,7 @@ const G = { // uniforms shared by every material
   uH: { value: tex(H, NV, NV, THREE.RedFormat, THREE.FloatType, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter }) },
   uHs: { value: halfH }, uNm: { value: tex(nrm, N, N, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4 }) },
   uB: { value: tex(bio, NB, NB, THREE.RGBAFormat, THREE.UnsignedByteType) }, uTS: { value: shadeRT.texture }, uN: { value: noiseTex }, uBand: { value: bandTex },
+  uD: { value: detailTex }, uTr: { value: tex(shadeMap, TRN, TRN, THREE.RedFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }) },
   uFl: { value: tex(flow, NF, NF, THREE.RGBAFormat, THREE.UnsignedByteType) }, // the current, 19-flow.js
   uSun: { value: V3(.5, .5, .5) }, uSunC: { value: C3(0) }, uZen: { value: C3(0) }, uHor: { value: C3(0) }, uGlow: { value: C3(0) }, uAmb: { value: C3(0) },
   uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 }, uFade: { value: 0 }, uLift: { value: 1 }, uReach: { value: 90 },
@@ -41,7 +53,9 @@ uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCo
 /* what grows turns yellow in a dry year, greener in a wet one and grey under ash (58-years.js) */
 vec3 qYear(vec3 c){if(uYear.x==0.&&uYear.y==0.)return c;float l=dot(c,vec3(.3,.59,.11)),g=smoothstep(-.012,.02,c.g-c.r);
   c=mix(c,l*vec3(1.5,1.13,.5),max(uYear.x,0.)*(.12+.68*g));c*=mix(vec3(1.),vec3(.74,1.03,.72),max(-uYear.x,0.)*g);return mix(c,l*vec3(.72,.68,.65)+.05,uYear.y*.55);}
-uniform sampler2D uTS,uN,uB,uNm,uHs,uBand,uFl;
+uniform sampler2D uTS,uN,uB,uNm,uHs,uBand,uFl,uD,uTr;
+/* light thrown back by sunlit ground, from the side away from the sun */
+vec3 qBounce(vec3 n,vec3 p){return uSunC*vec3(1.,.86,.62)*(.17+.2*max(dot(n,normalize(vec3(-uSun.x,.35,-uSun.z))),0.))*smoothstep(0.,.25,uSun.y);}
 varying vec3 vQ;
 vec3 qSky(vec3 d){
   float h=max(d.y,0.), s=max(dot(d,uSun),0.);
@@ -74,7 +88,8 @@ SC.fog_vertex = '#ifdef USE_FOG\n#ifdef USE_INSTANCING\nvQ=(modelMatrix*instance
 SC.fog_pars_fragment = '#ifdef USE_FOG\n' + PARS + '\n#endif';
 SC.fog_fragment = '';
 SC.opaque_fragment += '\n#ifdef USE_FOG\ngl_FragColor.rgb=qFog(gl_FragColor.rgb,vQ);\n#endif';
-SC.lights_fragment_begin = SC.lights_fragment_begin.replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;\s*#endif)/, '$1\n#ifdef USE_FOG\ndirectLight.color*=qSun(vQ);\n#endif');
+SC.lights_fragment_begin = SC.lights_fragment_begin.replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;\s*#endif)/, '$1\n#ifdef USE_FOG\n#ifdef LEAFY\ndirectLight.color*=vLit;\n#else\ndirectLight.color*=qSun(vQ);\n#endif\n#endif');
+/* LEAFY: plants that work out the sun once per corner (VSUN in 30-life.js) instead of once per pixel */
 if (!SC.lights_fragment_begin.includes('qSun')) console.error('light patch missed');
 
 /* Wrap a stock material: shared uniforms plus text replacements in its shaders. */
@@ -144,14 +159,23 @@ const f1 = v => v.toFixed(4), BROOK = `float qBrook(vec2 p){float u=p.x*${f1(CA)
 /* In the wetlands, shallow ground sinks with distance: the depth buffer can't tell 20 cm apart from far away, and the water would flicker. */
 const cl = h => glC(CLIMATE.swap[h] || h); // a colour as this climate has it
 const lean = t => f1(1 - 1 / Math.sqrt(1 + t * t)); // metres up per metre along, as the shader measures it
+/* FINE is off on the lowest quality: then the ground does without the stones and clumps */
 const GROUND = /* glsl */`
 vec2 uvw=vQ.xz/QW+.5; vec4 nm=texture2D(uNm,uvw), bi=texture2D(uB,uvw); float gd=length(vQ-cameraPosition);
 vec3 gN; gN.xz=nm.xy*2.-1.; gN.y=sqrt(max(.03,1.-dot(gN.xz,gN.xz)));
 float steep=1.-gN.y, hh=vQ.y; float wall=smoothstep(.2,.42,steep); vec2 qw=vec2(vQ.x+vQ.z,vQ.y*1.4); // on walls the pattern runs up the face. Two looks blended, not one bent into the other: that drew swirls
-#define ON(q) mix(texture2D(uN,vQ.xz*q),texture2D(uN,qw*q),wall)
-vec4 a1=texture2D(uN,vQ.xz*.0023), a2=ON(.019), a3=ON(.13), a4=ON(.61);
-float nr=exp(-gd*.012), md=exp(-gd*.0022);
-vec3 soil=mix(${cl('#92794f')},${cl('#6a523b')},a2.r), fern=mix(mix(${cl('#67703a')},${cl('#97905a')},smoothstep(.35,.7,a1.r)),${cl('#4b5a34')},smoothstep(.4,.7,a2.g));
+// Reads are skipped where their share is nothing. At the edge of such an area a read can go wrong, but there its share is still close to nothing
+#define ON(q) (wall>0.?mix(texture2D(uN,vQ.xz*q),texture2D(uN,qw*q),wall):texture2D(uN,vQ.xz*q))
+vec4 a1=texture2D(uN,vQ.xz*.0023), a2=ON(.019), a3=ON(.13), a4;
+float nr=exp(-gd*.012), md=exp(-gd*.0022), mk=smoothstep(12.,70.,gd)*(1.-smoothstep(500.,1500.,gd)), dk=1.-smoothstep(45.,110.,gd); vec4 dt=vec4(.5,.2,.5,.5), dm=vec4(.55,.2,.5,.5);
+#ifdef FINE
+if(mk>0.)dm=mix(dm,texture2D(uD,vec2(vQ.x*.031+vQ.z*.017,vQ.z*.031-vQ.x*.017)+(a1.rg-.5)*.6),mk); // the same pattern far larger: clumps of plants and boulders where the real ones are too far away to draw
+if(dk>0.){vec4 d=texture2D(uD,vQ.xz*.31);if(wall>0.)d=mix(d,texture2D(uD,qw*.31),wall);dt=mix(dt,d,dk);} a4=dt;
+a2.rg=clamp(a2.rg+(dm.r-.55)*.35+(dt.r-.5)*.3,0.,1.); // stones stand out of the soil: the edge between two kinds of ground follows them
+#else
+a4=ON(.61);
+#endif
+vec3 soil=mix(${cl('#92794f')},${cl('#6a523b')},a2.r), fern=mix(mix(${cl('#67703a')},${cl('#97905a')},smoothstep(.35,.7,a1.r)),${cl('#4b5a34')},smoothstep(.4,.7,a2.g)*mix(1.,.35+.6*smoothstep(.35,.65,a1.g),smoothstep(30.,160.,gd)));
 vec3 g=mix(soil,fern*(.8+.4*a3.r),smoothstep(.1,.5,bi.g+(a2.r-.5)*.55));
 float can=smoothstep(.08,.5,bi.r+(a2.g-.5)*.3); g=mix(g,mix(${cl('#2f3d1c')},${cl('#4b5a2a')},a3.g),can*.85);
 float bank=1.-smoothstep(${f1(1 - CLIMATE.rise * 1.6)},${f1(2.3 - CLIMATE.rise * 2)},hh+(a2.r-.5)*1.7); g=mix(g,mix(${cl('#dcc79c')},${cl('#bda57c')},a2.g)*(.88+.24*a3.r),bank);
@@ -168,19 +192,19 @@ g=mix(g,mix(${cl('#6e6747')},${cl('#57583f')},a3.r),1.-smoothstep(-.6,.05,hh));
 float grv=texture2D(uFl,uvw).b*smoothstep(-1.5,-.7,hh)*max(1.-smoothstep(${f1(.35 + CLIMATE.drop)},${f1(.95 + CLIMATE.drop)},hh+(a2.r-.5)*.8),step(6.,hh)*(1.-rk))*smoothstep(.3,.55,a2.g*.6+a3.r*.4); // gravel where water runs or ran
 if(grv>.01){vec4 s1=texture2D(uN,vQ.xz*.83),s2=texture2D(uN,vQ.xz*2.3+.4);float pb=mix(.5,smoothstep(.36,.6,s1.g*.45+s2.g*.55),nr);g=mix(g,mix(${cl('#5b5146')},mix(${cl('#b3a48c')},${cl('#857a6e')},s1.r),pb),grv*.85);}
 g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh)); g*=1.-uWet*.32;
-g*=mix(1.,.82+.36*a4.g,nr);
+float leafy=smoothstep(.1,.5,bi.g)*(1.-rk)*(1.-bank)*(1.-bad); g*=mix(1.,.35+1.3*dt.r,.9*(1.-.5*leafy)); g*=mix(1.,.5+.95*dm.r,mk*(.35+.5*leafy)*(1.-bank)); g=mix(g,g*1.5+vec3(.02,.014,.004),dt.g*leafy*.7*dk); g*=mix(1.,.82+.36*a4.g,nr*.6);
 diffuseColor.rgb=mix(g,mix(vec3(.3,.29,.28),vec3(.56,.55,.53),smoothstep(.25,.7,a2.r))*(.72+.5*a3.r),uWaste*(1.-.55*rk)*smoothstep(-.35,.2,hh)*.86); diffuseColor.rgb=qYear(diffuseColor.rgb); // ash over everything after the strike
-gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN=normalize(gN);
-float gAO=nm.b;`;
+gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN.xz+=(dt.ba-.5)*2.2*(1.-.4*leafy)+(dm.ba-.5)*mk*(.5+.9*leafy)*(1.-bank); gN=normalize(gN);
+float tr=mix(texture2D(uTr,uvw).r,1.,uWaste), gAO=nm.b*mix(.38,1.,tr)*mix(1.,.72+.42*dt.r,dk);`;
 const lavaHeat = { value: 1 }; // how bright the streaks on Smoking Hill are
 const LAVA_GROUND = lavaMap ? `
 vec4 lv=texture2D(uLava,(vQ.xz-vec2(${f1(PLACES.volcano.x)},${f1(PLACES.volcano.z)}))/${f1(LAVA.R * 2)}+.5); vec3 lava=vec3(0.); if(lv.r>.01){float fl=texture2D(uN,vec2(lv.g*7.-uTime*.006,vQ.x*.011+vQ.z*.007)).r, ht=clamp(lv.r*(.35+1.1*fl)); lava=mix(vec3(.75,.05,.005),vec3(1.,.27,.03),smoothstep(.4,.95,ht))*ht*uLavaHeat*exp(-gd*uFog*.45); diffuseColor.rgb*=1.-.75*smoothstep(0.,.35,lv.r);}`.replace('clamp(lv.r*(.35+1.1*fl))', 'clamp(lv.r*(.35+1.1*fl),0.,1.)') : '';
-const tMat = patch(new THREE.MeshLambertMaterial(), 'ground', {
+const tMat = patch(Object.assign(new THREE.MeshLambertMaterial(), { defines: { FINE: 1 } }), 'ground', {
   '#include <common>': '#include <common>\nattribute vec4 aNode;uniform float uLod;' + HV + BROOK,
   '#include <beginnormal_vertex>': 'vec3 objectNormal=vec3(0.,1.,0.);',
   '#include <begin_vertex>': `vec2 wp=aNode.xy+position.xz*aNode.z;float rg=uLod*exp2(aNode.w);float k=clamp((distance(cameraPosition,vec3(wp.x,qH(wp),wp.y))-rg*.66)/(rg*.28),0.,1.);
     wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y); float gs=aNode.z*${(1 / GRID).toFixed(5)}*(1.+k)-${CELL.toFixed(2)}; if(gs>.01&&transformed.y<9.&&qBrook(wp)<min(gs*1.3,22.))transformed.y=min(transformed.y,-.3);${CLIMATE.pools ? 'if(transformed.y<-.04){float q=distance(cameraPosition,transformed);transformed.y-=min(q*q*8e-7,6.);}' : ''}`
-}, { ...(lavaMap && { '#include <common>': '#include <common>\nuniform sampler2D uLava;uniform float uLavaHeat;', '#include <tonemapping_fragment>': 'gl_FragColor.rgb+=lava;\n#include <tonemapping_fragment>' }), '#include <map_fragment>': GROUND + LAVA_GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.directDiffuse*=.6+.4*gAO;' }, { uLod: lodR, uLavaHeat: lavaHeat, uLava: { value: lavaMap && tex(lavaMap, LAVA.n, LAVA.n, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }) } });
+}, { ...(lavaMap && { '#include <common>': '#include <common>\nuniform sampler2D uLava;uniform float uLavaHeat;', '#include <tonemapping_fragment>': 'gl_FragColor.rgb+=lava;\n#include <tonemapping_fragment>' }), '#include <map_fragment>': GROUND + LAVA_GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectDiffuse+=diffuseColor.rgb*qBounce(gN,vQ)*gAO; reflectedLight.directDiffuse*=(.6+.4*nm.b)*mix(.62,1.,smoothstep(.0,.9,tr+(1.-smoothstep(150.,330.,gd))));' }, { uLod: lodR, uLavaHeat: lavaHeat, uLava: { value: lavaMap && tex(lavaMap, LAVA.n, LAVA.n, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }) } });
 const terrain = new THREE.Mesh(tGeo, tMat); terrain.frustumCulled = false; terrain.receiveShadow = true; scene.add(terrain);
 const frustum = new THREE.Frustum(), box = new THREE.Box3(), pvm = new THREE.Matrix4();
 function selectNodes() {
