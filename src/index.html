@@ -5,6 +5,10 @@
 <title>Quetzal’s Quest</title>
 <meta name="description" content="An open world survival game: live as Quetzalcoatlus in a Late Cretaceous river valley.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="__ICON__">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Quetzal’s Quest">
+<meta name="theme-color" content="#5e3a5c">
 <style>
 @font-face{font-family:"Jost";src:url(__JOST__) format("woff2");font-weight:100 900}
 /* Five moods that follow the valley's clock (see moodOf in 60-main.js). Each has a sheet (a, b), a line tone (r1), text (ink, dim), one accent, and the deep and pale tones used over the 3D view.
@@ -234,6 +238,8 @@ body:has(.panel:not([hidden])) :is(#title,#hud){opacity:0;visibility:hidden}
 #freal{font-size:15px;color:#6b584a;padding:10px 0}#fcard footer{position:sticky;bottom:calc(-1*var(--p));margin:0 calc(-1*var(--p)) calc(-1*var(--p));padding:12px var(--p) var(--p);background:#f4ecdb;border-top:1px solid #cdbda3}#ftrue{font-weight:600;padding-bottom:10px}#fcard .row{margin:0}#fcard button.quiet{--card:#e6d9c1;--card2:#efe5d2;color:#33261f}
 #fpins b{position:absolute;left:0;top:0;background:#f4ecdb;color:#33261f;box-shadow:0 1px 5px #0008;opacity:0;transition:opacity .5s;pointer-events:none}#fpins b.on{opacity:1}
 @media(max-aspect-ratio:1/1){#fcard{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:52vh;max-height:52dvh;--p:16px}#fcard footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+/* a small phone: the text gets more of the card than the buttons */
+@media(max-aspect-ratio:1/1) and (max-height:720px){#fcard{max-height:58vh;max-height:58dvh;--p:12px;font-size:15px;line-height:1.32}#fcard h2{font-size:26px}#fhead{padding:2px 0 4px}#flines{margin-bottom:6px}#flines li{padding:2px 0}#freal{font-size:14px;padding:6px 0}#fcard footer{padding-top:8px}#ftrue{font-size:14px;padding-bottom:6px}#fcard .row{gap:8px}#fcard button.main,#fcard button.quiet{padding:8px 14px;min-height:44px;font-size:15px}}
 @media(max-height:480px) and (min-aspect-ratio:1/1){#fcard{top:0;right:0;transform:none;width:44vw;max-height:none;height:100%;box-sizing:border-box;--p:14px;padding-right:max(14px,env(safe-area-inset-right))}#fcard footer{position:static}#fhead{padding-bottom:4px}#flines li{padding:2px 0}}
 .panel p{max-width:62ch;font-size:17px;margin:0 0 14px}
 .panel a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
