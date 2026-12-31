@@ -57,7 +57,8 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **Wings of your own.** Everyone has a wing pattern for life: bars, spots, rings, blotches or streaks. The young take after both parents.
 - **Injuries that show.** Bites and hard landings make you limp, and a crash grounds you until the wing has healed.
 - **Four difficulty levels.** Hard, Normal, Easy and Invincible, for each life and changeable at any time.
-- **Story or endless.** Live on as one of your young in a new valley each time, or stay the same animal, see your young off and nest again. Dry, wet and ash years come and go, and your grown young come by.
+- **Story or endless.** Live on as one of your young in a new valley each time, for five generations and an end, or stay the same animal, see your young off and nest again. Dry, wet and ash years come and go, and your grown young come by.
+- **Your way of life counts.** River hunter, hill explorer, scavenger or puzzle solver: the game notices, offers small tasks and gives your line half a step on the evolution tree on top.
 - **A neighbour.** A small mammal lives in a hole near where you hatched. Give it time, and watch what it does.
 - **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
 
@@ -78,7 +79,7 @@ Every generation grows up in a new valley: other hills, another river, another c
 | ![Green valley with one clear river](docs/screenshots/climate-green.jpg) | ![First drought: paler ground and a narrower river](docs/screenshots/climate-drought.jpg) |
 | **2. Green valley.** Everything in balance. | **3. First drought.** The streams are dry, the river still flows. |
 | ![Drylands: sandy ground and pools left in the river bed](docs/screenshots/climate-dry.jpg) | ![Ash years: Smoking Hill erupts above grey ground](docs/screenshots/climate-ash.jpg) |
-| **4. Drylands.** Water is far apart, days are hot and nights cold, warm air is strong. | **5 and later. Ash years.** Dim light, little food, weak lift. The story ends here. |
+| **4. Drylands.** Water is far apart, days are hot and nights cold, warm air is strong. | **5. Ash years.** Dim light, little food, weak lift. The story ends here. |
 
 ## How true is it?
 
@@ -91,25 +92,25 @@ Most sources were read as abstracts and excerpts, not as full papers. Check the 
 Each idea has its own page with a science check. The order is the building order. Details are in [`ideas/`](ideas/README.md).
 
 <!-- ideas:start, written by build.mjs from ideas/README.md -->
-- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys and five climates in, Ferns, moving landmarks and the finale open
-- [ ] [A better T. rex](ideas/better-t-rex.md): part done: ambush, smell, naps and a young one in, a hunt on the herd and rivals open
-- [ ] [A colony on the river bank](ideas/bird-colony.md): part done: the colony and its eggs are in, catching birds in flight open
+- [ ] [A valley that changes with each generation](ideas/changing-valley.md): part done: generated valleys, five climates and the end after the fifth in, Ferns, moving landmarks and a choice of valleys open
+- [ ] [A better T. rex](ideas/better-t-rex.md): part done: ambush, smell, naps and a young one in, a hunt on the herd, rivals and territories open
+- [ ] [A colony on the river bank](ideas/bird-colony.md): part done: the colony and its eggs are in, catching birds in flight and small pterosaurs among them open
 - [x] [Ankylosaur](ideas/ankylosaur.md)
-- [x] [Animals that don't cut through each other](ideas/solid-animals.md)
-- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): part done: the herd, its stampede and the tyrannosaur behind it are in, newborns open
+- [ ] [Animals that don't cut through each other](ideas/solid-animals.md): part done: large animals and you no longer pass through each other, trees and rocks for all large animals open
+- [ ] [A large herd of duckbills](ideas/duckbill-herd.md): part done: the herd, its stampede and the tyrannosaur behind it are in, newborns and a hunt on it open
 - [x] [More kinds of sauropods](ideas/more-sauropods.md)
 - [x] [Venomous lizard](ideas/venomous-lizard.md)
 - [x] [Geckos on the trees](ideas/tree-geckos.md)
 - [ ] [Frogs and newts in the small streams](ideas/stream-amphibians.md): part done: frogs, their calls and salamanders in, turning stones and drying pools open
-- [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, deep pools and fish open
-- [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): part done: wake, bite and escape in, hunting other animals open
+- [ ] [Swimming in deeper water](ideas/deep-water-swimming.md): part done: floating, current and water launch in, fish in deep water and more islands open
+- [ ] [A river mosasaur in the deep pools](ideas/river-reptile.md): part done: wake, bite and escape in, hunting other animals and leftovers on the bank open
 - [x] [Nights of the plant-eaters](ideas/plant-eater-nights.md)
 - [x] [More fish](ideas/more-fish.md)
 - [x] [Rockier landscape](ideas/rockier-landscape.md)
 - [x] [A small pterosaur in the mountains](ideas/small-pterosaur.md)
-- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): part done: troodontids, raptors, pachycephalosaurs and crocodilians in, a tyrannosaur falls to a Torosaurus. Bringing down a Torosaurus open
+- [ ] [Fight back: every dinosaur can be killed](ideas/fight-back.md): part done: troodontids, raptors, pachycephalosaurs and crocodilians in, a tyrannosaur falls to a Torosaurus or an Alamosaurus. Bringing down those two, and dropped stones, open
 - [ ] [Troodontids that live in the valley](ideas/roaming-troodontids.md): part done: packs that forage, rest, run from you and hunt at night in, egg thieves from the packs open
-- [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): part done: banks with owners that warn and attack small ones, and a scare call that sends them off, in. The contest of posture and hunting them open
+- [ ] [Other Quetzalcoatlus defend their grounds](ideas/territories.md): part done: banks with owners that warn and attack small ones, and a scare call that sends them off, in. The contest of posture, someone who comes to try you, and hunting them open
 - [x] [Hard: a fourth difficulty level](ideas/harder-mode.md)
 - [x] [Test menu: place animals nearby](ideas/spawn-nearby.md)
 - [x] [One field book with tabs](ideas/field-book.md)
@@ -119,23 +120,23 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
-- [ ] [Five levels, five problems](ideas/story-levels.md): part done, on the branch `idea/storyline`: time played is counted and all five levels have their difficulty and later lives grow faster, and the ending is in, the problems open
-- [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counting, twelve small tasks, the nest site, the half step and the line in the field book are in
-- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: all of it is in, from the eruption to the fossil, only the museum wall is open
+- [ ] [Five levels, five problems](ideas/story-levels.md): part done: difficulty for all five levels, faster growth and the ending in, the problem of the first valley (get across) and goals that change with the generation open
+- [x] [Lifestyles](ideas/evolution-by-lifestyle.md)
+- [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done: all of it is in, from the eruption to the fossil, only the museum wall is open
 - [x] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md)
-- [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and come back, changing years and six of eight tasks are in, two tasks open
+- [ ] [Endless play](ideas/endless-play.md): part done: the choice, the young that leave and come back, changing years and six of eight tasks in, the trick against the tyrannosaur and the field book open
 - [x] [A calmer display on phones](ideas/mobile-display.md)
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Effects you feel](ideas/screen-effects.md): rain on the lens and the jolt of a crash first
-- [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md)
+- [ ] [Scavenge cadavers](ideas/scavenge-cadavers.md): part done: a guarded kill, bodies of killed animals and stolen catches in, small carcasses and the crowd around them open
 - [ ] [Scavenge nests](ideas/scavenge-nests.md)
 - [ ] [A picture-book look](ideas/picture-book-look.md): trial on a branch, pictures first
-- [ ] [Better animal models](ideas/better-models.md): Quetzalcoatlus now, the other animals later, between larger builds
+- [ ] [Better animal models](ideas/better-models.md): part done: rounder hips and shoulders and a new Alamosaurus in, Quetzalcoatlus next, the other animals later, between larger builds
 - [x] [Wing patterns](ideas/wing-patterns.md)
-- [ ] [Individuals](ideas/individuals.md): part done: the wing patterns are in
-- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals for males in, nest sites for females in, the mate's choice open
-- [ ] [Small streams](ideas/small-streams.md): part done: three side streams in, swelling and drying out open
-- [ ] [Drought and wildfire](ideas/drought-and-wildfire.md)
+- [ ] [Individuals](ideas/individuals.md): part done: the wing patterns are in, strengths and weaknesses at birth and the family line open
+- [ ] [Rivals and nest sites](ideas/rivals-and-nest-sites.md): part done: rivals, a strong one for both sexes in generation 3, and nest sites in, two males courting a female open
+- [ ] [Small streams](ideas/small-streams.md): part done: three side streams and streams below the waterfalls in, swelling and drying out open
+- [ ] [Drought and wildfire](ideas/drought-and-wildfire.md): part done: dry generations and dry years in, water that shrinks within a life and wildfire open
 - [ ] [Geysers](ideas/geysers.md): rhythm, launch and burn first
 - [ ] [Tar pits](ideas/tar-pits.md)
 - [ ] [Snow in the mountains](ideas/mountain-snow.md): the colour by climate first
@@ -152,7 +153,7 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Pachycephalosaurs](ideas/pachycephalosaurs.md)
 - [x] [Calls](ideas/calls.md)
 - [x] [Stamina, tiredness and warmth](ideas/body-needs.md)
-- [ ] [More predators](ideas/more-predators.md): part done: crocodilians and raptors in, smaller tyrannosaur moved to A better T. rex
+- [ ] [More predators](ideas/more-predators.md): part done: crocodilians, raptors and a smaller tyrannosaur in, several raptors at a carcass open
 - [x] [Death animation](ideas/death-animation.md)
 - [x] [Difficulty: Normal, Easy, Invincible](ideas/difficulty.md)
 - [x] [Your animal in the saved lives](ideas/portraits-in-saved-lives.md)
@@ -184,7 +185,7 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 
 <kbd>Shift</kbd> + <kbd>T</kbd>, or Pause, Test menu. It is part of the game, so you can try things without waiting for them.
 
-- **Scenes** starts one of 45 situations at once: a raid on the nest, a crocodilian at the bank, a tyrannosaur behind you. Your life is saved first, and nothing that happens in a scene is kept.
+- **Scenes** starts one of 97 situations at once: a raid on the nest, a crocodilian at the bank, a tyrannosaur behind you. Your life is saved first, and nothing that happens in a scene is kept.
 - **Place** puts any animal near you, calm or angry.
 - **Valley** and **You** set the time of day, the climate, the map, your size and your condition.
 - **Small animals** and **Large animals** set how many there are and how often hunters come.
