@@ -25,7 +25,7 @@ const robLabel = c => c.heldBy ? `${nameOf(c)} in ${c.heldBy.m ? 'its bill' : 'i
 function snatch(c) {
   const r = c.heldBy, seen = frontOf(r) < ROB.front && !r.asleep; note('rob');
   if (seen && Math.random() < .75) { popup('It pulls its head away. Come from the side'); snd.clatter(.6, .95); angerBy(r); return; }
-  r.prize = null; c.heldBy = null; if (tooBig(c)) { layIt(c); popup('It drops it'); } else { P.catch = { c, t: 0 }; popup('Snatched'); } angerBy(r, c); stole();
+  r.prize = null; c.heldBy = null; c.stolen = 1; if (tooBig(c)) { layIt(c); popup('It drops it'); } else { P.catch = { c, t: 0 }; popup('Snatched'); } angerBy(r, c); stole();
 }
 function stole() { find('e-rob'); }
 /* how it takes it */

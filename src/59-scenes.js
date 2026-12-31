@@ -41,6 +41,9 @@ const SCENES = {
     gift: ['Food for courtship', 'You carry a fish. Give it to the other one and see how it answers.', 1, 10, () => { if (!suitorBy(9)) return false; const c = ahead1('melv', 3); carry(c); return c; }],
     rival: ['A rival at the dance', 'Stand tall, and answer when he swings his head.', 1, 10, () => { P.sex = 'm'; relook(); const q = suitorBy(9), r = peers.find(o => o !== q && o.sex === 'm' && !o.mated && !o.land) || peers.find(o => o !== q && o.sex === 'm'); if (!q || !r) return false; P.flags.rival = 1; startDuel(q, r); return true; }],
   },
+  'The wetlands': {
+    across: ['Wide water', 'Reach the Dancing Bar on the other side. Rest on the islets, or climb in the steady warm air first.', .7, 11, () => { sceneRow = STORY[1]; return farShore(); }],
+  },
   'The green valley': {
     thunder: ['A thunderstorm in the green valley', 'It builds up over the valley. Lightning strikes what flies high, so stay low, and get out of the rain.', .4, 16, () => { sceneRow = STORY[2]; if (!open1()) return false; Object.assign(weather, { kind: 1, storm: .2, rain: 0, next: 150, bolt: 3 }); return true; }],
     stalked: ['Followed in the dark', 'Listen, and look around for eyes. Scare them off with Q before they come, launch, or reach a roost.', .3, 22, () => { sceneRow = STORY[2]; return !!open1() && startStalk('troo'); }],
@@ -200,6 +203,11 @@ function gang(n) {
 function laid(r, [x, z, face]) { put(r, x, z); Object.assign(r, { yaw: face, v: 0, abed: 1, asleep: 1, doze: 1, woke: 0, late: 0, was: null, feet: null, posed: 0 }); if (r.body) r.body.yaw = face; }
 function onBank() { const o = grounds[0]; if (!o) return false; const q = o.q, d = 17; let at = dryBy(q.pos.x, q.pos.z, d); standAt(...at, [q.pos.x, q.pos.z]); o.anger = 1; P.invul = 1; return true; }
 /* the Torosaurus herd in front of you and a tyrannosaur behind */
+/* on the last dry ground before the widest water on the way from where you hatch to the Dancing Bar */
+function farShore() {
+  const s = PLACES.start, d = PLACES.dance, n = round(hypot(d.x - s.x, d.z - s.z) / 10), at = i => [lerp(s.x, d.x, i / n), lerp(s.z, d.z, i / n)]; let best = null, wide = 0, from = 0; for (let i = 0; i <= n; i++) if (heightAt(...at(i)) > .3) { if (i - from > wide) { wide = i - from; best = from; } from = i; }
+  if (wide < 15) return false; standAt(...at(best), at(n)); P.food = P.water = 80; return true;
+}
 /* a kill beside a Torosaurus herd, and you on the far side of the herd */
 function besideHerd() {
   endless1({ seen: 1, sites: 1, bank: 1, feast: 1, tour: 1 }); P.pos.set(9e3, 0, 9e3); const at = killSpot(1); if (!at) return false; newCarcass(at); const h = herdsOf(toros).sort((a, b) => fromKill(a[0], a[1]) - fromKill(b[0], b[1]))[0], a = atan2(h[0] - at[0], h[1] - at[1]);

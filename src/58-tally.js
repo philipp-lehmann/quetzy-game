@@ -22,7 +22,7 @@ function way(k, part, pts, n = 1) {
   if (part === 'carcass') wayEvent('scraps', n); else if (part === 'nights') wayEvent('night'); if (!counting() || !(pts > 0)) return; const w = P.stats.ways ||= {}, o = w[k] ||= { pts: 0, of: {} }; if (o.day !== P.day) { o.day = P.day; o.today = 0; }
   const f = min(1, (TALLY.cap - o.today) / pts); if (f <= 0) return; o.today += pts * f; o.pts += pts * f; o.of[part] = (o.of[part] || 0) + n * f;
 }
-const wayFood = (c, f) => { wayEvent('ate', c); if (EGGS.has(c.kind)) way('scav', 'eggs', f / TALLY.food, f); else if (WATER_FOOD.has(c.kind)) way('river', 'food', f / TALLY.food, f); };
+const wayFood = (c, f) => { wayEvent('ate', c); if (EGGS.has(c.kind) || c.kind === 'scorp' || c.stolen) spoils(f); if (EGGS.has(c.kind)) way('scav', 'eggs', f / TALLY.food, f); else if (WATER_FOOD.has(c.kind)) way('river', 'food', f / TALLY.food, f); };
 /* what has been used today. It lies with the life, so going back to the last rest does not clear it */
 const paced = () => { const w = P.stats.ways ||= {}; if (w.today?.day !== P.day) w.today = { day: P.day, did: {}, land: [], wet: [] }; return w.today; };
 const often = id => { const d = paced().did; d[id] = (d[id] || 0) + 1; return d[id] <= TALLY.same; };

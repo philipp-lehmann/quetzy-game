@@ -177,7 +177,7 @@ function act(dt) {
   if (fn === 'tend' && nest) tendEggs(dt);
   if (fn === 'meal') eatSlain(dt);
   if (fn === 'gulp') gulpLoad();
-  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); trickFed(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
+  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); trickFed(m); spoils(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
 /* ───────── 12. Prey ───────── */
@@ -422,4 +422,4 @@ function stepSummit() { // first landing on the crater of Smoking Hill
 }
 /* growing up is news of its own: the next goal waits until you have read it */
 let newsT = 0;
-function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = goalRow(); if (g && g[2]()) { P.goal++; snd.chime(1); const n = goalRow(); if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
+function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = goalRow(); if (g && g[2]()) { P.goal++; while (lvl() > 1 && P.goal < 8 && goalRow()?.[2]()) P.goal++; /* an heir is not told what it has done already */ snd.chime(1); const n = goalRow(); if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }

@@ -39,7 +39,7 @@ function goalNow() {
 }
 /* on a small screen, or with less display, the goal only stands there for a while after it changed. A nest always does */
 function drawMessage(dt) {
-  const e = $('say'), g = goalNow(), brief = compact() || settings.show === 'some', first = !P.goal && !staged && P.gen === 1, fresh = showFor('goal', first || !!nest || showWas.goal === undefined | changed('goal', g[0]), told ? 0 : dt, DISPLAY.goal), live = words(asked()), bad = live || told ? '' : words(troubled());
+  const e = $('say'), g = goalNow(), brief = compact() || settings.show === 'some' || quietGoal(), first = !P.goal && !staged && P.gen === 1, fresh = showFor('goal', first || !!nest || showWas.goal === undefined | changed('goal', g[0]), told ? 0 : dt, DISPLAY.goal), live = words(asked()), bad = live || told ? '' : words(troubled());
   const m = live || bad ? { kind: 'line', a: '', b: live || bad } : told || (!brief || fresh ? { kind: 'goal', a: g[0], b: words(g[1]) } : null);
   e.classList.toggle('on', !!m); if (!m) return; e.dataset.kind = m.kind; const [a, b] = e.children; if (a.textContent !== m.a) a.textContent = m.a; if (b.textContent !== m.b) b.textContent = m.b;
 }

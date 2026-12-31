@@ -18,7 +18,7 @@ const lastOne = () => ENDING.live && !staged && finalGen() || !!(parting.on || p
 /* after this generation comes the last life */
 const lastChoice = () => !!ENDING.live && !longLife() && P.gen + 1 >= STORY.length - 1;
 const TOGETHER = ['Stay together', 'Your mate looks for you. Rest on open ground by day, not far from water or rock.', () => false];
-const goalRow = () => P.mate && P.goal >= GOALS.length - 1 && lastOne() ? TOGETHER : GOALS[P.goal];
+const goalRow = () => P.mate && P.goal >= GOALS.length - 1 && lastOne() ? TOGETHER : goalAt(P.goal);
 function calmParting() { if (parting.on && weather.next > 1e5) weather.next = 60; Object.assign(parting, { on: 0, meet: 0, q: null, t: 0, look: 2, ask: 0, fell: 0, tried: 0, told: 0, call: 0, left: 0, lie: 0, lieT: 0, from: null, nod: 0, light: 0, over: '', dusk: 0, thr: 0, jaw: 0, dim: 0 }); if (!relic.on) veilOff(); }
 
 /* ── how it begins ── */

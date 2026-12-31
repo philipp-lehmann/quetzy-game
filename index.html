@@ -5809,7 +5809,7 @@ function act(dt) {
   if (fn === 'tend' && nest) tendEggs(dt);
   if (fn === 'meal') eatSlain(dt);
   if (fn === 'gulp') gulpLoad();
-  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); trickFed(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
+  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); trickFed(m); spoils(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
 /* ───────── 12. Prey ───────── */
@@ -6054,7 +6054,7 @@ function stepSummit() { // first landing on the crater of Smoking Hill
 }
 /* growing up is news of its own: the next goal waits until you have read it */
 let newsT = 0;
-function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = goalRow(); if (g && g[2]()) { P.goal++; snd.chime(1); const n = goalRow(); if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
+function stepGoals() { stepSummit(); if (nest || G.uTime.value < newsT) return; const g = goalRow(); if (g && g[2]()) { P.goal++; while (lvl() > 1 && P.goal < 8 && goalRow()?.[2]()) P.goal++; /* an heir is not told what it has done already */ snd.chime(1); const n = goalRow(); if (n) say(n[0], typeof n[1] === 'function' ? n[1]() : n[1], 6); save(); } }
 
 /* ───────── 16b. Rivals: before you may dance, another of your sex can claim the spot ─────────
    A contest of posture. Standing tall costs breath, letting go gives it back. edge runs from -1 (he holds the spot) to 1 (you do).
@@ -7737,7 +7737,7 @@ function goalNow() {
 }
 /* on a small screen, or with less display, the goal only stands there for a while after it changed. A nest always does */
 function drawMessage(dt) {
-  const e = $('say'), g = goalNow(), brief = compact() || settings.show === 'some', first = !P.goal && !staged && P.gen === 1, fresh = showFor('goal', first || !!nest || showWas.goal === undefined | changed('goal', g[0]), told ? 0 : dt, DISPLAY.goal), live = words(asked()), bad = live || told ? '' : words(troubled());
+  const e = $('say'), g = goalNow(), brief = compact() || settings.show === 'some' || quietGoal(), first = !P.goal && !staged && P.gen === 1, fresh = showFor('goal', first || !!nest || showWas.goal === undefined | changed('goal', g[0]), told ? 0 : dt, DISPLAY.goal), live = words(asked()), bad = live || told ? '' : words(troubled());
   const m = live || bad ? { kind: 'line', a: '', b: live || bad } : told || (!brief || fresh ? { kind: 'goal', a: g[0], b: words(g[1]) } : null);
   e.classList.toggle('on', !!m); if (!m) return; e.dataset.kind = m.kind; const [a, b] = e.children; if (a.textContent !== m.a) a.textContent = m.a; if (b.textContent !== m.b) b.textContent = m.b;
 }
@@ -8691,7 +8691,7 @@ function stepSlain(dt) {
 }
 /* eating it, bite by bite */
 const mealAt = () => { const k = kOf(); let best = null, low = 1.4 + 2.6 * k; for (const b of slain) if (b.food > 0 && b.d.dead === 1) { const d = hypot(b.d.pos.x - P.pos.x, b.d.pos.z - P.pos.z) - (FIGHT.food[b.kind] > 40 ? .9 : 0); if (d < low) { low = d; best = b; } } return best; };
-function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (FIGHT.food[b.kind] > 40 ? 7 : 5.5) * dt); b.food -= m; eat(m); markMeal('carcass'); if (b.by) { find('e-free'); way('scav', 'carcass', m / TALLY.food, m); } if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
+function eatSlain(dt) { const b = P.meal; if (!b) return; const m = min(b.food, (FIGHT.food[b.kind] > 40 ? 7 : 5.5) * dt); b.food -= m; eat(m); markMeal('carcass'); if (b.by) { spoils(m); find('e-free'); way('scav', 'carcass', m / TALLY.food, m); } if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (b.food <= 0) say('Nothing left', '', 2); }
 const killWords = s => { const k = Object.entries(s?.kills || {}).filter(([id]) => PREYNAME[id]); return k.length ? k.map(([id, n]) => `${n} ${PREYNAME[id][n > 1 ? 1 : 0]}`).join(' and ') : ''; };
 /* its place in the lists */
 NOTES.fight = ['A fair fight', 'Studies see animals like Quetzalcoatlus as stalkers of small prey, which they swallowed whole. The jaws were poorly suited to anything large that struggles. Hunters of 35 kilos are at the upper end of what is thinkable, so killing them is a guess. Hatzegopteryx, a stocky relative from Romania with a short, strong neck, may have taken larger prey. Grown dome-heads and crocodilians are really out of reach, so the game asks for a tree or dry land.', 'wn', 'hatz'];
@@ -9546,6 +9546,46 @@ test.hunt.prowl = 1; TESTS['Hunters, how often'].push(factor(test.hunt, 'prowl',
 NOTES.prowl = ['Danger from your own kind', 'Many large birds and reptiles eat smaller ones of their own kind when they can. Herons and storks do it at the nest, and crocodilians hunt young ones all their lives. No fossil shows that Quetzalcoatlus did it. That it could swallow a flapling whole is likely, the hunt itself is invented.'];
 NOTE_HINT.prowl = 'Stay small in the first drought, and listen.';
 
+/* ───────── Goals that change with the generation ─────────
+   In a story the first life learns the goals in 50-game.js. An heir begins at goal FROM, and there stands the problem of its own valley instead. Then the usual ones follow, but quietly: they show for a moment when they are new, again after `stuck` seconds without getting any further, and always in the pause menu.
+   Nobody can get stuck at a problem: being grown up is always enough.
+   PROBLEMS, by generation: goal number: [title, text, done]. Endless play, scenes and a climate from the test menu have none of this.
+   wide: metres of open water ahead that count as wide. dry: metres of water crossed from land to land for the find. spoils: food in level 4 that others had caught, laid or guarded. */
+const LEVEL = { from: 5, stuck: 240, wide: 200, dry: 300, spoils: 30 };
+const lvl = () => staged ? 0 : max(0, STORY.indexOf(rung()));
+const PROBLEMS = [null,
+  { 8: ['Find a mate', 'Others gather on the Dancing Bar by day, beyond wide water. Rest on the islets, or climb in steady warm air first. Males have a tall crest, females a low one. Walk up and press E.', () => P.mate, 'dance'] },
+  { 5: ['Get through the night', 'Something follows you here in the dark. Reach a roost before dusk, or look back often and hold Q to scare it off.', () => P.flags.lvDawn || adult()] },
+  { 5: ['Too many of your own kind', () => `Large ones hunt you until your wings span ${KIN.small} m. Stay near trees or rock, run when one lands, and turn sharply in the air.`, () => span() >= KIN.small] },
+  { 5: ['Where the others eat', () => `Little comes to you here. Eat at a kill, take a catch from another, or look for scorpions and for eggs on the ledges.${P.flags.lvFood ? ` ${min(LEVEL.spoils, round(P.flags.lvFood))} of ${LEVEL.spoils} food so far.` : ''}`, () => (P.flags.lvFood || 0) >= LEVEL.spoils || adult()] },
+  { 5: ['Under the mountain', 'Now and then it throws out ash and stones. The animals know first: run where they run, and sit it out under cover.', () => P.flags.heaves > 0 || adult()] },
+];
+const GROW5 = GOALS[5];
+/* the row for goal n in this generation. An heir has seen a valley before: instead of looking at landmarks it grows */
+const goalAt = n => PROBLEMS[lvl()]?.[n] || (lvl() > 1 && n === 6 ? GROW5 : GOALS[n]);
+const spoils = n => { if (lvl() === 4) P.flags.lvFood = (P.flags.lvFood || 0) + n; };
+
+/* the usual goals of a later generation keep quiet */
+let quietT = 0, quietOf = -1;
+const quietGoal = () => lvl() > 1 && P.goal > LEVEL.from && P.goal < GOALS.length && !nest && !brood && !parting.on;
+function stepLevels(dt) {
+  if (mode !== 'play' && mode !== 'sleep') return; const l = lvl();
+  if (quietOf !== P.goal) { quietOf = P.goal; quietT = 0; } if (quietGoal() && mode === 'play' && !talking() && (quietT += dt) > LEVEL.stuck) { quietT = 0; showT.goal = DISPLAY.goal; }
+  if (l === 2 && !P.flags.lvDawn) { if (P.hour > 21 || P.hour < 3) P.flags.lvDark = 1; else if (P.flags.lvDark && P.hour > 6 && P.hour < 12) P.flags.lvDawn = 1; }
+  stepAcross(dt, l);
+}
+
+/* ── wide water ── The first valley has the way across as its problem. Nothing there hunts you in the air, so it takes only time and an idea */
+const over = { from: null, t: 0 }; // where you last had land below you
+function stepAcross(dt, l) {
+  if (P.mode !== 'air') { over.from = null; return; } if ((over.t -= dt) > 0) return; over.t = .25; const { x, z } = P.pos;
+  if (heightAt(x, z) > .1) { if (over.from && over.wet && hypot(x - over.from[0], z - over.from[1]) > LEVEL.dry) find('e-across'); over.from = [x, z]; over.wet = 0; } else over.wet = 1;
+  for (const [i, t] of thermals.entries()) if (t.always && !(P.flags.warm || []).includes(i) && P.lift > 1.6 && hypot(x - t.x, z - t.z) < t.R * 2) { (P.flags.warm ||= []).push(i); hint('steady', 'This warm air never stops by day. It is on your map now', 60, 4); }
+  if (l !== 1 || P.flags['new-across'] || talking() || hunted() || P.goal < 3) return; for (let d = 0; d <= LEVEL.wide; d += 20) if (heightAt(x + sin(P.yaw) * d, z + cos(P.yaw) * d) > 0) return;
+  firstTime('across', 'Wide water', 'It carries hardly any warm air. Go from islet to islet and rest there, or climb first where birds circle above dry ground.', 8);
+}
+FINDS.Events.push(FIND['e-across'] = ['e-across', 'From shore to shore', `Fly over ${LEVEL.dry} m of water without touching it.`, flier({ air: 1, fph: .4, famp: .2 }, { tilt: [-.12, -.6, -.3] })]);
+
 /* ───────── 17b. Saved lives: four slots, one life each ───────── */
 const SLOTS = 4, lifeKey = n => 'quetzal-life-' + n, lifeMem = {}; let slotNow = 1, slotAsk = 0; // slot 1 keeps the key from before there were slots
 function readLife(n) { try { const s = JSON.parse(localStorage.getItem(lifeKey(n)) || 'null'); if (s?.p) return grown(s); } catch (e) { } return lifeMem[n] || null; }
@@ -10044,7 +10084,7 @@ const lastOne = () => ENDING.live && !staged && finalGen() || !!(parting.on || p
 /* after this generation comes the last life */
 const lastChoice = () => !!ENDING.live && !longLife() && P.gen + 1 >= STORY.length - 1;
 const TOGETHER = ['Stay together', 'Your mate looks for you. Rest on open ground by day, not far from water or rock.', () => false];
-const goalRow = () => P.mate && P.goal >= GOALS.length - 1 && lastOne() ? TOGETHER : GOALS[P.goal];
+const goalRow = () => P.mate && P.goal >= GOALS.length - 1 && lastOne() ? TOGETHER : goalAt(P.goal);
 function calmParting() { if (parting.on && weather.next > 1e5) weather.next = 60; Object.assign(parting, { on: 0, meet: 0, q: null, t: 0, look: 2, ask: 0, fell: 0, tried: 0, told: 0, call: 0, left: 0, lie: 0, lieT: 0, from: null, nod: 0, light: 0, over: '', dusk: 0, thr: 0, jaw: 0, dim: 0 }); if (!relic.on) veilOff(); }
 
 /* ── how it begins ── */
@@ -10213,7 +10253,7 @@ const robLabel = c => c.heldBy ? `${nameOf(c)} in ${c.heldBy.m ? 'its bill' : 'i
 function snatch(c) {
   const r = c.heldBy, seen = frontOf(r) < ROB.front && !r.asleep; note('rob');
   if (seen && Math.random() < .75) { popup('It pulls its head away. Come from the side'); snd.clatter(.6, .95); angerBy(r); return; }
-  r.prize = null; c.heldBy = null; if (tooBig(c)) { layIt(c); popup('It drops it'); } else { P.catch = { c, t: 0 }; popup('Snatched'); } angerBy(r, c); stole();
+  r.prize = null; c.heldBy = null; c.stolen = 1; if (tooBig(c)) { layIt(c); popup('It drops it'); } else { P.catch = { c, t: 0 }; popup('Snatched'); } angerBy(r, c); stole();
 }
 function stole() { find('e-rob'); }
 /* how it takes it */
@@ -10690,7 +10730,7 @@ function way(k, part, pts, n = 1) {
   if (part === 'carcass') wayEvent('scraps', n); else if (part === 'nights') wayEvent('night'); if (!counting() || !(pts > 0)) return; const w = P.stats.ways ||= {}, o = w[k] ||= { pts: 0, of: {} }; if (o.day !== P.day) { o.day = P.day; o.today = 0; }
   const f = min(1, (TALLY.cap - o.today) / pts); if (f <= 0) return; o.today += pts * f; o.pts += pts * f; o.of[part] = (o.of[part] || 0) + n * f;
 }
-const wayFood = (c, f) => { wayEvent('ate', c); if (EGGS.has(c.kind)) way('scav', 'eggs', f / TALLY.food, f); else if (WATER_FOOD.has(c.kind)) way('river', 'food', f / TALLY.food, f); };
+const wayFood = (c, f) => { wayEvent('ate', c); if (EGGS.has(c.kind) || c.kind === 'scorp' || c.stolen) spoils(f); if (EGGS.has(c.kind)) way('scav', 'eggs', f / TALLY.food, f); else if (WATER_FOOD.has(c.kind)) way('river', 'food', f / TALLY.food, f); };
 /* what has been used today. It lies with the life, so going back to the last rest does not clear it */
 const paced = () => { const w = P.stats.ways ||= {}; if (w.today?.day !== P.day) w.today = { day: P.day, did: {}, land: [], wet: [] }; return w.today; };
 const often = id => { const d = paced().did; d[id] = (d[id] || 0) + 1; return d[id] <= TALLY.same; };
@@ -11464,6 +11504,9 @@ const SCENES = {
     gift: ['Food for courtship', 'You carry a fish. Give it to the other one and see how it answers.', 1, 10, () => { if (!suitorBy(9)) return false; const c = ahead1('melv', 3); carry(c); return c; }],
     rival: ['A rival at the dance', 'Stand tall, and answer when he swings his head.', 1, 10, () => { P.sex = 'm'; relook(); const q = suitorBy(9), r = peers.find(o => o !== q && o.sex === 'm' && !o.mated && !o.land) || peers.find(o => o !== q && o.sex === 'm'); if (!q || !r) return false; P.flags.rival = 1; startDuel(q, r); return true; }],
   },
+  'The wetlands': {
+    across: ['Wide water', 'Reach the Dancing Bar on the other side. Rest on the islets, or climb in the steady warm air first.', .7, 11, () => { sceneRow = STORY[1]; return farShore(); }],
+  },
   'The green valley': {
     thunder: ['A thunderstorm in the green valley', 'It builds up over the valley. Lightning strikes what flies high, so stay low, and get out of the rain.', .4, 16, () => { sceneRow = STORY[2]; if (!open1()) return false; Object.assign(weather, { kind: 1, storm: .2, rain: 0, next: 150, bolt: 3 }); return true; }],
     stalked: ['Followed in the dark', 'Listen, and look around for eyes. Scare them off with Q before they come, launch, or reach a roost.', .3, 22, () => { sceneRow = STORY[2]; return !!open1() && startStalk('troo'); }],
@@ -11623,6 +11666,11 @@ function gang(n) {
 function laid(r, [x, z, face]) { put(r, x, z); Object.assign(r, { yaw: face, v: 0, abed: 1, asleep: 1, doze: 1, woke: 0, late: 0, was: null, feet: null, posed: 0 }); if (r.body) r.body.yaw = face; }
 function onBank() { const o = grounds[0]; if (!o) return false; const q = o.q, d = 17; let at = dryBy(q.pos.x, q.pos.z, d); standAt(...at, [q.pos.x, q.pos.z]); o.anger = 1; P.invul = 1; return true; }
 /* the Torosaurus herd in front of you and a tyrannosaur behind */
+/* on the last dry ground before the widest water on the way from where you hatch to the Dancing Bar */
+function farShore() {
+  const s = PLACES.start, d = PLACES.dance, n = round(hypot(d.x - s.x, d.z - s.z) / 10), at = i => [lerp(s.x, d.x, i / n), lerp(s.z, d.z, i / n)]; let best = null, wide = 0, from = 0; for (let i = 0; i <= n; i++) if (heightAt(...at(i)) > .3) { if (i - from > wide) { wide = i - from; best = from; } from = i; }
+  if (wide < 15) return false; standAt(...at(best), at(n)); P.food = P.water = 80; return true;
+}
 /* a kill beside a Torosaurus herd, and you on the far side of the herd */
 function besideHerd() {
   endless1({ seen: 1, sites: 1, bank: 1, feast: 1, tour: 1 }); P.pos.set(9e3, 0, 9e3); const at = killSpot(1); if (!at) return false; newCarcass(at); const h = herdsOf(toros).sort((a, b) => fromKill(a[0], a[1]) - fromKill(b[0], b[1]))[0], a = atan2(h[0] - at[0], h[1] - at[1]);
@@ -11803,6 +11851,7 @@ function drawMap() {
   markGrounds(g, q, label);
   $('mapword').textContent = test.map.all ? 'Red: hunters. Green: plant-eaters. Violet: pterosaurs. Switch this off in the test menu.' : 'Ground you have flown over fills in. The higher you fly, the more you see.';
   if (test.map.all) markAnimals(g, q, cv.clientWidth);
+  for (const i of P.flags.warm || []) { const t = thermals[i], [x, y] = q(t.x, t.z); label('Steady warm air', x, y, '#8a4a1c', 17); }
   if (P.carc) { const [x, y] = q(carcass.d.pos.x, carcass.d.pos.z); if (carcass.meat > 0) label('Carcass', x, y, '#8a4a1c', 17); }
   const [x, y] = q(P.pos.x, P.pos.z); g.save(); g.translate(x, y); g.rotate(PI - P.yaw); g.fillStyle = '#d9503f'; g.strokeStyle = '#fff6e6'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -14); g.lineTo(22, 6); g.lineTo(3, 3); g.lineTo(0, 11); g.lineTo(-3, 3); g.lineTo(-22, 6); g.closePath(); g.stroke(); g.fill(); g.restore();
 }
@@ -11935,7 +11984,7 @@ function tick(dt) {
     if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate() * test.clock * (parting.on ? .12 : 1); /* the light of that day stays */ if (P.hour >= 24) { P.hour -= 24; P.day++; } }
     if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCarry(dt); stepGreet(dt); stepShells(dt); stepCritters(dt); stepFish(dt); stepTurtles(dt); stepNest(dt); stepCare(dt); if (mode === 'play' || mode === 'sleep') { survive(dt); stepGrow(dt); stepNeeds(dt); stepWounds(dt); }
     if (P.mode === 'air') { P.stats.top = max(P.stats.top, P.agl); if (P.flap > .3) { glideX = P.pos.x; glideZ = P.pos.z; } else P.stats.far = max(P.stats.far, hypot(P.pos.x - glideX, P.pos.z - glideZ)); if (P.lift > 1.5 && P.climb > .6) note('soar'); } else P.lastGround = { x: P.pos.x, z: P.pos.z };
-    stepTally(dt); if (mode === 'play' && !waste.on) stepGoals(); stepEndless(dt); stepErrands(dt); stepBurrow(dt); animateMe(dt); holdShell(); holdFish(); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
+    stepTally(dt); if (mode === 'play' && !waste.on) stepGoals(); stepLevels(dt); stepEndless(dt); stepErrands(dt); stepBurrow(dt); animateMe(dt); holdShell(); holdFish(); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
     revT -= dt; if (revT < 0) { revT = .5; reveal(); } setMood(); checkFinds(dt); stepDung(dt); stepFamily(dt); saveT += dt; if (saveT > 25 && P.mode === 'ground' && P.hp > 25 && !hunted() && !crocs.some(r => r.mode === 'creep' || r.mode === 'lunge') && !grounds.some(G => G.mood)) { saveT = 0; save(); }
   } else if (mode === 'photo') { const t = P.pos, e = photo.e; camera.position.set(t.x + sin(photo.a) * cos(e) * photo.d, t.y + sin(e) * photo.d + .5, t.z + cos(photo.a) * cos(e) * photo.d); camera.position.y = max(camera.position.y, max(0, heightAt(camera.position.x, camera.position.z)) + .4); camera.lookAt(t.x, t.y + .5, t.z); }
   else if (mode === 'panel') { if (modeWas === 'title') { stepTitle(dt); world1(dt); } else { G.uTime.value += dt; if (openId === 'end' && P.death) { stepDeath(dt); animateMe(dt); layDown(dt); chase(dt); } } } // menus pause your life, but wind and water go on
