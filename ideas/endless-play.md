@@ -2,7 +2,7 @@
 
 A second way to play: you stay the same animal after your eggs have hatched. No new valley, no strike, no end.
 
-**Status:** part done, on the branch `idea/storyline`: the first slice is in, see [Built so far](#built-so-far). Changing years, returning young and five of the eight tasks are open. Asked for by Philipp on 26 December 2026 ("Endless play as option playmode, you stay the adult even after eggs hatched, new tasks here"). The tasks are Claude's suggestions.
+**Status:** part done, on the branch `idea/storyline`: everything but two tasks is in, see [Built so far](#built-so-far). Open: the trick against the tyrannosaur, and the field book. Asked for by Philipp on 26 December 2026 ("Endless play as option playmode, you stay the adult even after eggs hatched, new tasks here"). The tasks are Claude's suggestions.
 
 ## How it works today
 
@@ -56,6 +56,16 @@ Built on 28 December 2026. What differs from the plan above, and what was left o
 - **Lifestyle** keeps adding up and does not start again at hatching: it is still the same life.
 - **An old save in the ash years** that is switched stays in its valley. The mountain stops erupting there, but light, air and food stay as they are in the ash years.
 - The code is in `src/58-endless.js`.
+
+Built on 31 December 2026:
+
+- **Changing years:** from your first hatched clutch on, a drought (3 days), a wet year (2) and light ash (2) come round, with two good days between them. They blend over within about 17 hours of game time. Weather, light, warmth, thirst, warm air, small animals and the colour of the plants change. The water level stays, because it is fixed while the page loads, so a drought does not empty the river. In a valley that is already dry or full of ash, a year adds only a little.
+- **Grown young return:** the last eight that flew off are remembered with crest and wing pattern. By day, about every one to two days, one lands near you, larger than when it left, greets you and flies on after about a minute. You can answer with any call. It never comes in a storm, in the ash, or when a hunter is near. That pterosaurs knew their grown young is invented.
+- **A feast before the eggs:** done once, not before every clutch, so that it does not become a duty. A catch of at least 18 food, given to your mate no more than a day before you lay.
+- **Across the valley in one flight:** six landmarks, not all eleven. A test pilot with the real keys got no further than six on one stomach in most valleys, and the shortest way past all of them is over 12 km.
+- **Good years and bad:** live through one drought and one ash year. The task comes up only when the years have begun.
+- **Left out for now:** driving the tyrannosaur off with a trick, and filling the field book. The first needs its own rules, the second would be a very long list.
+- The code is in `src/58-years.js`, `src/58-return.js` and `src/58-endless.js`.
 
 ## Technical note
 

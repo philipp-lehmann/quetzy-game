@@ -57,7 +57,7 @@ Controller buttons can be changed under Pause, Controller buttons. Touch works t
 - **Wings of your own.** Everyone has a wing pattern for life: bars, spots, rings, blotches or streaks. The young take after both parents.
 - **Injuries that show.** Bites and hard landings make you limp, and a crash grounds you until the wing has healed.
 - **Four difficulty levels.** Hard, Normal, Easy and Invincible, for each life and changeable at any time.
-- **Story or endless.** Live on as one of your young in a new valley each time, or stay the same animal, see your young off and nest again.
+- **Story or endless.** Live on as one of your young in a new valley each time, or stay the same animal, see your young off and nest again. Dry, wet and ash years come and go, and your grown young come by.
 - **A neighbour.** A small mammal lives in a hole near where you hatched. Give it time, and watch what it does.
 - **Four lives** side by side, saved in your browser, each with its animal standing in the valley.
 
@@ -123,7 +123,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Lifestyles](ideas/evolution-by-lifestyle.md): part done, on the branch `idea/storyline`: counting, twelve small tasks, the nest site, the half step and the line in the field book are in
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done, on the branch `idea/storyline`: all of it is in, from the eruption to the fossil, only the museum wall is open
 - [x] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md)
-- [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and three tasks are in, changing years, returning young and more tasks open
+- [ ] [Endless play](ideas/endless-play.md): part done, on the branch `idea/storyline`: the choice, the young that leave and come back, changing years and six of eight tasks are in, two tasks open
 - [x] [A calmer display on phones](ideas/mobile-display.md)
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Effects you feel](ideas/screen-effects.md): rain on the lens and the jolt of a crash first
@@ -243,7 +243,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-cliffers.js` | Small pterosaurs on the ledges: eggs, warning, dives at your wings |
 | `58-duckbills.js` | The herd of duckbills: its way, its poses, the stampede |
 | `58-burrow.js` | Cimi: the burrow, getting used to you, the warning |
-| `58-endless.js` | Endless play: the choice, the young that leave the nest, three tasks |
+| `58-endless.js` | Endless play: the choice, the young that leave the nest, the tasks |
 | `58-evolve.js` | Evolution tree |
 | `58-fear.js` | Small animals that run from hunters, and herds that watch them |
 | `58-fight.js` | Killing hunters, dome-heads and crocodilians, their bodies, eating them |
@@ -266,7 +266,9 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
 | `58-star.js` | The gap in the ash cloud and the new star, last generation of a story only |
 | `58-impact.js` | The strike: flash, shaking, red sky and shelter. `ENDING.live` in `49-difficulty.js` is the switch |
+| `58-return.js` | Endless play: one of your grown young comes by and greets you |
 | `58-thirst.js` | The small flock that flies to the nearest water when you are thirsty |
+| `58-years.js` | Endless play: drought, wet year and light ash in the same valley |
 | `58-ways.js` | Ways of life: small tasks, the nest site, and half a step on top |
 | `58-waste.js` | The wasteland: grey light, what is left to eat, your last days, and Cimi's return |
 | `58-stalk.js` | Hunters that follow you at night from the second level on, and the lightning you see |

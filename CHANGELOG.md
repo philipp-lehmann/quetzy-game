@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-31, a long life
+
+Only in endless play:
+
+- **The years change.** Once your first young have hatched, a drought, a wet year and light ash come and go in the same valley, with good days between them. Plants turn yellow, deep green or grey, and weather, warm air, thirst and prey change with them. The river keeps its water.
+- **Your grown young come by.** Now and then one of them lands near you, with the crest and wings it had when it left, and greets you. Answer with any call.
+- **Three more tasks:** a feast for your mate before the eggs, six landmarks in one flight, and living through a drought and an ash year.
+- Six scenes in the test menu, under "Changing years" and "Later in a long life".
+
 ## 2026-12-31, the way to the water
 
 - **Small fliers show the way to water.** When you grow thirsty, a small flock comes past, flies to the nearest safe water and circles low above it. Nobody says so, you see it. Scene in the test menu under "Hunters".

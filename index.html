@@ -4658,7 +4658,10 @@ const G = { // uniforms shared by every material
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
-uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach,uWaste; uniform vec2 uDrift,uWind;
+uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach,uWaste; uniform vec2 uDrift,uWind,uYear;
+/* what grows turns yellow in a dry year, greener in a wet one and grey under ash (58-years.js) */
+vec3 qYear(vec3 c){if(uYear.x==0.&&uYear.y==0.)return c;float l=dot(c,vec3(.3,.59,.11)),g=smoothstep(-.012,.02,c.g-c.r);
+  c=mix(c,l*vec3(1.5,1.13,.5),max(uYear.x,0.)*(.12+.68*g));c*=mix(vec3(1.),vec3(.74,1.03,.72),max(-uYear.x,0.)*g);return mix(c,l*vec3(.72,.68,.65)+.05,uYear.y*.55);}
 uniform sampler2D uTS,uN,uB,uNm,uHs,uBand,uFl;
 varying vec3 vQ;
 vec3 qSky(vec3 d){
@@ -4787,7 +4790,7 @@ float grv=texture2D(uFl,uvw).b*smoothstep(-1.5,-.7,hh)*max(1.-smoothstep(${f1(.3
 if(grv>.01){vec4 s1=texture2D(uN,vQ.xz*.83),s2=texture2D(uN,vQ.xz*2.3+.4);float pb=mix(.5,smoothstep(.36,.6,s1.g*.45+s2.g*.55),nr);g=mix(g,mix(${cl('#5b5146')},mix(${cl('#b3a48c')},${cl('#857a6e')},s1.r),pb),grv*.85);}
 g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh)); g*=1.-uWet*.32;
 g*=mix(1.,.82+.36*a4.g,nr);
-diffuseColor.rgb=mix(g,mix(vec3(.3,.29,.28),vec3(.56,.55,.53),smoothstep(.25,.7,a2.r))*(.72+.5*a3.r),uWaste*(1.-.55*rk)*smoothstep(-.35,.2,hh)*.86); // ash over everything after the strike
+diffuseColor.rgb=mix(g,mix(vec3(.3,.29,.28),vec3(.56,.55,.53),smoothstep(.25,.7,a2.r))*(.72+.5*a3.r),uWaste*(1.-.55*rk)*smoothstep(-.35,.2,hh)*.86); diffuseColor.rgb=qYear(diffuseColor.rgb); // ash over everything after the strike
 gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN=normalize(gN);
 float gAO=nm.b;`;
 const lavaHeat = { value: 1 }; // how bright the streaks on Smoking Hill are
@@ -4953,7 +4956,7 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
 }
 const SWAY = { '#include <common>': '#include <common>\nattribute float aSw;uniform float uTime;uniform vec2 uWind;varying float vT;', '#include <begin_vertex>': `vec3 transformed=position;vec3 ip=instanceMatrix[3].xyz;vT=fract(sin(dot(ip.xz,vec2(12.98,78.2)))*437.5);
   float ws=length(uWind);transformed.xz+=uWind*.05*aSw*(sin(uTime*(1.1+vT)+ip.x*.3+position.y*.4)+.8);transformed.y+=.05*aSw*ws*sin(uTime*4.+position.x*2.+vT*40.)*.3;` };
-const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' + (CLIMATE.wilt ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.12,1.,.86),' + CLIMATE.wilt.toFixed(2) + ');' : '') };
+const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' + (CLIMATE.wilt ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.12,1.,.86),' + CLIMATE.wilt.toFixed(2) + ');' : '') + 'diffuseColor.rgb=qYear(diffuseColor.rgb);' };
 /* after the strike: the leaves are gone, what stands is charred. Far trees are blunt shapes, so their crowns shrink to a thin pole */
 const CHAR = 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.032,.03)+diffuseColor.rgb*.1,uWaste);', BURNT = TINT['#include <color_fragment>'] + '\nif(uWaste>.5&&max(abs(vMapUv.x-.01),abs(vMapUv.y-.01))>.002)discard;' + CHAR;
 const SOFT = 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;';
@@ -6946,6 +6949,7 @@ function takeUp(c) { P.catch = { c, t: 0 }; c.caught = 1; c.lies = 0; snd.clatte
 function loadAct() {
   const c = loaded(); if (!c || gift) return null; if (shutIn(c)) return null; const n = catchName(c), reach = 5 + 3 * kOf(), near = q => q && q.mode === 'ground' && !q.asleep && q.pos.distanceTo(P.pos) < reach;
   if (nest && nest.role === 'guard' && nest.fed < .9 && matesNear() && near(P.mateQ)) return [`Give the ${n} to your mate`, 'tap', () => give(P.mateQ, 1)];
+  if (longLife() && adult() && P.mate && !nest && !brood && near(P.mateQ)) return [`Give the ${n} to your mate`, 'tap', () => give(P.mateQ, 2)];
   if (adult() && !P.mate) for (const q of peers) if (near(q) && q.coy <= 0 && !q.gift && (q.site === 'dance' || q.came) && suitor(q)) return [`Offer the ${n}`, 'tap', () => give(q, 0)];
   return [`Swallow the ${n}`, 'hold', 'gulp'];
 }
@@ -6964,6 +6968,7 @@ function stepGift(dt) {
 }
 function thanks(q, c, mate) {
   q.show = 1.6; snd.boom(.6, 1.15); note('gift'); find('e-gift'); P.joy = 12; q.t = max(q.t, 30);
+  if (mate === 2) { const feast = c.food >= CARRY.grand; if (feast && longLife()) P.endless.fed = eggDay(); say(feast ? 'A feast' : c.food >= CARRY.good ? 'A fine gift' : 'A small gift', feast ? 'Your mate is full. A good time to nest.' : 'Your mate eats it at once.', 4); return; }
   if (mate) { if (!nest) return; nest.fed = min(1, nest.fed + c.food / CARRY.watch); if (nest.fed > .3) nest.called = 0; popup(nest.fed > .85 ? 'Your mate is full and stays on watch' : 'Your mate stays a while longer'); return; }
   q.gift = { rounds: c.food >= CARRY.good ? 1 : 0, spare: c.food >= CARRY.grand || c.food < CARRY.good ? 1 : 0 };
   say(c.food >= CARRY.grand ? 'A feast' : c.food >= CARRY.good ? 'A fine gift' : 'A small gift', c.food >= CARRY.grand ? 'The dance is a round shorter, and you may slip up once more.' : c.food >= CARRY.good ? 'The dance is a round shorter.' : 'You may slip up once more in the dance.', 4);
@@ -8300,7 +8305,7 @@ function drawPlays() {
 let playAsk = false;
 function drawPlay(ask = false) {
   playAsk = ask; const old = !P.play && !staged && !waste.on; $('s-pn').textContent = PLAYS[P.play || 'story'].name; $('b-long').hidden = !old; $('b-short').hidden = !ask; $('b-long').textContent = ask ? 'Yes, for good' : 'Switch to endless';
-  $('s-pw').textContent = ask ? 'You stay this animal from now on, in this valley. You cannot switch back.' : '';
+  $('s-pw').textContent = ask ? 'You stay this animal from now on, in this valley. You cannot switch back.' : yearWords();
 }
 $('b-long').onclick = () => { if (!playAsk) { drawPlay(true); $('b-short').focus(); return; } setEndless(); };
 $('b-short').onclick = () => { drawPlay(); $('b-long').focus(); };
@@ -8319,7 +8324,7 @@ function askEnding(dt) {
 
 /* what belongs to an endless life, or null in a story. In another valley, from the test menu, nests and banks stay behind */
 function longLife() {
-  if (P.play !== 'endless') return null; const e = P.endless ||= { v: VALLEY, steps: 0, sites: {}, banks: {} }; if (e.v !== VALLEY) { e.v = VALLEY; e.banks = {}; delete e.brood; delete e.shells; } return e;
+  if (P.play !== 'endless') return null; const e = P.endless ||= { v: VALLEY, steps: 0, sites: {}, banks: {} }; if (e.v !== VALLEY) { e.v = VALLEY; e.banks = {}; delete e.brood; delete e.shells; delete e.from; delete e.through; delete e.told; delete e.fed; } return e;
 }
 function keepMate() { const e = longLife(), i = peers.indexOf(P.mateQ); P.mateI = P.mate && i >= 0 && i < 6 ? i : undefined; if (e) e.mate = P.mateI; }
 
@@ -8333,6 +8338,7 @@ function raise(n, old) {
   const e = longLife(), now = eggDay(), q = P.mateQ, look = () => { const sex = pick(['m', 'f']); return { sex, crest: Math.random() < .6 || !q ? P.crest : '#' + q.m.crest.getHexString(), body: pick(SEX[sex].bodies), marks: youngMarks(marksOf(P), q ? q.m.marks : newMarks()), k: START_SPAN / SPAN * rand(.92, 1.06) }; };
   const h = halfNow(); e.half = h ? halfWords(h) : ''; e.steps = min(e.steps, Math.ceil(ALL_STEPS - inherited())); if (inherited() + e.steps < ALL_STEPS) e.steps++; if (['isle', 'shore', 'shelf'].includes(old.site)) e.sites[old.site] = 1;
   { const soil = NESTS[old.site]?.soil || old.site; e.shells = { x: old.x, z: old.z, soil: EARTH[soil] ? soil : 'isle' }; }
+  e.from ??= now; // from here on the years change
   const [a, b] = YOUNG.leave;
   e.brood = { x: old.x, z: old.z, site: old.site, n, seen: 0, all: Array.from({ length: n }, (_, i) => ({ ...look(), st: 0, leave: now + (n < 2 ? 4 : lerp(a, b, i / (n - 1))) / 24, raid: i === 1 ? 1 : i === 3 ? 2 : 0 })) };
   seatOld(); comeBrood(); brood.ask = 6; if (q && (q.mode !== 'ground' || !matesNear())) mateTo(old.x + 3.2, old.z + 2.2); say(n > 1 ? `${n} of 6 hatched` : 'One of 6 hatched', 'They climb out of the nest. Over the next day they fly off, one by one.', 6); newsT = G.uTime.value + 7; save();
@@ -8342,7 +8348,7 @@ function comeBrood() { const b = longLife()?.brood; brood = b ? { x: b.x, z: b.z
 const dropBody1 = r => { r.m?.dispose(); r.m = null; };
 /* another life, or this one again from its save */
 function calmYoung() {
-  for (const r of [...(brood?.list || []), ...fledged]) dropBody1(r); fledged.length = 0; brood = null; if (P.play !== 'endless') return; comeBrood(); calmBanks();
+  year.day = undefined; tour.clear(); dropGuest();   for (const r of [...(brood?.list || []), ...fledged]) dropBody1(r); fledged.length = 0; brood = null; if (P.play !== 'endless') return; comeBrood(); calmBanks();
   const q = P.mateQ; if (brood && q) { const x = brood.x + 3.5, z = brood.z + 2; q.mode = 'ground'; q.anchor = [x, z]; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); q.spot = null; }
 }
 const about = () => brood.list.filter(r => r.y.st === 1 && r.m), raidOn = () => raiders.some(r => r.prey && !(r.flee > 0) || r.bit);
@@ -8365,7 +8371,7 @@ function stepYoung(dt) {
   // the next one to go
   const r = B.list.find(r => r.y.st < 2); if (!r) { endBrood(b); return; }
   if (r.y.st === 1 && r.m && now >= r.y.leave && light > .45 && awake && B.gap < 0 && !raidOn() && !r.up && !(B.ask > 0)) {
-    if (d > YOUNG.far) { r.y.st = 2; dropBody1(r); B.gap = 2; } else if (r.y.raid && d < YOUNG.near && test.hunt.troo > 0) { sendRaid(r.y.raid); r.y.raid = 0; B.gap = 12; } else { r.up = YOUNG.up; r.mode = 'up'; if (d < 60) snd.rustle(.5); }
+    if (d > YOUNG.far) { r.y.st = 2; flown(r.y); dropBody1(r); B.gap = 2; } else if (r.y.raid && d < YOUNG.near && test.hunt.troo > 0) { sendRaid(r.y.raid); r.y.raid = 0; B.gap = 12; } else { r.up = YOUNG.up; r.mode = 'up'; if (d < 60) snd.rustle(.5); }
   }
 }
 /* raiders that come for the young. The more forgiving the difficulty, the fewer */
@@ -8407,7 +8413,7 @@ function drawYoung(r, dt, pitch) {
 /* where the land lies lowest: over the water, if there is any */
 function openAir(p) { let best = 0, low = 1e9; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; let h = Math.random() * 2; for (const d of [15, 40, 90, 170, 280]) h += max(heightAt(p.x + sin(a) * d, p.z + cos(a) * d), 0); trunksNear(p.x + sin(a) * 14, p.z + cos(a) * 14, 6, () => { h += 30; }); if (h < low) { low = h; best = a; } } return best; }
 function goOff(r, far) {
-  const b = P.endless.brood, B = brood; r.up = 0; r.y.st = 2; r.mode = 'air'; r.t = 0; r.pos.y += r.m.hs * r.y.k; r.vy = 2.6; r.v = 5; fledged.push(r); B.gap = YOUNG.gap; const left = b.all.filter(y => y.st < 2).length;
+  const b = P.endless.brood, B = brood; r.up = 0; r.y.st = 2; flown(r.y); r.mode = 'air'; r.t = 0; r.pos.y += r.m.hs * r.y.k; r.vy = 2.6; r.v = 5; fledged.push(r); B.gap = YOUNG.gap; const left = b.all.filter(y => y.st < 2).length;
   if (far < YOUNG.near && P.hp > 0) { b.seen++; snd.flap(.35); if (left) popup(b.all.filter(y => y.st === 2).length === 1 ? 'The first of your young flies off' : `Another one flies off. ${left} still here`, 3.5); }
 }
 /* in the air: away low over the open side, then up and out of sight. False once it is gone */
@@ -8446,15 +8452,24 @@ const TASKS = [
   { id: 'seen', 0: 'See your young off', 1: () => 'Nest again, and stay close when the young leave the nest. At least half of them should get away safely.', done: e => e.seen },
   { id: 'sites', 0: 'Three nest sites', 1: () => { const l = SITE3.filter(k => !raised()[k]).map(k => NESTS[k].name); return `Raise a clutch at each of the three nest sites. Still to do: ${l.join(l.length > 2 ? ', ' : ' and ')}.`; }, done: e => SITE3.every(k => e.sites[k]) },
   { id: 'bank', 0: 'A bank of your own', 1: () => `Walk up to the owner of a bank and hold Q to scare it off. ${heldDays() ? `You have held one for ${(floor(heldDays() * 10) / 10).toFixed(1)} of ${HOLD.goal} days.` : `Hold one for ${HOLD.goal} days. They need not be in a row.`}`, done: () => heldDays() >= HOLD.goal - 1e-6, can: () => freeBanks().length > 0 },
+  { id: 'feast', 0: 'A feast before the eggs', 1: (e = P.endless) => `Bring your mate a catch of at least ${CARRY.grand} food in your bill, a large fish or an opened turtle, and lay within a day.${e.fed && eggDay() - e.fed < FEAST ? ' It has eaten. Now nest.' : ''}`, done: e => e.feast },
+  { id: 'tour', 0: 'Across the valley in one flight', 1: () => `Pass ${TOUR} landmarks without coming down. ${tour.size ? `${tour.size} so far on this flight.` : 'Eat and drink first. Warm air carries you from one to the next.'}`, done: e => e.tour },
+  { id: 'years', 0: 'Good years and bad', 1: (e = P.endless) => `Live through a drought and through ash in the same valley. ${['dry', 'ash'].filter(k => !throughIt(e, k)).map(k => ({ dry: 'the drought', ash: 'the ash' }[k])).join(' and ').replace(/^t/, 'T')} ${['dry', 'ash'].every(k => !throughIt(e, k)) ? 'are' : 'is'} still to come or not over yet.`, done: e => throughIt(e, 'dry') && throughIt(e, 'ash'), can: e => !!e.from },
 ];
-const taskNow = () => { const e = longLife(); return e && P.goal >= GOALS.length ? TASKS.find(t => !e.done?.[t.id] && (!t.can || t.can())) : undefined; };
+const taskNow = () => { const e = longLife(); return e && P.goal >= GOALS.length ? TASKS.find(t => !e.done?.[t.id] && (!t.can || t.can(e))) : undefined; };
 /* where the mark on the compass points: your own bank, or the nearest one */
 function taskSpot() { if (taskNow()?.id !== 'bank' || nest || brood) return null; const b = P.endless.banks, far = G => hypot(G.x - P.pos.x, G.z - P.pos.z); return freeBanks().sort((a, c) => (b[c.i]?.held || 0) - (b[a.i]?.held || 0) || far(a) - far(c))[0]; }
-const taskDone = { seen: ['Off they go', 'Your young are on their own now.'], sites: ['You know them all', 'You raised a clutch at each of the three nest sites.'], bank: ['Your bank', 'You held it for five days. The others know you now.'] };
+const taskDone = { seen: ['Off they go', 'Your young are on their own now.'], sites: ['You know them all', 'You raised a clutch at each of the three nest sites.'], bank: ['Your bank', 'You held it for five days. The others know you now.'], feast: ['Well fed', 'Your mate begins the nest with a full belly.'], tour: ['All in one flight', 'Six landmarks, and not once on the ground.'], years: ['Good years and bad', 'You have seen the valley yellow, green and grey, and you are still here.'] };
+/* a day in which the feast counts. The landmarks passed since you last stood on the ground */
+const FEAST = 1, TOUR = 6, tour = new Set(), throughIt = (e, k) => (e.through?.[k] || 0) >= YEARS[k];
+function stepTour() {
+  if (P.mode !== 'air') { tour.clear(); return; } if (P.endless.done?.tour) return;
+  for (const [k, p] of Object.entries(PLACES)) if (!tour.has(k) && hypot(P.pos.x - p.x, P.pos.z - p.z) < 260 + min(P.agl || 0, 300)) { tour.add(k); if (taskNow()?.id === 'tour') popup(`${p.name}. ${min(tour.size, TOUR)} of ${TOUR}`, 3); if (tour.size >= TOUR) P.endless.tour = 1; }
+}
 function stepTasks() {
   if (nest || mode !== 'play' || G.uTime.value < newsT) return; const t = taskNow(); if (!t || !t.done(P.endless)) return; (P.endless.done ||= {})[t.id] = 1; snd.chime(1); newsT = G.uTime.value + 7; say(...taskDone[t.id], 6); if (P.mode === 'ground') save();
 }
-function stepEndless(dt) { stepYoung(dt); if (!longLife()) return; stepBanks(); stepTasks(); }
+function stepEndless(dt) { stepYears(dt); stepYoung(dt); stepReturn(dt); if (!longLife()) return; stepTour(); if (nest && P.endless.fed && eggDay() - P.endless.fed < FEAST) P.endless.feast = 1; stepBanks(); stepTasks(); }
 
 /* ───────── 17a. Evolution: what a line inherits, drawn as a tree with five branches ───────── */
 const TRAIT_MAX = 3, ALL_STEPS = Object.keys(TRAITS).length * TRAIT_MAX, openTraits = () => Object.keys(TRAITS).filter(k => trait(k) < TRAIT_MAX), inherited = () => Object.keys(TRAITS).reduce((n, k) => n + trait(k), 0);
@@ -9157,12 +9172,12 @@ function startGreet(q, T, then) {
 /* any call answers it. That one is meant for your mate alone, so nothing else hears it */
 function answerGreet(kind) {
   const g = greet; if (!g || g.ans) return false; g.ans = 1; g.T += GREET.more; P.call = { kind: kind === 'scare' ? 'cheer' : kind, t: 0, T: 1.5 }; P.callT = 1.6; snd.clatter(.7, lerp(1.9, 1, P.grow)); snd.boom(.35, lerp(2.2, 1.1, P.grow));
-  P.stam = min(100, P.stam + GREET.stam); P.hp = min(100, P.hp + GREET.hp); P.joy = max(P.joy || 0, 10); if (nest && nest.role === 'guard') { nest.fed = min(1, nest.fed + GREET.fed); if (nest.fed > .3) nest.called = 0; } note('greet'); find('e-greet'); return true;
+  P.stam = min(100, P.stam + GREET.stam); P.hp = min(100, P.hp + GREET.hp); P.joy = max(P.joy || 0, 10); if (nest && nest.role === 'guard' && !g.q.child) { nest.fed = min(1, nest.fed + GREET.fed); if (nest.fed > .3) nest.called = 0; } note('greet'); find('e-greet'); return true;
 }
 function stepGreet(dt) {
   greetWait = max(0, greetWait - dt); const q = P.mate ? P.mateQ : null, air = P.mode === 'air';
   if (greet) {
-    const g = greet; g.t += dt; if (g.q !== q || !mayGreet(q)) { greet = null; return; } // an alarm: nobody leaves now
+    const g = greet; g.t += dt; if (g.q !== q && g.q !== guest || !mayGreet(g.q)) { greet = null; return; } // an alarm: nobody leaves now
     if (g.t > g.T) { greet = null; if (g.then) g.then(); } wasAir = air; return;
   }
   if (!q) { apartT = 0; return; } const d = q.pos.distanceTo(P.pos); if (d > GREET.apart[0] || q.mode === 'air') apartT = min(99, apartT + dt); // seconds since you were last together
@@ -10097,6 +10112,38 @@ const skyTook = () => parting.on && !parting.lie && (impact.hot > .02 || impact.
 /* a line that has ended, opened from the title or from the saves */
 function showEnded(n) { const s = readLife(n), was = openId === 'lives'; if (!s) return; slotNow = n; shutLives(); $('title').hidden = true; startFossil(fossilOf(s.p), ['Back', () => { endFossil(); toTitle(); if (was) openPanel('lives'); }]); }
 const endedLife = s => !!s?.p.flags?.ended;
+
+/* ───────── Your grown young come by ─────────
+   Endless play. Each young one that flew off is remembered with its looks (P.endless.kin). Now and then one of them crosses the valley, larger than when it left, comes down near you and greets you as your mate does. Then it flies on.
+   Whether pterosaurs knew their young again is not known, and most reptiles do not. This is invented.
+   most: how many are remembered. first, again: days until the first visit and between two. near, room: metres from you where it lands, at most and at least. from: metres away and up where it appears. stay: seconds. lost: metres at which it gives up on you. grown: days until it is fully grown. */
+const RETURN = { most: 8, first: 1.2, again: [1.1, 2.2], near: 19, room: 11, from: [330, 85], stay: [35, 60], lost: 190, grown: 7 };
+let guest = null;
+function flown(y) { const e = longLife(); if (!e) return; const l = e.kin ||= [], { sex, crest, body, marks } = y; l.push({ sex, crest, body, marks, day: +eggDay().toFixed(2), met: 0 }); if (l.length > RETURN.most) l.shift(); e.visit ??= eggDay() + RETURN.first; }
+function dropGuest() { if (!guest) return; if (greet?.q === guest) greet = null; guest.m.dispose(); guest = null; }
+function callGuest(y) {
+  let at = null; for (let i = 0; i < 20 && !at; i++) { const o = openSpot(P.pos.x, P.pos.z, RETURN.near, .4); if (o && hypot(o[0] - P.pos.x, o[1] - P.pos.z) > RETURN.room) at = o; } if (!at) return false; const a = rand(TAU), [far, up] = RETURN.from, x = clamp(P.pos.x + sin(a) * far, -PLAY, PLAY), z = clamp(P.pos.z + cos(a) * far, -PLAY, PLAY), age = max(0, eggDay() - y.day);
+  const k = lerp(.32, .92, smooth(.5, RETURN.grown, age)), m = new Quetz(y); m.air = 1; guest = { child: y, m, k, sex: y.sex, pos: V3(x, max(heightAt(x, z), 0) + up, z), yaw: atan2(at[0] - x, at[1] - z), bank: 0, vy: 0, v: 16, mode: 'air', site: 'visit', t: -1, dest: at, th: thermals[0], coy: 99, call: 99, spot: null, age, came: 0, T: 0, told: 0 }; return true;
+}
+const sinceWords = d => d < 1.5 ? 'about a day ago' : `about ${round(d)} days ago`;
+function stepReturn(dt) {
+  const e = longLife(), q = guest; if (!e) { dropGuest(); return; }
+  if (!q) {
+    if (staged || mode !== 'play' || !e.kin?.length || eggDay() < (e.visit ??= eggDay() + RETURN.first) || light < .5 || P.mode !== 'ground' || P.swim || P.hp < 25 || weather.storm > .5 || alarmed() || talking() || dance || nest?.role === 'laying' || year.ash > .5) return;
+    const y = [...e.kin].sort((a, b) => a.met - b.met || a.day - b.day)[0]; if (!callGuest(y)) return; e.visit = eggDay() + rand(...RETURN.again); return;
+  }
+  q.T += dt; const d = q.pos.distanceTo(P.pos); stepPeer(q, dt);
+  if (q.mode === 'air') {
+    if (q.left) { if (d > 420 || q.T > 60) dropGuest(); return; }
+    if (!q.told && d < 210) { q.told = 1; popup('Someone comes down to you. You know that crest', 4); snd.boom(.5, 1.5); }
+    if (q.T > 70 || hypot(P.pos.x - q.dest?.[0], P.pos.z - q.dest?.[1]) > RETURN.lost || alarmed() && d > 60) flyOn(q); return;
+  }
+  { const own = 2.6 * (q.k + kOf()), dx = q.pos.x - P.pos.x, dz = q.pos.z - P.pos.z, l = hypot(dx, dz) || 1; if (l < own && P.mode === 'ground') { q.pos.x += dx / l * (own - l) * min(1, 4 * dt); q.pos.z += dz / l * (own - l) * min(1, 4 * dt); q.spot = null; } } // it keeps out of your way
+  if (!q.stay) { q.stay = rand(...RETURN.stay); q.t = 999; q.T = 0; q.site = 'visit'; q.anchor = [q.pos.x, q.pos.z]; }
+  if (!q.met && !greet && d < GREET.near + 6 && mayGreet(q)) { q.met = 1; q.child.met++; greet = { q, t: 0, T: GREET.long + 1.5, then: null, beat: 0, ans: 0 }; greetWait = GREET.again; say('One of your young', `It flew off ${sinceWords(q.age)}. Answer with any call.`, 5); if (e.kin?.includes(q.child)) save(); }
+  if (q.T > q.stay && greet?.q !== q || d > RETURN.lost || alarmed()) flyOn(q);
+}
+function flyOn(q) { if (greet?.q === q) greet = null; Object.assign(q, { mode: 'air', left: 1, T: 0, up: 4.5, vy: 6, v: max(q.v, 9), th: { x: q.pos.x + sin(q.yaw) * 900, z: q.pos.z + cos(q.yaw) * 900, R: 90, k: 1 }, t: 200, dest: null, anchor: null }); snd.flap(.4); }
 
 /* ───────── Robbing a loaded bill ─────────
    In the later levels (row `loaded` in 49-difficulty.js) others have caught something and hold it for a while: the owner of a bank stands there with a fish, and a lone troodontid runs past with a small animal in its jaws.
@@ -11035,6 +11082,57 @@ function stepErrands(dt) {
 }
 const errandLine = () => errand && !staged ? ` On the side: ${small1(errand.q.a)}. ${errand.q.b(errand.n)}${errand.got && !errand.q.once ? ` So far ${floor(errand.got)}.` : ''}` : '';
 
+/* ───────── Changing years ─────────
+   Only in endless play, and only once your first clutch has hatched: good years, a drought, a wet year and light ash come and go in the same valley.
+   The climate itself is fixed while the page loads. What can change without that is changed here: weather, light, warmth, thirst, warm air, how many small animals there are, and the colour of what grows. The water stays where it is.
+   P.endless.from: the day it began. Everything else follows from the date, so nothing more has to be saved. through: days you lived through in a drought and in the ash.
+   Each row: kind and length in days. turn: days it takes to change over. */
+const YEARS = { row: [['', 2], ['dry', 3], ['', 2], ['wet', 2], ['', 2], ['ash', 2]], turn: .7, dry: 2, ash: 1.3 };
+/* times the value of the valley. haze and dim: a colour, and how much of it */
+const YEAR = {
+  dry: { name: 'A dry year', head: 'The rains stay away', text: 'The ferns turn yellow. The days are hotter and make you thirsty, but the warm air is strong.', over: ['It rains again', 'The valley turns green.'],
+    storm: .1, cover: .6, sun: 1.3, night: 1.3, thirst: 1.8, lift: 1.2, light: 1.04, fog: 1.4, haze: ['#e6cd9c', .32], dim: ['#ffe2b0', .12], grey: 0, prey: { lizard: 1.4, fish: 1.2, minnow: .7, crab: .6, snail: .5, multi: .7, mammal: .7 } },
+  wet: { name: 'A wet year', head: 'A wet year begins', text: 'Dark clouds come often, everything grows, and the shallows are full of small animals.', over: ['The rains ease', 'The valley dries off a little.'],
+    storm: 1.7, cover: 1.25, sun: .92, night: .9, thirst: .8, lift: .88, light: .97, fog: 1.35, haze: ['#dde6da', .2], dim: ['#ffffff', 0], grey: .05, prey: { minnow: 1.4, crab: 1.4, snail: 1.4, mussel: 1.4, turtle: 1.3, multi: 1.2 } },
+  ash: { name: 'Ash in the air', head: 'Ash in the air', text: 'Far away a mountain burns. The light is dim, warm air is weak and there is less to eat. It will pass.', over: ['The air clears', 'The ash is washed away.'],
+    storm: 1, cover: 1.5, sun: .6, night: 1.25, thirst: 1, lift: .72, light: .74, fog: 2, haze: ['#a08a80', .55], dim: ['#ff9a66', .3], grey: .35, prey: { minnow: .7, crab: .7, snail: .7, mussel: .8, lizard: .75, multi: .75, mammal: .75, turtle: .8, fish: .8 } },
+};
+/* A year on top of a valley that is already dry or full of ash goes no further than this, unless the valley itself does */
+const YEAR_MOST = { storm: .85, cover: .8, grey: .7, thirst: 2.2, night: 1.9, sun: 1.45, fog: 3 }, YEAR_LEAST = { sun: .45, lift: .6, light: .6, prey: .5 };
+const within = (k, v, home = HOME[k]) => clamp(v, min(YEAR_LEAST[k] ?? -99, home), max(YEAR_MOST[k] ?? 99, home));
+G.uYear = { value: new THREE.Vector2(0, 0) }; // x: how yellow it is, below 0 greener. y: how much ash lies on it
+const HOME = CLIMATE, homeW = thermals.map(t => t.W), homeHaze = C3(HOME.haze[0]), homeDim = C3(HOME.dim[1]); CLIMATE = { ...HOME, haze: [...HOME.haze], dim: [...HOME.dim], prey: { ...HOME.prey } };
+const year = { dry: 0, wet: 0, ash: 0, kind: '', i: -1, t: 0, set: '', force: '' };
+/* flakes in the air, a box that goes along with the camera */
+const flakes = (() => {
+  const n = 700, L = 30, p = new Float32Array(n * 3), r = rng(7); for (let i = 0; i < n * 3; i++) p[i] = r() * L; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const uK = { value: 0 };
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: G.uTime, uWind: G.uWind, uAmb: G.uAmb, uSunC: G.uSunC, uK }, vertexShader: `uniform float uTime,uK;uniform vec2 uWind;varying float vA;void main(){vec3 v=vec3(uWind.x*.6,-.9,uWind.y*.6);vec3 p=mod(position+v*uTime+.5*sin(uTime*.7+position.yzx*3.)-cameraPosition,${L}.)-${L / 2}.;float d=length(p);vA=uK*smoothstep(${L / 2}.,8.,d)*smoothstep(1.,3.,d);gl_Position=projectionMatrix*viewMatrix*vec4(p+cameraPosition,1.);gl_PointSize=clamp(46./gl_Position.w,1.5,9.);}`, fragmentShader: 'uniform vec3 uAmb,uSunC;varying float vA;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4((uAmb*.9+uSunC*.25)*.8,vA*.6*smoothstep(.5,.2,r));}' }));
+  m.frustumCulled = false; m.visible = false; m.renderOrder = 5; scene.add(m); return { m, uK };
+})();
+/* where the row stands on day d after the beginning: which entry, and how far each kind has come */
+function yearOn(d) {
+  const R = YEARS.row, all = R.reduce((a, r) => a + r[1], 0); let t = ((d % all) + all) % all, i = 0; while (t >= R[i][1]) { t -= R[i][1]; i++; }
+  const k = smooth(0, YEARS.turn, t), out = { i, n: floor(d / all) * R.length + i, kind: R[i][0], dry: 0, wet: 0, ash: 0 }, was = d < R[0][1] ? '' : R[(i + R.length - 1) % R.length][0]; if (was) out[was] += 1 - k; if (out.kind) out[out.kind] += k; return out;
+}
+const yearsOn = () => !staged && !waste.on && !!longLife()?.from;
+const yearWords = () => yearsOn() && YEAR[year.kind] ? YEAR[year.kind].name + '.' : '';
+function setYear(w) {
+  const key = ['dry', 'wet', 'ash'].map(k => w[k].toFixed(2)).join(); Object.assign(year, w); if (key === year.set) return; year.set = key; const on = ['dry', 'wet', 'ash'].filter(k => w[k] > .001).map(k => [YEAR[k], w[k]]), f = k => on.reduce((a, [Y, q]) => a * lerp(1, Y[k], q), 1);
+  for (const k of ['storm', 'sun', 'night', 'thirst', 'fog']) CLIMATE[k] = within(k, HOME[k] * f(k)); CLIMATE.cover = within('cover', HOME.cover * f('cover')); CLIMATE.grey = within('grey', HOME.grey + on.reduce((a, [Y, q]) => a + Y.grey * q, 0));
+  hazeC.copy(homeHaze); dimC.copy(homeDim); CLIMATE.haze[1] = HOME.haze[1]; CLIMATE.dim[2] = HOME.dim[2]; CLIMATE.dim[0] = within('light', HOME.dim[0] * f('light'), HOME.dim[0]);
+  for (const [Y, q] of on) for (const [c, l, [hex, k]] of [[hazeC, 1, Y.haze], [dimC, 2, Y.dim]]) { const at = l === 1 ? CLIMATE.haze : CLIMATE.dim, a = at[l], b = k * q; if (a + b > 0) c.lerp(tmpC.set(hex), b / (a + b)); at[l] = a + b * (1 - a); }
+  for (const k of new Set([...Object.keys(HOME.prey), ...on.flatMap(([Y]) => Object.keys(Y.prey))])) CLIMATE.prey[k] = within('prey', (HOME.prey[k] ?? 1) * on.reduce((a, [Y, q]) => a * lerp(1, Y.prey[k] ?? 1, q), 1), HOME.prey[k] ?? 1);
+  thermals.forEach((t, i) => { t.W = homeW[i] * (t.volcano ? 1 : within('lift', HOME.lift * f('lift')) / HOME.lift); }); G.uYear.value.set(w.dry - .8 * w.wet, w.ash); flakes.uK.value = w.ash; flakes.m.visible = w.ash > .02;
+}
+const NOYEAR = { i: -1, n: -1, kind: '', dry: 0, wet: 0, ash: 0 };
+function stepYears(dt) {
+  if (!staged) year.force = ''; if (year.force) { setYear({ ...NOYEAR, kind: year.force, [year.force]: 1 }); return; }
+  if (!yearsOn()) { setYear(NOYEAR); return; }
+  const e = P.endless, now = eggDay(), w = yearOn(now - e.from); setYear(w);
+  if (year.day !== undefined && P.hp > 0) { const q = clamp(now - year.day, 0, .5); e.through ||= {}; for (const k of ['dry', 'ash']) if (w[k] > .5) e.through[k] = min(9, (e.through[k] || 0) + q); } year.day = now;
+  if (e.told === undefined) e.told = w.n; if (e.told < w.n && mode === 'play' && !talking() && !hunted() && !nest?.t && !dance && !P.fight && G.uTime.value > newsT) { const was = YEARS.row[(w.i + YEARS.row.length - 1) % YEARS.row.length][0], Y = YEAR[w.kind]; e.told = w.n; if (Y) say(Y.head, Y.text, 7); else if (YEAR[was]) say(...YEAR[was].over, 5); newsT = G.uTime.value + 8; }
+}
+
 /* ───────── 18b. Dying ─────────
    kind: 'air' falls with slack wings until it lands, 'ground' gives way from the legs up, 'caught' struggles first, 'weak' sinks down slowly.
    How one really fell is a guess. The joints set the limits. Any key skips it after a moment. */
@@ -11318,6 +11416,16 @@ const SCENES = {
     third: ['Task: the third nest site', 'Your clutch on High Shelf hatches in a few seconds. It is the last of the three places.', 1, 10, () => { const e = endless1({ seen: 1 }); Object.assign(e.sites, { isle: 1, shore: 1 }); const q = paired(), c = NESTS.shelf; if (!q) return false; standAt(c.x, c.z, [c.x + 5, c.z + 3]); q.pos.set(c.x + 6, heightAt(c.x + 6, c.z) + q.m.hs * q.k, c.z); q.anchor = [c.x + 6, c.z]; layEggs(); Object.assign(nest, { role: 'guard', next: 90, t: nest.T - 8 }); P.flags.raid = 1; return true; }],
     fifth: ['Task: a bank for five days', 'You held this bank for almost five days, and the owner is back. Hold call and scare it off once more.', 1, 10, () => { const e = endless1({ seen: 1, sites: 1 }); if (!onBank()) return false; const G = groundAt(P.pos.x, P.pos.z) || [...grounds].sort((a, b) => hypot(a.x - P.pos.x, a.z - P.pos.z) - hypot(b.x - P.pos.x, b.z - P.pos.z))[0]; e.banks[G.i] = { n: 3, held: HOLD.goal - .012, at: 0, free: 0 }; return true; }],
   },
+  'Later in a long life': {
+    grown: ['One of your young comes by', 'It is large now. It comes down near you and greets you. Answer with any call.', 1, 10, () => { const e = endless1(); if (!open1()) return false; const m = youngMarks(marksOf(P), newMarks()); return callGuest({ sex: 'm', crest: P.crest, body: pick(SEX.m.bodies), marks: m, day: eggDay() - 4, met: 0 }); }],
+    feast: ['Task: a feast before the eggs', 'You carry a large catch. Give it to your mate, then nest.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1 }); const q = paired(); if (!q) return false; const c = ahead1('melv', 3); c.food = max(c.food, CARRY.grand); carry(c); return true; }],
+    tour: ['Task: across the valley in one flight', 'Five landmarks are behind you. The Dancing Bar lies ahead.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1, feast: 1 }); const p = PLACES.dance; aloft(p.x - 900, p.z + 200, 120, [p.x, p.z]); tour.clear(); for (const k of ['start', 'palm', 'needle', 'bad', 'timber']) tour.add(k); return true; }],
+  },
+  'Changing years': {
+    yeardry: ['A dry year', 'The same valley in a drought: yellow ferns, hot days, strong warm air.', 1, 11, () => yearScene('dry')],
+    yearwet: ['A wet year', 'The same valley after much rain: deep green, and small animals in the shallows.', 1, 11, () => yearScene('wet')],
+    yearash: ['A year with ash in the air', 'The same valley under light ash. It passes.', 1, 11, () => yearScene('ash')],
+  },
   Nest: {
     site: ['Choose a nest site', 'You are a female with a mate, on Egg Island. Scrape the ground, then lay.', 1, 10, () => { P.sex = 'f'; relook(); return paired(); }],
     own: ['Nest wherever you like', 'You are a male with a mate. Go anywhere, stand still and scrape the ground. Your mate comes and has a look.', 1, 10, () => { P.sex = 'm'; relook(); const q = paired(); if (!q || !open1()) return false; const x = P.pos.x + 9, z = P.pos.z + 5; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); q.anchor = [x, z]; greetWait = 6; return true; }],
@@ -11474,6 +11582,7 @@ function aloft(x, z, up, to) { const h = max(heightAt(x, z), 0), y = to ? max(up
 function task1(k, id) { errand = { k, q: ERRANDS[k].find(q => q.id === id), n: 0, got: 0, idle: 0, age: 0, shown: 0 }; errand.n = errand.q.n[0]; return true; }
 function lived(pts, nest) { P.stats = { ...P.stats, ways: { ...Object.fromEntries(Object.entries(pts).map(([k, n]) => [k, { pts: n, of: {} }])), ...(nest && { nest }) } }; }
 /* this scene is played as endless play. done: the tasks that are already behind you */
+const yearScene = k => { endless1(); year.force = k; stepYears(0); return aloft(PLACES.start.x, PLACES.start.z, 45); };
 function endless1(done = {}) { P.play = 'endless'; const e = longLife(); e.done = done; return e; }
 /* your body again, after the sex has changed */
 function relook() { P.body = pick(SEX[P.sex].bodies); me.dispose(); me = new Quetz(myLook()); me.pose(.016); }
