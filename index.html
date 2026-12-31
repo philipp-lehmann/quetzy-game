@@ -11419,7 +11419,7 @@ const SCENES = {
   'Later in a long life': {
     grown: ['One of your young comes by', 'It is large now. It comes down near you and greets you. Answer with any call.', 1, 10, () => { const e = endless1(); if (!open1()) return false; const m = youngMarks(marksOf(P), newMarks()); return callGuest({ sex: 'm', crest: P.crest, body: pick(SEX.m.bodies), marks: m, day: eggDay() - 4, met: 0 }); }],
     feast: ['Task: a feast before the eggs', 'You carry a large catch. Give it to your mate, then nest.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1 }); const q = paired(); if (!q) return false; const c = ahead1('melv', 3); c.food = max(c.food, CARRY.grand); carry(c); return true; }],
-    tour: ['Task: across the valley in one flight', 'Five landmarks are behind you. The Dancing Bar lies ahead.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1, feast: 1 }); const p = PLACES.dance; aloft(p.x - 900, p.z + 200, 120, [p.x, p.z]); tour.clear(); for (const k of ['start', 'palm', 'needle', 'bad', 'timber']) tour.add(k); return true; }],
+    tour: ['Task: six landmarks, one flight', 'Five landmarks are behind you. The Dancing Bar lies ahead.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1, feast: 1 }); const p = PLACES.dance; aloft(p.x - 900, p.z + 200, 120, [p.x, p.z]); tour.clear(); for (const k of ['start', 'palm', 'needle', 'bad', 'timber']) tour.add(k); return true; }],
   },
   'Changing years': {
     yeardry: ['A dry year', 'The same valley in a drought: yellow ferns, hot days, strong warm air.', 1, 11, () => yearScene('dry')],
@@ -11589,7 +11589,7 @@ function relook() { P.body = pick(SEX[P.sex].bodies); me.dispose(); me = new Que
 
 function startScene(k) {
   endFossil(); const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
-  const { max: size, name: who, crest, sex, body, marks, traits, level, gen, seen, stats } = P; partLives(); if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
+  const { max: size, name: who, crest, sex, body, marks, traits, level, gen, seen, stats } = P; partLives(); year.force = ''; if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
   freshLife({ max: size, name: who, crest, sex, body, marks, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
   P.invul = 1; const ok = set(); if (!ok) { offerValley(k, name); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
