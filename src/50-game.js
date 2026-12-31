@@ -177,7 +177,7 @@ function act(dt) {
   if (fn === 'tend' && nest) tendEggs(dt);
   if (fn === 'meal') eatSlain(dt);
   if (fn === 'gulp') gulpLoad();
-  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
+  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); trickFed(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
 /* ───────── 12. Prey ───────── */
@@ -235,8 +235,8 @@ const carcass = { d: put(new Dino('toro', .92), 0, 0), meat: 0, end: 0 }; carcas
 const KILL = { at: 4.2, bite: .4, meal: [40, 70], away: [120, 170], warn: 4, close: 30, near: 20, linger: 45, lose: 95, leash: 90, clear: 400 };
 const fromKill = (x, z) => hypot(carcass.d.pos.x - x, carcass.d.pos.z - z);
 const rexGoal = r => r.kill ? [carcass.d.pos.x, carcass.d.pos.z] : openSpot(...r.home);
-function newCarcass() {
-  let x, z; for (let i = 0; i < 40; i++) { [x, z] = openSpot(...pick([[-300, 300], [900, 900], [-1300, -900], [1900, 300], [-2300, -100]]), 700, 2, 40); if (hypot(x - PLACES.start.x, z - PLACES.start.z) > KILL.clear && (!P.pos || hypot(x - P.pos.x, z - P.pos.z) > KILL.clear)) break; }
+function newCarcass(at = killSpot()) {
+  let x, z; if (at) [x, z] = at; else for (let i = 0; i < 40; i++) { [x, z] = openSpot(...pick([[-300, 300], [900, 900], [-1300, -900], [1900, 300], [-2300, -100]]), 700, 2, 40); if (hypot(x - PLACES.start.x, z - PLACES.start.z) > KILL.clear && (!P.pos || hypot(x - P.pos.x, z - P.pos.z) > KILL.clear)) break; }
   put(carcass.d, x, z); carcass.d.yaw = rand(TAU); carcass.d.posed = 0; carcass.meat = REMAINS.full; carcass.d.gone = 0;
   for (const r of rexes) r.kill = r.meal = 0; const far = r => hypot(r.pos.x - x, r.pos.z - z), r = rexes.filter(r => !r.young && r.mode === 'roam' && (!P.pos || hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) > 300)).sort((a, b) => far(a) - far(b))[0]; if (!r) return; // the nearest one you cannot see
   const a = carcass.d.yaw + PI / 2; put(r, x + sin(a) * KILL.at, z + cos(a) * KILL.at); r.yaw = a + PI; r.v = 0; r.posed = 0; r.kill = r.meal = 1; r.t = rand(...KILL.meal); r.pause = 0; r.tgt = rexGoal(r);

@@ -16,6 +16,7 @@ function knock(v, force, by, x, z) {
   if (v.dead || v.hitBy > G.uTime.value) return; v.hitBy = G.uTime.value + CRASH.again; const p = v.pos, d = hypot(p.x - P.pos.x, p.z - P.pos.z), mine = afterYou(v), big = v.kind === 'rex' || v.kind === 'rexy';
   snd.thud(clamp(1 - d / 110)); if (d < 60) shake = max(shake, .3 * (1 - d / 60)); dust.puff(p.x, max(p.y, 0) + .5, p.z, 12, { spread: .8, v: 2.4, up: 1.2, size: big ? 1.2 : .7 });
   if (mine && d < 90) { find('e-horns'); note('horns'); }
+  if (big && v.kill && mine && force > 2) ousted();
   if (force > CRASH.tough[v.kind] || v.reel > 0 && force > 2) { if (v.egg) { v.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } slay(v, by); return; }
   if (big) { if (force < 3) return; Object.assign(v, { reel: CRASH.reel, sore: CRASH.sore, chased: mine ? 1 : 0, mode: 'roam', kill: 0, meal: 0, nap: 0, sip: 0, after: '', lair: null, roar: 0 }); snd.roar(.6); if (d < 90) popup('The tyrannosaur staggers'); return; }
   const a = atan2(p.x - x, p.z - z); snd.squeal(); if (v.kind === 'pachy') { endCharge(v, 6); daze(v); } else if (v.kind === 'croc') { v.mode = 'back'; v.t = 6; v.cool = 15; } else { v.flee = 6; v.veer = 0; v.yaw = a; v.slip = 0; } const b = FIGHT.life[v.kind] * .45; if ((v.life ?? FIGHT.life[v.kind]) <= b) slay(v, by); else wear(v, b);

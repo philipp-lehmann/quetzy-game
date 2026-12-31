@@ -5809,7 +5809,7 @@ function act(dt) {
   if (fn === 'tend' && nest) tendEggs(dt);
   if (fn === 'meal') eatSlain(dt);
   if (fn === 'gulp') gulpLoad();
-  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
+  if (fn === 'feed') { const m = min(carcass.meat, 5.5 * dt); carcass.meat -= m; eat(m); markMeal('carcass'); way('scav', 'carcass', m / TALLY.food, m); trickFed(m); P.flags.fed = 1; note('carcass'); if (P.holdT > .9) { P.holdT = 0; snd.peck(); } if (carcass.meat <= 0) { say('Picked clean', '', 3); } }
 }
 
 /* ───────── 12. Prey ───────── */
@@ -5867,8 +5867,8 @@ const carcass = { d: put(new Dino('toro', .92), 0, 0), meat: 0, end: 0 }; carcas
 const KILL = { at: 4.2, bite: .4, meal: [40, 70], away: [120, 170], warn: 4, close: 30, near: 20, linger: 45, lose: 95, leash: 90, clear: 400 };
 const fromKill = (x, z) => hypot(carcass.d.pos.x - x, carcass.d.pos.z - z);
 const rexGoal = r => r.kill ? [carcass.d.pos.x, carcass.d.pos.z] : openSpot(...r.home);
-function newCarcass() {
-  let x, z; for (let i = 0; i < 40; i++) { [x, z] = openSpot(...pick([[-300, 300], [900, 900], [-1300, -900], [1900, 300], [-2300, -100]]), 700, 2, 40); if (hypot(x - PLACES.start.x, z - PLACES.start.z) > KILL.clear && (!P.pos || hypot(x - P.pos.x, z - P.pos.z) > KILL.clear)) break; }
+function newCarcass(at = killSpot()) {
+  let x, z; if (at) [x, z] = at; else for (let i = 0; i < 40; i++) { [x, z] = openSpot(...pick([[-300, 300], [900, 900], [-1300, -900], [1900, 300], [-2300, -100]]), 700, 2, 40); if (hypot(x - PLACES.start.x, z - PLACES.start.z) > KILL.clear && (!P.pos || hypot(x - P.pos.x, z - P.pos.z) > KILL.clear)) break; }
   put(carcass.d, x, z); carcass.d.yaw = rand(TAU); carcass.d.posed = 0; carcass.meat = REMAINS.full; carcass.d.gone = 0;
   for (const r of rexes) r.kill = r.meal = 0; const far = r => hypot(r.pos.x - x, r.pos.z - z), r = rexes.filter(r => !r.young && r.mode === 'roam' && (!P.pos || hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) > 300)).sort((a, b) => far(a) - far(b))[0]; if (!r) return; // the nearest one you cannot see
   const a = carcass.d.yaw + PI / 2; put(r, x + sin(a) * KILL.at, z + cos(a) * KILL.at); r.yaw = a + PI; r.v = 0; r.posed = 0; r.kill = r.meal = 1; r.t = rand(...KILL.meal); r.pause = 0; r.tgt = rexGoal(r);
@@ -6313,7 +6313,7 @@ function wander(r, dt) {
   if (r.walk(dt, r.tgt[0], r.tgt[1], 2.1, .5) < (r.after === 'sip' ? 3.5 : 8) || r.t < -90) { if (r.t < -90) r.after = ''; roamOn(r); }
   if (r.t > 0) r.v = damp(r.v, 0, 2, dt); r.np = damp(r.np, sin(r.tm * .3) * .12, 1, dt); r.ny = sin(r.tm * .4) * .4;
 }
-function charge(r) { r.mode = 'charge'; r.t = rexOf(r).chase * ease().sight; r.roar = r.young ? .7 : 1.1; snd.roar(r.young ? .55 : 1); rumble(.7, .7, 900); shake = max(shake, r.young ? .15 : .35); uproar('roar', r.pos.x, r.pos.z); hint('rexc', r.young ? 'A young tyrannosaur is charging. Launch now.' : 'A tyrannosaur is charging. Launch now.', 1); }
+function charge(r) { r.mode = 'charge'; r.t = rexOf(r).chase * ease().sight * (r.kill && trickNow() ? TRICK.keen : 1); r.roar = r.young ? .7 : 1.1; snd.roar(r.young ? .55 : 1); rumble(.7, .7, 900); shake = max(shake, r.young ? .15 : .35); uproar('roar', r.pos.x, r.pos.z); hint('rexc', r.young ? 'A young tyrannosaur is charging. Launch now.' : 'A tyrannosaur is charging. Launch now.', 1); }
 function hunt(r, d, dx, dz) { const X = rexOf(r); r.mode = 'stalk'; r.t = X.tries * ease().sight; r.seen = 0; r.wait = rand(5, 10); r.lair = d > 48 ? lairNear(r) : null; r.nap = r.sip = 0; r.after = ''; note('rex'); if (!r.kill) { startled.go(r.pos.x, r.pos.z); hint('hush', 'It has gone quiet. Look around.', 25); } snd.growl(.6 * clamp(1 - d / 140), dx, dz); }
 function calmRex(r, cool) { r.mode = 'roam'; r.cool = cool; r.t = r.kill ? 0 : 5; r.after = ''; r.tgt = rexGoal(r); }
 
@@ -8498,7 +8498,7 @@ const TASKS = [
 ];
 const taskNow = () => { const e = longLife(); return e && P.goal >= GOALS.length ? TASKS.find(t => !e.done?.[t.id] && (!t.can || t.can(e))) : undefined; };
 /* where the mark on the compass points: your own bank, or the nearest one */
-function taskSpot() { if (taskNow()?.id !== 'bank' || nest || brood) return null; const b = P.endless.banks, far = G => hypot(G.x - P.pos.x, G.z - P.pos.z); return freeBanks().sort((a, c) => (b[c.i]?.held || 0) - (b[a.i]?.held || 0) || far(a) - far(c))[0]; }
+function taskSpot() { if (trickNow()) return carcass.meat > 0 ? carcass.d.pos : null; if (taskNow()?.id !== 'bank' || nest || brood) return null; const b = P.endless.banks, far = G => hypot(G.x - P.pos.x, G.z - P.pos.z); return freeBanks().sort((a, c) => (b[c.i]?.held || 0) - (b[a.i]?.held || 0) || far(a) - far(c))[0]; }
 const taskDone = { seen: ['Off they go', 'Your young are on their own now.'], sites: ['You know them all', 'You raised a clutch at each of the three nest sites.'], bank: ['Your bank', 'You held it for five days. The others know you now.'], feast: ['Well fed', 'Your mate begins the nest with a full belly.'], tour: ['All in one flight', 'Six landmarks, and not once on the ground.'], years: ['Good years and bad', 'You have seen the valley yellow, green and grey, and you are still here.'] };
 /* a day in which the feast counts. The landmarks passed since you last stood on the ground */
 const FEAST = 1, TOUR = 6, tour = new Set(), throughIt = (e, k) => (e.through?.[k] || 0) >= YEARS[k];
@@ -8509,7 +8509,7 @@ function stepTour() {
 function stepTasks() {
   if (nest || mode !== 'play' || G.uTime.value < newsT) return; const t = taskNow(); if (!t || !t.done(P.endless)) return; (P.endless.done ||= {})[t.id] = 1; snd.chime(1); newsT = G.uTime.value + 7; say(...taskDone[t.id], 6); if (P.mode === 'ground') save();
 }
-function stepEndless(dt) { stepYears(dt); stepYoung(dt); stepReturn(dt); if (!longLife()) return; stepTour(); if (nest && P.endless.fed && eggDay() - P.endless.fed < FEAST) P.endless.feast = 1; stepBanks(); stepTasks(); }
+function stepEndless(dt) { stepYears(dt); stepYoung(dt); stepReturn(dt); if (!longLife()) return; stepTour(); stepTrick(dt); if (nest && P.endless.fed && eggDay() - P.endless.fed < FEAST) P.endless.feast = 1; stepBanks(); stepTasks(); }
 
 /* ───────── 17a. Evolution: what a line inherits, drawn as a tree with five branches ───────── */
 const TRAIT_MAX = 3, ALL_STEPS = Object.keys(TRAITS).length * TRAIT_MAX, openTraits = () => Object.keys(TRAITS).filter(k => trait(k) < TRAIT_MAX), inherited = () => Object.keys(TRAITS).reduce((n, k) => n + trait(k), 0);
@@ -9358,6 +9358,7 @@ function knock(v, force, by, x, z) {
   if (v.dead || v.hitBy > G.uTime.value) return; v.hitBy = G.uTime.value + CRASH.again; const p = v.pos, d = hypot(p.x - P.pos.x, p.z - P.pos.z), mine = afterYou(v), big = v.kind === 'rex' || v.kind === 'rexy';
   snd.thud(clamp(1 - d / 110)); if (d < 60) shake = max(shake, .3 * (1 - d / 60)); dust.puff(p.x, max(p.y, 0) + .5, p.z, 12, { spread: .8, v: 2.4, up: 1.2, size: big ? 1.2 : .7 });
   if (mine && d < 90) { find('e-horns'); note('horns'); }
+  if (big && v.kill && mine && force > 2) ousted();
   if (force > CRASH.tough[v.kind] || v.reel > 0 && force > 2) { if (v.egg) { v.egg = 0; if (nest) { nest.eggs++; popup('The egg is back'); } } slay(v, by); return; }
   if (big) { if (force < 3) return; Object.assign(v, { reel: CRASH.reel, sore: CRASH.sore, chased: mine ? 1 : 0, mode: 'roam', kill: 0, meal: 0, nap: 0, sip: 0, after: '', lair: null, roar: 0 }); snd.roar(.6); if (d < 90) popup('The tyrannosaur staggers'); return; }
   const a = atan2(p.x - x, p.z - z); snd.squeal(); if (v.kind === 'pachy') { endCharge(v, 6); daze(v); } else if (v.kind === 'croc') { v.mode = 'back'; v.t = 6; v.cool = 15; } else { v.flee = 6; v.veer = 0; v.yaw = a; v.slip = 0; } const b = FIGHT.life[v.kind] * .45; if ((v.life ?? FIGHT.life[v.kind]) <= b) slay(v, by); else wear(v, b);
@@ -10787,6 +10788,39 @@ function offerValley(k, name) {
     [[ash ? 'Start it in an ash valley' : 'Start it in the wetlands', () => copyTo(VISIT, c => { c.scene = k; }, ash ? 'ash' : 'wet', ash ? 'To an ash valley, only for this scene.' : 'To the wetlands, only for this scene.'), 'main'], [again ? 'Back to your life' : 'Stay here', stay, 'quiet']]);
 }
 
+/* ───────── Endless play: two more tasks ─────────
+   The kill: no pterosaur can drive a grown tyrannosaur from its meal, but a Torosaurus can. While the task is open, a kill lies `off` metres from the middle of a herd.
+   Whatever hits the tyrannosaur hard while it is after you counts (knock() in 58-horns.js), so the tail and the feet of an Alamosaurus do as well. Then eat `meal` food from what it left.
+   keen: how much longer than usual it chases you from that kill. away: metres from you at which such a kill may appear. The field book: `book` kinds of animal, or all but `spare` where fewer live. One hint at a time, another one each day. */
+const TRICK = { off: [42, 56], keen: 2, meal: 15, away: 260, book: 30, spare: 4 };
+const trickNow = () => taskNow()?.id === 'trick' && !nest && !brood;
+const herdsOf = l => [...new Map(l.filter(r => r.k > .7 && !r.dead).map(r => [r.home.join(), r.home])).values()];
+const byHerd = () => herdsOf(toros).some(([x, z]) => fromKill(x, z) < TRICK.off[1] + 12);
+/* a place for the next kill beside a herd that you are not looking at, or null */
+function killSpot(any) {
+  if (!P.pos || !any && (staged || !trickNow())) return null; const [lo, hi] = TRICK.off; let best = null, top = -1e9;
+  for (const [hx, hz] of herdsOf(toros)) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, R = lerp(lo, hi, i % 3 / 2), x = hx + sin(a) * R, z = hz + cos(a) * R, d = hypot(x - P.pos.x, z - P.pos.z); if (d < (any ? 0 : TRICK.away) || heightAt(x, z) < 1 || heightAt((x + hx) / 2, (z + hz) / 2) < .6 || hypot(...gradAt(x, z, 6)) > .25) continue; let s = -d / 400; trunksNear(x, z, 22, () => { s -= .4; }); if (s > top) { top = s; best = [x, z]; } } return best;
+}
+let trickT = 0;
+function stepTrick(dt) {
+  if (!trickNow()) return; if (carcass.meat > 0) P.carc = true; if ((trickT -= dt) > 0) return; trickT = 4;
+  if (!staged && !P.endless.oust && !byHerd() && fromKill(P.pos.x, P.pos.z) > TRICK.away && !hunted() && killSpot()) newCarcass();
+}
+/* v had a kill and has been driven from it while it was after you */
+function ousted() { const e = longLife(); if (!e || e.trick || taskNow()?.id !== 'trick') return; e.oust = { x: round(carcass.d.pos.x), z: round(carcass.d.pos.z), fed: 0 }; say('It has left its kill', 'Eat, while it limps away.', 6); }
+/* you ate m from the carcass */
+function trickFed(m) { const o = P.endless?.oust; if (!o || P.play !== 'endless') return; if (hypot(o.x - carcass.d.pos.x, o.z - carcass.d.pos.z) > 3) { delete P.endless.oust; return; } if ((o.fed += m) >= TRICK.meal) { P.endless.trick = 1; delete P.endless.oust; } }
+
+/* the animals that can be met in this valley */
+const LIVES_HERE = { cliff: () => !!cliff.at && !CLIMATE.ash, cegg: () => !!cliff.at && !CLIMATE.ash, scorp: () => dens.length, mon: () => lizards.length, mosa: () => mosas.length, bird: () => colony?.birds.length, egg: () => colony?.birds.length, nodo: () => nodos.length, salta: () => titans.salta.length, opi: () => titans.opi.length, trio: () => titans.trio.length, krito: () => ducks.list.length, solo: () => ducks.list.some(m => m.kind === 'solo'), lamb: () => ducks.list.some(m => m.kind === 'lamb'), pachy: () => pachys.length, toro: () => toros.length, frog: () => CLIMATE.drop < .3, newt: () => CLIMATE.drop < .3 };
+const livesHere = () => FINDS.Animals.filter(f => !LIVES_HERE[f[0]] || LIVES_HERE[f[0]]()), metHere = () => livesHere().filter(f => finds.has(f[0])).length, bookGoal = () => min(TRICK.book, livesHere().length - TRICK.spare);
+function bookWords() { const left = livesHere().filter(f => !finds.has(f[0])), f = left[P.day % (left.length || 1)]; return `Get to know the animals of this valley. In your field book: ${metHere()} of ${bookGoal()}.${f ? ` One that is missing: ${f[2]}` : ''}`; }
+
+TASKS.splice(TASKS.findIndex(t => t.id === 'years'), 0,
+  { id: 'trick', 0: 'A meal from the tyrannosaur', 1: (e = P.endless) => e.oust ? 'It has left its kill. Eat, while it limps away.' : 'It feeds near a Torosaurus herd. Let it come after you, run past the herd, and let them deal with it. Then eat from its kill.', done: e => e.trick, can: () => herdsOf(toros).length > 0 && rexes.some(r => !r.young) },
+  { id: 'book', 0: 'Know your neighbours', 1: bookWords, done: () => metHere() >= bookGoal() });
+Object.assign(taskDone, { trick: ['Someone else did the work', 'The tyrannosaur limps off, and you are full.'], book: ['You know your neighbours', 'Few animals live here that you have not met.'] });
+
 /* ───────── Alarm spreads ─────────
    A loud noise is not only heard by whoever hunts you. It wakes sleeping herds, sets off the duckbills and the bird colony, and makes hunters look up. One can set off the next.
    A herd of Torosaurus that has been woken goes for the small hunters around it. So a noise in the right place can rid you of a pack.
@@ -11460,6 +11494,8 @@ const SCENES = {
     grown: ['One of your young comes by', 'It is large now. It comes down near you and greets you. Answer with any call.', 1, 10, () => { const e = endless1(); if (!open1()) return false; const m = youngMarks(marksOf(P), newMarks()); return callGuest({ sex: 'm', crest: P.crest, body: pick(SEX.m.bodies), marks: m, day: eggDay() - 4, met: 0 }); }],
     feast: ['Task: a feast before the eggs', 'You carry a large catch. Give it to your mate, then nest.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1 }); const q = paired(); if (!q) return false; const c = ahead1('melv', 3); c.food = max(c.food, CARRY.grand); carry(c); return true; }],
     tour: ['Task: six landmarks, one flight', 'Five landmarks are behind you. The Dancing Bar lies ahead.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1, feast: 1 }); const p = PLACES.dance; aloft(p.x - 900, p.z + 200, 120, [p.x, p.z]); tour.clear(); for (const k of ['start', 'palm', 'needle', 'bad', 'timber']) tour.add(k); return true; }],
+    trick: ['Task: a meal from the tyrannosaur', 'It feeds behind the Torosaurus herd. Make it come after you, run past the herd, then eat from its kill.', 1, 10, () => besideHerd()],
+    book: ['Task: know your neighbours', 'One more animal is missing in your field book. A turtle sits right in front of you.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1, feast: 1, tour: 1, trick: 1 }); if (!open1()) return false; for (const f of livesHere()) if (f[0] !== 'turtle' && metHere() < bookGoal() - 1) finds.add(f[0]); finds.delete('turtle'); return ahead1('turtle', 5); }],
   },
   'Changing years': {
     yeardry: ['A dry year', 'The same valley in a drought: yellow ferns, hot days, strong warm air.', 1, 11, () => yearScene('dry')],
@@ -11587,6 +11623,12 @@ function gang(n) {
 function laid(r, [x, z, face]) { put(r, x, z); Object.assign(r, { yaw: face, v: 0, abed: 1, asleep: 1, doze: 1, woke: 0, late: 0, was: null, feet: null, posed: 0 }); if (r.body) r.body.yaw = face; }
 function onBank() { const o = grounds[0]; if (!o) return false; const q = o.q, d = 17; let at = dryBy(q.pos.x, q.pos.z, d); standAt(...at, [q.pos.x, q.pos.z]); o.anger = 1; P.invul = 1; return true; }
 /* the Torosaurus herd in front of you and a tyrannosaur behind */
+/* a kill beside a Torosaurus herd, and you on the far side of the herd */
+function besideHerd() {
+  endless1({ seen: 1, sites: 1, bank: 1, feast: 1, tour: 1 }); P.pos.set(9e3, 0, 9e3); const at = killSpot(1); if (!at) return false; newCarcass(at); const h = herdsOf(toros).sort((a, b) => fromKill(a[0], a[1]) - fromKill(b[0], b[1]))[0], a = atan2(h[0] - at[0], h[1] - at[1]);
+  toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]).forEach((o, i) => { put(o, h[0] + cos(i * 2.4) * (i ? 13 : 0), h[1] + sin(i * 2.4) * (i ? 13 : 0)); Object.assign(o, { mode: 'graze', t: 4, cool: 0, foe: null, tgt: [o.pos.x, o.pos.z], v: 0, posed: 0 }); });
+  standAt(...openSpot(h[0] + sin(a + 1.2) * 34, h[1] + cos(a + 1.2) * 34, 8), at); return rexes.some(r => r.kill);
+}
 /* you beside a herd, a tyrannosaur that creeps up from behind */
 function herdWarns() {
   if (!herdAhead()) return false; const r = rexes.find(r => !r.young), all = toros.filter(o => o.home[0] === toros[0].home[0] && o.home[1] === toros[0].home[1]); let x = 0, z = 0; for (const o of all) { x += o.pos.x / all.length; z += o.pos.z / all.length; }

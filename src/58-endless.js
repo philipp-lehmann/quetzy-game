@@ -168,7 +168,7 @@ const TASKS = [
 ];
 const taskNow = () => { const e = longLife(); return e && P.goal >= GOALS.length ? TASKS.find(t => !e.done?.[t.id] && (!t.can || t.can(e))) : undefined; };
 /* where the mark on the compass points: your own bank, or the nearest one */
-function taskSpot() { if (taskNow()?.id !== 'bank' || nest || brood) return null; const b = P.endless.banks, far = G => hypot(G.x - P.pos.x, G.z - P.pos.z); return freeBanks().sort((a, c) => (b[c.i]?.held || 0) - (b[a.i]?.held || 0) || far(a) - far(c))[0]; }
+function taskSpot() { if (trickNow()) return carcass.meat > 0 ? carcass.d.pos : null; if (taskNow()?.id !== 'bank' || nest || brood) return null; const b = P.endless.banks, far = G => hypot(G.x - P.pos.x, G.z - P.pos.z); return freeBanks().sort((a, c) => (b[c.i]?.held || 0) - (b[a.i]?.held || 0) || far(a) - far(c))[0]; }
 const taskDone = { seen: ['Off they go', 'Your young are on their own now.'], sites: ['You know them all', 'You raised a clutch at each of the three nest sites.'], bank: ['Your bank', 'You held it for five days. The others know you now.'], feast: ['Well fed', 'Your mate begins the nest with a full belly.'], tour: ['All in one flight', 'Six landmarks, and not once on the ground.'], years: ['Good years and bad', 'You have seen the valley yellow, green and grey, and you are still here.'] };
 /* a day in which the feast counts. The landmarks passed since you last stood on the ground */
 const FEAST = 1, TOUR = 6, tour = new Set(), throughIt = (e, k) => (e.through?.[k] || 0) >= YEARS[k];
@@ -179,4 +179,4 @@ function stepTour() {
 function stepTasks() {
   if (nest || mode !== 'play' || G.uTime.value < newsT) return; const t = taskNow(); if (!t || !t.done(P.endless)) return; (P.endless.done ||= {})[t.id] = 1; snd.chime(1); newsT = G.uTime.value + 7; say(...taskDone[t.id], 6); if (P.mode === 'ground') save();
 }
-function stepEndless(dt) { stepYears(dt); stepYoung(dt); stepReturn(dt); if (!longLife()) return; stepTour(); if (nest && P.endless.fed && eggDay() - P.endless.fed < FEAST) P.endless.feast = 1; stepBanks(); stepTasks(); }
+function stepEndless(dt) { stepYears(dt); stepYoung(dt); stepReturn(dt); if (!longLife()) return; stepTour(); stepTrick(dt); if (nest && P.endless.fed && eggDay() - P.endless.fed < FEAST) P.endless.feast = 1; stepBanks(); stepTasks(); }

@@ -71,6 +71,8 @@ const SCENES = {
     grown: ['One of your young comes by', 'It is large now. It comes down near you and greets you. Answer with any call.', 1, 10, () => { const e = endless1(); if (!open1()) return false; const m = youngMarks(marksOf(P), newMarks()); return callGuest({ sex: 'm', crest: P.crest, body: pick(SEX.m.bodies), marks: m, day: eggDay() - 4, met: 0 }); }],
     feast: ['Task: a feast before the eggs', 'You carry a large catch. Give it to your mate, then nest.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1 }); const q = paired(); if (!q) return false; const c = ahead1('melv', 3); c.food = max(c.food, CARRY.grand); carry(c); return true; }],
     tour: ['Task: six landmarks, one flight', 'Five landmarks are behind you. The Dancing Bar lies ahead.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1, feast: 1 }); const p = PLACES.dance; aloft(p.x - 900, p.z + 200, 120, [p.x, p.z]); tour.clear(); for (const k of ['start', 'palm', 'needle', 'bad', 'timber']) tour.add(k); return true; }],
+    trick: ['Task: a meal from the tyrannosaur', 'It feeds behind the Torosaurus herd. Make it come after you, run past the herd, then eat from its kill.', 1, 10, () => besideHerd()],
+    book: ['Task: know your neighbours', 'One more animal is missing in your field book. A turtle sits right in front of you.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1, feast: 1, tour: 1, trick: 1 }); if (!open1()) return false; for (const f of livesHere()) if (f[0] !== 'turtle' && metHere() < bookGoal() - 1) finds.add(f[0]); finds.delete('turtle'); return ahead1('turtle', 5); }],
   },
   'Changing years': {
     yeardry: ['A dry year', 'The same valley in a drought: yellow ferns, hot days, strong warm air.', 1, 11, () => yearScene('dry')],
@@ -198,6 +200,12 @@ function gang(n) {
 function laid(r, [x, z, face]) { put(r, x, z); Object.assign(r, { yaw: face, v: 0, abed: 1, asleep: 1, doze: 1, woke: 0, late: 0, was: null, feet: null, posed: 0 }); if (r.body) r.body.yaw = face; }
 function onBank() { const o = grounds[0]; if (!o) return false; const q = o.q, d = 17; let at = dryBy(q.pos.x, q.pos.z, d); standAt(...at, [q.pos.x, q.pos.z]); o.anger = 1; P.invul = 1; return true; }
 /* the Torosaurus herd in front of you and a tyrannosaur behind */
+/* a kill beside a Torosaurus herd, and you on the far side of the herd */
+function besideHerd() {
+  endless1({ seen: 1, sites: 1, bank: 1, feast: 1, tour: 1 }); P.pos.set(9e3, 0, 9e3); const at = killSpot(1); if (!at) return false; newCarcass(at); const h = herdsOf(toros).sort((a, b) => fromKill(a[0], a[1]) - fromKill(b[0], b[1]))[0], a = atan2(h[0] - at[0], h[1] - at[1]);
+  toros.filter(o => o.home[0] === h[0] && o.home[1] === h[1]).forEach((o, i) => { put(o, h[0] + cos(i * 2.4) * (i ? 13 : 0), h[1] + sin(i * 2.4) * (i ? 13 : 0)); Object.assign(o, { mode: 'graze', t: 4, cool: 0, foe: null, tgt: [o.pos.x, o.pos.z], v: 0, posed: 0 }); });
+  standAt(...openSpot(h[0] + sin(a + 1.2) * 34, h[1] + cos(a + 1.2) * 34, 8), at); return rexes.some(r => r.kill);
+}
 /* you beside a herd, a tyrannosaur that creeps up from behind */
 function herdWarns() {
   if (!herdAhead()) return false; const r = rexes.find(r => !r.young), all = toros.filter(o => o.home[0] === toros[0].home[0] && o.home[1] === toros[0].home[1]); let x = 0, z = 0; for (const o of all) { x += o.pos.x / all.length; z += o.pos.z / all.length; }
