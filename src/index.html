@@ -183,7 +183,7 @@ button:where(.main,.quiet,.panel .x,#sky .menu button):active{scale:.97}
 /* small screens and touch: signs instead of words, everything about you at the top, the controls in the corners */
 .compact #hud{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--b:max(22px,env(safe-area-inset-bottom))}
 .compact #compass{display:none}.compact #hud svg{display:block}.compact #hud em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.compact #vit{left:var(--l);top:var(--t);bottom:auto;grid-template-columns:auto 84px;gap:5px 7px}.compact #vit svg{width:15px;height:15px}.compact #vit i{height:7px}.compact #vit small{font-size:14px;white-space:nowrap}
+.compact #vit{left:var(--l);top:var(--t);bottom:auto;grid-template-columns:auto 84px;gap:5px 7px}.compact #vit svg{width:15px;height:15px}.compact #vit i{height:7px}.compact #vit small{font-size:14px;white-space:nowrap;width:0}/* a long line must not widen the bars */
 .compact #needs{position:absolute;left:calc(100% + 12px);top:0;gap:5px}.compact #needs p{grid-template-columns:auto 40px;gap:0 6px}
 .compact #sky{right:var(--r);top:var(--t);font-size:14px;display:flex;flex-direction:column-reverse;align-items:flex-end}.compact #sky .menu{margin:0 0 5px}.compact #sky .menu button{width:44px;min-height:44px;padding:0;display:grid;place-items:center}.compact #wind{font-size:16px}
 .compact #say{top:calc(var(--t) + 100px);width:min(560px,100vw - 2*var(--l))}.compact #say b,.compact #say[data-kind=news] b{font:500 21px/1.2 var(--ui)}.compact #say span,.compact #say[data-kind=news] span{font-size:16px;line-height:1.35}.compact #say:is([data-kind=line],[data-kind=find]) span{font-size:17px}
