@@ -16,7 +16,7 @@ function youngMarks(a, b) {
 function paintOf(genes, ash) {
   const g = Object.fromEntries(Object.entries(GENE).map(([k, i]) => [k, genes[i] / 99])), t = g.kind * 4, k = [0, 1, 2, 3].map(i => { const d = abs(t - i - .5), e = min(d, 4 - d); return 1 - smooth(.42, .6, e); });
   const tone = g.tone * (MEMBRANE.length - 1), i = min(floor(tone), MEMBRANE.length - 2), base = MEMBRANE[i].clone().lerp(MEMBRANE[i + 1], tone - i), light = base.r * .3 + base.g * .6 + base.b * .1;
-  const pale = g.ink > .6 && light < .24, ink = pale ? C3('#ecdcbc').lerp(C3('#e0a860'), (g.ink - .6) * 1.6) : C3('#3d2c2c').lerp(C3('#66331f'), g.ink * .8), dark = C3('#35292d').lerp(base, .14);
+  const pale = g.ink > .6 && light < .24 || k[3] > .5 && g.x > .55 && light < .4, /* two in five with streaks have pale ones, because streaks look more alike than the rest */ ink = pale ? C3('#ecdcbc').lerp(C3('#e0a860'), max(0, g.ink - .6) * 1.6) : C3('#3d2c2c').lerp(C3('#66331f'), g.ink * .8), dark = C3('#35292d').lerp(base, .14);
   if (ash) for (const c of [base, ink, dark]) c.lerp(ash, .45); return { base, ink, dark, k, g, pale };
 }
 const wingPaint = (genes, ash) => {
@@ -33,7 +33,8 @@ vec3 wingMarks(vec3 c,vec2 v){
   k=max(k,uW1.x*smoothstep(.0,.07,n-.52+f+e*.12));
   float b=sin((m.x+m.y*(uW2.y*.55))*s*4.6+o.x*6.+e*1.5);k=max(k,uW1.y*smoothstep(-.12,.16,b+f*3.+e*1.1-.12));
   vec2 g=q*s*1.75+o,h=fract(sin(vec2(dot(floor(g),vec2(127.1,311.7)),dot(floor(g),vec2(269.5,183.3))))*43758.5),d=fract(g)-.5-(h-.5)*.36;float r=length(d)+e*.12;k=max(k,uW1.z*smoothstep(.05,-.03,r-.27-f*.9-.07*(h.x-.5))*mix(1.,smoothstep(.09,.15,r),step(.62,uW3.w)));
-  float l=texture2D(uN,vec2(m.x*.5*s+m.y*uW2.y*.16,m.y*.09)+o).g;k=max(k,uW1.w*smoothstep(.0,.06,l-.52+f)*smoothstep(.08,.5,v.y+e*.5));
+  // streaks: broad or fine, slanted, and in half of the animals broken into dashes
+  float l=texture2D(uN,vec2(m.x*s*mix(.13,.95,uW3.w)+m.y*uW2.y*.4,m.y*.07)+o).g,z=texture2D(uN,vec2(m.x*.12,m.y*.42)*s+o.yx).r;k=max(k,uW1.w*smoothstep(.0,.06,l-.52+f*1.7)*mix(1.,smoothstep(-.02,.04,z-.47),step(uW2.y,0.))*smoothstep(.08,.5,v.y+e*.5));
   c=mix(c,uWi,k*uW2.w*smoothstep(.02,.13,v.x+e*.08));
   c=mix(c,uWd,uW4.y*smoothstep(-.03,.05,v.x+e*.13-uW4.x));
   return mix(c,uWd,uW4.w*smoothstep(-.05,.05,v.y+e*.16-uW4.z)*smoothstep(.05,.2,v.x));
