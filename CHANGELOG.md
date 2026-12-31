@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-31, a finer landscape
+
+- **Distant trees have leaves.** They were balls on a stump. Now each kind keeps its own outline from afar: tiered araucarias, broad crowns, palm fans and fern fronds, with as many triangles as before.
+- **The ground has stones, cracks and litter up close**, and clumps of plants instead of a repeating camouflage pattern from the air. On the lowest quality this is left out.
+- **Shade is easier to read.** Sunlit ground throws some light back, and there is shade under every tree, also far away.
+- **Work per picture.** Undergrowth and distant trees work out the sun once per corner instead of per pixel, the ground skips what would not show, and trees beyond 800 m are closed shapes in the colour of their leaves. A picture still takes a little longer than before: 0.1 to 0.6 ms on a Mac mini, where it takes 6 to 8 ms at the highest quality.
+
 ## 2026-12-31, a long life
 
 Only in endless play:
