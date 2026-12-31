@@ -2,7 +2,7 @@
 
 Narrow cracks in the ground that hide things and punish careless steps.
 
-**Status:** done as gullies, about 10 to 40 m wide, with [Rockier landscape](rockier-landscape.md). Narrow cracks that hide things are not built.
+**Status:** done on 26 December 2026 as gullies, about 10 to 40 m wide, with [Rockier landscape](rockier-landscape.md). Narrow cracks that hide things are not built.
 
 ## Science check
 

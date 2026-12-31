@@ -2,13 +2,20 @@
 
 Dead animals as food, landmark and danger. A simple version is already in the game.
 
+**Status:** part done. In: a kill with its owner, bodies of animals that you or others have killed, and stolen catches. Open: small carcasses lying about, the stages, and the crowd that gathers at a carcass as your real food.
+
 **Asked for by Philipp on 24 December 2026:** more scavenging, with several carcasses lying around.
 
 ## How it works today
 
-- One carcass at a time, a Torosaurus, at one of five places. It holds 150 food, while the largest gar gives 20 and a hatchling 34.
+- One tyrannosaur's kill at a time, a Torosaurus, at one of five places. It holds 150 food, while the largest gar gives 20 and a hatchling 34.
 - It wears down to bones as it is eaten, then disappears.
 - A tyrannosaur guards it. It feeds, walks off for a while and comes back. It warns, then charges.
+- **Bodies stay** where an animal was killed, by you (26 December 2026) or by another animal (27 December 2026). Up to five at once, for five minutes each, 20 to 160 food (`src/58-fight.js`, `src/58-horns.js`).
+- **Stolen catches** in the drylands and the ash years, and there the kill is never further than 1.5 km from you (29 December 2026, `src/58-rob.js`).
+- **After the strike** up to six bodies lie around you for the first days (`src/58-waste.js`).
+- **The scavenger** is one of the four [lifestyles](evolution-by-lifestyle.md), with small tasks of its own.
+- Nothing gathers at a carcass except its tyrannosaur.
 - A goal says "Carcasses feed you fastest". Change that text together with the numbers.
 
 ## Science check

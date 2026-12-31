@@ -2,13 +2,13 @@
 
 You leave a nest, and your young grow up in a different valley. Landscape and climate move on with every life, so the evolution tree becomes an answer to something.
 
-**Status:** part done. Since 24 December 2026 every generation gets a generated valley of its own. Since 25 December 2026 no two of the first five generations share a climate: wetlands, green valley, first drought, drylands, ash years. Still open: Ferns, the apocalypse, landmarks and lakes that move, the choice between valleys and the finale.
+**Status:** part done. Since 24 December 2026 every generation gets a generated valley of its own. Since 25 December 2026 no two of the first five generations share a climate: wetlands, green valley, first drought, drylands, ash years. Since 30 December 2026 the story ends in generation 5, see [The ending](the-ending.md). Still open: Ferns, landmarks and lakes that move, and the choice between two or three valleys.
 
 **Decided, 24 December 2026:**
 - Valleys are generated, not drawn, so every line plays out differently.
 - Many thousands of years pass between two lives.
 - The climate gets harder with each generation, in the order below.
-- A line was planned as six lives, one per climate. **Changed on 26 December 2026: five lives, the impact comes in the ash years**, see [The ending](the-ending.md). That leaves four choices on a tree of 15 steps, so every line turns out different. Not built yet: today a line goes on without end.
+- A line was planned as six lives, one per climate. **Changed on 26 December 2026: five lives, the impact comes in the ash years**, see [The ending](the-ending.md). That leaves four choices on a tree of 15 steps, so every line turns out different. Built on 30 December 2026.
 - Death stays as it is: you go back to your last rest.
 
 **Decided, 25 December 2026:**
@@ -36,10 +36,10 @@ You leave a nest, and your young grow up in a different valley. Landscape and cl
 | 2 | Green valley | as built | 10 % | 1 × | 1 × | 1 × | 1 × |
 | 3 | First drought | 0.55 m lower | 7 % | 1.15 × | 1.5 × | 0.75 × | 1.35 × |
 | 4 | Drylands | 1.1 m lower | 4 % | 1.3 × | 2 × | 0.5 × | 1.7 × |
-| 5 and later | Ash years | as built | 10 % | 0.6 × | 1 × | 0.6 × | 2.7 × |
+| 5, the last one | Ash years | as built | 10 % | 0.6 × | 1 × | 0.6 × | 2.7 × |
 
 - The first drought is `blend(green, dry, .5)`: every number and colour lies halfway. It stands in for Ferns.
-- From generation 6 on only the map changes. There is no later climate to blend towards until the apocalypse is built.
+- There is no generation 6 in a new story. A line from before that is already past generation 5 stays in the ash years and is asked whether it wants the ending or endless play.
 - All values are in `CLIMATES`, the order is in `LADDER`.
 
 ## Science check
@@ -78,7 +78,7 @@ One step per generation, each harder than the one before.
 
 ## Open questions
 
-1. **What stays after the end?** Suggested: accomplishments and a family line with how far it came. No bonuses for the next line, so the start stays fair.
+1. **What stays after the end?** Built: the accomplishments, and the ended line in the saves with its fossil. No bonuses for the next line, so the start stays fair. A museum wall for all lines is a suggestion in [The ending](the-ending.md).
 
 ## Order of work
 
@@ -86,7 +86,7 @@ One step per generation, each harder than the one before.
 2. Landmarks and lakes move too.
 3. The climate ladder. Done: Wetlands, First drought, Drylands, Ash. Next: Ferns.
 4. A choice between two or three valleys after hatching, each with a hint.
-5. Apocalypse.
+5. Done on 30 December 2026: the apocalypse, as [The ending](the-ending.md) in generation 5.
 
 ## Rules for building it
 

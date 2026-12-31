@@ -2,7 +2,7 @@
 
 Make deep water a place of its own: you float, paddle, get swept along, and fight your way back into the air.
 
-**Status:** part done on 24 December 2026. In: floating, paddling, wake, sinking head, the river's current and the water launch. Open: deep pools, fish in deeper water, islands.
+**Status:** part done on 24 December 2026. In: floating, paddling, wake, sinking head, the river's current and the water launch. Open: fish in deeper water that you snatch from the surface. The river mosasaur made deeper pools unnecessary: it lives in the stretches deeper than 1.9 m that the valleys already have. Three palm islets stand around Egg Island in the wetlands, more islands are open.
 
 ## What is built
 
@@ -50,7 +50,7 @@ Make deep water a place of its own: you float, paddle, get swept along, and figh
 - Lakes and the river bed are shaped in `heightAt` in `src/10-core.js`. Deepen the middle of The Long Shallows only a little, or not at all, since its name and the real basin both say shallow. Better: one or two deep river pools and one deeper lake.
 - Changing the ground can move saved positions, nests, crocodilian spots and places. Test an old save.
 - `walk` in `src/50-game.js` sets `P.swim` and calls `stepSwim`. The body pose is in `src/40-creatures.js`, the wake in the water shader in `src/20-render.js`.
-- Done: floating pose, paddling, wake, water launch, current. Next: deep pools. Then: fish and islands.
+- Done: floating pose, paddling, wake, water launch, current. Next: fish in deep water, then more islands. Fish stay in deep water only in the wasteland so far.
 
 ## Sources
 

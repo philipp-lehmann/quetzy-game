@@ -6,6 +6,8 @@ What you do before the eggs depends on who you are: males defend their place on 
 
 Nest sites for females are in (2026-12-24, `src/53-sites.js`).
 
+Since 29 December 2026 a strong rival comes in generation 3, for a female too (`src/51-rival.js`).
+
 **Open:** two males courting a female. Your mate picking the site when you are male is replaced: Philipp wants the male to choose, anywhere on the map. See [A fuller nesting cycle](nesting-cycle.md).
 
 **Adjusted before building nest sites, 2026-12-24:**

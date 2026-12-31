@@ -12,7 +12,7 @@ The web game is where the gameplay is tested. If it holds up, the game could be 
 
 ## When a rebuild makes sense
 
-1. A line from the first to the last life is playable from start to end.
+1. A line from the first to the last life is playable from start to end. (So it is since 30 December 2026, played through by script only so far.)
 2. People who don't know the game come back to it by themselves.
 3. The wish list is mostly about looks, size or platforms, not about how it plays.
 

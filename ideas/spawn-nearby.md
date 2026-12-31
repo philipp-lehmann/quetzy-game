@@ -4,7 +4,7 @@ Pick an animal in the test menu and it appears close to you, so you don't have t
 
 **Status:** done on 26 December 2026. Asked for by Philipp on 25 December 2026.
 
-## How it works today
+## How it worked before
 
 - The test menu (Shift+T) sets how many large animals there are and how often small ones appear. New ones start at the home of their herd, which can be kilometres away.
 - Raptors and troodontids only come when their own rules allow it.

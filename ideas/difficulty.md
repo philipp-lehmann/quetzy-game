@@ -2,7 +2,7 @@
 
 Three levels, so the valley can be a challenge, a relaxed life or a place to just fly.
 
-**Status:** done on 24 December 2026. All factors are in one table in `src/49-difficulty.js`. Levels chosen by Philipp on 24 December 2026. A harder level is planned in [Hard](harder-mode.md).
+**Status:** done on 24 December 2026. All factors are in one table in `src/49-difficulty.js`. Levels chosen by Philipp on 24 December 2026. A fourth level, [Hard](harder-mode.md), followed on 26 December 2026. In a story each generation also has a row of its own that is multiplied by the level, see [Five levels, five problems](story-levels.md).
 
 ## How it was before
 

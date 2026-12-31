@@ -2,7 +2,7 @@
 
 Bodies should be solid: animals step around each other, and you can't walk through them.
 
-**Status:** first slice done on 25 December 2026, in `src/57-solid.js`. Trees and rocks are left.
+**Status:** part done, first slice on 25 December 2026, in `src/57-solid.js`. Open is the second slice: trees and rocks for all large animals. So far only you, raptors and pachycephalosaurs are stopped by a trunk.
 
 ## What was built
 

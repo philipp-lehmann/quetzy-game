@@ -2,7 +2,7 @@
 
 A slow, tough relative of the Gila monster that comes for your eggs at dusk. It takes the place of the venomous snake Philipp asked about.
 
-**Status:** open.
+**Status:** done on 25 December 2026, in `src/58-lizard.js`. A hunt of its own for other small animals is not built.
 
 ## Science check
 

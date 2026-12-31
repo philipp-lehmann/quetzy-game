@@ -2,7 +2,7 @@
 
 Five generations of one family line, from a green wet valley to the day the sky falls. In the end, a fossil tells what your life was like.
 
-**Status:** open, branch `idea/storyline`. Asked for by Philipp on 26 December 2026. Built so far (28 December 2026): time played and lifestyle are counted silently, Smoking Hill erupts all through the ash years, and every few minutes hot ash falls and you need shelter. You choose between story and endless play, and endless play has its first three tasks. All five levels have their own difficulty. Cimi lives in its burrow, gets used to you and warns you. Since 30 December 2026 the story really ends: strike, stay or go, the wasteland, the fossil. This page is the overview, the details are on the linked pages.
+**Status:** part done, and in the published game since 31 December 2026. Asked for by Philipp on 26 December 2026. The story can be played from the first hatching to the fossil: five levels with their own difficulty, faster growth, lifestyles with tasks and half steps, Cimi, the eruption and falling ash, the star, the strike, stay or go, the wasteland. Endless play has its changing years, the young that come back, and six of eight tasks. Open: the problem of the first valley, two tasks of endless play, and the museum wall. This page is the overview, the details are on the linked pages.
 
 ## The story in brief
 
@@ -29,7 +29,7 @@ In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn t
 - [The ending](the-ending.md): volcano, light, impact, wasteland, and the fossil
 - [Cimi, the neighbour in the burrow](burrow-neighbour.md): a small mammal that warns you, and is still there in the ash
 - [Endless play](endless-play.md): the other way to play, without an end
-- [A valley that connects](connected-valley.md): animals that react to each other. Built before, on `idea/new-animals`
+- [A valley that connects](connected-valley.md): animals that react to each other. Built before the storyline
 
 ## Decided and suggested
 
@@ -56,15 +56,15 @@ In the fifth life Smoking Hill erupts, day and night, and ash falls. You learn t
 
 ## Build order
 
-1. Count the time played in each generation, and silently how you live. Changes nothing in the game, and replaces guesses with numbers.
-2. The volcano erupts continuously in generation 5.
+1. Count the time played in each generation, and silently how you live. Changes nothing in the game, and replaces guesses with numbers. Done on 28 December.
+2. The volcano erupts continuously in generation 5. Done on 28 December.
 3. The choice between story and endless play, and staying the adult after hatching. Done on 28 December.
-4. The first problem and the first tasks: generation 2, with the bait from the connected valley. Then the others, one at a time.
-5. The fossil as end titles.
-6. The light, the impact, and the choice to stay or go.
-7. The wasteland.
+4. The first problem and the first tasks: generation 2, with the bait from the connected valley. Then the others, one at a time. Done on 28 to 30 December, except for the problem of the first valley.
+5. The fossil as end titles. Done on 29 December.
+6. The light, the impact, and the choice to stay or go. Done on 29 December.
+7. The wasteland. Done on 30 December.
 
-Before each step, `main` and what is finished of the connected valley are merged into this branch, so that they don't drift apart.
+The branch `idea/storyline` is merged into `main` since 31 December 2026.
 
 ## Five nights
 
@@ -83,5 +83,5 @@ What doesn't fit into a night moves to the next one. If time runs short, the lif
 ## Still open
 
 1. Whether every life leaves a fossil for a museum wall.
-2. How long a playthrough takes. Roughly 2.5 to 3.5 hours is an estimate, nobody has timed a whole life.
-3. Whether the storyline starts before or after the connected valley. Suggested: after.
+2. How long a playthrough takes for a person. By script a whole line took 150 to 253 minutes, about three and a half hours on Normal, see [Five levels, five problems](story-levels.md).
+3. Settled: the storyline came after the connected valley.

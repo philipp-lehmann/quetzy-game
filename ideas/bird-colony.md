@@ -2,7 +2,7 @@
 
 Hundreds of small birds nest on an open sandbar. They rise in a cloud when anything comes close, and small pterosaurs live among them.
 
-**Status:** first part built on 25 December 2026: one colony, rising and settling, eggs as food. Open: catching birds in flight, small pterosaurs among them. Asked for by Philipp on 25 December 2026 as "bird colony / small pterodactyls".
+**Status:** part done, first part built on 25 December 2026: one colony, rising and settling, eggs as food. Open: catching birds in flight, chicks, small pterosaurs among them. Asked for by Philipp on 25 December 2026 as "bird colony / small pterodactyls".
 
 ## How it differs from the small pterosaur
 

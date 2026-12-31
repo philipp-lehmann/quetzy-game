@@ -2,7 +2,7 @@
 
 How you live gives you tasks of your own and decides what your line becomes. River hunter, hill explorer, scavenger or puzzle solver: the game notices, you never pick a class.
 
-**Status:** part done on the branch `idea/storyline`: counted since 28 December 2026, tasks, nest site and half step since 30 December 2026. Nothing of the plan is open. Asked for by Philipp on 24 December 2026 as evolution by lifestyle and put aside for later. Taken up again on 26 December 2026: "Individual tasks. Maybe we can nudge the players to different lifestyles. River hunters, hill explorers, scavengers, puzzle solvers". The tasks and the mapping to branches are Claude's suggestions. Goes with [Five levels, five problems](story-levels.md).
+**Status:** done on 30 December 2026: counted since 28 December, tasks, nest site and half step since 30 December. Nobody has played it yet, so whether the tasks come at the right moments is open. Asked for by Philipp on 24 December 2026 as evolution by lifestyle and put aside for later. Taken up again on 26 December 2026: "Individual tasks. Maybe we can nudge the players to different lifestyles. River hunters, hill explorers, scavengers, puzzle solvers". The tasks and the mapping to branches are Claude's suggestions. Goes with [Five levels, five problems](story-levels.md).
 
 ## How it works today
 

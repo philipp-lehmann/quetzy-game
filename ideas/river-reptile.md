@@ -2,7 +2,7 @@
 
 Something long and dark lives in the deepest water. Wading is safe, swimming across is not.
 
-**Status:** first part done on 25 December 2026, on the branch `idea/new-animals`. Asked for by Philipp on the same day as "mosasaur or elasmosaur as a threat in bigger streams".
+**Status:** part done, first part on 25 December 2026, in `src/58-mosasaur.js`. Asked for by Philipp on the same day as "mosasaur or elasmosaur as a threat in bigger streams".
 
 ## What is built
 

@@ -2,9 +2,9 @@
 
 Crocodiles at the water, raptors on land.
 
-**Status:** crocodilians and Saurornitholestes done on 2026-12-23. The raptor keeps away once you are half grown, and it is one animal at a time.
+**Status:** part done, crocodilians and Saurornitholestes done on 2026-12-23. The raptor keeps away once you are half grown, and it is one animal at a time.
 
-**Open:** smaller tyrannosaur, several raptors squabbling over a carcass, more predators shifting as you grow. A raptor rushing you in your sleep was left out: it hunts by day and you only sleep in the open at night, when the troodontids come.
+**Open:** several raptors squabbling over a carcass. The smaller tyrannosaur is in since 25 December 2026, see [A better T. rex](better-t-rex.md). Who hunts you already shifts as you grow: raptors, packs and bank owners leave the large ones alone. A raptor rushing you in your sleep was left out: it hunts by day and you only sleep in the open at night, when the troodontids come.
 
 ## Science check
 

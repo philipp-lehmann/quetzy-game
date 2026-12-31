@@ -6,7 +6,7 @@ Show the inherited steps on the animal itself: a skeleton pressed into stone, wh
 
 ## How it works today
 
-The evolution screen (`drawTree` in `src/58-evolve.js`) shows five branches of three steps as diamonds with labels. It is clear, but abstract: nothing shows what a step does to the body.
+The evolution screen (`drawTree` in `src/58-evolve.js`) shows five branches of three steps as diamonds with labels, half filled for half a step. It is clear, but abstract: nothing shows what a step does to the body.
 
 ## Science check
 
@@ -29,7 +29,7 @@ The evolution screen (`drawTree` in `src/58-evolve.js`) shows five branches of t
 
 - **Before and after:** choosing a step shows the new bone solid and the old one as a thin outline behind it.
 - **Inherited steps** keep a coloured bone. Steps still to come are only scratched in.
-- **Later:** the finished skeleton of a line could close its story, as the picture for "what stays after the end" in [A valley that changes](changing-valley.md).
+- **Later** (built on 29 December 2026, see [The ending](the-ending.md)): the finished skeleton of a line could close its story, as the picture for "what stays after the end" in [A valley that changes](changing-valley.md).
 
 ## Rules for building it
 

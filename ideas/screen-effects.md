@@ -2,11 +2,12 @@
 
 Rain on the lens, a jolt when you crash, spray and dust: the picture itself shows what happens to you.
 
-**Status:** open. Asked for by Philipp on 26 December 2026 ("raindrops on screen, camera shake when crashing, other such effects"). The other effects in the list are Claude's suggestions.
+**Status:** open: nothing of the list below is built yet. The plain shake is older than this page. Asked for by Philipp on 26 December 2026 ("raindrops on screen, camera shake when crashing, other such effects"). The other effects in the list are Claude's suggestions.
 
 ## How it works today
 
 - The camera already shakes on hard landings, bites, heavy steps, roars and eruptions (`shake` in `src/50-game.js`). It is a short, even tremble. A crash feels hardly different from a rough landing.
+- In fast flight the view already widens (`fovX` in `src/60-main.js`), and lightning brightens the sky.
 - When you are hurt, the edge of the screen turns red. A controller rumbles.
 - Rain falls as lines around you, but nothing of it reaches the lens. Diving into water splashes, and the picture stays dry.
 - At night the picture is nearly grey, bright close to you and dark further away (`qFade` in `src/20-render.js`).
@@ -20,7 +21,7 @@ Nothing to check. The effects belong to the camera, not to the animal.
 - **Rain on the lens:** drops land, bend the picture a little, run down and dry. More in a storm, streaming backwards in fast flight, none under dense trees.
 - **Water:** after swimming, a splash or a waterfall, a sheet of water runs off and a few drops stay.
 - **Crash:** one hard jolt in the direction of the impact, then it swings out. Dust or mud on the lens, a short moment of blur, and muffled sound. Its strength follows the damage.
-- **Speed:** in a steep dive the view widens a little and the edges blur.
+- **Speed:** in a steep dive the view widens a little (it does so already) and the edges blur.
 - **Wind and storm:** gusts push the camera softly. Lightning blinds for a blink.
 - **Cold and heat:** a little frost at the edge when you are badly chilled, shimmering air over hot ground at noon.
 - **Near death:** colours fade and the heartbeat is heard, in addition to the red edge.

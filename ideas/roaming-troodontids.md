@@ -2,7 +2,7 @@
 
 You can watch them, avoid them and hunt them, by day too, instead of only meeting them when they come for you.
 
-**Status:** first part done 2026-12-26 (`src/58-packs.js`). Asked for by Philipp on 25 December 2026, on one condition: you must be able to attack them. So the first part of [Fight back](fight-back.md) comes right before this, or together with it.
+**Status:** part done, first part 2026-12-26 (`src/58-packs.js`). Open: egg thieves that come from the packs, and packs at a tyrannosaur's kill. Asked for by Philipp on 25 December 2026, on one condition: you must be able to attack them. So the first part of [Fight back](fight-back.md) comes right before this, or together with it.
 
 ## What is built
 
@@ -14,6 +14,8 @@ You can watch them, avoid them and hunt them, by day too, instead of only meetin
 - **At night** the hunters come from a pack within 330 m, and go back to it at dawn. If none is near, they appear as before. After a kill that pack stays away from you for a day and a half.
 - Their eyes shine at night while they look your way (`src/59-eyes.js`), as those of crocodilians do, asked for by Philipp on 26 December 2026. Eyeshine is real in crocodilians and many night hunters, for troodontids it is a guess.
 - They run from tyrannosaurs, and birds go up when they come near the colony.
+
+Added since: they take bait, can be robbed of a catch in the drylands and the ash years, and follow you at night from generation 2 on.
 
 **Left open:** egg thieves that come from the packs, a tyrannosaur's kill, flight from large herds, fruit.
 

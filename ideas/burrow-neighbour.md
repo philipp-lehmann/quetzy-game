@@ -2,9 +2,9 @@
 
 One small mammal that you get to know. It lives in a burrow near the place where you hatch, and in every generation a descendant of it is there again. It is the only one left when you are alone in the ash.
 
-**Status:** first part done on 28 December 2026, on the branch `idea/storyline`: burrow, getting used to you, warning, eating it. Its skeleton is in the end titles since 29 December 2026, and its return in the ash since 30 December 2026. Suggested by Claude and agreed to by Philipp on 27 December 2026: the burrow near the nest, a descendant in every generation, leftovers, the warning, that you can eat it and lose your lookout, its return in the ash, and its skeleton in the end titles. Philipp chose the name on the same day: Cimi, after *Cimolestes*, a real small mammal from the end of the dinosaur age. The details below are Claude's suggestions.
+**Status:** done on 30 December 2026, all three parts. Burrow, getting used to you, warning and eating it are in since 28 December 2026. Its skeleton is in the end titles since 29 December 2026, and its return in the ash since 30 December 2026. Suggested by Claude and agreed to by Philipp on 27 December 2026: the burrow near the nest, a descendant in every generation, leftovers, the warning, that you can eat it and lose your lookout, its return in the ash, and its skeleton in the end titles. Philipp chose the name on the same day: Cimi, after *Cimolestes*, a real small mammal from the end of the dinosaur age. The details below are Claude's suggestions.
 
-## How it works today
+## How it worked before
 
 - This was the state before the first part was built.
 - Small mammals (`mammal` and `multi` in `src/50-game.js`) are food. They hide among ferns, flee and are gone. None has a home, and none is there twice.

@@ -2,7 +2,7 @@
 
 Small screens get crowded. Icons instead of words, the bars at the top, and only one place where messages appear.
 
-**Status:** done on 27 December 2026, on the branch `idea/mobile-display`. Asked for by Philipp the same day.
+**Status:** done on 27 December 2026. Asked for by Philipp the same day.
 
 ## What was built
 

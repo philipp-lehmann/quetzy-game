@@ -2,7 +2,7 @@
 
 Three tyrannosaurs already roam the valley. They should feel like animals, not alarms.
 
-**Status:** first part built on 25 December 2026: ambush, smell, naps, tells and a young one. Open: a hunt on the herd to watch, driving off a rival, marking a territory. Includes the smaller tyrannosaur from [More predators](more-predators.md), because both pages describe the same faster, lighter animal.
+**Status:** part done, first part built on 25 December 2026: ambush, smell, naps, tells and a young one. Open: a hunt on the herd to watch, driving off a rival, marking a territory. Includes the smaller tyrannosaur from [More predators](more-predators.md), because both pages describe the same faster, lighter animal.
 
 ## Science check
 
@@ -31,6 +31,7 @@ Three tyrannosaurs already roam the valley. They should feel like animals, not a
 - **The young one:** half the size, striped, 9.6 m/s, gives up after 5 seconds, a good half of the damage. It leaves large animals alone unless they are hurt, and a threat call from a half-grown animal drives it off.
 - **Tells:** small fliers leave the trees, the valley goes quiet, each heavy step is heard. The red arrow now comes only with the charge or a warning at the kill. On Easy and Invincible it still shows the hunt too.
 - **Guess:** everything about how it hunts, and that staring helps. That is borrowed from living big cats.
+- **Added since:** one of them walks after the duckbill herd, and a Torosaurus or the stamp of an Alamosaurus can bring one down, see [A valley that connects](connected-valley.md). It does not hunt the herd yet.
 - **Numbers to tune:** `REX` in `src/52-rex.js`.
 
 ## Sources

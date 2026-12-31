@@ -2,7 +2,7 @@
 
 Calls to attract, scare and celebrate.
 
-**Status:** done on 2026-12-23. Open: your own young answering you.
+**Status:** done on 2026-12-23. Since 28 December 2026 your young come to you when you call, in [Endless play](endless-play.md), and grown ones greet you on a visit. Open: that they answer with a call of their own.
 
 ## Science check
 

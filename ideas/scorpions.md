@@ -2,7 +2,7 @@
 
 Small, slow and easy to miss. They sit under stones by day and come out at night, and one sting can end the life of a small quetz.
 
-**Status:** built on 27 December 2026 on the branch `idea/new-animals`, in `src/58-scorpion.js`. Asked for by Philipp on 26 December 2026 ("deadly scorpions"). How they behave in the game is Claude's suggestion. Open: turning stones over, together with the salamanders.
+**Status:** done on 27 December 2026, in `src/58-scorpion.js`. Asked for by Philipp on 26 December 2026 ("deadly scorpions"). How they behave in the game is Claude's suggestion. Open: turning stones over, together with the salamanders.
 
 ## As built
 
@@ -16,7 +16,7 @@ Small, slow and easy to miss. They sit under stones by day and come out at night
 - **Larger than life:** about 40 cm instead of 15, like the other small animals here, so that it can be seen on a phone.
 - **Two scenes:** "A scorpion at night" and "Stung by a scorpion".
 
-## How it works today
+## How it worked before
 
 - The only venom is that of the lizard in the Mauve Badlands. It takes stamina for a while and never kills (`P.venom` in `src/58-lizard.js`).
 - Small animals are all prey. None of them is a danger to you, so you can peck at anything small without looking.

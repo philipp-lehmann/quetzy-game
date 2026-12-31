@@ -2,7 +2,7 @@
 
 Side streams that feed the river.
 
-**Status:** part done. Three low side streams are in the game since 24 December 2026 (`BROOKS` in `src/10-core.js`). Still open: swelling after storms, shrinking to pools in dry spells, and streams that come down from the hills.
+**Status:** part done. Three low side streams are in the game since 24 December 2026 (`BROOKS` in `src/10-core.js`). Since 26 December 2026 streams also come down from the hills, below the waterfalls, see [Rockier landscape](rockier-landscape.md). In the first drought and the drylands the side streams are dry for the whole generation. Still open: swelling after storms, and shrinking to pools within one life.
 
 **Decided while building, 2026-12-24:**
 - One stream starts beside Heron Bend, one comes from the side of the Dark Timber, and one drains The Long Shallows into the river.
@@ -25,7 +25,7 @@ Side streams that feed the river.
 
 ## Technical note
 
-All water sits at height zero, so the three streams run through low ground. A stream coming down from the hills needs its own sloped water surface, and swelling or drying out needs a water level that can move, as in [Drought and wildfire](drought-and-wildfire.md). The course of a stream is written twice, in `brookNear()` and in the ground shader (`BROOK` in `src/20-render.js`). Change both together.
+All water sits at height zero, so the three streams run through low ground. The streams below the waterfalls have a sloped water surface of their own (`src/31-falls.js`). Swelling or drying out needs a water level that can move, as in [Drought and wildfire](drought-and-wildfire.md). The course of a stream is written twice, in `brookNear()` and in the ground shader (`BROOK` in `src/20-render.js`). Change both together.
 
 ## Sources
 

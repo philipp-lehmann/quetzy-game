@@ -2,7 +2,7 @@
 
 Small hunters can be killed and eaten. Large ones too, in theory. A tyrannosaur should be the story you tell afterwards.
 
-**Status:** part done 2026-12-26: troodontids, raptors, pachycephalosaurs and crocodilians (`src/58-fight.js`). Torosaurus, Alamosaurus and the tyrannosaur are open. Asked for by Philipp on 25 December 2026: you should be able to kill troodontids and in effect all dinosaurs, although it is almost impossible for some, such as T. rex.
+**Status:** part done 2026-12-26: troodontids, raptors, pachycephalosaurs and crocodilians (`src/58-fight.js`). Since 27 December 2026 other animals can kill for you, the tyrannosaur included. Open: bringing down a Torosaurus or an Alamosaurus, and weapons of your own against a tyrannosaur, such as stones dropped from high up. Asked for by Philipp on 25 December 2026: you should be able to kill troodontids and in effect all dinosaurs, although it is almost impossible for some, such as T. rex.
 
 ## What is built
 
@@ -16,7 +16,9 @@ Small hunters can be killed and eaten. Large ones too, in theory. A tyrannosaur 
 - A dead one is missing for a day: fewer troodontids circle you that night, no raptor follows you, and a pachycephalosaur or crocodilian moves in again while you are elsewhere. Raids on the nest stay as they were.
 - Kills are counted in the saved life and named at its end. Four entries among the finds, one field note, one slider in the test menu.
 
-**Left open:** the third slice below, bodies that draw other hunters, and kills in the family tree.
+- **Others as weapons** (`src/58-horns.js`, 27 December 2026): lead a tyrannosaur past a herd of Torosaurus. The first hit makes it stagger and limp, a second one while it staggers kills it. The stamp of an Alamosaurus kills it at once. The body gives 160 food, that of a young one 80.
+
+**Left open:** the rest of the third slice below (Torosaurus, Alamosaurus, dropped stones, falls), bodies that draw other hunters, and kills in the family tree.
 
 ## How it worked before
 
@@ -66,7 +68,7 @@ Small hunters can be killed and eaten. Large ones too, in theory. A tyrannosaur 
 - Raiders have `hp: 1` and raptors `hp: 2`, but there it means courage. Keep courage and life apart.
 - The carcass in `src/52-carcass.js` is a single one with a tyrannosaur beside it. Bodies need a small list. [Scavenge cadavers](scavenge-cadavers.md) needs the same later.
 - Dropping things from the air exists for mussels in `src/54-shells.js` and can carry a heavier stone.
-- A better tyrannosaur waits on `idea/better-t-rex`. Merge that before the third slice.
+- The better tyrannosaur is in the game since 25 December 2026, so nothing stands in the way of the third slice.
 - The test menu row for placing animals nearby ([here](spawn-nearby.md)) makes this much quicker to test.
 
 ## Sources

@@ -2,13 +2,13 @@
 
 The best fishing and hunting places belong to someone. While you are small they drive you off. Once you are large, you drive them off.
 
-**Status:** first part done on 26 December 2026, in `src/58-grounds.js`: three banks, call, posture and attack on small ones, and a scare call that drives the owner off from 6 m on. Open: the contest of posture for 5 to 8 m, someone coming to try you on a bank you took, small side streams as a refuge, and hunting them.
+**Status:** part done, first part on 26 December 2026, in `src/58-grounds.js`: three banks, call, posture and attack on small ones, and a scare call that drives the owner off from 6 m on. Open: the contest of posture for 5 to 8 m, someone coming to try you on a bank you took, small side streams as a refuge, and hunting them. Added since: five banks with an owner in generations 3 and 4, owners that only threaten in generation 1, a catch you can rob from an owner, and in endless play a bank to hold for five days.
 
 ## How it differs from the rivals
 
 [Rivals and nest sites](rivals-and-nest-sites.md) is about courtship: a grown male claims the dance ground, and nothing there may cost health. This is about food, it concerns every size and both sexes, and it can hurt. The contest of posture built there (`src/51-rival.js`) can be used again here.
 
-## How it works today
+## How it worked before
 
 - Six others live in the valley, three of each sex, all grown. They fly from thermal to thermal and rest at the dance ground, the palms, the lake or Needle.
 - They ignore you while you are young. They never hunt, eat or mind what you do. You can fish right beside them.

@@ -2,7 +2,7 @@
 
 Make the animals look closer to real ones, at close range and in photo mode.
 
-**Status:** open. One animal per night, in this order: Quetzalcoatlus, T. rex, troodontid, Torosaurus, Alamosaurus, crocodilian, small prey, trees seen from afar.
+**Status:** part done. In since 26 December 2026: rounded hips and shoulders on all dinosaurs, the crocodilians and the lizard, and a new outline for Alamosaurus. Since 30 December 2026 the wings are lit from the right side and carry [patterns](wing-patterns.md). Everything else is open. One animal per night, in this order: Quetzalcoatlus, T. rex, troodontid, Torosaurus, Alamosaurus, crocodilian, small prey, trees seen from afar.
 
 First see how the trial of [a picture-book look](picture-book-look.md) turns out: if Philipp chooses it, fine skin and scales are not needed.
 

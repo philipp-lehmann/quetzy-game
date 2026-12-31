@@ -2,6 +2,8 @@
 
 Raid the nests of dinosaurs for eggs and hatchlings.
 
+**Status:** open. No dinosaur has a nest in the game yet. What exists beside it: eggs of the [bird colony](bird-colony.md) and of the [small pterosaurs](small-pterosaur.md), and sauropod hatchlings whose herd comes for you if you take one.
+
 ## Science check
 
 - **Supported:** nests were raided in this period. A 3.5 m snake, Sanajeh, was found in India coiled around an egg beside a 0.5 m sauropod hatchling, about 67 million years old [1].

@@ -2,7 +2,7 @@
 
 Alamosaurus is no longer the only long neck in the valley.
 
-**Status:** built on 25 December 2026 on the branch `idea/new-animals`, in `src/58-sauropods.js`. Asked for by Philipp as "sauropod variants".
+**Status:** done on 25 December 2026, in `src/58-sauropods.js`. Asked for by Philipp as "sauropod variants".
 
 ## What was built
 

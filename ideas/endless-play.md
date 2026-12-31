@@ -2,12 +2,12 @@
 
 A second way to play: you stay the same animal after your eggs have hatched. No new valley, no strike, no end.
 
-**Status:** part done, on the branch `idea/storyline`: everything but two tasks is in, see [Built so far](#built-so-far). Open: the trick against the tyrannosaur, and the field book. Asked for by Philipp on 26 December 2026 ("Endless play as option playmode, you stay the adult even after eggs hatched, new tasks here"). The tasks are Claude's suggestions.
+**Status:** part done: everything but two tasks is in, see [Built so far](#built-so-far). Open: the trick against the tyrannosaur, and the field book. Asked for by Philipp on 26 December 2026 ("Endless play as option playmode, you stay the adult even after eggs hatched, new tasks here"). The tasks are Claude's suggestions.
 
-## How it works today
+## How the story works
 
 - When the eggs hatch you choose what to pass on, then live on as a descendant in a new valley (`inherit`, `heir` and `nextGen` in `src/60-main.js`).
-- The goals (`GOALS` in `src/50-game.js`) lead from the first drink to the first nest. After that the display only says "Live on".
+- The goals (`GOALS` in `src/50-game.js`) lead from the first drink to the first nest.
 - You don't age. A life ends only by an accident, a hunter or hunger, and you go back to your last rest.
 
 ## Science check
@@ -46,7 +46,7 @@ A second way to play: you stay the same animal after your eggs have hatched. No 
 
 Built on 28 December 2026. What differs from the plan above, and what was left open there:
 
-- **The choice** says "Story" and "Endless". It doesn't promise five generations or an end, because the ending isn't built. A life from before the choice can be switched to endless once, not back. A life begun with the choice keeps it.
+- **The choice** says "Story" and "Endless". It didn't promise five generations or an end, because the ending wasn't built then. It is since 30 December 2026. A life from before the choice can be switched to endless once, not back. A life begun with the choice keeps it.
 - **The young** climb out within seconds, one after the other. The first leaves about an hour and a half after hatching, the last after about 22 hours. Nobody leaves in the dark. Until the last one is gone you can't lay again. The mate you have stands guard with you.
 - **Raids:** at most two for each brood, and only while you are near. On Easy and Invincible one raider comes at a time. A raider that has caught one lets go when it is struck or scared.
 - **See your young off** is done when at least half of those that hatched fly away while you are within 130 m. It counts at every nest, so also at a male's own place.

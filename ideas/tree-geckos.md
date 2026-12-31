@@ -2,9 +2,9 @@
 
 Small geckos climb up and down the trunks, and you can pick them off.
 
-**Status:** built on 25 December 2026 in `src/58-small.js`, on the branch `idea/new-animals`. Left: letting go of the trunk when frightened. Asked for by Philipp on 25 December 2026.
+**Status:** done on 25 December 2026, in `src/58-small.js`. Left: letting go of the trunk when frightened. Asked for by Philipp on 25 December 2026.
 
-## How it is today
+## How it was before
 
 - Lizards run on the ground and hide when you scare them. Nothing lives on the trees.
 - Every tree already has a trunk with a known place and radius, so an animal can sit on it.

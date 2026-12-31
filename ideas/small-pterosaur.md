@@ -22,7 +22,7 @@ A small relative nests on the high ledges. Its eggs are food, but it defends the
 - On the ground, three pecks that land make all of them give up for 40 seconds.
 - In years of ash the nests are empty and nobody lives there.
 
-**Left open:** they do not steal your eggs yet. Killing and eating them comes with "Fight back".
+**Left open:** they do not steal your eggs yet. Killing and eating them is not built either, [Fight back](fight-back.md) covers only the larger hunters so far.
 
 ## In the game
 

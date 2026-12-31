@@ -2,7 +2,7 @@
 
 At dusk the herds gather and lie down. One stays awake and keeps watch.
 
-**Status:** done on 25 December 2026, on the branch `idea/new-animals`. Asked for by Philipp on the same day.
+**Status:** done on 25 December 2026, in `src/58-nights.js`. Asked for by Philipp on the same day.
 
 ## What is built
 
@@ -24,5 +24,5 @@ At dusk the herds gather and lie down. One stays awake and keeps watch.
 
 ## Left
 
-- Hunters that come for a sleeping herd, and herds that wake when one is near.
+- Hunters that come for a sleeping herd. Since 27 December 2026 noise wakes a herd, a charging tyrannosaur included, see [A valley that connects](connected-valley.md).
 - The duckbills stop at night but do not lie down yet.

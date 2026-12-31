@@ -2,7 +2,7 @@
 
 Every Quetzalcoatlus carries its own pattern on its wings, for life, and its young take after it.
 
-**Status:** done on 30 December 2026, on the branch `idea/storyline`. Asked for by Philipp on 30 December 2026: "add individual wings patterns. I like the noise structure but it could be distinct for each live."
+**Status:** done on 30 December 2026. Asked for by Philipp on 30 December 2026: "add individual wings patterns. I like the noise structure but it could be distinct for each live."
 
 ## How it works
 

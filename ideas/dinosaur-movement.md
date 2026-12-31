@@ -34,7 +34,7 @@ Every dinosaur should move with weight, and run differently from how it walks. Q
 - **Stride** grows with speed as in living animals (Alexander 1976), as far as the legs reach. So the steps are longer and slower than before.
 - **Gait:** `gait` in `SPEC` says how long a foot stays down. Troodontids, raptors and pachycephalosaurs leave the ground when they run, Tyrannosaurus never does. Torosaurus walks one leg after the other and trots when it charges. Alamosaurus keeps three feet down.
 - **Cost:** the same time per frame as the old walk, measured with 23 animals.
-- **Left out:** footsteps of the tyrannosaur that you feel through the ground, and leaning into turns.
+- **Left out:** leaning into turns. The footsteps of the tyrannosaur that you feel through the ground came the same day with [A better T. rex](better-t-rex.md).
 
 ## Rules it was built by
 

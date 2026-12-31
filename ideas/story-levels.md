@@ -2,15 +2,15 @@
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** part done on the branch `idea/storyline`: the time played in each generation is counted, and the difficulty of all five levels and faster growth are built (28 and 29 December 2026). The ending is in since 30 December 2026, the problems are open. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
+**Status:** part done: the time played in each generation is counted, and the difficulty of all five levels and faster growth are built (28 and 29 December 2026). The ending is in since 30 December 2026. Of the problems, those of generations 2 to 5 are in the valley through the difficulty: the night, the large ones of your own kind, stealing, shelter. Each begins with a sentence of its own. Open: the problem of the first valley (get across), goals that step back in later generations, and the time played shown with the saves. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
-- The climate changes with each generation, but the goals stay the same: drink, hunt, launch, grow, dance, nest.
+- Climate and difficulty change with each generation. The goals stay the same: drink, hunt, launch, grow, dance, nest. An heir begins at "Grow to a 5 m wingspan".
 - To become adult at 8 m, an average hatchling has to eat about 275 food (`GROWTH` in `src/50-game.js`), about a fifth more than before growth was slowed on 26 December 2026. That is some 24 good catches. The young grow fastest.
 - The eggs take 150 seconds at Egg Island, 120 at the West Shore and 195 at High Shelf.
 - The seconds played in each generation are counted silently since 28 December 2026 (`P.stats.lived` in `src/58-tally.js`), in the valley or asleep, not in menus or scenes. They stand in the test menu under "You". Lives from before start at zero.
-- Nobody has timed a whole life yet. Rough estimate with today's growth: 35 to 45 minutes for each generation, 20 to 25 of them until you are adult.
+- Whole lines have been timed by script only, see [Growing faster](#growing-faster). No person has timed one yet.
 
 ## The difficulty, level by level
 
@@ -32,7 +32,7 @@ What that changes against the game as it is (read from the code on 27 December 2
 | 2, done | Nights cool as in every normal valley, storms come and go | Storms with lightning as an event, nights cold enough to look for a roost or a sheltered place. Troodontids and raptors stalk you: signs first, then the attack |
 | 3, done | Owners never leave their bank. Only a male meets a rival at the dance, at most one, and always equally strong | One or two large ones that roam and hunt you while you are small, and give up at cover or once you are big. Less small prey, more banks with an owner. A stronger rival |
 | 4, done | Fish, minnows and lizards are more frequent than in the green valley (1.5 to 1.8 times) | Turn that round: little small prey. Food is at a tyrannosaur's kill, in other animals' bills, under the scorpions' stones and on the ledges of the small pterosaurs |
-| 5, done but for the ending | About half the small prey, and fewer hunters | Eruption, ash fall and shelter, little food, then the ending |
+| 5, done | About half the small prey, and fewer hunters | Eruption, ash fall and shelter, little food, then the ending |
 
 - Done: one table, a row for each generation, next to `HARD` in `src/49-difficulty.js`. The chosen difficulty multiplies it, so Easy stays easy in the ash years too.
 - It counts for the generation, not the climate, so endless play and the test menu can stay calm.

@@ -32,7 +32,7 @@ Animals react to each other, to food and to noise, not only to you. Then the val
 
 - Many animals look only at you. Exceptions, besides what is built above: the tyrannosaur that follows the duckbills and sets off their stampede, small fish and turtles that flee from crocodilians, and other Quetzalcoatlus that send troodontids away from their nest.
 - You can carry food, drop it, and crack turtles on rock. Dropped food attracts troodontids and crocodilians, nobody else.
-- Raptors notice food in your bill, but not on the ground.
+- Raptors notice food in your bill, but not on the ground. The lizard and the tyrannosaur don't go for food on the ground either.
 - Running is only heard by whoever hunts you. Cracking shells, the scare call and the noise of others are heard by all. Noise makes hunters look, but does not draw them to a place.
 - The tyrannosaur smells you downwind, with blood on your beak from further away.
 

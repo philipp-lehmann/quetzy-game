@@ -8,7 +8,7 @@ A level above Normal: food is scarcer, hunters are bolder, and mistakes cost mor
 
 **Measured** with a simple test player, a quarter grown, that walks to the nearest food, catches every second animal and wanders on when nothing is within 40 m, seven and a half minutes: it never went below 27 food on Hard, not even in the ash years. In the wetlands it walked about 500 m on Hard and 230 m on Normal. Healing from 20 to 80 health took 267 seconds against 133. Single runs, so only a rough guide.
 
-## How it works today
+## How it worked before
 
 - **Changed on 25 December 2026:** Normal now has about half the small prey, and a place you hunt in runs low for some minutes (`FORAGE` in `src/54-forage.js`). A player who keeps moving still stays full, so Hard is still worth building. The numbers below are from before that. Hard can use a smaller share and a longer wait in the same table.
 
@@ -34,7 +34,7 @@ Nothing to check. The animals and the valley stay the same.
 | Hunters | as today | notice you from farther away, chase longer, give up later |
 | Raptors and troodontids | as today | come more often, and a bluff works less often |
 | Nest raids | as today | closer together |
-| Other Quetzalcoatlus | [territories](territories.md), once built | angry sooner, chase farther |
+| Other Quetzalcoatlus | [territories](territories.md) | angry sooner, chase farther |
 | Limp and strained wing | as today | last longer |
 
 - **Choosing:** the same buttons at the start of a life and in the pause menu. Suggested name: "Hard". Suggested line: "Less to eat, bolder hunters. Every mistake counts."

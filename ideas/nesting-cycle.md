@@ -2,7 +2,7 @@
 
 Between the dance and the hatching there is more to do together: choose a place, gather for the nest, look after the eggs, and greet each other.
 
-**Status:** part done. Asked for by Philipp on 25 December 2026. The greeting is in since 26 December 2026, the male's choice of place since 27 December. Looking after the eggs and gathering are in since the same night. The same free choice for a female is open.
+**Status:** done on 27 December 2026, except for the same free choice of place for a female. Asked for by Philipp on 25 December 2026. The greeting is in since 26 December 2026, the male's choice of place since 27 December. Looking after the eggs and gathering are in since the same night.
 
 ## What is built
 
@@ -23,7 +23,7 @@ Between the dance and the hatching there is more to do together: choose a place,
 - **Checked:** a nest nobody touches hatches after 148 seconds on Egg Island, as before. With care it was 134 to 140.
 - An alarm hides the offer, and nothing here is needed. Turning the eggs was left out on purpose, see the science check.
 
-## How it works today
+## How it worked before
 
 - **The place:** a female picks one of three: Egg Island, West Shore or High Shelf. She scrapes the ground, hears the strengths and weaknesses, and lays. A male always nests on Egg Island. (Changed: he nests where he likes.)
 - **The nest** is there at once. Twigs and leaves appear on its rim by themselves during the watch.

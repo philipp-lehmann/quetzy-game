@@ -25,7 +25,7 @@ A turtle is a good meal behind a shut shell. Opening one takes time, and crocodi
 - You see how far you are: cracks spread over the shell, and the sound changes.
 - Every peck is loud and carries. Your head is down while you do it.
 - If you stop for about eight seconds, it puts its head out and walks for the water. The cracks stay.
-- **The quick way, later:** once [Carry food](carry-food.md) is in, take it up and drop it on rock, as with a mussel.
+- **The quick way,** in since 26 December 2026 with [Carry food](carry-food.md): take it up and drop it on rock, as with a mussel.
 
 **Crocodilians where the turtles are**
 - Turtles gather at fixed basking places: a dozen sandy banks and logs, always the same ones in a valley, shown by several turtles in a row.

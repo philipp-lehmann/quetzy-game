@@ -2,7 +2,7 @@
 
 More kinds of ground, with rocky areas and sharper changes in height.
 
-**Status:** built on 26 December 2026, on the branch `idea/new-animals`. Philipp asked for three things: steep ground must not be green, waterfalls, and patterns of erosion.
+**Status:** done on 26 December 2026. Dry fans and low terraces are left open. Philipp asked for three things: steep ground must not be green, waterfalls, and patterns of erosion.
 
 ## What is built
 

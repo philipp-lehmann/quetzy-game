@@ -17,7 +17,7 @@ Decided while building:
 
 Open:
 - Tuning by feel. The numbers were tested in simulation, not by a person playing.
-- Eggs and the mate do not feel the cold.
+- The mate does not feel the cold. The eggs do since 27 December 2026: how much cover they want depends on the weather, see [A fuller nesting cycle](nesting-cycle.md).
 
 ## How it worked before
 

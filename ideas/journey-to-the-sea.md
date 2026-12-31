@@ -2,6 +2,8 @@
 
 One life as one journey: from the wetland where you hatch, down the river, to mating grounds near the coast.
 
+**Status:** on hold. It needs a new map. Not for the nightly task.
+
 ## Science check
 
 - **Supported:** the direction. Streams in this valley flowed south-east, and the coast lay 300 to 400 km to the east [1].

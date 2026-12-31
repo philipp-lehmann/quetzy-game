@@ -2,7 +2,7 @@
 
 Try the whole valley in calm, flat colours, in the spirit of Untitled Goose Game.
 
-**Status:** open. Asked for by Philipp on 25 December 2026 as a stylistic exploration on a branch: `idea/picture-book-look`. It is not merged unless Philipp chooses it.
+**Status:** open. Asked for by Philipp on 25 December 2026 as a stylistic exploration on a branch: `idea/picture-book-look`. It is not merged unless Philipp chooses it. The branch does not exist yet.
 
 ## How it works today
 

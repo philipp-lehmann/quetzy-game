@@ -2,7 +2,7 @@
 
 The valley itself becomes the danger. Water shrinks, animals crowd together, and one dry storm can set the ferns alight.
 
-**Status:** open.
+**Status:** part done. Drought is in, in two forms: as the climate of generations 3 and 4 since 24 and 25 December 2026, and as a dry year of three days in [Endless play](endless-play.md) since 31 December 2026 (`src/58-years.js`). Open: water that really shrinks within one life, and all of the wildfire.
 
 ## Science check
 
@@ -36,6 +36,11 @@ The valley itself becomes the danger. Water shrinks, animals crowd together, and
 - First slice: drought. Second: fire. Each is worth having alone.
 - Watch the frame rate. The fire is a line of particles and a glow, not real flames on every fern.
 - Add both events to `FINDS`.
+
+## Built differently
+
+- **A dry year** comes in endless play only, after the first hatched clutch, and again and again instead of once in a life. Plants turn yellow, thirst and warm air grow. The river and the lakes keep their water, so nobody gathers at the last pool.
+- **In the story** a drought lasts a whole generation. There the water is lower from the start, and hunters stay around the lakes that are left.
 
 ## Technical note
 

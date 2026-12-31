@@ -2,7 +2,7 @@
 
 Sixty or more duck-billed dinosaurs move through the valley, and everything else reacts to them.
 
-**Status:** first two slices built on 25 December 2026 on the branch `idea/duckbill-herd`, in `src/58-duckbills.js`. Asked for by Philipp as "large herd of Maiasaura and other duckbills".
+**Status:** part done, first two slices and the other two kinds built on 25 December 2026, in `src/58-duckbills.js`. Open: newborns at the edge, plants eaten down, a hunt by a tyrannosaur. Asked for by Philipp as "large herd of Maiasaura and other duckbills".
 
 ## What was built
 

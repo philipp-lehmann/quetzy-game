@@ -4,7 +4,7 @@ Field notes and accomplishments in one window, with tabs to turn through: Events
 
 **Status:** done on 26 December 2026. Tabs, notes and hints are in `src/57-book.js`, the test menu in `src/57-test.js`. Placing animals nearby is a page of its own.
 
-## How it works today
+## How it worked before
 
 - Field notes and accomplishments are two windows, `#notes` and `#finds` in `src/index.html`. The notes have a button that leads to the accomplishments.
 - **Field notes** list every note. The ones you have not found say "Not yet seen", some with a hint such as "Get close to the herd". The list gets longer with every new animal.

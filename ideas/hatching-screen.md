@@ -2,9 +2,9 @@
 
 When you hatch into a new valley, you see the inside of the egg opening, not the loading bar from the start of the game.
 
-**Status:** done on 26 December 2026, and replaced the same day: the 3D valley now stands behind the words, like on the title screen. A new generation circles the nest, a new game flies over the valley. See `src/58-flights.js` and `src/09-land.js`. The page below describes the first version, the inside of an egg.
+**Status:** done on 26 December 2026, and replaced the same day: the 3D valley now stands behind the words, like on the title screen. A new generation circles the nest, a new game flies over the valley. Since 29 December 2026 the flights in are about half as long, as Philipp asked. See `src/58-flights.js` and `src/09-land.js`. The page below describes the first version, the inside of an egg.
 
-## How it works today
+## How it worked before
 
 - The land is worked out once while the page loads. Moving to another valley saves, reloads the page and lives on there: `travel` and `arrive` in `src/58-valleys.js`.
 - During the trip the title screen comes back with its loading bar. Only the line under it changes: "Many thousands of years pass" or "Back to your valley".

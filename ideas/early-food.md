@@ -2,7 +2,7 @@
 
 Food at the start should take a little finding out. Shells hide among stones and have to be cracked, and as you grow you leave them behind for bigger prey.
 
-**Status:** done 2026-12-24 (`src/54-shells.js`). Small carcasses come with [Scavenge cadavers](scavenge-cadavers.md). Asked for by Philipp on 24 December 2026.
+**Status:** done 2026-12-24 (`src/54-shells.js`). Small carcasses, the second slice, are not built. They come with [Scavenge cadavers](scavenge-cadavers.md). Asked for by Philipp on 24 December 2026.
 
 **Decided while building, 2026-12-24:**
 - The first mussel takes three hits on hard ground, the second two, every later one a single hit. You know a kind after three.
@@ -14,7 +14,7 @@ Food at the start should take a little finding out. Shells hide among stones and
 - It may miss a flat stone by two metres and still hit it. In a test over 40 flat stones the ring and the landing spot agreed every time.
 - An opened one stays marked for a minute, so you find it again after landing. In deep water it is lost. Tumbling makes you let go.
 
-## How it works today
+## How it worked before
 
 - Snails (2 food) and mussels (4 food) lie still and are never missed. One strike and they are eaten, shell and all.
 - A label names every animal nearby and its food, such as "Snail, 2 food". Lookalike stones would fool nobody while it does.

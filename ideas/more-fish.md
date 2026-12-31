@@ -2,7 +2,7 @@
 
 Several kinds of fish instead of one, from tiny swarms to big ones that fight back.
 
-**Status:** done on 25 December 2026, on `idea/new-animals`. Shoals and gar came first, now the bowfin in the mud, the big bowfin, its fight, and shoals that burst apart when you strike. Left out: glints on the water and better fishing at dawn and dusk.
+**Status:** done on 25 December 2026, in `src/58-fish.js`. Shoals and gar came first, now the bowfin in the mud, the big bowfin, its fight, and shoals that burst apart when you strike. Left out: glints on the water and better fishing at dawn and dusk.
 
 ## How it works today
 

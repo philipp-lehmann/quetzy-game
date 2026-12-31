@@ -12,7 +12,7 @@ An adult Alamosaurus should not only step on you by accident. Come too close, or
 - **The tail** only comes from an animal that is already angry, when you are behind it. A fan on the ground shows its reach for 1.8 seconds, about 13 metres. It costs 38 health on Normal and throws you about four metres.
 - Ways out in the tests: launching worked at every size. Running straight away worked too, except for a hatchling that starts right behind the body.
 
-## How it works today
+## How it worked before
 
 - Six Alamosaurus walk a fixed loop. One hurts you (26) only when it happens to walk into you. Standing right beside one, or swallowing a hatchling at its feet, has no consequences.
 - An attack was begun but never connected: `stepAlamo` in `src/50-game.js` walks towards you while `r.angry` is above zero, and nothing ever sets it.

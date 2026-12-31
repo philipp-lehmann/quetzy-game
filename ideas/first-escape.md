@@ -2,6 +2,8 @@
 
 Start as a hatchling and get away from the nest alive.
 
+**Status:** open. A life still begins at 2.4 m, already out of the nest. In [Endless play](endless-play.md) you see your own young climb out and fly off, from the parents' side.
+
 ## Science check
 
 - **Supported, but debated:** early flight. A 2021 study argues that pterosaurs could fly within days or even hours of hatching. It is based on four very young specimens of two smaller species [1]. The team that described hundreds of Hamipterus eggs concluded the opposite: hatchlings could walk but not fly, and probably needed care [2].
