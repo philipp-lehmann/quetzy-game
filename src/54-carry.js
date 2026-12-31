@@ -26,6 +26,7 @@ function takeUp(c) { P.catch = { c, t: 0 }; c.caught = 1; c.lies = 0; snd.clatte
 function loadAct() {
   const c = loaded(); if (!c || gift) return null; if (shutIn(c)) return null; const n = catchName(c), reach = 5 + 3 * kOf(), near = q => q && q.mode === 'ground' && !q.asleep && q.pos.distanceTo(P.pos) < reach;
   if (nest && nest.role === 'guard' && nest.fed < .9 && matesNear() && near(P.mateQ)) return [`Give the ${n} to your mate`, 'tap', () => give(P.mateQ, 1)];
+  if (longLife() && adult() && P.mate && !nest && !brood && near(P.mateQ)) return [`Give the ${n} to your mate`, 'tap', () => give(P.mateQ, 2)];
   if (adult() && !P.mate) for (const q of peers) if (near(q) && q.coy <= 0 && !q.gift && (q.site === 'dance' || q.came) && suitor(q)) return [`Offer the ${n}`, 'tap', () => give(q, 0)];
   return [`Swallow the ${n}`, 'hold', 'gulp'];
 }
@@ -44,6 +45,7 @@ function stepGift(dt) {
 }
 function thanks(q, c, mate) {
   q.show = 1.6; snd.boom(.6, 1.15); note('gift'); find('e-gift'); P.joy = 12; q.t = max(q.t, 30);
+  if (mate === 2) { const feast = c.food >= CARRY.grand; if (feast && longLife()) P.endless.fed = eggDay(); say(feast ? 'A feast' : c.food >= CARRY.good ? 'A fine gift' : 'A small gift', feast ? 'Your mate is full. A good time to nest.' : 'Your mate eats it at once.', 4); return; }
   if (mate) { if (!nest) return; nest.fed = min(1, nest.fed + c.food / CARRY.watch); if (nest.fed > .3) nest.called = 0; popup(nest.fed > .85 ? 'Your mate is full and stays on watch' : 'Your mate stays a while longer'); return; }
   q.gift = { rounds: c.food >= CARRY.good ? 1 : 0, spare: c.food >= CARRY.grand || c.food < CARRY.good ? 1 : 0 };
   say(c.food >= CARRY.grand ? 'A feast' : c.food >= CARRY.good ? 'A fine gift' : 'A small gift', c.food >= CARRY.grand ? 'The dance is a round shorter, and you may slip up once more.' : c.food >= CARRY.good ? 'The dance is a round shorter.' : 'You may slip up once more in the dance.', 4);

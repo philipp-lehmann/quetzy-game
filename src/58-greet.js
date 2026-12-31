@@ -13,12 +13,12 @@ function startGreet(q, T, then) {
 /* any call answers it. That one is meant for your mate alone, so nothing else hears it */
 function answerGreet(kind) {
   const g = greet; if (!g || g.ans) return false; g.ans = 1; g.T += GREET.more; P.call = { kind: kind === 'scare' ? 'cheer' : kind, t: 0, T: 1.5 }; P.callT = 1.6; snd.clatter(.7, lerp(1.9, 1, P.grow)); snd.boom(.35, lerp(2.2, 1.1, P.grow));
-  P.stam = min(100, P.stam + GREET.stam); P.hp = min(100, P.hp + GREET.hp); P.joy = max(P.joy || 0, 10); if (nest && nest.role === 'guard') { nest.fed = min(1, nest.fed + GREET.fed); if (nest.fed > .3) nest.called = 0; } note('greet'); find('e-greet'); return true;
+  P.stam = min(100, P.stam + GREET.stam); P.hp = min(100, P.hp + GREET.hp); P.joy = max(P.joy || 0, 10); if (nest && nest.role === 'guard' && !g.q.child) { nest.fed = min(1, nest.fed + GREET.fed); if (nest.fed > .3) nest.called = 0; } note('greet'); find('e-greet'); return true;
 }
 function stepGreet(dt) {
   greetWait = max(0, greetWait - dt); const q = P.mate ? P.mateQ : null, air = P.mode === 'air';
   if (greet) {
-    const g = greet; g.t += dt; if (g.q !== q || !mayGreet(q)) { greet = null; return; } // an alarm: nobody leaves now
+    const g = greet; g.t += dt; if (g.q !== q && g.q !== guest || !mayGreet(g.q)) { greet = null; return; } // an alarm: nobody leaves now
     if (g.t > g.T) { greet = null; if (g.then) g.then(); } wasAir = air; return;
   }
   if (!q) { apartT = 0; return; } const d = q.pos.distanceTo(P.pos); if (d > GREET.apart[0] || q.mode === 'air') apartT = min(99, apartT + dt); // seconds since you were last together

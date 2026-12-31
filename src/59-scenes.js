@@ -67,6 +67,16 @@ const SCENES = {
     third: ['Task: the third nest site', 'Your clutch on High Shelf hatches in a few seconds. It is the last of the three places.', 1, 10, () => { const e = endless1({ seen: 1 }); Object.assign(e.sites, { isle: 1, shore: 1 }); const q = paired(), c = NESTS.shelf; if (!q) return false; standAt(c.x, c.z, [c.x + 5, c.z + 3]); q.pos.set(c.x + 6, heightAt(c.x + 6, c.z) + q.m.hs * q.k, c.z); q.anchor = [c.x + 6, c.z]; layEggs(); Object.assign(nest, { role: 'guard', next: 90, t: nest.T - 8 }); P.flags.raid = 1; return true; }],
     fifth: ['Task: a bank for five days', 'You held this bank for almost five days, and the owner is back. Hold call and scare it off once more.', 1, 10, () => { const e = endless1({ seen: 1, sites: 1 }); if (!onBank()) return false; const G = groundAt(P.pos.x, P.pos.z) || [...grounds].sort((a, b) => hypot(a.x - P.pos.x, a.z - P.pos.z) - hypot(b.x - P.pos.x, b.z - P.pos.z))[0]; e.banks[G.i] = { n: 3, held: HOLD.goal - .012, at: 0, free: 0 }; return true; }],
   },
+  'Later in a long life': {
+    grown: ['One of your young comes by', 'It is large now. It comes down near you and greets you. Answer with any call.', 1, 10, () => { const e = endless1(); if (!open1()) return false; const m = youngMarks(marksOf(P), newMarks()); return callGuest({ sex: 'm', crest: P.crest, body: pick(SEX.m.bodies), marks: m, day: eggDay() - 4, met: 0 }); }],
+    feast: ['Task: a feast before the eggs', 'You carry a large catch. Give it to your mate, then nest.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1 }); const q = paired(); if (!q) return false; const c = ahead1('melv', 3); c.food = max(c.food, CARRY.grand); carry(c); return true; }],
+    tour: ['Task: across the valley in one flight', 'Five landmarks are behind you. The Dancing Bar lies ahead.', 1, 10, () => { endless1({ seen: 1, sites: 1, bank: 1, feast: 1 }); const p = PLACES.dance; aloft(p.x - 900, p.z + 200, 120, [p.x, p.z]); tour.clear(); for (const k of ['start', 'palm', 'needle', 'bad', 'timber']) tour.add(k); return true; }],
+  },
+  'Changing years': {
+    yeardry: ['A dry year', 'The same valley in a drought: yellow ferns, hot days, strong warm air.', 1, 11, () => yearScene('dry')],
+    yearwet: ['A wet year', 'The same valley after much rain: deep green, and small animals in the shallows.', 1, 11, () => yearScene('wet')],
+    yearash: ['A year with ash in the air', 'The same valley under light ash. It passes.', 1, 11, () => yearScene('ash')],
+  },
   Nest: {
     site: ['Choose a nest site', 'You are a female with a mate, on Egg Island. Scrape the ground, then lay.', 1, 10, () => { P.sex = 'f'; relook(); return paired(); }],
     own: ['Nest wherever you like', 'You are a male with a mate. Go anywhere, stand still and scrape the ground. Your mate comes and has a look.', 1, 10, () => { P.sex = 'm'; relook(); const q = paired(); if (!q || !open1()) return false; const x = P.pos.x + 9, z = P.pos.z + 5; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); q.anchor = [x, z]; greetWait = 6; return true; }],
@@ -223,6 +233,7 @@ function aloft(x, z, up, to) { const h = max(heightAt(x, z), 0), y = to ? max(up
 function task1(k, id) { errand = { k, q: ERRANDS[k].find(q => q.id === id), n: 0, got: 0, idle: 0, age: 0, shown: 0 }; errand.n = errand.q.n[0]; return true; }
 function lived(pts, nest) { P.stats = { ...P.stats, ways: { ...Object.fromEntries(Object.entries(pts).map(([k, n]) => [k, { pts: n, of: {} }])), ...(nest && { nest }) } }; }
 /* this scene is played as endless play. done: the tasks that are already behind you */
+const yearScene = k => { endless1(); year.force = k; stepYears(0); return aloft(PLACES.start.x, PLACES.start.z, 45); };
 function endless1(done = {}) { P.play = 'endless'; const e = longLife(); e.done = done; return e; }
 /* your body again, after the sex has changed */
 function relook() { P.body = pick(SEX[P.sex].bodies); me.dispose(); me = new Quetz(myLook()); me.pose(.016); }

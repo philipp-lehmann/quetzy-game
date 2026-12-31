@@ -15,7 +15,7 @@ function drawPlays() {
 let playAsk = false;
 function drawPlay(ask = false) {
   playAsk = ask; const old = !P.play && !staged && !waste.on; $('s-pn').textContent = PLAYS[P.play || 'story'].name; $('b-long').hidden = !old; $('b-short').hidden = !ask; $('b-long').textContent = ask ? 'Yes, for good' : 'Switch to endless';
-  $('s-pw').textContent = ask ? 'You stay this animal from now on, in this valley. You cannot switch back.' : '';
+  $('s-pw').textContent = ask ? 'You stay this animal from now on, in this valley. You cannot switch back.' : yearWords();
 }
 $('b-long').onclick = () => { if (!playAsk) { drawPlay(true); $('b-short').focus(); return; } setEndless(); };
 $('b-short').onclick = () => { drawPlay(); $('b-long').focus(); };
@@ -34,7 +34,7 @@ function askEnding(dt) {
 
 /* what belongs to an endless life, or null in a story. In another valley, from the test menu, nests and banks stay behind */
 function longLife() {
-  if (P.play !== 'endless') return null; const e = P.endless ||= { v: VALLEY, steps: 0, sites: {}, banks: {} }; if (e.v !== VALLEY) { e.v = VALLEY; e.banks = {}; delete e.brood; delete e.shells; } return e;
+  if (P.play !== 'endless') return null; const e = P.endless ||= { v: VALLEY, steps: 0, sites: {}, banks: {} }; if (e.v !== VALLEY) { e.v = VALLEY; e.banks = {}; delete e.brood; delete e.shells; delete e.from; delete e.through; delete e.told; delete e.fed; } return e;
 }
 function keepMate() { const e = longLife(), i = peers.indexOf(P.mateQ); P.mateI = P.mate && i >= 0 && i < 6 ? i : undefined; if (e) e.mate = P.mateI; }
 
@@ -48,6 +48,7 @@ function raise(n, old) {
   const e = longLife(), now = eggDay(), q = P.mateQ, look = () => { const sex = pick(['m', 'f']); return { sex, crest: Math.random() < .6 || !q ? P.crest : '#' + q.m.crest.getHexString(), body: pick(SEX[sex].bodies), marks: youngMarks(marksOf(P), q ? q.m.marks : newMarks()), k: START_SPAN / SPAN * rand(.92, 1.06) }; };
   const h = halfNow(); e.half = h ? halfWords(h) : ''; e.steps = min(e.steps, Math.ceil(ALL_STEPS - inherited())); if (inherited() + e.steps < ALL_STEPS) e.steps++; if (['isle', 'shore', 'shelf'].includes(old.site)) e.sites[old.site] = 1;
   { const soil = NESTS[old.site]?.soil || old.site; e.shells = { x: old.x, z: old.z, soil: EARTH[soil] ? soil : 'isle' }; }
+  e.from ??= now; // from here on the years change
   const [a, b] = YOUNG.leave;
   e.brood = { x: old.x, z: old.z, site: old.site, n, seen: 0, all: Array.from({ length: n }, (_, i) => ({ ...look(), st: 0, leave: now + (n < 2 ? 4 : lerp(a, b, i / (n - 1))) / 24, raid: i === 1 ? 1 : i === 3 ? 2 : 0 })) };
   seatOld(); comeBrood(); brood.ask = 6; if (q && (q.mode !== 'ground' || !matesNear())) mateTo(old.x + 3.2, old.z + 2.2); say(n > 1 ? `${n} of 6 hatched` : 'One of 6 hatched', 'They climb out of the nest. Over the next day they fly off, one by one.', 6); newsT = G.uTime.value + 7; save();
@@ -57,7 +58,7 @@ function comeBrood() { const b = longLife()?.brood; brood = b ? { x: b.x, z: b.z
 const dropBody1 = r => { r.m?.dispose(); r.m = null; };
 /* another life, or this one again from its save */
 function calmYoung() {
-  for (const r of [...(brood?.list || []), ...fledged]) dropBody1(r); fledged.length = 0; brood = null; if (P.play !== 'endless') return; comeBrood(); calmBanks();
+  year.day = undefined; tour.clear(); dropGuest();   for (const r of [...(brood?.list || []), ...fledged]) dropBody1(r); fledged.length = 0; brood = null; if (P.play !== 'endless') return; comeBrood(); calmBanks();
   const q = P.mateQ; if (brood && q) { const x = brood.x + 3.5, z = brood.z + 2; q.mode = 'ground'; q.anchor = [x, z]; q.pos.set(x, max(heightAt(x, z), 0) + q.m.hs * q.k, z); q.spot = null; }
 }
 const about = () => brood.list.filter(r => r.y.st === 1 && r.m), raidOn = () => raiders.some(r => r.prey && !(r.flee > 0) || r.bit);
@@ -80,7 +81,7 @@ function stepYoung(dt) {
   // the next one to go
   const r = B.list.find(r => r.y.st < 2); if (!r) { endBrood(b); return; }
   if (r.y.st === 1 && r.m && now >= r.y.leave && light > .45 && awake && B.gap < 0 && !raidOn() && !r.up && !(B.ask > 0)) {
-    if (d > YOUNG.far) { r.y.st = 2; dropBody1(r); B.gap = 2; } else if (r.y.raid && d < YOUNG.near && test.hunt.troo > 0) { sendRaid(r.y.raid); r.y.raid = 0; B.gap = 12; } else { r.up = YOUNG.up; r.mode = 'up'; if (d < 60) snd.rustle(.5); }
+    if (d > YOUNG.far) { r.y.st = 2; flown(r.y); dropBody1(r); B.gap = 2; } else if (r.y.raid && d < YOUNG.near && test.hunt.troo > 0) { sendRaid(r.y.raid); r.y.raid = 0; B.gap = 12; } else { r.up = YOUNG.up; r.mode = 'up'; if (d < 60) snd.rustle(.5); }
   }
 }
 /* raiders that come for the young. The more forgiving the difficulty, the fewer */
@@ -122,7 +123,7 @@ function drawYoung(r, dt, pitch) {
 /* where the land lies lowest: over the water, if there is any */
 function openAir(p) { let best = 0, low = 1e9; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; let h = Math.random() * 2; for (const d of [15, 40, 90, 170, 280]) h += max(heightAt(p.x + sin(a) * d, p.z + cos(a) * d), 0); trunksNear(p.x + sin(a) * 14, p.z + cos(a) * 14, 6, () => { h += 30; }); if (h < low) { low = h; best = a; } } return best; }
 function goOff(r, far) {
-  const b = P.endless.brood, B = brood; r.up = 0; r.y.st = 2; r.mode = 'air'; r.t = 0; r.pos.y += r.m.hs * r.y.k; r.vy = 2.6; r.v = 5; fledged.push(r); B.gap = YOUNG.gap; const left = b.all.filter(y => y.st < 2).length;
+  const b = P.endless.brood, B = brood; r.up = 0; r.y.st = 2; flown(r.y); r.mode = 'air'; r.t = 0; r.pos.y += r.m.hs * r.y.k; r.vy = 2.6; r.v = 5; fledged.push(r); B.gap = YOUNG.gap; const left = b.all.filter(y => y.st < 2).length;
   if (far < YOUNG.near && P.hp > 0) { b.seen++; snd.flap(.35); if (left) popup(b.all.filter(y => y.st === 2).length === 1 ? 'The first of your young flies off' : `Another one flies off. ${left} still here`, 3.5); }
 }
 /* in the air: away low over the open side, then up and out of sight. False once it is gone */
@@ -161,12 +162,21 @@ const TASKS = [
   { id: 'seen', 0: 'See your young off', 1: () => 'Nest again, and stay close when the young leave the nest. At least half of them should get away safely.', done: e => e.seen },
   { id: 'sites', 0: 'Three nest sites', 1: () => { const l = SITE3.filter(k => !raised()[k]).map(k => NESTS[k].name); return `Raise a clutch at each of the three nest sites. Still to do: ${l.join(l.length > 2 ? ', ' : ' and ')}.`; }, done: e => SITE3.every(k => e.sites[k]) },
   { id: 'bank', 0: 'A bank of your own', 1: () => `Walk up to the owner of a bank and hold Q to scare it off. ${heldDays() ? `You have held one for ${(floor(heldDays() * 10) / 10).toFixed(1)} of ${HOLD.goal} days.` : `Hold one for ${HOLD.goal} days. They need not be in a row.`}`, done: () => heldDays() >= HOLD.goal - 1e-6, can: () => freeBanks().length > 0 },
+  { id: 'feast', 0: 'A feast before the eggs', 1: (e = P.endless) => `Bring your mate a catch of at least ${CARRY.grand} food in your bill, a large fish or an opened turtle, and lay within a day.${e.fed && eggDay() - e.fed < FEAST ? ' It has eaten. Now nest.' : ''}`, done: e => e.feast },
+  { id: 'tour', 0: 'Across the valley in one flight', 1: () => `Pass ${TOUR} landmarks without coming down. ${tour.size ? `${tour.size} so far on this flight.` : 'Eat and drink first. Warm air carries you from one to the next.'}`, done: e => e.tour },
+  { id: 'years', 0: 'Good years and bad', 1: (e = P.endless) => `Live through a drought and through ash in the same valley. ${['dry', 'ash'].filter(k => !throughIt(e, k)).map(k => ({ dry: 'the drought', ash: 'the ash' }[k])).join(' and ').replace(/^t/, 'T')} ${['dry', 'ash'].every(k => !throughIt(e, k)) ? 'are' : 'is'} still to come or not over yet.`, done: e => throughIt(e, 'dry') && throughIt(e, 'ash'), can: e => !!e.from },
 ];
-const taskNow = () => { const e = longLife(); return e && P.goal >= GOALS.length ? TASKS.find(t => !e.done?.[t.id] && (!t.can || t.can())) : undefined; };
+const taskNow = () => { const e = longLife(); return e && P.goal >= GOALS.length ? TASKS.find(t => !e.done?.[t.id] && (!t.can || t.can(e))) : undefined; };
 /* where the mark on the compass points: your own bank, or the nearest one */
 function taskSpot() { if (taskNow()?.id !== 'bank' || nest || brood) return null; const b = P.endless.banks, far = G => hypot(G.x - P.pos.x, G.z - P.pos.z); return freeBanks().sort((a, c) => (b[c.i]?.held || 0) - (b[a.i]?.held || 0) || far(a) - far(c))[0]; }
-const taskDone = { seen: ['Off they go', 'Your young are on their own now.'], sites: ['You know them all', 'You raised a clutch at each of the three nest sites.'], bank: ['Your bank', 'You held it for five days. The others know you now.'] };
+const taskDone = { seen: ['Off they go', 'Your young are on their own now.'], sites: ['You know them all', 'You raised a clutch at each of the three nest sites.'], bank: ['Your bank', 'You held it for five days. The others know you now.'], feast: ['Well fed', 'Your mate begins the nest with a full belly.'], tour: ['All in one flight', 'Six landmarks, and not once on the ground.'], years: ['Good years and bad', 'You have seen the valley yellow, green and grey, and you are still here.'] };
+/* a day in which the feast counts. The landmarks passed since you last stood on the ground */
+const FEAST = 1, TOUR = 6, tour = new Set(), throughIt = (e, k) => (e.through?.[k] || 0) >= YEARS[k];
+function stepTour() {
+  if (P.mode !== 'air') { tour.clear(); return; } if (P.endless.done?.tour) return;
+  for (const [k, p] of Object.entries(PLACES)) if (!tour.has(k) && hypot(P.pos.x - p.x, P.pos.z - p.z) < 260 + min(P.agl || 0, 300)) { tour.add(k); if (taskNow()?.id === 'tour') popup(`${p.name}. ${min(tour.size, TOUR)} of ${TOUR}`, 3); if (tour.size >= TOUR) P.endless.tour = 1; }
+}
 function stepTasks() {
   if (nest || mode !== 'play' || G.uTime.value < newsT) return; const t = taskNow(); if (!t || !t.done(P.endless)) return; (P.endless.done ||= {})[t.id] = 1; snd.chime(1); newsT = G.uTime.value + 7; say(...taskDone[t.id], 6); if (P.mode === 'ground') save();
 }
-function stepEndless(dt) { stepYoung(dt); if (!longLife()) return; stepBanks(); stepTasks(); }
+function stepEndless(dt) { stepYears(dt); stepYoung(dt); stepReturn(dt); if (!longLife()) return; stepTour(); if (nest && P.endless.fed && eggDay() - P.endless.fed < FEAST) P.endless.feast = 1; stepBanks(); stepTasks(); }
