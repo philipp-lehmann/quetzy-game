@@ -4949,11 +4949,13 @@ const TREES = (() => {
   };
   { const mk = d => { const g = new Geo(); stone(g, d); return g.build(); }; out.rock = [mk(1), mk(0), 1.1]; }
   { const mk = s => { const g = new Geo(); g.trunk([[0, -.2, 0, .5], [.2, 0, 0, .4]], 3, greyB, greyB); const b = new Geo(); b.trunk([[0, 0, 0, .5], [0, 5, .1, .4], [.3, 10, 0, .26]], s, greyB, greyB2); const a = b.build(); a.rotateZ(-PI / 2 + .04); a.translate(-5, .35, 0); return a; }; out.log = [mk(7), mk(3), .5]; }
-  const r9 = rng(9);
-  { const f = new Geo(), l = C3('#5d6f42'), d = C3('#46573a'); f.trunk([[0, -1, 0, .5], [0, 10, 0, .4]], 3, bark, bark); f.trunk([[0, 9, 0, 4.6], [0, 14.5, 0, 1.9]], 5, d, l); f.trunk([[0, 14, 0, 4], [0, 19, 0, 1.5]], 5, d, l); f.trunk([[0, 18.5, 0, 3], [0, 23.5, 0, .3]], 5, d, l); out.arau[3] = f.build(); }
-  { const f = new Geo(), d = C3('#44542e'), l = C3('#7a8c52'); f.trunk([[0, -1, 0, .7], [0, 9, 0, .4]], 3, greyB, greyB); f.blob(-.8, 11.6, .4, 5.4, 3.2, 5.2, 0, d, l, r9, .2); f.blob(1.4, 13.6, -.6, 3.9, 2.9, 3.9, 0, d, l, r9, .2); out.jav[3] = f.build(); }
-  { const f = new Geo(); f.trunk([[0, -1, 0, .28], [.95, 10, .2, .16]], 3, bark2, bark2); f.blob(.95, 10.4, .2, 2.9, 1.9, 2.9, 0, C3('#4c6328'), C3('#7e9a48'), r9, .25); out.palm[3] = f.build(); }
-  { const f = new Geo(); f.trunk([[0, -.6, 0, .25], [0, 2.6, 0, .18]], 3, bark, bark); f.blob(0, 2.9, 0, 2.3, .7, 2.3, 0, C3('#40572a'), C3('#728f42'), r9); out.fern[3] = f.build(); }
+  /* Beyond treeLod.solid: closed shapes without leaves, lit like the far trees and in the mean colour of their leaves */
+  const mean = cell => { const d = leafTex.image.data, x0 = (cell & 1) * 512, y0 = (cell >> 1) * 512; let s = 0, n = 0; for (let y = y0; y < y0 + 512; y += 4) for (let x = x0; x < x0 + 512; x += 4) { const k = (y * 1024 + x) * 4; if (d[k + 3] > 107) { s += d[k] + d[k + 1] + d[k + 2]; n += 765; } } return s / n; };
+  const solid = (name, hex, cell, post, crown, nc, up) => { const f = new Geo(), c = C3(hex).multiplyScalar(mean(cell)), d = c.clone().multiplyScalar(.86); f.trunk(...post); const from = f.p.length; crown(f, d, c, rng(9)); for (let i = from; i < f.p.length; i += 3) { const n = V3(f.p[i] - nc[0], up || (f.p[i + 1] - nc[1]) * 1.1 + .6, f.p[i + 2] - nc[2]).normalize(); f.n[i] = n.x; f.n[i + 1] = n.y; f.n[i + 2] = n.z; } out[name][3] = f.build(); };
+  solid('arau', '#4f6b35', 1, [[[0, -1, 0, .5], [0, 10, 0, .4]], 3, bark, bark], (f, d, c) => { for (const [y, h, r] of [[9.3, 5, 4], [13.4, 5, 3.9], [17.6, 5.6, 3]]) f.trunk([[0, y, 0, r], [0, y + h, 0, r * .3]], 5, d, c); }, [0, 0, 0], 3.9);
+  solid('jav', '#5c7a33', 0, [[[0, -1, 0, .7], [0, 9, 0, .4]], 3, greyB, greyB], (f, d, c, r) => { f.blob(-.8, 11.6, .4, 5.2, 3.1, 5, 0, d, c, r, .2); f.blob(1.4, 13.4, -.6, 3.9, 2.9, 3.9, 0, d, c, r, .2); }, [0, 9.5, 0]);
+  solid('palm', '#6f8a3c', 2, [[[0, -1, 0, .28], [.95, 10, .2, .16]], 3, bark2, bark2], (f, d, c, r) => f.blob(.95, 10.6, .2, 3.1, 1.7, 3.1, 0, d, c, r, .25), [.95, 9, .2]);
+  solid('fern', '#648238', 3, [[[0, -.6, 0, .25], [0, 2.6, 0, .18]], 3, bark, bark], (f, d, c, r) => f.blob(0, 2.9, 0, 2.3, .7, 2.3, 0, d, c, r), [0, 2, 0]);
   return out;
 })();
 const SHORE = { x: 828, z: 212 }; // the nest site in 53-sites.js. It moves in a generated valley
@@ -5000,10 +5002,10 @@ const nearMat = patch(new THREE.MeshLambertMaterial({ map: leafTex, vertexColors
 // Leaves thin out in the small copies of the picture that far trees use, so their edge is moved outward to match
 const FULL = '#include <map_fragment>\n{ vec2 ux=dFdx(vMapUv)*1024.,uy=dFdy(vMapUv)*1024.; diffuseColor.a*=1.+.22*max(0.,.5*log2(max(dot(ux,ux),dot(uy,uy)))); }';
 const farMat = patch(new THREE.MeshLambertMaterial({ map: leafTex, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }), 'plantfar', { '#include <common>': '#include <common>\nvarying float vT;' + VSUN, '#include <begin_vertex>': 'vec3 transformed=position;vT=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.2)))*437.5);vLit=vSun((instanceMatrix*vec4(position,1.)).xyz);' }, { ...TINT, '#include <common>': '#define LEAFY\n#include <common>\nvarying float vT,vLit;', '#include <map_fragment>': FULL, '#include <color_fragment>': BURNT, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW.replace('LIT', 'vLit') });
-const solidMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plantsolid', { '#include <common>': '#include <common>\nvarying float vT;uniform float uWaste;', '#include <begin_vertex>': 'vec3 transformed=position;transformed.xz*=1.-.88*uWaste;vT=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.2)))*437.5);' }, { ...TINT, '#include <color_fragment>': TINT['#include <color_fragment>'] + CHAR });
+const solidMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plantsolid', { '#include <common>': '#include <common>\nvarying float vT;uniform float uWaste;', '#include <begin_vertex>': 'vec3 transformed=position;transformed.xz*=1.-.88*uWaste;vT=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.2)))*437.5);' }, { ...TINT, '#include <color_fragment>': TINT['#include <color_fragment>'] + CHAR, '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW.replace('LIT', 'qSun(vQ)') }); // after the strike the crowns shrink to a thin pole
 const NEARCAP = [1500, 1500, 700, 900, 500, 120], FARCAP = [16000, 16000, 5000, 8000, 3000, 600];
-const treeMesh = TYPES.map((t, k) => (k < 4 ? [0, 1, 2] : [0, 1]).map(l => { const m = new THREE.InstancedMesh(TREES[t][l > 1 ? 3 : l], l > 1 ? solidMat : l ? farMat : nearMat, (l ? FARCAP : NEARCAP)[k]); m.frustumCulled = false; m.castShadow = !l; m.receiveShadow = !l; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; }));
-const treeLod = { near: 260, far: 2600, x: 1e9, z: 1e9, dx: 0, dz: 0 };
+const treeMesh = TYPES.map((t, k) => [0, 1, 3].slice(0, k < 4 ? 3 : 2).map(l => { const m = new THREE.InstancedMesh(TREES[t][l], l > 1 ? solidMat : l ? farMat : nearMat, (l ? FARCAP : NEARCAP)[k]); m.frustumCulled = false; m.castShadow = !l; m.receiveShadow = !l; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; }));
+const treeLod = { near: 260, far: 2600, solid: 800, x: 1e9, z: 1e9, dx: 0, dz: 0 };
 function placeTrees(force) {
   const cx = camera.position.x, cz = camera.position.z, e = camera.matrixWorld.elements; let fx = -e[8], fz = -e[10]; const fl = hypot(fx, fz); fx /= fl || 1; fz /= fl || 1;
   if (!force && hypot(cx - treeLod.x, cz - treeLod.z) < 24 && fx * treeLod.dx + fz * treeLod.dz > .975) return; treeLod.x = cx; treeLod.z = cz; treeLod.dx = fx; treeLod.dz = fz; const cone = fl > .55 ? .36 : -2; // skip woods well outside the view
@@ -5011,7 +5013,7 @@ function placeTrees(force) {
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     const x0 = i * CS - HALF, z0 = j * CS - HALF, d = hypot(max(x0 - cx, 0, cx - x0 - CS), max(z0 - cz, 0, cz - z0 - CS)); if (d > R) continue; if (d > 280) { const ax = x0 + CS / 2 - cx, az = z0 + CS / 2 - cz; if (ax * fx + az * fz < (hypot(ax, az)) * cone - 190) continue; } const c = cells[j * NC + i], near = hypot(d, hi) < treeLod.near;
     for (let k = 0; k < TYPES.length; k++) { const a = c[k]; if (!a.length || (k > 2 && d > R * .4)) continue;
-      if (!near) { const l = k < 4 && hypot(d, hi) > 800 ? 2 : 1, m = treeMesh[k][l], num = min(a.length / 16, FARCAP[k] - n[k][l]); if (num > 0) { m.instanceMatrix.array.set(num * 16 < a.length ? a.subarray(0, num * 16) : a, n[k][l] * 16); n[k][l] += num; } }
+      if (!near) { const l = k < 4 && hypot(d, hi) > treeLod.solid ? 2 : 1, m = treeMesh[k][l], num = min(a.length / 16, FARCAP[k] - n[k][l]); if (num > 0) { m.instanceMatrix.array.set(num * 16 < a.length ? a.subarray(0, num * 16) : a, n[k][l] * 16); n[k][l] += num; } }
       else for (let q = 0; q < a.length; q += 16) { const l = hypot(a[q + 12] - cx, a[q + 14] - cz, hi) < treeLod.near * .8 ? 0 : 1, m = treeMesh[k][l]; if (n[k][l] < (l ? FARCAP : NEARCAP)[k]) m.instanceMatrix.array.set(a.subarray(q, q + 16), n[k][l]++ * 16); } }
   }
   treeMesh.forEach((p, k) => p.forEach((m, l) => { m.count = n[k][l]; m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, m.count * 16); m.instanceMatrix.needsUpdate = true; }));
