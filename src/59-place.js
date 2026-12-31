@@ -45,7 +45,7 @@ const herdSpec = k => k === 'trio' ? 'alamo' : k;
 /* what makes each kind angry, for those that can be */
 const ANGRY = {
   rex: r => { charge(r); }, toro: r => { r.mode = 'charge'; r.t = 5; snd.growl(.7); }, alamo: r => { if (bull) calmHerd(); enrage(r); }, pachy: r => { r.angry = PACHY.angry; r.cool = 0; },
-  croc: r => { r.mode = 'creep'; r.t = 25; r.cool = 0; r.heard = 10; }, troo: r => { r.pack.angry = PACK.gang * 2; r.pack.wait = 0; }, salta: r => { closeRanks(r.group, 1); }, sauro: r => { r.mode = 'rush'; r.wind = .45; r.left = 7; snd.rasp(1); },
+  croc: r => { r.mode = 'creep'; r.stuck = 0; r.t = 25; r.cool = 0; r.heard = 10; }, troo: r => { r.pack.angry = PACK.gang * 2; r.pack.wait = 0; }, salta: r => { closeRanks(r.group, 1); }, sauro: r => { r.mode = 'rush'; r.wind = .45; r.left = 7; snd.rasp(1); },
   krito: m => { m.mode = 'alarm'; m.wait = .6; m.line = atan2(P.pos.x - m.pos.x, P.pos.z - m.pos.z); snd.honk(1); },
 };
 /* calm ones leave you alone for a while, as far as their kind allows */
@@ -54,9 +54,11 @@ const say1 = (k, n) => popup(`${n}: no ${WHERE[k] || 'open ground'} close to you
 /* turns the camera to it, a little to one side so that you don't stand in the way, and shows it from the side */
 function present(r, x, z) { const a = atan2(x - P.pos.x, z - P.pos.z); camYaw = a - .2; if (r) { r.yaw = placing.angry ? a + PI : a + PI / 2; r.v = 0; } }
 const crocWater = () => { const room = hasRoom('croc'); return (x, z, h) => h < -.35 && h > -1.9 && !inShallows(x, z) && room(x, z); };
+/* one that comes for you needs water to swim in until it is close enough to lunge */
+const swimsUp = fits => (x, z, h) => { if (!fits(x, z, h)) return false; const dx = P.pos.x - x, dz = P.pos.z - z, d = hypot(dx, dz); for (let s = 1; s < d - 5; s++) if (heightAt(x + dx / d * s, z + dz / d * s) > -.14 || inShallows(x + dx / d * s, z + dz / d * s)) return false; return true; };
 
 function placeLarge(k) {
-  const h = HERDS[k], kind = herdSpec(k), at = placeSpot(farFor(kind, k === 'trio' ? .3 : 1), NEAR_YOU.reach[1], k === 'croc' ? crocWater() : dryLand(kind)); if (!at) { say1(k, h.n); return null; }
+  const h = HERDS[k], kind = herdSpec(k), far = farFor(kind, k === 'trio' ? .3 : 1), at = (k === 'croc' && placing.angry && placeSpot(far, 60, swimsUp(crocWater()))) || placeSpot(far, NEAR_YOU.reach[1], k === 'croc' ? crocWater() : dryLand(kind)); if (!at) { say1(k, h.n); return null; }
   herdInfo(); const [x, z] = at; let r;
   if (placing.bring) {
     r = h.list.filter(o => !o.gone && !o.dead).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos))[0]; if (!r) { popup(`${h.n}: none in this valley. Add one instead`); return null; }
