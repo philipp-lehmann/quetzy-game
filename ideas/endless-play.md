@@ -2,7 +2,7 @@
 
 A second way to play: you stay the same animal after your eggs have hatched. No new valley, no strike, no end.
 
-**Status:** part done: everything but two tasks is in, see [Built so far](#built-so-far). Open: the trick against the tyrannosaur, and the field book. Asked for by Philipp on 26 December 2026 ("Endless play as option playmode, you stay the adult even after eggs hatched, new tasks here"). The tasks are Claude's suggestions.
+**Status:** done: the last two of the eight tasks are in since 1 January 2027, see [Built so far](#built-so-far). Nobody has played it for long yet. Asked for by Philipp on 26 December 2026 ("Endless play as option playmode, you stay the adult even after eggs hatched, new tasks here"). The tasks are Claude's suggestions.
 
 ## How the story works
 
@@ -64,8 +64,12 @@ Built on 31 December 2026:
 - **A feast before the eggs:** done once, not before every clutch, so that it does not become a duty. A catch of at least 18 food, given to your mate no more than a day before you lay.
 - **Across the valley in one flight:** six landmarks, not all eleven. A test pilot with the real keys got no further than six on one stomach in most valleys, and the shortest way past all of them is over 12 km.
 - **Good years and bad:** live through one drought and one ash year. The task comes up only when the years have begun.
-- **Left out for now:** driving the tyrannosaur off with a trick, and filling the field book. The first needs its own rules, the second would be a very long list.
 - The code is in `src/58-years.js`, `src/58-return.js` and `src/58-endless.js`.
+
+Built on 1 January 2027, in `src/58-trick.js`:
+
+- **A meal from the tyrannosaur:** while the task is open, a kill lies 42 to 56 m from a Torosaurus herd, and the tyrannosaur follows you twice as long. Lead it past the herd. Once it is hit there, it leaves, and 15 food from its kill finish the task. A scripted player did it in 18 of 20 tries and died in two, both times by the herd.
+- **Know your neighbours:** instead of the whole field book, only animals that live in this valley, and you may miss a few. That is 29 or 30 of 33 to 37 kinds, depending on the climate. What you met earlier in the life counts.
 
 ## Technical note
 

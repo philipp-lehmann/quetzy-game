@@ -2,11 +2,11 @@
 
 Every generation is a level. Growing up from the start again and again gets repetitive, so each valley sets one problem of its own, and you grow a little faster in each.
 
-**Status:** part done: the time played in each generation is counted, and the difficulty of all five levels and faster growth are built (28 and 29 December 2026). The ending is in since 30 December 2026. Of the problems, those of generations 2 to 5 are in the valley through the difficulty: the night, the large ones of your own kind, stealing, shelter. Each begins with a sentence of its own. Open: the problem of the first valley (get across), goals that step back in later generations, and the time played shown with the saves. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
+**Status:** part done: the time played in each generation is counted, and the difficulty of all five levels and faster growth are built (28 and 29 December 2026). The ending is in since 30 December 2026. The five problems and the goals that change with the generation are in since 1 January 2027, see [Built on 1 January 2027](#built-on-1-january-2027-the-goals). Each generation begins with a sentence of its own. Open: the time played shown with the saves. On 26 December 2026 Philipp had the same thought: growing up again and again could feel repetitive. The same evening Philipp put levels 5 and 6 together. On 27 December 2026 Philipp set the difficulty of each level. The problems and numbers are Claude's suggestions. Belongs to [A valley that changes](changing-valley.md), [A valley that connects](connected-valley.md), [Lifestyles](evolution-by-lifestyle.md) and [The ending](the-ending.md).
 
 ## How it works today
 
-- Climate and difficulty change with each generation. The goals stay the same: drink, hunt, launch, grow, dance, nest. An heir begins at "Grow to a 5 m wingspan".
+- Climate and difficulty change with each generation. The first life has the goals drink, hunt, launch, grow, dance, nest. An heir begins with the problem of its valley, then the usual goals follow quietly.
 - To become adult at 8 m, an average hatchling has to eat about 275 food (`GROWTH` in `src/50-game.js`), about a fifth more than before growth was slowed on 26 December 2026. That is some 24 good catches. The young grow fastest.
 - The eggs take 150 seconds at Egg Island, 120 at the West Shore and 195 at High Shelf.
 - The seconds played in each generation are counted silently since 28 December 2026 (`P.stats.lived` in `src/58-tally.js`), in the valley or asleep, not in menus or scenes. They stand in the test menu under "You". Lives from before start at zero.
@@ -129,6 +129,24 @@ One each, fitted to Philipp's levels. The usual goals stay, but in later generat
 | 3 | First drought | **Too many of your own kind.** Large ones hunt you, the last good water has an owner, and the partner has another admirer | Use cover while you are small, let the herd drink first, grow past the owner, outlast the rival | Reading others, and standing your ground |
 | 4 | Drylands | **Nothing comes to you.** Hardly any small prey, long ways, hot days | Take a kill from the tyrannosaur with a trick, rob a loaded bill, turn to scorpions and ledge nests, carry food | Stealing, and the niches |
 | 5 | Ash years, then the impact | **The mountain, and then: stay or go.** Little food, dim light, and a volcano that never stops. Ash and glowing pieces fall now and then. You find a partner, and the impact comes | Watch the animals and find shelter in time. For the second part there is no solution | Shelter, and letting go |
+
+### Built on 1 January 2027: the goals
+
+The code is in `src/58-levels.js`. The numbers are Claude's suggestions.
+
+| Generation | What the goal says | Done when | The second way |
+| --- | --- | --- | --- |
+| 1 | Find a mate, beyond wide water | as before | Flap straight across, with breaks in the air |
+| 2 | Get through the night | the first night is over | Any way of living through it counts |
+| 3 | Too many of your own kind | your wings span 6 m, when they stop hunting you | The same: it only takes time |
+| 4 | Where the others eat | 30 food from kills, other animals' catches, scorpions or eggs | Growing up on small prey |
+| 5 | Under the mountain | you lived through the first ash fall | Growing up |
+
+- **The usual goals step back** from the second generation on: 12 seconds when one is new, again after four minutes without getting any further, and always in the pause menu. What an heir has done already is skipped. "See the valley" is left out for heirs, they grow instead.
+- **The water was there already:** in six wetland valleys 40 to 73 % of the straight way from the start to the Dancing Bar is water, up to 590 m in one piece. What was missing was that the game says so. Now it does once, at the first wide water, and the two places with steady warm air go on the map once found.
+- **Measured** from the last dry ground before the widest water, with a scripted animal that could not be hurt, in five valleys: flapping straight on took 31 to 90 seconds. With breaks on islets it took 40 to 111 in four valleys. In the fifth the script landed in the water and never got out, which a person can.
+- Level 1 is as easy as before. Nothing was made harder in any level.
+- Nobody has played it yet.
 
 ## Each problem, four ways
 

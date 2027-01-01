@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2027-01-01, the way across, and goals that change
+
+- **Goals change with the generation, in a story.** The first life learns everything as before. An heir begins with the problem of its valley: get through the night, grow past the large ones of your own kind, find food where the others eat, take cover from the mountain. After that the usual goals step back. Each shows for a moment when it is new, and again after four minutes without getting any further. The pause menu always has the current one. Whoever ignores the problem gets on by growing up.
+- **Wide water in the first valley.** On the way to the Dancing Bar the game tells you once how to cross: from islet to islet, or by climbing in warm air first. Two places near the start always have warm air by day. Once you have found one, it is on your map. New accomplishment: "From shore to shore".
+- **Endless play, two more tasks.** Eat from a tyrannosaur's kill after leading it into a Torosaurus herd, and get to know most of the animals in your valley.
+- **Faster distant trees on the lowest graphics**, where phones start. Flying low took 0.37 ms longer per picture since the new trees and now takes 0.2 ms longer, measured on a Mac mini. Distant conifers keep their layers.
+- **Phones:** a long line about your wingspan no longer pushes the bars away from their icons.
+- Three scenes in the test menu: "Wide water", "A meal from the tyrannosaur" and "Know your neighbours".
+
 ## 2026-12-31, a finer landscape
 
 - **Distant trees have leaves.** They were balls on a stump. Now each kind keeps its own outline from afar: tiered araucarias, broad crowns, palm fans and fern fronds, with as many triangles as before.

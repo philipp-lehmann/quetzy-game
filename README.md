@@ -120,11 +120,11 @@ Each idea has its own page with a science check. The order is the building order
 - [x] [Deadly scorpions](ideas/scorpions.md)
 - [x] [A fuller nesting cycle](ideas/nesting-cycle.md)
 - [x] [A valley that connects](ideas/connected-valley.md)
-- [ ] [Five levels, five problems](ideas/story-levels.md): part done: difficulty for all five levels, faster growth and the ending in, the problem of the first valley (get across) and goals that change with the generation open
+- [ ] [Five levels, five problems](ideas/story-levels.md): part done: difficulty and a problem for all five levels, goals that change with the generation, faster growth and the ending in, the time played shown with the saves open
 - [x] [Lifestyles](ideas/evolution-by-lifestyle.md)
 - [ ] [The ending: a new light in the sky](ideas/the-ending.md): part done: all of it is in, from the eruption to the fossil, only the museum wall is open
 - [x] [Cimi, the neighbour in the burrow](ideas/burrow-neighbour.md)
-- [ ] [Endless play](ideas/endless-play.md): part done: the choice, the young that leave and come back, changing years and six of eight tasks in, the trick against the tyrannosaur and the field book open
+- [x] [Endless play](ideas/endless-play.md)
 - [x] [A calmer display on phones](ideas/mobile-display.md)
 - [ ] [A forest floor of its own](ideas/forest-floor.md): colour first, then twigs, moss and fallen trees
 - [ ] [Effects you feel](ideas/screen-effects.md): rain on the lens and the jolt of a crash first
@@ -254,6 +254,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-grounds.js` | Banks held by other Quetzalcoatlus: where they are, the warning, the attack, driving an owner off |
 | `58-horns.js` | Charges, stamps and stampedes that hit other animals |
 | `58-kin.js` | Large Quetzalcoatlus that hunt you in the third level: signs, landing, chase in the air |
+| `58-levels.js` | Goals that change with the generation, and the wide water of the first valley |
 | `58-lives.js` | Save slots |
 | `58-rob.js` | Robbing a loaded bill: owners with a fish, troodontids with a catch, and how they take it |
 | `58-lizard.js` | The venomous lizard: its raid on the nest, its bite, the venom |
@@ -264,6 +265,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-sauropods.js` | Saltasaurs, tree-feeding sauropods and the three young Alamosaurus |
 | `58-scorpion.js` | Scorpions: their stones, the warning, the sting and the venom |
 | `58-small.js` | Geckos on the trunks, frogs and salamanders at the streams |
+| `58-trick.js` | Endless play: the tyrannosaur led into a herd, and the field book of the valley |
 | `58-uproar.js` | Noise that wakes herds, sets off stampedes and distracts hunters |
 | `58-star.js` | The gap in the ash cloud and the new star, last generation of a story only |
 | `58-impact.js` | The strike: flash, shaking, red sky and shelter. `ENDING.live` in `49-difficulty.js` is the switch |
