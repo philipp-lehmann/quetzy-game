@@ -93,6 +93,12 @@ const SCENES = {
     bait: ['Bait for the raiders', 'Your mate is away and raiders come downwind. Drop your fish on their way, and they forget the eggs.', 1, 10, () => { if (!clutch()) return false; sendOff(); nest.away = 90; nest.next = 200; nest.t = nest.T * .3; const a = atan2(wind.x, wind.z); standAt(nest.x + sin(a) * 8, nest.z + cos(a) * 8); P.yaw = a; camYaw = a; carry(ahead1('melv', 3)); for (const s of [-1, 1]) { const r = Object.assign(put(new Dino('troo', 1), nest.x + sin(a + s * .1) * 74, nest.z + cos(a + s * .1) * 74), { hp: 1, flee: 0, t: 0 }); raiders.push(r); } return true; }],
     hatch: ['The eggs hatch', 'They hatch in a few seconds. Then you choose what to pass on.', 1, 10, () => { if (!clutch()) return false; nest.t = nest.T - 8; return true; }],
   },
+  'Snow in the mountains': {
+    snow: ['Snow on the peaks', 'Walk, run, and look back at your tracks. Take off from the ridge.', 1, 10, () => { const s = CLIMATE.ash ? null : snowSpot(); return s ? standAt(...s, snowView(s)) : false; }],
+    snowland: ['A soft landing', 'White ground ahead. Come down in it.', 1, 9, () => { const s = CLIMATE.ash ? null : snowSpot(); if (!s) return false; const to = snowView(s), a = atan2(to[0] - s[0], to[1] - s[1]); return aloft(s[0] + sin(a) * 170, s[1] + cos(a) * 170, heightAt(...s) + 35, s); }],
+    snowtrack: ['Somebody was here', 'Follow the tracks in the snow.', 1, 16.5, () => { const s = CLIMATE.ash ? null : snowSpot(), t = s && strangeTrail(...s, 6); if (!t) return false; const a = atan2(t.x - t.x0, t.z - t.z0); return standAt(t.x0 - sin(a) * 4, t.z0 - cos(a) * 4, [t.x, t.z]); }],
+    snowash: ['Old snow under ash', 'The ash years have made it grey. Only in the ash years.', 1, 11, () => { const s = CLIMATE.ash ? snowSpot() : null; return s ? standAt(...s, snowView(s)) : false; }],
+  },
   'In the air': {
     high: ['High in the air', 'Room for glides, dives, a barrel roll and the tumble.', 1, 11, () => aloft(PLACES.start.x, PLACES.start.z, 320)],
     storm: ['Flying in a storm', 'Dark clouds, rain and wind. Lightning strikes only high up.', 1, 15, () => { Object.assign(weather, { kind: 1, storm: 1, rain: 1, next: 200 }); return aloft(PLACES.start.x, PLACES.start.z, 160); }],
@@ -258,10 +264,10 @@ function startScene(k) {
   endFossil(); const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
   const { max: size, name: who, crest, sex, body, marks, traits, level, gen, seen, stats } = P; partLives(); year.force = ''; if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
   freshLife({ max: size, name: who, crest, sex, body, marks, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
-  P.invul = 1; const ok = set(); if (!ok) { offerValley(k, name); return; } setMood(hour); hushAll(); say(name, what, 9);
+  P.invul = 1; clearSnow(); const ok = set(); if (!ok) { offerValley(k, name); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
 function leaveScene() {
-  if (!staged) return; endFossil(); if (slotNow === VISIT) { backHome(); return; } const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
+  if (!staged) return; clearSnow(); endFossil(); if (slotNow === VISIT) { backHome(); return; } const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
 }
 
 /* the page in the test menu, and two buttons in the pause menu */

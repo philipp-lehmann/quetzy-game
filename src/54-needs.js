@@ -12,7 +12,7 @@ function warmTarget(asleep) {
   const row = rung(), cool = (12 * CLIMATE.night * row.night * (1 - light) * (P.lee ? .55 : 1) + weather.rain * 12 * row.rain * (P.lee ? .2 : 1 - .6 * shade) + 26 * high) * lerp(1, .45, P.grow) * (roost ? .5 : 1) * (asleep ? .6 : 1) * (1 - .25 * shade) + P.wet * lerp(16, 9, P.grow) * (roost ? .5 : 1);
   const sunny = 8 * light + 34 * CLIMATE.sun * smooth(20, 60, sunElev) * (1 - weather.storm) * (1 - .85 * shade), move = asleep ? 0 : ground ? 12 * smooth(.3, 6, P.gs) : 16 * P.flap;
   if (waste.on) return clamp(50 - lerp(WASTE.cold[1], WASTE.cold[0], light) * lerp(1, WASTE.cold[2], roost ? 1 : P.lee || 0) * (asleep ? .75 : 1) - P.wet * 12 + move, 0, 100);
-  return clamp(50 + sunny - cool * ease().tire * test.use.cold + move + (P.bask ? 25 * sunUp() : 0) + (P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < 5 + k ? 22 * bioAt(P.pos.x, P.pos.z, 2) * (1 - high * .5) : 0), 0, 100);
+  const t = clamp(50 + sunny - cool * ease().tire * test.use.cold + move + (P.bask ? 25 * sunUp() : 0) + (P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < 5 + k ? 22 * bioAt(P.pos.x, P.pos.z, 2) * (1 - high * .5) : 0), 0, 100); return inSnow > DRIFT.deep && t > DRIFT.floor ? max(DRIFT.floor, t - DRIFT.cold * lerp(1, .6, P.grow)) : t;
 }
 let leeT = 0; // P.lee: under a rock or a ledge on a cold night
 function stepNeeds(dt) {

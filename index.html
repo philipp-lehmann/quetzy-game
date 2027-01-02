@@ -5486,7 +5486,7 @@ class Dino {
     }
     if (F.up) {
       F.q = g.go ? (ph >= g.duty ? max(F.q, (ph - g.duty) / (1 - g.duty)) : 1) : F.q + dt * 2.6; const q = clamp((F.q - F.q0) / (1 - F.q0)), e = q * q * (3 - 2 * q); x = lerp(F.fx, lx, e); z = lerp(F.fz, lz, e);
-      if (F.q >= 1) plant(x, z); else return [x - X, z - Z, lerp(F.fy, high(at(lx, lz), lz), e) + sin(q * PI) * g.lift, q];
+      if (F.q >= 1) { plant(x, z); trod(this, F, l); } else return [x - X, z - Z, lerp(F.fy, high(at(lx, lz), lz), e) + sin(q * PI) * g.lift, q];
     }
     return [x - X, z - Z, high(F.y, z), -1];
   }
@@ -5745,7 +5745,7 @@ function touchDown(k) {
   if (P.launchT > 0) { const g = P.swim ? SWIM.ride * k : max(heightAt(P.pos.x, P.pos.z), 0) + me.hs * k * .8; P.pos.y = max(P.pos.y, g); P.vel.y = max(P.vel.y, 1.5); return; }
   const h = heightAt(P.pos.x, P.pos.z), wet = h < -1.35 * k, [gx, gz] = wet ? [0, 0] : gradAt(P.pos.x, P.pos.z, 3), l = 1 / hypot(gx, 1, gz), vn = -(P.vel.x * -gx + P.vel.y - P.vel.z * gz) * l, hv = hypot(P.vel.x, P.vel.z), slope = hypot(gx, gz);
   if (slope > 1.1 && !wet) { P.vel.x += -gx * l * (vn + 4) * 1.2; P.vel.z += -gz * l * (vn + 4) * 1.2; P.vel.y = max(P.vel.y, 1) + (vn + 1) * l; P.pos.y = h + me.hs * k * .85; if (vn > 5) hurt((vn - 5) * 5, 'You flew into a cliff', 'crash'); return; }
-  P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.braked = P.regain = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.rolled = 0; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const lim = wet ? 7 : 4.4, hl = 15.5; dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
+  P.mode = 'ground'; P.flap = P.boost = P.tuck = P.brake = 0; P.braked = P.regain = 0; P.gs = min(hv, 9); P.vel.set(0, 0, 0); P.bank = P.rollV = P.deep = P.steep = 0; P.tumble = null; P.rolled = 0; P.fallH = 0; if (P.stats.far > 1200 && !P.flags.joyGlide) { P.flags.joyGlide = 1; P.joy = 15; } const soft = snowAt(P.pos.x, P.pos.z), lim = (wet ? 7 : 4.4) + DRIFT.soft * soft, hl = 15.5 + DRIFT.soft * soft; if (soft > DRIFT.deep) dust.puff(P.pos.x, h + .2, P.pos.z, 22, { spread: 2.1 * k, v: 4, up: 3.2, size: 1.7 * k + .3, life: 1.5 }); dust.puff(P.pos.x, max(h, 0) + .1, P.pos.z, 16, { spread: 1.6 * k, v: 3, up: 1.6, size: 1.2 * k + .3, water: wet || h < 0 }); shake = min(1, vn * .08); snd.thud(vn / 6); rumble(vn / 7, vn / 14, 130 + vn * 25);
   const dmg = max(0, vn - lim) * 9 + max(0, hv - hl) * (wet ? 1 : 3); if (dmg > 3) { hurt(dmg, 'You hit the ground too hard', 'crash'); say(hv > hl ? 'Too fast' : 'Too hard', hv > hl ? 'Hold S near the ground to flare and lose speed.' : 'Pull up before you touch.', 3); P.busy = .8; } else if (!P.flags.landed) { P.flags.landed = 1; note('walk'); }
 }
 /* ── on foot ── */
@@ -7082,7 +7082,7 @@ function warmTarget(asleep) {
   const row = rung(), cool = (12 * CLIMATE.night * row.night * (1 - light) * (P.lee ? .55 : 1) + weather.rain * 12 * row.rain * (P.lee ? .2 : 1 - .6 * shade) + 26 * high) * lerp(1, .45, P.grow) * (roost ? .5 : 1) * (asleep ? .6 : 1) * (1 - .25 * shade) + P.wet * lerp(16, 9, P.grow) * (roost ? .5 : 1);
   const sunny = 8 * light + 34 * CLIMATE.sun * smooth(20, 60, sunElev) * (1 - weather.storm) * (1 - .85 * shade), move = asleep ? 0 : ground ? 12 * smooth(.3, 6, P.gs) : 16 * P.flap;
   if (waste.on) return clamp(50 - lerp(WASTE.cold[1], WASTE.cold[0], light) * lerp(1, WASTE.cold[2], roost ? 1 : P.lee || 0) * (asleep ? .75 : 1) - P.wet * 12 + move, 0, 100);
-  return clamp(50 + sunny - cool * ease().tire * test.use.cold + move + (P.bask ? 25 * sunUp() : 0) + (P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < 5 + k ? 22 * bioAt(P.pos.x, P.pos.z, 2) * (1 - high * .5) : 0), 0, 100);
+  const t = clamp(50 + sunny - cool * ease().tire * test.use.cold + move + (P.bask ? 25 * sunUp() : 0) + (P.pos.y - max(heightAt(P.pos.x, P.pos.z), 0) < 5 + k ? 22 * bioAt(P.pos.x, P.pos.z, 2) * (1 - high * .5) : 0), 0, 100); return inSnow > DRIFT.deep && t > DRIFT.floor ? max(DRIFT.floor, t - DRIFT.cold * lerp(1, .6, P.grow)) : t;
 }
 let leeT = 0; // P.lee: under a rock or a ledge on a cold night
 function stepNeeds(dt) {
@@ -10628,6 +10628,77 @@ NOTES.frog = ['Voices by the stream', 'Bones of frogs and salamanders were found
 LINK.aguj = ['Study of small animals from the Aguja Formation', 'https://www.jsg.utexas.edu/rowe/files/017-Rowe-et-al-19921.pdf'];
 { const at = FINDS.Animals.findIndex(f => f[0] === 'multi'); FINDS.Animals.splice(at + 1, 0, FIND.gecko = ['gecko', 'Gecko', 'Climbs up and down the trunks, most of all after dark.', critter('gecko')], FIND.frog = ['frog', 'Frog', 'Sits at the edge of the small streams.', critter('frog')], FIND.newt = ['newt', 'Salamander', 'Creeps through the shallows of the small streams.', critter('newt')]); }
 
+/* ───────── In the snow ─────────
+   Where it lies is worked out in 19-snow.js. Here is what happens when you stand in it: tracks, a soft landing, the cold, and somebody else's tracks.
+   max: prints kept, and how many on the lowest graphics. The oldest makes room for the next one. see: metres from which they are drawn. deep: how much snow counts as snow.
+   cold: how much colder you get while you stand in it, never below `floor`, so it does no harm by itself. soft: m/s that a landing may be harder.
+   trail: another one of your kind walked here before you, at most one trail per spot. steps: strides, far: metres between two trails. */
+const DRIFT = { max: [260, 640], see: 260, deep: .55, cold: 11, floor: 17, soft: 2.4, trail: { steps: 17, far: 500 } };
+let inSnow = 0, snowT = 0;
+const prints = (() => {
+  const Q = 128, c = document.createElement('canvas'); c.width = Q * 4; c.height = Q; const g = c.getContext('2d');
+  /* dark where the foot went in, light at the rim. Four shapes: your foot, your hand, three toes, a round foot. Forward is up */
+  const toe = (i, x, y, a, l, w) => { g.save(); g.translate(i * Q + x, y); g.rotate(a); g.beginPath(); g.ellipse(0, -l / 2, w, l / 2 + w * .6, 0, 0, TAU); g.fill(); g.restore(); };
+  const shapes = [() => { toe(0, 64, 104, 0, 52, 13); for (const a of [-.34, -.11, .11, .34]) toe(0, 64 + a * 30, 62, a, 42, 5.5); }, () => { toe(1, 64, 78, 0, 10, 14); toe(1, 66, 74, .5, 40, 6); toe(1, 70, 78, 1.35, 36, 6); toe(1, 62, 82, 2.6, 30, 6); },
+    () => { toe(2, 64, 100, 0, 20, 12); for (const a of [-.55, 0, .55]) toe(2, 64, 84, a, a ? 46 : 58, 8); }, () => { toe(3, 64, 92, 0, 56, 36); }];
+  g.lineJoin = g.lineCap = 'round'; for (const [w, a, col] of [[6, .55, '#ffffff'], [0, 1, '#404040']]) { g.globalAlpha = a; g.fillStyle = col; if (w) { g.shadowColor = '#ffffff'; g.shadowBlur = 11; } else g.shadowBlur = 0; for (const f of shapes) f(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; const geo = new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), cell = new THREE.InstancedBufferAttribute(new Float32Array(DRIFT.max[1]), 1); geo.setAttribute('aC', cell);
+  const mat = patch(new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), 'print', { '#include <common>': '#include <common>\nattribute float aC;', '#include <uv_vertex>': '#include <uv_vertex>\nvMapUv=vec2((uv.x+aC)*.25,uv.y);', '#include <project_vertex>': '#include <project_vertex>\n{float d=length(mvPosition.xyz);vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-min(.45+d*.02,2.)/max(d,2.)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}' /* the ground is drawn a little coarser than it is, so a print counts as nearer than it lies */ },
+    { '#include <map_fragment>': 'vec4 pt=texture2D(map,vMapUv);float pd=distance(vQ,cameraPosition);diffuseColor=vec4(pt.r>.6?qSnowC(.3)*1.08:qSnowC(.5)*mix(vec3(.34,.41,.54),vec3(.5,.47,.46),uSnow.w),pt.a*.95*(1.-smoothstep(120.,240.,pd)));if(diffuseColor.a<.01)discard;', '#include <normal_fragment_begin>': 'vec3 normal=normalize(viewMatrix[1].xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;' });
+  const m = new THREE.InstancedMesh(geo, mat, DRIFT.max[1]); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 1; scene.add(m); let at = 0; const X = V3(), Y = V3(), Z = V3(), M = new THREE.Matrix4(), P0 = V3();
+  return { mesh: m, n: () => m.count, at: V3(1e9, 0, 0), clear() { at = m.count = 0; },
+    /* kind: which shape. yaw: where the toes point. l, w: size in metres. left: mirrored */
+    add(kind, x, z, yaw, l, w, left) {
+      if (snowAt(x, z) < DRIFT.deep) return false; const max1 = DRIFT.max[qNow > 0 ? 1 : 0]; if (at >= max1) at = 0; const [gx, gz] = gradAt(x, z, 1.5); Y.set(-gx, 1, -gz).normalize(); Z.set(sin(yaw), 0, cos(yaw)).addScaledVector(Y, -Z.dot(Y)).normalize(); X.crossVectors(Y, Z);
+      P0.set(x, heightAt(x, z) + .03, z); M.makeBasis(X.multiplyScalar((left ? w : -w) * 1.35), Y, Z.multiplyScalar(-l * 1.35)); M.setPosition(P0); m.setMatrixAt(at, M); cell.array[at] = kind; at++; m.count = max(min(m.count, max1), at); m.instanceMatrix.needsUpdate = cell.needsUpdate = true; this.at.copy(P0); return true;
+    } };
+})();
+prints.mesh.material.side = THREE.DoubleSide; // mirrored ones would be seen from behind
+/* a dinosaur has put its foot down, called from foot() in 40-creatures.js */
+function trod(o, F, l) { if (F.y < G.uSnow.value.x - 400) return; const s = o.k * max(.16, l.r?.[4] || .2) * 2.4, big = (o.c.legs?.length || 1) > 1 && o.k * o.c.legs[0].y > 1.2; prints.add(big ? 3 : 2, F.x, F.z, o.yaw, s * (big ? 1.3 : 1.5), s * 1.1, 0); }
+/* the steps of a Quetzalcoatlus. The same sum as the gait in pose(): a limb comes down each time its phase passes a whole number */
+function quetzSteps(o, pos, yaw, k) {
+  const a = o.paces ||= [0, 0, 0, 0], duty = lerp(.68, .5, smooth(2, 6, o.spd)), amp = max(o.spd * 1.15 / (.55 + .2 * o.spd) * duty, o.wamp * .5) * o.wamp, c = cos(yaw), n = sin(yaw); let down1 = 0;
+  for (let i = 0; i < 4; i++) { const w = i >> 1, hand = i % 2, q = floor(o.wph + (w ? 0 : .5) + hand * .16); if (q === a[i]) continue; a[i] = q; if (o.wamp < .15) continue; const s = w ? 1 : -1, X = s * (hand ? .6 : .26) * k, Z = ((hand ? .74 : -.48) + amp * .5) * k; if (prints.add(hand, pos.x + X * c + Z * n, pos.z + Z * c - X * n, yaw + (hand ? s * .25 : s * .1), (hand ? .5 : .58) * k, (hand ? .5 : .4) * k, s > 0)) down1 = 1; }
+  return down1;
+}
+/* somebody walked here and took off. Laid out once you are close, so that it is there when you look */
+let trails = [];
+function strangeTrail(x, z, from = 14) {
+  if (trails.some(t => hypot(t.x - x, t.z - z) < DRIFT.trail.far)) return null; const k = .92, stride = 1.9 * k;
+  for (let i = 0; i < 40; i++) {
+    const a0 = rand(TAU), d = from + rand(10), bend = rand(-.07, .07); let X = x + sin(a0) * d, Z = z + cos(a0) * d, a = a0 + rand(1.2, 2) * (i % 2 ? 1 : -1), ok = 1; const way = [];
+    for (let s = 0; s < DRIFT.trail.steps && ok; s++) { way.push([X, Z, a]); if (snowAt(X, Z) < .8 || hypot(...gradAt(X, Z, 3)) > .75) ok = 0; X += sin(a) * stride; Z += cos(a) * stride; a += bend; } if (!ok) continue;
+    way.forEach(([u, v, b], s) => { for (const e of [-1, 1]) { const l = (e > 0 ? .5 : 0) * stride, c = cos(b), n = sin(b); for (const hand of [0, 1]) { const A = e * (hand ? .6 : .26) * k, B = l + (hand ? .95 : 0); prints.add(hand, u + A * c + B * n, v + B * c - A * n, b + e * .12, (hand ? .5 : .58) * k, (hand ? .5 : .4) * k, e > 0); } } });
+    const [u, v, b] = way[way.length - 1]; for (const e of [-1, 1]) prints.add(1, u + sin(b) * 2.6 + cos(b) * e * .8, v + cos(b) * 2.6 - sin(b) * e * .8, b + e * .3, .75 * k, .8 * k, e > 0); // both hands at once, pressed in hard: the launch
+    const t = { x: u, z: v, x0: way[0][0], z0: way[0][1], told: 0 }; trails.push(t); return t;
+  }
+  return null;
+}
+function clearSnow() { prints.clear(); trails = []; inSnow = 0; snowT = 0; }
+function stepSnow(dt) {
+  const ground = P.mode === 'ground' && P.hp > 0, high = P.pos.y > G.uSnow.value.x - 400, k = kOf();
+  if ((snowT -= dt) < 0) {
+    snowT = .25; inSnow = ground && high ? snowAt(P.pos.x, P.pos.z) : 0;
+    if (inSnow > DRIFT.deep && mode === 'play') { find('l-snow'); note('snow'); if (!staged && !trails.length && P.gs > .5) strangeTrail(P.pos.x, P.pos.z); for (const t of trails) if (!t.told && hypot(t.x - P.pos.x, t.z - P.pos.z) < 5) { t.told = 1; popup('The tracks of another one of your kind end here. It took off', 5); } }
+  }
+  if (ground && inSnow > .2 && mode === 'play') { if (quetzSteps(me, P.pos, P.yaw, k) && P.gs > 3) dust.puff(P.pos.x, heightAt(P.pos.x, P.pos.z) + .1, P.pos.z, 2, { spread: .5 * k, v: 1.2, up: 1, size: .5 }); } else if (me.paces) me.paces = null;
+  if (high) for (const q of peers) if (q.mode === 'ground' && abs(q.pos.x - P.pos.x) + abs(q.pos.z - P.pos.z) < 200) quetzSteps(q.m, q.pos, q.yaw, q.k);
+  const c = camera.position; prints.mesh.visible = prints.n() > 0 && hypot(prints.at.x - c.x, prints.at.y - c.y, prints.at.z - c.z) < DRIFT.see + 120;
+}
+/* the best place to stand in the snow: fairly level, white all round and with a view */
+function snowSpot() {
+  if (snowSpot.at !== undefined && snowSpot.line === G.uSnow.value.x) return snowSpot.at; let best = null, top = 0; const v = PLACES.volcano;
+  for (let z = -3500; z < 3500; z += 24) for (let x = -3500; x < 3500; x += 24) {
+    const h = heightAt(x, z); if (h < G.uSnow.value.x - 150 || hypot(x - v.x, z - v.z) < 1200 || snowAt(x, z) < .9) continue; let s = 0, r = 0; for (let a = 0; a < TAU; a += .785) { s += snowAt(x + sin(a) * 14, z + cos(a) * 14) + .6 * snowAt(x + sin(a) * 30, z + cos(a) * 30); r += heightAt(x + sin(a) * 120, z + cos(a) * 120) / 8; }
+    s += clamp((h - r) / 30, -1.5, 2) - hypot(...gradAt(x, z, 10)) * 9; if (s > top) { top = s; best = [x, z]; } }
+  snowSpot.line = G.uSnow.value.x; return snowSpot.at = best;
+}
+/* where the ground falls away most gently: the way you look */
+function snowView([x, z]) { let b = [x, z + 9], low = 1e9; for (let a = 0; a < TAU; a += .2) { let m = -1e9; for (const d of [30, 60, 120, 260, 600]) m = max(m, (heightAt(x + sin(a) * d, z + cos(a) * d) - heightAt(x, z)) / d); if (m < low) { low = m; b = [x + sin(a) * 50, z + cos(a) * 50]; } } return b; }
+NOTES.snow = ['Snow that was never here', 'This snow is the game speaking. Soils from this very area point to 21 to 23 °C over the year, and even a peak of 800 m would have stayed mild. Elsewhere in the same warm world there may have been ice: scratched stones in southern China hint at small glaciers on high mountains.'];
+if (snowRow().line < SNOW.none) FINDS.Places.push(FIND['l-snow'] = ['l-snow', 'Snow', 'White ground, high in the mountains.', () => { const s = snowSpot(); return slice(s ? { x: s[0], z: s[1] } : 'crag', 260, 1.2)(); }]);
+
 /* ───────── Followed at night ─────────
    From the second level of the story on, hunters do not simply appear at night. Troodontids, or a raptor while you are small, follow you first. You hear them and see their eyes, and Cimi hides. They come closer, and only then they attack.
    Scare them, strike one, launch, swim or reach a roost, and they give up. At a roost nobody follows you, and in the open your sleep is broken once in a night at most.
@@ -10851,7 +10922,7 @@ function backHome() {
   if (readLife(n)) playLife(n); else toTitle();
 }
 /* scenes that need the mountain. All others find their place in the wetlands */
-const needsAsh = k => !!(SCENES['The wasteland'][k] || SCENES['Stay or go'][k]) || ['erupt', 'heave', 'ashfall', 'star', 'strike', 'redsky'].includes(k);
+const needsAsh = k => !!(SCENES['The wasteland'][k] || SCENES['Stay or go'][k]) || ['erupt', 'heave', 'ashfall', 'star', 'strike', 'redsky', 'snowash'].includes(k);
 /* said when a scene finds no place in this valley. The first button leads to one where it does */
 function offerValley(k, name) {
   const ash = needsAsh(k), again = slotNow === VISIT; if (!again) leaveScene(); if (mode === 'title') return; hushAll();
@@ -11588,6 +11659,12 @@ const SCENES = {
     bait: ['Bait for the raiders', 'Your mate is away and raiders come downwind. Drop your fish on their way, and they forget the eggs.', 1, 10, () => { if (!clutch()) return false; sendOff(); nest.away = 90; nest.next = 200; nest.t = nest.T * .3; const a = atan2(wind.x, wind.z); standAt(nest.x + sin(a) * 8, nest.z + cos(a) * 8); P.yaw = a; camYaw = a; carry(ahead1('melv', 3)); for (const s of [-1, 1]) { const r = Object.assign(put(new Dino('troo', 1), nest.x + sin(a + s * .1) * 74, nest.z + cos(a + s * .1) * 74), { hp: 1, flee: 0, t: 0 }); raiders.push(r); } return true; }],
     hatch: ['The eggs hatch', 'They hatch in a few seconds. Then you choose what to pass on.', 1, 10, () => { if (!clutch()) return false; nest.t = nest.T - 8; return true; }],
   },
+  'Snow in the mountains': {
+    snow: ['Snow on the peaks', 'Walk, run, and look back at your tracks. Take off from the ridge.', 1, 10, () => { const s = CLIMATE.ash ? null : snowSpot(); return s ? standAt(...s, snowView(s)) : false; }],
+    snowland: ['A soft landing', 'White ground ahead. Come down in it.', 1, 9, () => { const s = CLIMATE.ash ? null : snowSpot(); if (!s) return false; const to = snowView(s), a = atan2(to[0] - s[0], to[1] - s[1]); return aloft(s[0] + sin(a) * 170, s[1] + cos(a) * 170, heightAt(...s) + 35, s); }],
+    snowtrack: ['Somebody was here', 'Follow the tracks in the snow.', 1, 16.5, () => { const s = CLIMATE.ash ? null : snowSpot(), t = s && strangeTrail(...s, 6); if (!t) return false; const a = atan2(t.x - t.x0, t.z - t.z0); return standAt(t.x0 - sin(a) * 4, t.z0 - cos(a) * 4, [t.x, t.z]); }],
+    snowash: ['Old snow under ash', 'The ash years have made it grey. Only in the ash years.', 1, 11, () => { const s = CLIMATE.ash ? snowSpot() : null; return s ? standAt(...s, snowView(s)) : false; }],
+  },
   'In the air': {
     high: ['High in the air', 'Room for glides, dives, a barrel roll and the tumble.', 1, 11, () => aloft(PLACES.start.x, PLACES.start.z, 320)],
     storm: ['Flying in a storm', 'Dark clouds, rain and wind. Lightning strikes only high up.', 1, 15, () => { Object.assign(weather, { kind: 1, storm: 1, rain: 1, next: 200 }); return aloft(PLACES.start.x, PLACES.start.z, 160); }],
@@ -11753,10 +11830,10 @@ function startScene(k) {
   endFossil(); const [name, what, grow, hour, set] = sceneOf(k); if (openId) closePanel(); if (openId) closePanel(); if (!staged) save(); shut(); $('hud').classList.remove('off');
   const { max: size, name: who, crest, sex, body, marks, traits, level, gen, seen, stats } = P; partLives(); year.force = ''; if (dance) endDance(); staged = { k }; sceneRow = AS_BUILT;
   freshLife({ max: size, name: who, crest, sex, body, marks, traits: { ...traits }, level, gen, stats: { ...stats }, grow, hour, food: 60, water: 70, day: 5, goal: GOALS.length, flags: { tested: 1, drank: 1, hunted: 1, launched: 1, roosted: 1, danced: 1 } }); P.seen = new Set([...(seen || []), ...Object.keys(PLACES)]); /* no place name in the way of the words */ embody(); begin(); setHour(hour); Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 300 });
-  P.invul = 1; const ok = set(); if (!ok) { offerValley(k, name); return; } setMood(hour); hushAll(); say(name, what, 9);
+  P.invul = 1; clearSnow(); const ok = set(); if (!ok) { offerValley(k, name); return; } setMood(hour); hushAll(); say(name, what, 9);
 }
 function leaveScene() {
-  if (!staged) return; endFossil(); if (slotNow === VISIT) { backHome(); return; } const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
+  if (!staged) return; clearSnow(); endFossil(); if (slotNow === VISIT) { backHome(); return; } const s = readLife(slotNow); if (openId) closePanel(); if (openId) closePanel(); shut(); staged = null; sceneRow = null; Object.assign(weather, { kind: 0, storm: 0, rain: 0, next: 170 }); if (!s) { toTitle(); return; } load(s); begin(); setHour(P.hour); setMood(P.hour); hushAll(); say('Back to your life', 'Nothing from the scene was kept.', 4);
 }
 
 /* the page in the test menu, and two buttons in the pause menu */
@@ -11873,7 +11950,7 @@ function reveal() { const R = 260 + min(P.agl || 0, 500) * 1.7, c = HALF * 2 / E
 function drawMap() {
   $('mapkey').hidden = !test.map.all; const cv = $('map').querySelector('canvas'), g = cv.getContext('2d'), W = 900, MH = 4350, q = (x, z) => [(x + MH) / MH / 2 * W, (z + MH) / MH / 2 * W], cut = (img, S) => { const s = S * (1 - MH / HALF) / 2; g.drawImage(img, s, s, S - s * 2, S - s * 2, 0, 0, W, W); };
   if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = W; const c = mapBase.getContext('2d'), im = c.createImageData(W, W), d = im.data; const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / W * HALF * 2 - HALF, z = (j + .5) / W * HALF * 2 - HALF, h = heightAt(x, z), k = (j * W + i) * 4; let p; const brook = creekAt(x, z) || !CLIMATE.drop && h > -.33 && h < 1.5 && brookNear(x * CA + z * SA, -x * SA + z * CA) < 10; if (h < 0 || brook) p = mix([124, 195, 181], [43, 111, 124], brook ? .7 : clamp(-h / 2)); else { const [gx, gz] = gradAt(x, z, 6), s = clamp(1 + (gx + gz) * .75, .35, 1.4); p = mix(CLIMATE.map[0], CLIMATE.map[1], bioAt(x, z, 1)); p = mix(p, CLIMATE.map[2], min(1, bioAt(x, z, 0) * 1.3)); p = mix(p, CLIMATE.ash ? [150, 142, 136] : [178, 158, 134], rockAt(x, z) * .85); p = mix(p, [205, 122, 128], bioAt(x, z, 3)); p = mix(p, [118, 72, 78], bioAt(x, z, 2)); p = mix(p, [228, 221, 240], smooth(300, 600, h) * .6); p = p.map(v => v * s); } d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; } c.putImageData(im, 0, 0); c.strokeStyle = "#3f8f97"; c.lineJoin = "round"; for (const F of falls) for (const [line, w] of [[F.up, 2], [F.down, 3]]) { c.lineWidth = w; c.beginPath(); for (const p of line) c.lineTo((p[0] + HALF) / HALF / 2 * W, (p[2] + HALF) / HALF / 2 * W); c.stroke(); } }
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = (i + .5) / W * HALF * 2 - HALF, z = (j + .5) / W * HALF * 2 - HALF, h = heightAt(x, z), k = (j * W + i) * 4; let p; const brook = creekAt(x, z) || !CLIMATE.drop && h > -.33 && h < 1.5 && brookNear(x * CA + z * SA, -x * SA + z * CA) < 10; if (h < 0 || brook) p = mix([124, 195, 181], [43, 111, 124], brook ? .7 : clamp(-h / 2)); else { const [gx, gz] = gradAt(x, z, 6), s = clamp(1 + (gx + gz) * .75, .35, 1.4); p = mix(CLIMATE.map[0], CLIMATE.map[1], bioAt(x, z, 1)); p = mix(p, CLIMATE.map[2], min(1, bioAt(x, z, 0) * 1.3)); p = mix(p, CLIMATE.ash ? [150, 142, 136] : [178, 158, 134], rockAt(x, z) * .85); p = mix(p, [205, 122, 128], bioAt(x, z, 3)); p = mix(p, [118, 72, 78], bioAt(x, z, 2)); p = mix(p, [228, 221, 240], smooth(300, 600, h) * .6); p = mix(p, CLIMATE.ash ? [176, 172, 170] : [255, 255, 255], snowAt(x, z)); p = p.map(v => v * s); } d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; } c.putImageData(im, 0, 0); c.strokeStyle = "#3f8f97"; c.lineJoin = "round"; for (const F of falls) for (const [line, w] of [[F.up, 2], [F.down, 3]]) { c.lineWidth = w; c.beginPath(); for (const p of line) c.lineTo((p[0] + HALF) / HALF / 2 * W, (p[2] + HALF) / HALF / 2 * W); c.stroke(); } }
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, W); cut(mapBase, W); const m = document.createElement('canvas'); m.width = m.height = EX; const mg = m.getContext('2d'), mi = mg.createImageData(EX, EX); for (let i = 0; i < EX * EX; i++) { mi.data[i * 4 + 3] = seenMap[i] || test.map.open ? 255 : 14; } mg.putImageData(mi, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; cut(m, EX); g.globalCompositeOperation = 'source-over';
   g.textAlign = 'center'; g.lineJoin = 'round'; const px = max(1, 13 * 900 / (cv.clientWidth || 900) / 19), used = []; const label = (t, x, y, c = '#3a2440', s = 19) => { s *= px; const w = t.length * s * .31; for (const o of [0, 38 + s * .5, -s * 1.3]) if (!used.some(u => abs(u[0] - x) < u[2] + w && abs(u[1] - y - o) < s) || o < 0) { y += o; break; } used.push([x, y, w]); g.font = `600 ${s * 1.08}px Jost, sans-serif`; g.lineWidth = 5; g.strokeStyle = '#fff8ecdd'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
   const goal = goalRow()?.[3]; for (const [k, p] of Object.entries(PLACES)) { const [x, y] = q(p.x, p.z), on = P.seen?.has(k) || test.map.open, gl = goal === k; if (!on && !gl) continue; g.fillStyle = gl ? '#d9503f' : '#fff6e6'; g.strokeStyle = '#3a2440'; g.lineWidth = 3; g.beginPath(); if (p.roost) { g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); } else g.arc(x, y, 6, 0, TAU); g.stroke(); g.fill(); label(p.name, clamp(x, 90, W - 90), y - 15, gl ? '#a8352a' : '#3a2440'); }
@@ -12016,7 +12093,7 @@ function tick(dt) {
     if (mode === 'sleep') stepSleep(dt); else { P.hour += dt * hourRate() * test.clock * (parting.on ? .12 : 1); /* the light of that day stays */ if (P.hour >= 24) { P.hour -= 24; P.day++; } }
     if (mode !== 'dying') { act(dt); stepCalls(dt); if (dance) stepDance(dt); if (P.strike) stepStrike(dt); if (P.catch) stepCatch(dt); } const n = P.mode === 'air' ? max(1, Math.ceil(dt * 100)) : 1; for (let i = 0; i < n; i++) if (mode === 'dying') { if (!i) stepDeath(dt); } else if (P.mode === 'air') fly(dt / n); else if (mode === 'play') walk(dt / n); if (mode !== 'dying') brush(dt); stepCarry(dt); stepGreet(dt); stepShells(dt); stepCritters(dt); stepFish(dt); stepTurtles(dt); stepNest(dt); stepCare(dt); if (mode === 'play' || mode === 'sleep') { survive(dt); stepGrow(dt); stepNeeds(dt); stepWounds(dt); }
     if (P.mode === 'air') { P.stats.top = max(P.stats.top, P.agl); if (P.flap > .3) { glideX = P.pos.x; glideZ = P.pos.z; } else P.stats.far = max(P.stats.far, hypot(P.pos.x - glideX, P.pos.z - glideZ)); if (P.lift > 1.5 && P.climb > .6) note('soar'); } else P.lastGround = { x: P.pos.x, z: P.pos.z };
-    stepTally(dt); if (mode === 'play' && !waste.on) stepGoals(); stepLevels(dt); stepEndless(dt); stepErrands(dt); stepBurrow(dt); animateMe(dt); holdShell(); holdFish(); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
+    stepTally(dt); if (mode === 'play' && !waste.on) stepGoals(); stepLevels(dt); stepSnow(dt); stepEndless(dt); stepErrands(dt); stepBurrow(dt); animateMe(dt); holdShell(); holdFish(); if (P.death) layDown(dt); if (mode === 'sleep') { camYaw += dt * .1; } chase(dt); world1(dt); hud(dt); snd.step2(dt, P.V || 0, P.lift || 0, P.mode === 'air');
     revT -= dt; if (revT < 0) { revT = .5; reveal(); } setMood(); checkFinds(dt); stepDung(dt); stepFamily(dt); saveT += dt; if (saveT > 25 && P.mode === 'ground' && P.hp > 25 && !hunted() && !crocs.some(r => r.mode === 'creep' || r.mode === 'lunge') && !grounds.some(G => G.mood)) { saveT = 0; save(); }
   } else if (mode === 'photo') { const t = P.pos, e = photo.e; camera.position.set(t.x + sin(photo.a) * cos(e) * photo.d, t.y + sin(e) * photo.d + .5, t.z + cos(photo.a) * cos(e) * photo.d); camera.position.y = max(camera.position.y, max(0, heightAt(camera.position.x, camera.position.z)) + .4); camera.lookAt(t.x, t.y + .5, t.z); }
   else if (mode === 'panel') { if (modeWas === 'title') { stepTitle(dt); world1(dt); } else { G.uTime.value += dt; if (openId === 'end' && P.death) { stepDeath(dt); animateMe(dt); layDown(dt); chase(dt); } } } // menus pause your life, but wind and water go on

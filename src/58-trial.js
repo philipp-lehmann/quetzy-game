@@ -17,7 +17,7 @@ function backHome() {
   if (readLife(n)) playLife(n); else toTitle();
 }
 /* scenes that need the mountain. All others find their place in the wetlands */
-const needsAsh = k => !!(SCENES['The wasteland'][k] || SCENES['Stay or go'][k]) || ['erupt', 'heave', 'ashfall', 'star', 'strike', 'redsky'].includes(k);
+const needsAsh = k => !!(SCENES['The wasteland'][k] || SCENES['Stay or go'][k]) || ['erupt', 'heave', 'ashfall', 'star', 'strike', 'redsky', 'snowash'].includes(k);
 /* said when a scene finds no place in this valley. The first button leads to one where it does */
 function offerValley(k, name) {
   const ash = needsAsh(k), again = slotNow === VISIT; if (!again) leaveScene(); if (mode === 'title') return; hushAll();

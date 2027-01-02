@@ -233,7 +233,7 @@ class Dino {
     }
     if (F.up) {
       F.q = g.go ? (ph >= g.duty ? max(F.q, (ph - g.duty) / (1 - g.duty)) : 1) : F.q + dt * 2.6; const q = clamp((F.q - F.q0) / (1 - F.q0)), e = q * q * (3 - 2 * q); x = lerp(F.fx, lx, e); z = lerp(F.fz, lz, e);
-      if (F.q >= 1) plant(x, z); else return [x - X, z - Z, lerp(F.fy, high(at(lx, lz), lz), e) + sin(q * PI) * g.lift, q];
+      if (F.q >= 1) { plant(x, z); trod(this, F, l); } else return [x - X, z - Z, lerp(F.fy, high(at(lx, lz), lz), e) + sin(q * PI) * g.lift, q];
     }
     return [x - X, z - Z, high(F.y, z), -1];
   }
