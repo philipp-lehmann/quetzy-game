@@ -14,7 +14,7 @@ const snowRow = () => SNOW[CLIMATE_ID] || { line: SNOW.none, hollow: 0, shade: 0
 const SNOW_GL = (() => { const f = v => v.toFixed(1), [a, b, c] = SNOW.wobble; return {
   low: `uSnow.x-uSnow.y-uSnow.z-${f((a + b + c) / 2)}`, // below this there is none anywhere
   rise: `(hh-uSnow.x+(a1.r-.5)*${f(a)}+(a2.g-.5)*${f(b)}+(a3.g-.5)*${f(c)}+clamp((.87-nm.b)*3.,-.5,1.)*uSnow.y-gN.z*1.6*uSnow.z-bi.b*600.-bi.a*200.-clamp((vQ.z*${CA.toFixed(4)}-vQ.x*${SA.toFixed(4)}-${f(SNOW.south[0])})*.4,0.,${f(SNOW.south[1])}))`,
-  hold: `(1.-smoothstep(${SNOW.steep[0]},${SNOW.steep[1]},steep+(a2.r-.5)*.16+(a3.r-.5)*.14-.05*sin(hh*.9+a1.r*30.)*md-clamp(sk*.0007,0.,.14)))`,
+  hold: `(1.-smoothstep(${SNOW.steep[0]},${SNOW.steep[1]},steep+(a2.r-.5)*.16+(a3.r-.5)*.14-.12*ldg-clamp(sk*.0007,0.,.14)))`,
 }; })();
 const snowNoise = (x, z, c) => { const S = 256, d = noiseTex.image.data, u = (x - floor(x)) * S - .5, v = (z - floor(z)) * S - .5, i = floor(u), j = floor(v), s = u - i, t = v - j, g = (a, b) => d[((b & 255) * S + (a & 255)) * 4 + c] / 255; return lerp(lerp(g(i, j), g(i + 1, j), s), lerp(g(i, j + 1), g(i + 1, j + 1), s), t); };
 function snowAt(x, z) {

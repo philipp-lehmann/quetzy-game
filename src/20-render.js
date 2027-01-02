@@ -29,9 +29,10 @@ const detailTex = (() => { // R height of a stony, cracked ground, G litter: sho
   return tex(d, S, S, THREE.RGBAFormat, THREE.UnsignedByteType, REP);
 })();
 const TRN = 2048, shadeMap = new Uint8Array(TRN * TRN).fill(255); // how much sky the trees leave free, filled in 30-life.js
-const bandTex = (() => { // mudstone beds: mauve, red, grey, bone
+const bandTex = (() => { // mudstone beds: mauve, red, grey, bone. Alpha: how pale the beds of the mountain rock are (BEDS)
   const r = rng(12), S = 256, d = new Uint8Array(S * 4), pal = ['#8d7079', '#a4705c', '#b9ab9c', '#7f6872', '#bd917a', '#d3c7b2', '#94767e', '#aa7862', '#9c908c'].map(h => parseInt(h.slice(1), 16)); let i = 0, p = 0;
-  while (i < S) { p = (p + 1 + floor(r() * (pal.length - 1))) % pal.length; const n = 4 + floor(r() * 20), c = pal[p]; for (let k = 0; k < n && i < S; k++, i++) { const q = .93 + r() * .1; d[i * 4] = min(255, (c >> 16) * q); d[i * 4 + 1] = min(255, (c >> 8 & 255) * q); d[i * 4 + 2] = min(255, (c & 255) * q); d[i * 4 + 3] = 255; } }
+  while (i < S) { p = (p + 1 + floor(r() * (pal.length - 1))) % pal.length; const n = 4 + floor(r() * 20), c = pal[p]; for (let k = 0; k < n && i < S; k++, i++) { const q = .93 + r() * .1; d[i * 4] = min(255, (c >> 16) * q); d[i * 4 + 1] = min(255, (c >> 8 & 255) * q); d[i * 4 + 2] = min(255, (c & 255) * q); } }
+  for (let k = 0, q = .5; k < S;) { const n = r() < .55 ? 2 + floor(r() * 4) : 6 + floor(r() * 13); q = clamp(q + (r() < .5 ? -1 : 1) * (.22 + r() * .4), 0, 1); for (let m = 0; m < n && k < S; m++, k++) d[k * 4 + 3] = (clamp(q + (r() - .5) * .16, 0, 1) * 255); }
   return tex(d, 1, S, THREE.RGBAFormat, THREE.UnsignedByteType, { ...REP, colorSpace: THREE.SRGBColorSpace });
 })();
 const halfH = (() => { const d = new Uint16Array(NB * NB), q = N / NB; for (let j = 0; j < NB; j++) for (let i = 0; i < NB; i++) { let m = -9; for (let b = 0; b <= q; b++) for (let a = 0; a <= q; a++) m = max(m, H[(j * q + b) * NV + i * q + a]); d[j * NB + i] = THREE.DataUtils.toHalfFloat(m); } return tex(d, NB, NB, THREE.RedFormat, THREE.HalfFloatType); })();
@@ -165,6 +166,15 @@ const f1 = v => v.toFixed(4), BROOK = `float qBrook(vec2 p){float u=p.x*${f1(CA)
 const cl = h => glC(CLIMATE.swap[h] || h); // a colour as this climate has it
 const lean = t => f1(1 - 1 / Math.sqrt(1 + t * t)); // metres up per metre along, as the shader measures it
 /* FINE is off on the lowest quality: then the ground does without the stones and clumps */
+/* The beds of the mountain rock, as plates pushing together leave them: broken into blocks along faults, each tilted, folded and shifted in its own way.
+   x: metres across the beds, y: metres to the next fault. WIDE: metres from fault to fault, on average. */
+const BEDS = /* glsl */`
+#define WIDE 380.
+vec2 qBeds(vec3 p,float n){float u=p.x*.82+p.z*.57,v=p.z*.82-p.x*.57,w=(u+p.y*.45+85.*sin(v/290.)+30.*sin(v/83.))/WIDE; w+=.28*sin(w*2.3);
+  float b=floor(w),f=w-b; vec3 r=fract(sin(vec3(b*12.99+3.1,b*78.23+1.7,b*37.72+5.3))*4375.85);
+  float s=p.y+(f-.5)*WIDE*(r.x<.5?-.4-1.9*r.x:-.55+1.95*r.x)+v*(r.y-.5)*1.1+r.z*400.;
+  s+=mix(8.,58.,r.y*r.y)*sin(u/mix(48.,90.,r.z)+p.y/130.+v/210.+r.x*6.)+5.*sin(v/61.+p.y/53.)+(n-.5)*24.;
+  return vec2(s,min(f,1.-f)*WIDE);}`;
 const GROUND = /* glsl */`
 vec2 uvw=vQ.xz/QW+.5; vec4 nm=texture2D(uNm,uvw), bi=texture2D(uB,uvw); float gd=length(vQ-cameraPosition);
 vec3 gN; gN.xz=nm.xy*2.-1.; gN.y=sqrt(max(.03,1.-dot(gN.xz,gN.xz)));
@@ -190,7 +200,11 @@ g=mix(g,bed,bad*(1.-bank));
 float up=smoothstep(${f1(STEEP.high[0] - CLIMATE.rise)},${f1(STEEP.high[1] - CLIMATE.rise)},hh), st=steep+(a2.r-.5)*.1+(a1.g-.5)*.05-(bi.g-.3)*.04; // steep ground: first dry grass and stones, then bare rock, and scree at its foot
 float drg=smoothstep(${lean(STEEP.dry[0])},${lean(STEEP.dry[1])},st)*up*(1.-bad); vec3 grit=mix(${cl('#a08c74')},${cl('#6f6058')},a4.r); g=mix(g,mix(mix(${cl('#97905a')},${cl('#92794f')},a2.g),grit,smoothstep(.52,.6,a3.g)*.75)*(.8+.4*a3.r),drg);
 float scr=smoothstep(.78,.66,nm.b)*smoothstep(.03,.08,steep)*up*(1.-bad)*(1.-can); g=mix(g,grit*(.72+.5*a4.g),scr*.6);
-float rk=mix(smoothstep(.2,.38,steep+(a2.r-.5)*.16),smoothstep(${lean(STEEP.rock[0])},${lean(STEEP.rock[1])},st),up)*(1.-bad*.8); vec3 rock=mix(${cl('#a08c74')},${cl('#6f6058')},a2.r)*(.75+.5*a3.r)*(.86+.2*sin(hh*.9+a1.r*30.));
+float rk=mix(smoothstep(.2,.38,steep+(a2.r-.5)*.16),smoothstep(${lean(STEEP.rock[0])},${lean(STEEP.rock[1])},st),up)*(1.-bad*.8); float rf=mix(.15,1.,exp(-gd*.008)), gr=mix(.5,a3.r,rf); vec3 rock=mix(${cl('#a08c74')},${cl('#6f6058')},a2.r)*(.75+.5*gr); float ldg=0.; // the grain repeats every 8 m, so it fades before that shows as a weave
+if(rk>.004){vec2 bd=qBeds(vQ,a1.r); bd.x+=(a2.r-.5)*3.; float fine=texture2D(uBand,vec2(.5,bd.x/150.)).a, thick=texture2D(uBand,vec2(.5,bd.x/1130.+.37)).a; ldg=(fine-.5)*md; // thin beds, and the thick formations they belong to, which still show from far away
+float bare=smoothstep(.25,.6,abs(thick-.5)*2.); ldg*=1.-.6*bare; // the palest and the darkest formations are massive, the ones between them thinly layered
+rock=mix(rock,${cl('#9a917f')}*(.95+.4*gr),smoothstep(.55,.72,thick)*.75); rock=mix(rock,${cl('#77706a')}*(.55+.4*gr),smoothstep(.42,.24,thick)*.7);
+rock*=mix(.62+.62*fine,.84+.24*fine,bare)*(1.-.45*smoothstep(8.,1.,bd.y+(a2.g-.5)*9.));}
 g=mix(g,rock,rk); g=mix(g,mix(${cl('#9a917f')},${cl('#77706a')},a2.g),smoothstep(360.,520.,hh+a1.r*90.)*(1.-rk)*.85);
 vec3 bas=mix(${cl('#4b4442')},${cl('#2f2a2b')},a2.r)*(.8+.4*a3.r); bas=mix(bas,${cl('#8a4a30')},smoothstep(430.,640.,hh)*a2.g); g=mix(g,bas,smoothstep(.15,.6,volc+(a2.r-.5)*.3));
 g=mix(g,mix(${cl('#6e6747')},${cl('#57583f')},a3.r),1.-smoothstep(-.6,.05,hh));
@@ -200,7 +214,7 @@ g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh));
 float leafy=smoothstep(.1,.5,bi.g)*(1.-rk)*(1.-bank)*(1.-bad); g*=mix(1.,.35+1.3*dt.r,.9*(1.-.5*leafy)); g*=mix(1.,.5+.95*dm.r,mk*(.35+.5*leafy)*(1.-bank)); g=mix(g,g*1.5+vec3(.02,.014,.004),dt.g*leafy*.7*dk); g*=mix(1.,.82+.36*a4.g,nr*.6);
 float sn=0.; vec2 gS=vec2(0.); if(hh>${SNOW_GL.low}){float sk=${SNOW_GL.rise}; sn=smoothstep(-22.,22.,sk)*${SNOW_GL.hold}; if(sn>.01){vec2 wv=vec2(vQ.x*.8+vQ.z*.6,vQ.z*.8-vQ.x*.6); vec4 rp=texture2D(uN,vec2(wv.x*.085+a1.r*3.,wv.y*.19)), sb=texture2D(uN,wv*.021); /* reads of its own: on smooth snow the seams of the ones above would show */ g=mix(g,qSnowC(sb.r)*(.88+.1*rp.r+.07*rp.g),sn); gS=(rp.ba-.5)*.5*md+(sb.ba-.5)*.45;}} vec3 gB=normalize(gN+vec3(gS.x,0.,gS.y)); // the wind has combed it
 diffuseColor.rgb=mix(g,mix(vec3(.3,.29,.28),vec3(.56,.55,.53),smoothstep(.25,.7,a2.r))*(.72+.5*a3.r),uWaste*(1.-.55*rk)*smoothstep(-.35,.2,hh)*.86); diffuseColor.rgb=qYear(diffuseColor.rgb); // ash over everything after the strike
-gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN.xz+=(dt.ba-.5)*2.2*(1.-.4*leafy)+(dm.ba-.5)*mk*(.5+.9*leafy)*(1.-bank); gN=normalize(mix(gN,gB,sn*.9)); // snow smooths what lies under it
+gN.y+=ldg*rk*.5; gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md*mix(1.,rf,rk)+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN.xz+=(dt.ba-.5)*2.2*(1.-.4*leafy)+(dm.ba-.5)*mk*(.5+.9*leafy)*(1.-bank); gN=normalize(mix(gN,gB,sn*.9)); // snow smooths what lies under it
 float tr=mix(texture2D(uTr,uvw).r,1.,uWaste), gAO=nm.b*mix(.38,1.,tr)*mix(1.,.72+.42*dt.r,dk*(1.-sn));`;
 const lavaHeat = { value: 1 }; // how bright the streaks on Smoking Hill are
 const LAVA_GROUND = lavaMap ? `
@@ -210,7 +224,7 @@ const tMat = patch(Object.assign(new THREE.MeshLambertMaterial(), { defines: { F
   '#include <beginnormal_vertex>': 'vec3 objectNormal=vec3(0.,1.,0.);',
   '#include <begin_vertex>': `vec2 wp=aNode.xy+position.xz*aNode.z;float rg=uLod*exp2(aNode.w);float k=clamp((distance(cameraPosition,vec3(wp.x,qH(wp),wp.y))-rg*.66)/(rg*.28),0.,1.);
     wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y); float gs=aNode.z*${(1 / GRID).toFixed(5)}*(1.+k)-${CELL.toFixed(2)}; if(gs>.01&&transformed.y<9.&&qBrook(wp)<min(gs*1.3,22.))transformed.y=min(transformed.y,-.3);${CLIMATE.pools ? 'if(transformed.y<-.04){float q=distance(cameraPosition,transformed);transformed.y-=min(q*q*8e-7,6.);}' : ''}transformed.y-=position.y*aNode.z*.09;`
-}, { ...(lavaMap && { '#include <common>': '#include <common>\nuniform sampler2D uLava;uniform float uLavaHeat;', '#include <tonemapping_fragment>': 'gl_FragColor.rgb+=lava;\n#include <tonemapping_fragment>' }), '#include <map_fragment>': GROUND + LAVA_GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectDiffuse+=diffuseColor.rgb*qBounce(gN,vQ)*gAO; reflectedLight.directDiffuse*=(.6+.4*nm.b)*mix(.62,1.,smoothstep(.0,.9,tr+(1.-smoothstep(150.,330.,gd))));' }, { uLod: lodR, uLavaHeat: lavaHeat, uLava: { value: lavaMap && tex(lavaMap, LAVA.n, LAVA.n, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }) } });
+}, { '#include <common>': '#include <common>' + BEDS + (lavaMap ? '\nuniform sampler2D uLava;uniform float uLavaHeat;' : ''), ...(lavaMap && { '#include <tonemapping_fragment>': 'gl_FragColor.rgb+=lava;\n#include <tonemapping_fragment>' }), '#include <map_fragment>': GROUND + LAVA_GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectDiffuse+=diffuseColor.rgb*qBounce(gN,vQ)*gAO; reflectedLight.directDiffuse*=(.6+.4*nm.b)*mix(.62,1.,smoothstep(.0,.9,tr+(1.-smoothstep(150.,330.,gd))));' }, { uLod: lodR, uLavaHeat: lavaHeat, uLava: { value: lavaMap && tex(lavaMap, LAVA.n, LAVA.n, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }) } });
 const terrain = new THREE.Mesh(tGeo, tMat); terrain.frustumCulled = false; terrain.receiveShadow = true; scene.add(terrain);
 const frustum = new THREE.Frustum(), box = new THREE.Box3(), pvm = new THREE.Matrix4();
 function selectNodes() {

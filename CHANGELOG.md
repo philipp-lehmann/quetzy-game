@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2027-01-02, folded mountains
+
+- **The mountains show what pushed them up.** The even, level lines on steep rock are gone. The layers are now tilted, bent into folds and broken along faults, and each block between two faults leans its own way.
+- **Different rock.** Pale and dark massive layers alternate with thinly striped ones, and you can follow them from one peak to the next.
+- The badlands keep their level stripes: that mud was laid down flat and hardly moved. The shape of the ground is unchanged.
+
 ## 2027-01-02, snow in the mountains
 
 - **Snow on the high slopes, but not in every age.** Most in the wetlands, less in the green valley, patches in the first drought, none in the drylands, and old grey snow in the ash years. It stays off steep rock and Smoking Hill, and reaches lower in hollows and in the shade. In endless play a dry year shrinks it, a wet year lets it grow, and ash makes it grey.
