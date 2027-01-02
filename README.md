@@ -139,7 +139,7 @@ Each idea has its own page with a science check. The order is the building order
 - [ ] [Drought and wildfire](ideas/drought-and-wildfire.md): part done: dry generations and dry years in, water that shrinks within a life and wildfire open
 - [ ] [Geysers](ideas/geysers.md): rhythm, launch and burn first
 - [ ] [Tar pits](ideas/tar-pits.md)
-- [ ] [Snow in the mountains](ideas/mountain-snow.md): the colour by climate first
+- [ ] [Snow in the mountains](ideas/mountain-snow.md): part done: snow by climate, tracks, soft landings and the find in, meltwater and frozen carcasses open
 - [ ] [First escape from the nest](ideas/first-escape.md)
 - [ ] [The evolution tree as a fossil skeleton](ideas/evolution-skeleton.md)
 - [x] [Better walking and running for dinosaurs](ideas/dinosaur-movement.md)
@@ -204,6 +204,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `10-core.js` | Maths, noise, valley terrain |
 | `19-flow.js` | Where the water runs, and where it leaves stones |
 | `19-lava.js` | The glowing streaks on Smoking Hill |
+| `19-snow.js` | Where snow lies in each climate |
 | `20-render.js` | Renderer, light, ground, water, clouds |
 | `30-life.js` | Plants, thermals, weather, particles |
 | `31-falls.js` | Waterfalls, pools and mountain streams: drawing, mist, drinking |
@@ -276,6 +277,7 @@ A new feature should come with its own entry in `SCENES` in `59-scenes.js`.
 | `58-waste.js` | The wasteland: grey light, what is left to eat, your last days, and Cimi's return |
 | `58-stalk.js` | Hunters that follow you at night from the second level on, and the lightning you see |
 | `58-tally.js` | Counts time played and lifestyle silently, for the test menu |
+| `58-snow.js` | Standing in the snow: tracks, cold, and somebody else's trail |
 | `58-trial.js` | Copies for the test menu, so that trying a level, a climate or a scene leaves your life alone |
 | `58-valleys.js` | Moving to a new valley with each generation |
 | `59-death.js` | Dying |

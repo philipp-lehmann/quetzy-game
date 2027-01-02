@@ -2,7 +2,7 @@
 
 White peaks above a warm valley. A place to fly to, and a sign of which age you live in.
 
-**Status:** open. Asked for by Philipp on 30 December 2026: "In the mountains a snowy area. Maybe not in all ages". Which levels have snow, and everything it does, is Claude's suggestion.
+**Status:** part done. Snow by climate, tracks, soft landings, the cold and the find are in since 2 January 2027, see [Built so far](#built-so-far). Meltwater and food in the snow are open. Asked for by Philipp on 30 December 2026: "In the mountains a snowy area. Maybe not in all ages". Which levels have snow, and everything it does, is Claude's suggestion.
 
 ## What the game has today
 
@@ -44,9 +44,25 @@ You can read the climate from the mountains before you reach the first water. In
 - **Meltwater:** snow feeds the mountain streams. Much snow means strong waterfalls in spring colours, none means thin ones. The first step is only the look, the water in the valley stays as it is.
 - **Fun first:** nothing up there is needed for a goal, a nest or a step.
 
+## Built so far
+
+2 January 2027. All numbers stand in `src/19-snow.js` and `src/58-snow.js`.
+
+- **Where it lies:** worked out from height, steepness, hollows and the side away from the sun, with a ragged edge. Steep walls stay bare. Share of the land under snow in one valley per climate: wetlands 2.1 %, green valley 0.7 %, first drought 0.4 %, drylands none, ash years 0.8 %, grey.
+- **Never** on Smoking Hill, in the badlands, or on the low uplands far south of the river.
+- **Changing years in endless play:** a dry year moves the snow line 130 m up, a wet one 75 m down, and ash makes it grey.
+- **Plants and boulders** up there carry snow, and only some ferns stick out.
+- **Tracks:** yours, those of others of your kind and of dinosaurs, 640 at most and 260 on the lowest graphics. The oldest make room for new ones. They are not saved.
+- **Somebody was here:** the first time you walk in snow after loading, the trail of another Quetzalcoatlus lies close by where there is room for it. It ends where it took off.
+- **Soft landing:** a landing may be 2.4 m/s harder before it hurts, with a puff of snow.
+- **Cold:** a little colder while you stand in it. By itself it never makes you so cold that it does harm.
+- **Find** "Snow" and a field note that says the snow is invented. The map shows it too.
+- **Four scenes** in the test menu, under "Snow in the mountains".
+- **Left out for now:** meltwater and stronger falls, a carcass in the snow, prints of small pterosaurs and lizards, snow lower down after the strike, falling snow.
+
 ## Cost
 
-- **The colour** costs next to nothing. In the trial the frame time on the Mac mini stayed at about 3 ms, and the difference was smaller than the variation between two runs. Not measured on a phone.
+- **The colour** costs next to nothing. In the trial the frame time on the Mac mini stayed at about 3 ms, and the difference was smaller than the variation between two runs. Not measured on a phone. As built: up to 0.06 ms more per picture, at the lowest and the highest quality, which is about the variation between runs.
 - **Tracks** are the expensive part. A fixed number of prints that are reused, fewer on low graphics.
 - No falling snow at first. If so later, only near the peaks and with the drops that rain already uses.
 

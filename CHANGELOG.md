@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2027-01-02, snow in the mountains
+
+- **Snow on the high slopes, but not in every age.** Most in the wetlands, less in the green valley, patches in the first drought, none in the drylands, and old grey snow in the ash years. It stays off steep rock and Smoking Hill, and reaches lower in hollows and in the shade. In endless play a dry year shrinks it, a wet year lets it grow, and ash makes it grey.
+- **Tracks.** You leave prints, and so do others of your kind and dinosaurs. Somewhere up there another Quetzalcoatlus has walked before you.
+- **Soft landings** in a puff of snow, and a little colder while you stand in it, never enough to do harm by itself.
+- New place in the field book: "Snow", with a note that says it plainly. This snow is invented, the climate here was warm.
+- **No more gaps in steep slopes.** From afar, small bright specks of sky showed through the ground, most of all on Smoking Hill.
+- Four scenes in the test menu, under "Snow in the mountains".
+
 ## 2027-01-01, the way across, and goals that change
 
 - **Goals change with the generation, in a story.** The first life learns everything as before. An heir begins with the problem of its valley: get through the night, grow past the large ones of your own kind, find food where the others eat, take cover from the mountain. After that the usual goals step back. Each shows for a moment when it is new, and again after four minutes without getting any further. The pause menu always has the current one. Whoever ignores the problem gets on by growing up.
