@@ -1,0 +1,41 @@
+{
+  "name": "quetzals-quest",
+  "productName": "Quetzal's Quest",
+  "version": "1.0.0",
+  "description": "Hatch small, learn to fly, and grow into the largest animal that ever flew.",
+  "author": "Philipp Lehmann",
+  "homepage": "https://github.com/philipp-lehmann/quetzy-game",
+  "private": true,
+  "main": "main.js",
+  "desktopName": "quetzals-quest.desktop",
+  "scripts": {
+    "start": "node ../build.mjs && electron .",
+    "mac": "node ../build.mjs && electron-builder --mac --publish never",
+    "win": "node ../build.mjs && electron-builder --win --publish never",
+    "linux": "node ../build.mjs && electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.philipp-lehmann.quetzals-quest",
+    "publish": null,
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      { "from": "..", "to": ".", "filter": ["index.html"] },
+      { "from": "../vendor", "to": "licenses", "filter": ["three-license.txt", "jost-license.txt"] }
+    ],
+    "electronLanguages": ["en", "en-US"],
+    "artifactName": "Quetzals-Quest-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.adventure-games",
+      "icon": "icon.png",
+      "identity": "-",
+      "target": [{ "target": "zip", "arch": ["arm64", "x64"] }]
+    },
+    "win": { "icon": "icon.png", "target": [{ "target": "portable", "arch": ["x64"] }] },
+    "linux": { "icon": "icon.png", "category": "Game", "executableName": "quetzals-quest", "syncDesktopName": true, "target": [{ "target": "AppImage", "arch": ["x64"] }] }
+  }
+}

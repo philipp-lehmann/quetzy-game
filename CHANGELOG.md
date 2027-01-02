@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2027-01-02, desktop app
+
+- **The game as an app** for Mac, Windows and Linux, in `desktop/`. Same game, in a window of its own, without a browser or internet. It saves when you close it and remembers the size of its window.
+- Lives in the app and lives in the browser are separate.
+
 ## 2027-01-02, folded mountains
 
 - **The mountains show what pushed them up.** The even, level lines on steep rock are gone. The layers are now tilted, bent into folds and broken along faults, and each block between two faults leans its own way.

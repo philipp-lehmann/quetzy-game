@@ -179,6 +179,18 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
 
 `index.html` is generated, so edit the files in `src/`. They are joined in name order and share one scope.
 
+### Desktop app
+
+`desktop/` wraps the game in Electron, for a window of its own without a browser. It loads the same `index.html` and works offline. Run these in `desktop/`:
+
+    npm install        # once, downloads Electron
+    npm start          # opens the game in a window
+    npm run mac        # builds into desktop/dist. The same with win and linux
+
+The app has saved lives of its own, apart from those in the browser. Full screen is <kbd>F11</kbd>, or <kbd>Ctrl</kbd> + <kbd>Cmd</kbd> + <kbd>F</kbd> on a Mac. It does not update itself.
+
+The Mac app carries no Apple signature, so a downloaded copy has to be allowed once under System Settings, Privacy & Security, Open Anyway.
+
 ### Test menu
 
 ![Test menu with the page of scenes](docs/screenshots/scenes.jpg)
