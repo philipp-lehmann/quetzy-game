@@ -21,7 +21,7 @@ const HIDE = `Object.defineProperty(document, 'hidden', { value: true }); docume
 let win = null;
 function open() {
   const place = readPlace();
-  win = new BrowserWindow({ ...place.bounds, minWidth: 640, minHeight: 400, title: 'Quetzal’s Quest', backgroundColor: '#2c1220', fullscreen: !!place.full, autoHideMenuBar: true });
+  win = new BrowserWindow({ ...place.bounds, minWidth: 640, minHeight: 400, title: 'Quetzal’s Quest', backgroundColor: '#2c1220', autoHideMenuBar: true, ...(place.full && { fullscreen: true }) }); // fullscreen: false would forbid it on a Mac
   const page = win.webContents;
   if (place.max && !place.full) win.maximize();
   // The game saves when its page is hidden, but closing a window does not count as hiding here. So say it is, then close.
