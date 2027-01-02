@@ -187,6 +187,8 @@ The two Python tools need Playwright and Chrome or Chromium. The screenshots als
     npm start          # opens the game in a window
     npm run mac        # builds into desktop/dist. The same with win and linux
 
+`python3 tools/icon.py` draws the icon again.
+
 The app has saved lives of its own, apart from those in the browser. Full screen is <kbd>F11</kbd>, or <kbd>Ctrl</kbd> + <kbd>Cmd</kbd> + <kbd>F</kbd> on a Mac. It does not update itself.
 
 The Mac app carries no Apple signature, so a downloaded copy has to be allowed once under System Settings, Privacy & Security, Open Anyway.
