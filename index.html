@@ -4619,6 +4619,32 @@ const lavaMap = ERUPTS ? (() => {
   stamp(v.x, v.z, LAVA.pit, .85, 0); return out;
 })() : null;
 
+/* ───────── Snow on the high slopes ─────────
+   Invented: soils of this area point to a warm climate, and no mountain here was high enough. See ideas/mountain-snow.md.
+   It is only a colour in the ground (20-render.js), worked out from height, steepness, hollows and the side away from the sun. Nothing is stored.
+   One row per climate. line: metres from which it lies. hollow, shade: metres lower it reaches in hollows and on the shaded side. dirt: ash on it.
+   dry, wet, ash: what a changing year does in endless play, line in metres and dirt. steep: where it slides off, 0 level ground, 1 a wall. wobble: metres its edge wanders.
+   south: beyond this many metres south of the river the line rises, by up to the second number: the uplands there are low and warm, the snow belongs to the mountains.
+   snowAt(x, z) is the same sum for everything that asks whether it stands in snow: change both. */
+const SNOW = {
+  wet: { line: 345, hollow: 110, shade: 50, dirt: 0 }, green: { line: 440, hollow: 140, shade: 65, dirt: 0 }, drought: { line: 590, hollow: 250, shade: 150, dirt: .12 }, dry: null, ash: { line: 460, hollow: 210, shade: 70, dirt: .7 },
+  years: { dry: 130, wet: -75, ash: .6 }, steep: [.3, .52], wobble: [150, 60, 40], south: [300, 320], none: 1e5,
+};
+const snowRow = () => SNOW[CLIMATE_ID] || { line: SNOW.none, hollow: 0, shade: 0, dirt: 0 };
+/* metres above its own edge, before steepness. p: place, n: normal of the ground, a1 and a2: the two broad noises of the ground */
+const SNOW_GL = (() => { const f = v => v.toFixed(1), [a, b, c] = SNOW.wobble; return {
+  low: `uSnow.x-uSnow.y-uSnow.z-${f((a + b + c) / 2)}`, // below this there is none anywhere
+  rise: `(hh-uSnow.x+(a1.r-.5)*${f(a)}+(a2.g-.5)*${f(b)}+(a3.g-.5)*${f(c)}+clamp((.87-nm.b)*3.,-.5,1.)*uSnow.y-gN.z*1.6*uSnow.z-bi.b*600.-bi.a*200.-clamp((vQ.z*${CA.toFixed(4)}-vQ.x*${SA.toFixed(4)}-${f(SNOW.south[0])})*.4,0.,${f(SNOW.south[1])}))`,
+  hold: `(1.-smoothstep(${SNOW.steep[0]},${SNOW.steep[1]},steep+(a2.r-.5)*.16+(a3.r-.5)*.14-.05*sin(hh*.9+a1.r*30.)*md-clamp(sk*.0007,0.,.14)))`,
+}; })();
+const snowNoise = (x, z, c) => { const S = 256, d = noiseTex.image.data, u = (x - floor(x)) * S - .5, v = (z - floor(z)) * S - .5, i = floor(u), j = floor(v), s = u - i, t = v - j, g = (a, b) => d[((b & 255) * S + (a & 255)) * 4 + c] / 255; return lerp(lerp(g(i, j), g(i + 1, j), s), lerp(g(i, j + 1), g(i + 1, j + 1), s), t); };
+function snowAt(x, z) {
+  const S = G.uSnow.value, h = heightAt(x, z), [a, b, c] = SNOW.wobble; if (h < S.x - S.y - S.z - (a + b + c) / 2) return 0;
+  const k = (clamp(floor((z + HALF) / CELL), 0, N - 1) * N + clamp(floor((x + HALF) / CELL), 0, N - 1)) * 4, nx = nrm[k] / 127.5 - 1, nz = nrm[k + 1] / 127.5 - 1, steep = 1 - sqrt(max(.03, 1 - nx * nx - nz * nz)), a1 = .0023, a2 = .019, a3 = .13;
+  const sk = h - S.x + (snowNoise(x * a1, z * a1, 0) - .5) * a + (snowNoise(x * a2, z * a2, 1) - .5) * b + (snowNoise(x * a3, z * a3, 1) - .5) * c + clamp((.87 - nrm[k + 2] / 255) * 3, -.5, 1) * S.y - nz * 1.6 * S.z - bioAt(x, z, 2) * 600 - bioAt(x, z, 3) * 200 - clamp((z * CA - x * SA - SNOW.south[0]) * .4, 0, SNOW.south[1]);
+  return smooth(-22, 22, sk) * (1 - smooth(...SNOW.steep, steep + (snowNoise(x * a2, z * a2, 0) - .5) * .16 + (snowNoise(x * a3, z * a3, 0) - .5) * .14 - clamp(sk * .0007, 0, .14)));
+}
+
 /* ───────── 3. Renderer, light and air ───────── */
 const canvas = $('view');
 let renderer;
@@ -4666,11 +4692,14 @@ const G = { // uniforms shared by every material
   uFl: { value: tex(flow, NF, NF, THREE.RGBAFormat, THREE.UnsignedByteType) }, // the current, 19-flow.js
   uSun: { value: V3(.5, .5, .5) }, uSunC: { value: C3(0) }, uZen: { value: C3(0) }, uHor: { value: C3(0) }, uGlow: { value: C3(0) }, uAmb: { value: C3(0) },
   uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 }, uFade: { value: 0 }, uLift: { value: 1 }, uReach: { value: 90 },
+  uSnow: { value: (r => new THREE.Vector4(r.line, r.hollow, r.shade, r.dirt))(snowRow()) }, // 19-snow.js
   uGap: { value: new THREE.Vector4(0, 1, 0, 0) }, uNova: { value: 0 }, uBlast: { value: new THREE.Vector4(.7, .015, .7, 0) }, // the gap in the ash and the star in it (58-star.js), and the flash of the strike (58-impact.js): direction and strength
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
-uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach,uWaste; uniform vec2 uDrift,uWind,uYear;
+uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach,uWaste; uniform vec2 uDrift,uWind,uYear; uniform vec4 uSnow;
+/* fresh snow is a little blue, old snow under ash grey-brown */
+vec3 qSnowC(float n){return mix(vec3(.80,.85,.92),vec3(.25,.235,.225),uSnow.w*(.55+.9*n));}
 /* what grows turns yellow in a dry year, greener in a wet one and grey under ash (58-years.js) */
 vec3 qYear(vec3 c){if(uYear.x==0.&&uYear.y==0.)return c;float l=dot(c,vec3(.3,.59,.11)),g=smoothstep(-.012,.02,c.g-c.r);
   c=mix(c,l*vec3(1.5,1.13,.5),max(uYear.x,0.)*(.12+.68*g));c*=mix(vec3(1.),vec3(.74,1.03,.72),max(-uYear.x,0.)*g);return mix(c,l*vec3(.72,.68,.65)+.05,uYear.y*.55);}
@@ -4773,6 +4802,8 @@ for (let l = 0; l < LEVELS; l++) {
 }
 const tGeo = new THREE.InstancedBufferGeometry(), nodeAttr = new THREE.InstancedBufferAttribute(new Float32Array(700 * 4), 4).setUsage(THREE.DynamicDrawUsage);
 { const p = [], ix = [], w = GRID + 1; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) p.push(i / GRID, 0, j / GRID); for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) { const a = j * w + i; (i + j) % 2 ? ix.push(a, a + w, a + 1, a + 1, a + w, a + w + 1) : ix.push(a, a + w, a + w + 1, a, a + w + 1, a + 1); }
+  const rim = []; for (let i = 0; i < GRID; i++) rim.push(i); for (let j = 0; j < GRID; j++) rim.push(j * w + GRID); for (let i = GRID; i > 0; i--) rim.push(GRID * w + i); for (let j = GRID; j > 0; j--) rim.push(j * w); // an apron hangs from the edge of every tile (y = 1): between two levels of detail the sky showed through small gaps on steep slopes
+  const low = p.length / 3; rim.forEach((a, n) => { p.push(p[a * 3], 1, p[a * 3 + 2]); const m = (n + 1) % rim.length, b = rim[m]; ix.push(a, b, low + m, a, low + m, low + n); });
   tGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); tGeo.setIndex(ix); tGeo.setAttribute('aNode', nodeAttr); }
 const lodR = { value: 330 };
 /* The same courses as brookNear() in 10-core.js. From afar the grid is wider than a side stream, so it is held open here. */
@@ -4814,9 +4845,10 @@ float grv=texture2D(uFl,uvw).b*smoothstep(-1.5,-.7,hh)*max(1.-smoothstep(${f1(.3
 if(grv>.01){vec4 s1=texture2D(uN,vQ.xz*.83),s2=texture2D(uN,vQ.xz*2.3+.4);float pb=mix(.5,smoothstep(.36,.6,s1.g*.45+s2.g*.55),nr);g=mix(g,mix(${cl('#5b5146')},mix(${cl('#b3a48c')},${cl('#857a6e')},s1.r),pb),grv*.85);}
 g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh)); g*=1.-uWet*.32;
 float leafy=smoothstep(.1,.5,bi.g)*(1.-rk)*(1.-bank)*(1.-bad); g*=mix(1.,.35+1.3*dt.r,.9*(1.-.5*leafy)); g*=mix(1.,.5+.95*dm.r,mk*(.35+.5*leafy)*(1.-bank)); g=mix(g,g*1.5+vec3(.02,.014,.004),dt.g*leafy*.7*dk); g*=mix(1.,.82+.36*a4.g,nr*.6);
+float sn=0.; vec2 gS=vec2(0.); if(hh>${SNOW_GL.low}){float sk=${SNOW_GL.rise}; sn=smoothstep(-22.,22.,sk)*${SNOW_GL.hold}; if(sn>.01){vec2 wv=vec2(vQ.x*.8+vQ.z*.6,vQ.z*.8-vQ.x*.6); vec4 rp=texture2D(uN,vec2(wv.x*.085+a1.r*3.,wv.y*.19)), sb=texture2D(uN,wv*.021); /* reads of its own: on smooth snow the seams of the ones above would show */ g=mix(g,qSnowC(sb.r)*(.88+.1*rp.r+.07*rp.g),sn); gS=(rp.ba-.5)*.5*md+(sb.ba-.5)*.45;}} vec3 gB=normalize(gN+vec3(gS.x,0.,gS.y)); // the wind has combed it
 diffuseColor.rgb=mix(g,mix(vec3(.3,.29,.28),vec3(.56,.55,.53),smoothstep(.25,.7,a2.r))*(.72+.5*a3.r),uWaste*(1.-.55*rk)*smoothstep(-.35,.2,hh)*.86); diffuseColor.rgb=qYear(diffuseColor.rgb); // ash over everything after the strike
-gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN.xz+=(dt.ba-.5)*2.2*(1.-.4*leafy)+(dm.ba-.5)*mk*(.5+.9*leafy)*(1.-bank); gN=normalize(gN);
-float tr=mix(texture2D(uTr,uvw).r,1.,uWaste), gAO=nm.b*mix(.38,1.,tr)*mix(1.,.72+.42*dt.r,dk);`;
+gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN.xz+=(dt.ba-.5)*2.2*(1.-.4*leafy)+(dm.ba-.5)*mk*(.5+.9*leafy)*(1.-bank); gN=normalize(mix(gN,gB,sn*.9)); // snow smooths what lies under it
+float tr=mix(texture2D(uTr,uvw).r,1.,uWaste), gAO=nm.b*mix(.38,1.,tr)*mix(1.,.72+.42*dt.r,dk*(1.-sn));`;
 const lavaHeat = { value: 1 }; // how bright the streaks on Smoking Hill are
 const LAVA_GROUND = lavaMap ? `
 vec4 lv=texture2D(uLava,(vQ.xz-vec2(${f1(PLACES.volcano.x)},${f1(PLACES.volcano.z)}))/${f1(LAVA.R * 2)}+.5); vec3 lava=vec3(0.); if(lv.r>.01){float fl=texture2D(uN,vec2(lv.g*7.-uTime*.006,vQ.x*.011+vQ.z*.007)).r, ht=clamp(lv.r*(.35+1.1*fl)); lava=mix(vec3(.75,.05,.005),vec3(1.,.27,.03),smoothstep(.4,.95,ht))*ht*uLavaHeat*exp(-gd*uFog*.45); diffuseColor.rgb*=1.-.75*smoothstep(0.,.35,lv.r);}`.replace('clamp(lv.r*(.35+1.1*fl))', 'clamp(lv.r*(.35+1.1*fl),0.,1.)') : '';
@@ -4824,7 +4856,7 @@ const tMat = patch(Object.assign(new THREE.MeshLambertMaterial(), { defines: { F
   '#include <common>': '#include <common>\nattribute vec4 aNode;uniform float uLod;' + HV + BROOK,
   '#include <beginnormal_vertex>': 'vec3 objectNormal=vec3(0.,1.,0.);',
   '#include <begin_vertex>': `vec2 wp=aNode.xy+position.xz*aNode.z;float rg=uLod*exp2(aNode.w);float k=clamp((distance(cameraPosition,vec3(wp.x,qH(wp),wp.y))-rg*.66)/(rg*.28),0.,1.);
-    wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y); float gs=aNode.z*${(1 / GRID).toFixed(5)}*(1.+k)-${CELL.toFixed(2)}; if(gs>.01&&transformed.y<9.&&qBrook(wp)<min(gs*1.3,22.))transformed.y=min(transformed.y,-.3);${CLIMATE.pools ? 'if(transformed.y<-.04){float q=distance(cameraPosition,transformed);transformed.y-=min(q*q*8e-7,6.);}' : ''}`
+    wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y); float gs=aNode.z*${(1 / GRID).toFixed(5)}*(1.+k)-${CELL.toFixed(2)}; if(gs>.01&&transformed.y<9.&&qBrook(wp)<min(gs*1.3,22.))transformed.y=min(transformed.y,-.3);${CLIMATE.pools ? 'if(transformed.y<-.04){float q=distance(cameraPosition,transformed);transformed.y-=min(q*q*8e-7,6.);}' : ''}transformed.y-=position.y*aNode.z*.09;`
 }, { ...(lavaMap && { '#include <common>': '#include <common>\nuniform sampler2D uLava;uniform float uLavaHeat;', '#include <tonemapping_fragment>': 'gl_FragColor.rgb+=lava;\n#include <tonemapping_fragment>' }), '#include <map_fragment>': GROUND + LAVA_GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectDiffuse+=diffuseColor.rgb*qBounce(gN,vQ)*gAO; reflectedLight.directDiffuse*=(.6+.4*nm.b)*mix(.62,1.,smoothstep(.0,.9,tr+(1.-smoothstep(150.,330.,gd))));' }, { uLod: lodR, uLavaHeat: lavaHeat, uLava: { value: lavaMap && tex(lavaMap, LAVA.n, LAVA.n, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }) } });
 const terrain = new THREE.Mesh(tGeo, tMat); terrain.frustumCulled = false; terrain.receiveShadow = true; scene.add(terrain);
 const frustum = new THREE.Frustum(), box = new THREE.Box3(), pvm = new THREE.Matrix4();
@@ -4846,7 +4878,7 @@ function selectNodes() {
   for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const x = q(i), z = q(j), h = world(x, z), inside = max(abs(x), abs(z)) < HALF * .97; p.push(x, inside ? -30 : h - (max(abs(x), abs(z)) < HALF ? 2 : 0), z); col.copy(a).lerp(F.bad > .3 ? m : b, clamp(h / 420 + F.bad)); c.push(col.r, col.g, col.b); }
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * w + i; ix.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals();
-  scene.add(new THREE.Mesh(g, patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'far', {}, {})));
+  scene.add(new THREE.Mesh(g, patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'far', {}, { '#include <color_fragment>': '#include <color_fragment>\nif(vQ.y>uSnow.x-200.){vec4 w=texture2D(uN,vQ.xz*.0009);diffuseColor.rgb=mix(diffuseColor.rgb,qSnowC(.5),smoothstep(-60.,90.,vQ.y-uSnow.x+(w.r-.5)*260.+(w.g-.5)*160.)*.9*smoothstep(' + (HALF - 120).toFixed(1) + ',' + HALF.toFixed(1) + ',max(abs(vQ.x),abs(vQ.z))));}' })));
 }
 
 /* Water: one plane, in a grid because the depth of a single huge square is too coarse for shallow streams; how deep it is comes from the height map, reflections from the sky function and a short march over the hills. */
@@ -4871,7 +4903,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
   '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(normalize(wN+vec3(0.,1.,0.)),0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;',
   '#include <opaque_fragment>': /* glsl */`
   vec3 wR=reflect(-wV,wN); wR.y=abs(wR.y)+.005; vec3 rf=qSky(wR); float t=14.; vec3 wM=reflect(-wV,wF); wM.y=max(abs(wM.y),.004); float hz=0.; vec3 hq=vec3(0.);
-  for(int i=0;i<10;i++){vec3 p=vQ+wM*t; vec2 u=p.xz/QW+.5; float f=texture2D(uB,u).r; float h=texture2D(uHs,u).r+f*17.; float cv=smoothstep(-.5-t*.012,.5+t*.012,h-p.y)*step(0.,min(min(u.x,u.y),1.-max(u.x,u.y))); if(cv>hz){vec3 hc=mix(mix(${glC('#6f7436')},${glC('#a5736c')},texture2D(uB,u).a),${glC('#2f3f1f')},smoothstep(.1,.4,f));hq=qFog(hc*(uAmb*.8+uSunC*.28),p);hz=cv;if(cv>.98)break;} t*=1.62;} rf=mix(rf,hq,hz);
+  for(int i=0;i<10;i++){vec3 p=vQ+wM*t; vec2 u=p.xz/QW+.5; float f=texture2D(uB,u).r; float h=texture2D(uHs,u).r+f*17.; float cv=smoothstep(-.5-t*.012,.5+t*.012,h-p.y)*step(0.,min(min(u.x,u.y),1.-max(u.x,u.y))); if(cv>hz){vec3 hc=mix(mix(${glC('#6f7436')},${glC('#a5736c')},texture2D(uB,u).a),${glC('#2f3f1f')},smoothstep(.1,.4,f));if(h>uSnow.x)hc=mix(hc,qSnowC(.5),smoothstep(0.,90.,h-uSnow.x));hq=qFog(hc*(uAmb*.8+uSunC*.28),p);hz=cv;if(cv>.98)break;} t*=1.62;} rf=mix(rf,hq,hz);
   float vis=qSun(vQ); vec3 gl=uSunC*vis*(pow(max(dot(wR,uSun),0.),260.)*2.6+pow(max(dot(wR,uSun),0.),40.)*.12);
   float fo=smoothstep(.13,.0,abs(dep-.05-.04*sin(uTime*.9+vQ.x*.2+vQ.z*.13)))*smoothstep(.45,.6,texture2D(uN,vQ.xz*.22+fl).g); fo=max(fo,max(wk*.6,crest*.75));
   float a=clamp(max(al,fr)+fo*.5,0.,1.); vec3 wc=mix(outgoingLight,rf,clamp(fr/max(a,.01),0.,1.))+gl*(1.-fo)+(uAmb+uSunC*vis*.3)*fo*.4;
@@ -4991,7 +5023,7 @@ const cells = Array.from({ length: NC * NC }, () => TYPES.map(() => [])); let tr
 }
 const SWAY = { '#include <common>': '#include <common>\nattribute float aSw;uniform float uTime;uniform vec2 uWind;varying float vT;', '#include <begin_vertex>': `vec3 transformed=position;vec3 ip=instanceMatrix[3].xyz;vT=fract(sin(dot(ip.xz,vec2(12.98,78.2)))*437.5);
   float ws=length(uWind);transformed.xz+=uWind*.05*aSw*(sin(uTime*(1.1+vT)+ip.x*.3+position.y*.4)+.8);transformed.y+=.05*aSw*ws*sin(uTime*4.+position.x*2.+vT*40.)*.3;` };
-const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' + (CLIMATE.wilt ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.12,1.,.86),' + CLIMATE.wilt.toFixed(2) + ');' : '') + 'diffuseColor.rgb=qYear(diffuseColor.rgb);' };
+const TINT = { '#include <common>': '#include <common>\nvarying float vT;', '#include <color_fragment>': '#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(' + CLIMATE.leaf[0] + '),vec3(' + CLIMATE.leaf[1] + '),vT);' + (CLIMATE.wilt ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.12,1.,.86),' + CLIMATE.wilt.toFixed(2) + ');' : '') + 'diffuseColor.rgb=qYear(diffuseColor.rgb);if(vQ.y>uSnow.x-90.){float q=dot(normalize(vNormal),viewMatrix[1].xyz);diffuseColor.rgb=mix(diffuseColor.rgb,qSnowC(vT),smoothstep(-90.,70.,vQ.y-uSnow.x)*smoothstep(.1,.6,q+(texture2D(uN,vQ.xz*.21).r-.5)*.9)*.85);}' }; // snow on what stands up there
 /* after the strike: the leaves are gone, what stands is charred */
 const CHAR = 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.032,.03)+diffuseColor.rgb*.1,uWaste);', BURNT = TINT['#include <color_fragment>'] + '\nif(uWaste>.5&&max(abs(vMapUv.x-.01),abs(vMapUv.y-.01))>.002)discard;' + CHAR;
 const SOFT = 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;';
@@ -5024,10 +5056,10 @@ function trunksNear(x, z, R, f) { for (let j = floor((z - R + HALF) / CS); j <= 
 /* Undergrowth: a fixed patch of clumps that wraps around the camera; the vertex shader finds the ground. */
 function carpet(name, geo, L, n, seed, dens, scl, mat, look = { ...TINT, '#include <common>': '#define LEAFY\n#include <common>\nvarying float vT,vLit;', '#include <normal_fragment_begin>': SOFT, '#include <aomap_fragment>': GLOW.replace('LIT', 'vLit') }) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const r = rng(seed), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = r() * L; a[i * 4 + 1] = r() * L; a[i * 4 + 2] = r() * TAU; a[i * 4 + 3] = r(); } g.setAttribute('aO', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
-  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform vec3 uNest,uBar;uniform sampler2D uB,uFl;varying float vT;` + VSUN + HV,
+  const m = new THREE.Mesh(g, patch(mat, name, { '#include <common>': `#include <common>\nattribute vec4 aO;attribute float aSw;uniform float uTime;uniform vec2 uWind,uShore;uniform vec3 uNest,uBar;uniform vec4 uSnow;uniform sampler2D uB,uFl;varying float vT;` + VSUN + HV,
     '#include <beginnormal_vertex>': `float cs=cos(aO.z),sn=sin(aO.z);mat3 rm=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);vec3 objectNormal=rm*normal;`,
     '#include <begin_vertex>': `vec2 w=mod(aO.xy-cameraPosition.xz,${L.toFixed(1)})-${(L / 2).toFixed(1)};float wd=length(w);w+=cameraPosition.xz;float gy=qH(w);vec4 bb=texture2D(uB,w/${(HALF * 2).toFixed(1)}+.5);vT=aO.w;
-      float s=${dens};s*=smoothstep(uNest.z,uNest.z+.9,distance(w,uNest.xy))*smoothstep(uBar.z-3.,uBar.z+4.,distance(w,uBar.xy));s*=${scl}*(.65+.7*fract(aO.w*7.7))*(1.-smoothstep(${(L * .36).toFixed(1)},${(L * .49).toFixed(1)},wd))*smoothstep(1.2,3.,distance(cameraPosition,vec3(w.x,gy+.4,w.y)));
+      float s=${dens};s*=step(.8*smoothstep(uSnow.x-60.,uSnow.x+60.,gy),fract(aO.w*13.7));/* only a few stick out of the snow */s*=smoothstep(uNest.z,uNest.z+.9,distance(w,uNest.xy))*smoothstep(uBar.z-3.,uBar.z+4.,distance(w,uBar.xy));s*=${scl}*(.65+.7*fract(aO.w*7.7))*(1.-smoothstep(${(L * .36).toFixed(1)},${(L * .49).toFixed(1)},wd))*smoothstep(1.2,3.,distance(cameraPosition,vec3(w.x,gy+.4,w.y)));
       vec3 transformed=rm*position*s;transformed.xz+=uWind*.028*aSw*s*(sin(uTime*2.1+w.x*.35+w.y*.2)+.7);transformed+=vec3(w.x,gy-.04,w.y);vLit=0.;if(s<.05)transformed=vec3(0.,-99.,0.);else vLit=vSun(transformed);` },
     look)); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; scene.add(m); return m;
 }
@@ -5117,8 +5149,8 @@ const dust = (() => { const N1 = 240, P = new Float32Array(N1 * 3), A = new Floa
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aA', new THREE.BufferAttribute(A, 4)); g.setAttribute('aC', new THREE.BufferAttribute(C, 3));
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...G, uPx: { value: 900 } }, vertexShader: 'attribute vec4 aA;attribute vec3 aC;varying vec3 vQ,vc;varying vec2 va;uniform float uPx;void main(){vQ=position;vc=aC;va=aA.yz;vec4 p=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(aA.x*uPx/max(-p.z,.5),400.);}',
     fragmentShader: PARS + 'varying vec3 vc;varying vec2 va;void main(){vec2 p=gl_PointCoord-.5;float a=smoothstep(.5,.08,length(p)+(texture2D(uN,p*.5+va.y).r-.5)*.5)*va.x;if(a<.01)discard;gl_FragColor=vec4(qFog(vc*(uAmb*1.1+uSunC*.7*qSun(vQ)),vQ),a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; m.renderOrder = 4; scene.add(m);
-  const SAND = C3(CLIMATE.ash ? '#a39b95' : '#c9b08a'), WATER = C3('#dfeeea'), FERN = C3(CLIMATE.ash ? '#8d8782' : CLIMATE.drop ? '#a8935c' : '#7d8a4a');
-  return { mesh: m, puff(x, y, z, n, o = {}) { for (let k = 0; k < n; k++) { const q = d[i0 = (i0 + 1) % N1], s = o.spread || .5, wet = !o.dry && (o.water || y < .6 && heightAt(x, z) < .15); q.t = 0; q.T = (o.life || 1) * rand(.6, 1.2); q.p.set(x + rand(-s, s), y + rand(0, .2), z + rand(-s, s)); q.v.set(rand(-1, 1) * (o.v || 1), rand(.2, 1) * (o.up || 1), rand(-1, 1) * (o.v || 1)); q.s = (o.size || .6) * rand(.6, 1.3) * (wet ? .55 : 1); q.g = wet ? 7 : -.1; q.a = o.a || (wet ? .7 : .35); q.c.copy(o.col || (wet ? WATER : bioAt(x, z, 1) > .5 ? FERN : SAND)); } },
+  const SNOWY = C3(CLIMATE.ash ? '#8f8a88' : '#eef4fb'), SAND = C3(CLIMATE.ash ? '#a39b95' : '#c9b08a'), WATER = C3('#dfeeea'), FERN = C3(CLIMATE.ash ? '#8d8782' : CLIMATE.drop ? '#a8935c' : '#7d8a4a');
+  return { mesh: m, puff(x, y, z, n, o = {}) { const white = !o.col && !o.water && y > SNOW.wet.line - 250 && snowAt(x, z) > .5; for (let k = 0; k < n; k++) { const q = d[i0 = (i0 + 1) % N1], s = o.spread || .5, wet = !o.dry && (o.water || y < .6 && heightAt(x, z) < .15); q.t = 0; q.T = (o.life || 1) * rand(.6, 1.2); q.p.set(x + rand(-s, s), y + rand(0, .2), z + rand(-s, s)); q.v.set(rand(-1, 1) * (o.v || 1), rand(.2, 1) * (o.up || 1), rand(-1, 1) * (o.v || 1)); q.s = (o.size || .6) * rand(.6, 1.3) * (wet ? .55 : 1); q.g = wet ? 7 : -.1; q.a = o.a || (white ? .6 : wet ? .7 : .35); q.c.copy(o.col || white && SNOWY || (wet ? WATER : bioAt(x, z, 1) > .5 ? FERN : SAND)); } },
     step(dt) { d.forEach((q, i) => { q.t += dt; const t = q.t / q.T; if (t < 1) { q.v.y -= q.g * dt; q.p.addScaledVector(q.v, dt); q.v.multiplyScalar(1 - (q.g > 1 ? .5 : 1.8) * dt); } P[i * 3] = q.p.x; P[i * 3 + 1] = q.p.y; P[i * 3 + 2] = q.p.z; A[i * 4] = t < 1 ? q.s * (q.g > 1 ? 1 : 1 + t * 2.4) : 0; A[i * 4 + 1] = t < 1 ? (1 - t) * q.a : 0; A[i * 4 + 2] = i * .37; C[i * 3] = q.c.r; C[i * 3 + 1] = q.c.g; C[i * 3 + 2] = q.c.b; }); for (const k in g.attributes) g.attributes[k].needsUpdate = true; } }; })();
 const rain = (() => { const n = 5000, L = 46, p = new Float32Array(n * 6), e = new Float32Array(n * 2), r = rng(2); for (let i = 0; i < n; i++) { const x = r() * L, y = r() * L, z = r() * L; p.set([x, y, z, x, y, z], i * 6); e[i * 2 + 1] = 1; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aE', new THREE.BufferAttribute(e, 1));
   const m = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: G, vertexShader: `attribute float aE;uniform float uTime;uniform vec2 uWind;void main(){vec3 v=vec3(uWind.x*.9,-17.,uWind.y*.9);vec3 p=mod(position+v*uTime-cameraPosition,${L}.)-${L / 2}.+cameraPosition-v*aE*.035;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: 'uniform vec3 uAmb;uniform float uWet;void main(){gl_FragColor=vec4(uAmb*1.8+.05,.32*uWet);}' })); m.frustumCulled = false; m.visible = false; m.renderOrder = 5; scene.add(m); return m; })();
@@ -11236,7 +11268,7 @@ function setYear(w) {
   hazeC.copy(homeHaze); dimC.copy(homeDim); CLIMATE.haze[1] = HOME.haze[1]; CLIMATE.dim[2] = HOME.dim[2]; CLIMATE.dim[0] = within('light', HOME.dim[0] * f('light'), HOME.dim[0]);
   for (const [Y, q] of on) for (const [c, l, [hex, k]] of [[hazeC, 1, Y.haze], [dimC, 2, Y.dim]]) { const at = l === 1 ? CLIMATE.haze : CLIMATE.dim, a = at[l], b = k * q; if (a + b > 0) c.lerp(tmpC.set(hex), b / (a + b)); at[l] = a + b * (1 - a); }
   for (const k of new Set([...Object.keys(HOME.prey), ...on.flatMap(([Y]) => Object.keys(Y.prey))])) CLIMATE.prey[k] = within('prey', (HOME.prey[k] ?? 1) * on.reduce((a, [Y, q]) => a * lerp(1, Y.prey[k] ?? 1, q), 1), HOME.prey[k] ?? 1);
-  thermals.forEach((t, i) => { t.W = homeW[i] * (t.volcano ? 1 : within('lift', HOME.lift * f('lift')) / HOME.lift); }); G.uYear.value.set(w.dry - .8 * w.wet, w.ash); flakes.uK.value = w.ash; flakes.m.visible = w.ash > .02;
+  thermals.forEach((t, i) => { t.W = homeW[i] * (t.volcano ? 1 : within('lift', HOME.lift * f('lift')) / HOME.lift); }); G.uYear.value.set(w.dry - .8 * w.wet, w.ash); { const r = snowRow(); G.uSnow.value.x = r.line + SNOW.years.dry * w.dry + SNOW.years.wet * w.wet; G.uSnow.value.w = min(1, r.dirt + SNOW.years.ash * w.ash); } flakes.uK.value = w.ash; flakes.m.visible = w.ash > .02;
 }
 const NOYEAR = { i: -1, n: -1, kind: '', dry: 0, wet: 0, ash: 0 };
 function stepYears(dt) {

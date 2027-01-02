@@ -45,11 +45,14 @@ const G = { // uniforms shared by every material
   uFl: { value: tex(flow, NF, NF, THREE.RGBAFormat, THREE.UnsignedByteType) }, // the current, 19-flow.js
   uSun: { value: V3(.5, .5, .5) }, uSunC: { value: C3(0) }, uZen: { value: C3(0) }, uHor: { value: C3(0) }, uGlow: { value: C3(0) }, uAmb: { value: C3(0) },
   uFog: { value: 1.1e-4 }, uMist: { value: 0 }, uTime: { value: 0 }, uCover: { value: .4 }, uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(1, 0) }, uWhite: { value: 0 }, uStar: { value: 0 }, uWet: { value: 0 }, uFade: { value: 0 }, uLift: { value: 1 }, uReach: { value: 90 },
+  uSnow: { value: (r => new THREE.Vector4(r.line, r.hollow, r.shade, r.dirt))(snowRow()) }, // 19-snow.js
   uGap: { value: new THREE.Vector4(0, 1, 0, 0) }, uNova: { value: 0 }, uBlast: { value: new THREE.Vector4(.7, .015, .7, 0) }, // the gap in the ash and the star in it (58-star.js), and the flash of the strike (58-impact.js): direction and strength
 };
 const PARS = /* glsl */`
 #define QW ${(HALF * 2).toFixed(1)}
-uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach,uWaste; uniform vec2 uDrift,uWind,uYear;
+uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uAmb; uniform float uFog,uMist,uTime,uCover,uWhite,uStar,uWet,uFade,uLift,uReach,uWaste; uniform vec2 uDrift,uWind,uYear; uniform vec4 uSnow;
+/* fresh snow is a little blue, old snow under ash grey-brown */
+vec3 qSnowC(float n){return mix(vec3(.80,.85,.92),vec3(.25,.235,.225),uSnow.w*(.55+.9*n));}
 /* what grows turns yellow in a dry year, greener in a wet one and grey under ash (58-years.js) */
 vec3 qYear(vec3 c){if(uYear.x==0.&&uYear.y==0.)return c;float l=dot(c,vec3(.3,.59,.11)),g=smoothstep(-.012,.02,c.g-c.r);
   c=mix(c,l*vec3(1.5,1.13,.5),max(uYear.x,0.)*(.12+.68*g));c*=mix(vec3(1.),vec3(.74,1.03,.72),max(-uYear.x,0.)*g);return mix(c,l*vec3(.72,.68,.65)+.05,uYear.y*.55);}
@@ -152,6 +155,8 @@ for (let l = 0; l < LEVELS; l++) {
 }
 const tGeo = new THREE.InstancedBufferGeometry(), nodeAttr = new THREE.InstancedBufferAttribute(new Float32Array(700 * 4), 4).setUsage(THREE.DynamicDrawUsage);
 { const p = [], ix = [], w = GRID + 1; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) p.push(i / GRID, 0, j / GRID); for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) { const a = j * w + i; (i + j) % 2 ? ix.push(a, a + w, a + 1, a + 1, a + w, a + w + 1) : ix.push(a, a + w, a + w + 1, a, a + w + 1, a + 1); }
+  const rim = []; for (let i = 0; i < GRID; i++) rim.push(i); for (let j = 0; j < GRID; j++) rim.push(j * w + GRID); for (let i = GRID; i > 0; i--) rim.push(GRID * w + i); for (let j = GRID; j > 0; j--) rim.push(j * w); // an apron hangs from the edge of every tile (y = 1): between two levels of detail the sky showed through small gaps on steep slopes
+  const low = p.length / 3; rim.forEach((a, n) => { p.push(p[a * 3], 1, p[a * 3 + 2]); const m = (n + 1) % rim.length, b = rim[m]; ix.push(a, b, low + m, a, low + m, low + n); });
   tGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); tGeo.setIndex(ix); tGeo.setAttribute('aNode', nodeAttr); }
 const lodR = { value: 330 };
 /* The same courses as brookNear() in 10-core.js. From afar the grid is wider than a side stream, so it is held open here. */
@@ -193,9 +198,10 @@ float grv=texture2D(uFl,uvw).b*smoothstep(-1.5,-.7,hh)*max(1.-smoothstep(${f1(.3
 if(grv>.01){vec4 s1=texture2D(uN,vQ.xz*.83),s2=texture2D(uN,vQ.xz*2.3+.4);float pb=mix(.5,smoothstep(.36,.6,s1.g*.45+s2.g*.55),nr);g=mix(g,mix(${cl('#5b5146')},mix(${cl('#b3a48c')},${cl('#857a6e')},s1.r),pb),grv*.85);}
 g*=mix(1.,.55,(1.-smoothstep(.02,.5,hh+(a3.r-.5)*.25))*smoothstep(-1.,-.05,hh)); g*=1.-uWet*.32;
 float leafy=smoothstep(.1,.5,bi.g)*(1.-rk)*(1.-bank)*(1.-bad); g*=mix(1.,.35+1.3*dt.r,.9*(1.-.5*leafy)); g*=mix(1.,.5+.95*dm.r,mk*(.35+.5*leafy)*(1.-bank)); g=mix(g,g*1.5+vec3(.02,.014,.004),dt.g*leafy*.7*dk); g*=mix(1.,.82+.36*a4.g,nr*.6);
+float sn=0.; vec2 gS=vec2(0.); if(hh>${SNOW_GL.low}){float sk=${SNOW_GL.rise}; sn=smoothstep(-22.,22.,sk)*${SNOW_GL.hold}; if(sn>.01){vec2 wv=vec2(vQ.x*.8+vQ.z*.6,vQ.z*.8-vQ.x*.6); vec4 rp=texture2D(uN,vec2(wv.x*.085+a1.r*3.,wv.y*.19)), sb=texture2D(uN,wv*.021); /* reads of its own: on smooth snow the seams of the ones above would show */ g=mix(g,qSnowC(sb.r)*(.88+.1*rp.r+.07*rp.g),sn); gS=(rp.ba-.5)*.5*md+(sb.ba-.5)*.45;}} vec3 gB=normalize(gN+vec3(gS.x,0.,gS.y)); // the wind has combed it
 diffuseColor.rgb=mix(g,mix(vec3(.3,.29,.28),vec3(.56,.55,.53),smoothstep(.25,.7,a2.r))*(.72+.5*a3.r),uWaste*(1.-.55*rk)*smoothstep(-.35,.2,hh)*.86); diffuseColor.rgb=qYear(diffuseColor.rgb); // ash over everything after the strike
-gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN.xz+=(dt.ba-.5)*2.2*(1.-.4*leafy)+(dm.ba-.5)*mk*(.5+.9*leafy)*(1.-bank); gN=normalize(gN);
-float tr=mix(texture2D(uTr,uvw).r,1.,uWaste), gAO=nm.b*mix(.38,1.,tr)*mix(1.,.72+.42*dt.r,dk);`;
+gN.xz+=((a3.ba-.5)*(.5+1.1*(rk+bad*.6))*md+(a4.ba-.5)*.55*nr+(a2.ba-.5)*.5*(rk+bad*.5+volc)); gN.xz+=(dt.ba-.5)*2.2*(1.-.4*leafy)+(dm.ba-.5)*mk*(.5+.9*leafy)*(1.-bank); gN=normalize(mix(gN,gB,sn*.9)); // snow smooths what lies under it
+float tr=mix(texture2D(uTr,uvw).r,1.,uWaste), gAO=nm.b*mix(.38,1.,tr)*mix(1.,.72+.42*dt.r,dk*(1.-sn));`;
 const lavaHeat = { value: 1 }; // how bright the streaks on Smoking Hill are
 const LAVA_GROUND = lavaMap ? `
 vec4 lv=texture2D(uLava,(vQ.xz-vec2(${f1(PLACES.volcano.x)},${f1(PLACES.volcano.z)}))/${f1(LAVA.R * 2)}+.5); vec3 lava=vec3(0.); if(lv.r>.01){float fl=texture2D(uN,vec2(lv.g*7.-uTime*.006,vQ.x*.011+vQ.z*.007)).r, ht=clamp(lv.r*(.35+1.1*fl)); lava=mix(vec3(.75,.05,.005),vec3(1.,.27,.03),smoothstep(.4,.95,ht))*ht*uLavaHeat*exp(-gd*uFog*.45); diffuseColor.rgb*=1.-.75*smoothstep(0.,.35,lv.r);}`.replace('clamp(lv.r*(.35+1.1*fl))', 'clamp(lv.r*(.35+1.1*fl),0.,1.)') : '';
@@ -203,7 +209,7 @@ const tMat = patch(Object.assign(new THREE.MeshLambertMaterial(), { defines: { F
   '#include <common>': '#include <common>\nattribute vec4 aNode;uniform float uLod;' + HV + BROOK,
   '#include <beginnormal_vertex>': 'vec3 objectNormal=vec3(0.,1.,0.);',
   '#include <begin_vertex>': `vec2 wp=aNode.xy+position.xz*aNode.z;float rg=uLod*exp2(aNode.w);float k=clamp((distance(cameraPosition,vec3(wp.x,qH(wp),wp.y))-rg*.66)/(rg*.28),0.,1.);
-    wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y); float gs=aNode.z*${(1 / GRID).toFixed(5)}*(1.+k)-${CELL.toFixed(2)}; if(gs>.01&&transformed.y<9.&&qBrook(wp)<min(gs*1.3,22.))transformed.y=min(transformed.y,-.3);${CLIMATE.pools ? 'if(transformed.y<-.04){float q=distance(cameraPosition,transformed);transformed.y-=min(q*q*8e-7,6.);}' : ''}`
+    wp-=fract(position.xz*${GRID / 2}.)*${(2 / GRID).toFixed(5)}*aNode.z*k; vec3 transformed=vec3(wp.x,qH(wp),wp.y); float gs=aNode.z*${(1 / GRID).toFixed(5)}*(1.+k)-${CELL.toFixed(2)}; if(gs>.01&&transformed.y<9.&&qBrook(wp)<min(gs*1.3,22.))transformed.y=min(transformed.y,-.3);${CLIMATE.pools ? 'if(transformed.y<-.04){float q=distance(cameraPosition,transformed);transformed.y-=min(q*q*8e-7,6.);}' : ''}transformed.y-=position.y*aNode.z*.09;`
 }, { ...(lavaMap && { '#include <common>': '#include <common>\nuniform sampler2D uLava;uniform float uLavaHeat;', '#include <tonemapping_fragment>': 'gl_FragColor.rgb+=lava;\n#include <tonemapping_fragment>' }), '#include <map_fragment>': GROUND + LAVA_GROUND, '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;', '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectDiffuse+=diffuseColor.rgb*qBounce(gN,vQ)*gAO; reflectedLight.directDiffuse*=(.6+.4*nm.b)*mix(.62,1.,smoothstep(.0,.9,tr+(1.-smoothstep(150.,330.,gd))));' }, { uLod: lodR, uLavaHeat: lavaHeat, uLava: { value: lavaMap && tex(lavaMap, LAVA.n, LAVA.n, THREE.RGBAFormat, THREE.UnsignedByteType, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }) } });
 const terrain = new THREE.Mesh(tGeo, tMat); terrain.frustumCulled = false; terrain.receiveShadow = true; scene.add(terrain);
 const frustum = new THREE.Frustum(), box = new THREE.Box3(), pvm = new THREE.Matrix4();
@@ -225,7 +231,7 @@ function selectNodes() {
   for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const x = q(i), z = q(j), h = world(x, z), inside = max(abs(x), abs(z)) < HALF * .97; p.push(x, inside ? -30 : h - (max(abs(x), abs(z)) < HALF ? 2 : 0), z); col.copy(a).lerp(F.bad > .3 ? m : b, clamp(h / 420 + F.bad)); c.push(col.r, col.g, col.b); }
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * w + i; ix.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals();
-  scene.add(new THREE.Mesh(g, patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'far', {}, {})));
+  scene.add(new THREE.Mesh(g, patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'far', {}, { '#include <color_fragment>': '#include <color_fragment>\nif(vQ.y>uSnow.x-200.){vec4 w=texture2D(uN,vQ.xz*.0009);diffuseColor.rgb=mix(diffuseColor.rgb,qSnowC(.5),smoothstep(-60.,90.,vQ.y-uSnow.x+(w.r-.5)*260.+(w.g-.5)*160.)*.9*smoothstep(' + (HALF - 120).toFixed(1) + ',' + HALF.toFixed(1) + ',max(abs(vQ.x),abs(vQ.z))));}' })));
 }
 
 /* Water: one plane, in a grid because the depth of a single huge square is too coarse for shallow streams; how deep it is comes from the height map, reflections from the sky function and a short march over the hills. */
@@ -250,7 +256,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000, 104, 104).rot
   '#include <normal_fragment_begin>': 'vec3 normal=normalize((viewMatrix*vec4(normalize(wN+vec3(0.,1.,0.)),0.)).xyz);vec3 nonPerturbedNormal=normal;float faceDirection=1.;',
   '#include <opaque_fragment>': /* glsl */`
   vec3 wR=reflect(-wV,wN); wR.y=abs(wR.y)+.005; vec3 rf=qSky(wR); float t=14.; vec3 wM=reflect(-wV,wF); wM.y=max(abs(wM.y),.004); float hz=0.; vec3 hq=vec3(0.);
-  for(int i=0;i<10;i++){vec3 p=vQ+wM*t; vec2 u=p.xz/QW+.5; float f=texture2D(uB,u).r; float h=texture2D(uHs,u).r+f*17.; float cv=smoothstep(-.5-t*.012,.5+t*.012,h-p.y)*step(0.,min(min(u.x,u.y),1.-max(u.x,u.y))); if(cv>hz){vec3 hc=mix(mix(${glC('#6f7436')},${glC('#a5736c')},texture2D(uB,u).a),${glC('#2f3f1f')},smoothstep(.1,.4,f));hq=qFog(hc*(uAmb*.8+uSunC*.28),p);hz=cv;if(cv>.98)break;} t*=1.62;} rf=mix(rf,hq,hz);
+  for(int i=0;i<10;i++){vec3 p=vQ+wM*t; vec2 u=p.xz/QW+.5; float f=texture2D(uB,u).r; float h=texture2D(uHs,u).r+f*17.; float cv=smoothstep(-.5-t*.012,.5+t*.012,h-p.y)*step(0.,min(min(u.x,u.y),1.-max(u.x,u.y))); if(cv>hz){vec3 hc=mix(mix(${glC('#6f7436')},${glC('#a5736c')},texture2D(uB,u).a),${glC('#2f3f1f')},smoothstep(.1,.4,f));if(h>uSnow.x)hc=mix(hc,qSnowC(.5),smoothstep(0.,90.,h-uSnow.x));hq=qFog(hc*(uAmb*.8+uSunC*.28),p);hz=cv;if(cv>.98)break;} t*=1.62;} rf=mix(rf,hq,hz);
   float vis=qSun(vQ); vec3 gl=uSunC*vis*(pow(max(dot(wR,uSun),0.),260.)*2.6+pow(max(dot(wR,uSun),0.),40.)*.12);
   float fo=smoothstep(.13,.0,abs(dep-.05-.04*sin(uTime*.9+vQ.x*.2+vQ.z*.13)))*smoothstep(.45,.6,texture2D(uN,vQ.xz*.22+fl).g); fo=max(fo,max(wk*.6,crest*.75));
   float a=clamp(max(al,fr)+fo*.5,0.,1.); vec3 wc=mix(outgoingLight,rf,clamp(fr/max(a,.01),0.,1.))+gl*(1.-fo)+(uAmb+uSunC*vis*.3)*fo*.4;

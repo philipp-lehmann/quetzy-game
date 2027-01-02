@@ -38,7 +38,7 @@ function setYear(w) {
   hazeC.copy(homeHaze); dimC.copy(homeDim); CLIMATE.haze[1] = HOME.haze[1]; CLIMATE.dim[2] = HOME.dim[2]; CLIMATE.dim[0] = within('light', HOME.dim[0] * f('light'), HOME.dim[0]);
   for (const [Y, q] of on) for (const [c, l, [hex, k]] of [[hazeC, 1, Y.haze], [dimC, 2, Y.dim]]) { const at = l === 1 ? CLIMATE.haze : CLIMATE.dim, a = at[l], b = k * q; if (a + b > 0) c.lerp(tmpC.set(hex), b / (a + b)); at[l] = a + b * (1 - a); }
   for (const k of new Set([...Object.keys(HOME.prey), ...on.flatMap(([Y]) => Object.keys(Y.prey))])) CLIMATE.prey[k] = within('prey', (HOME.prey[k] ?? 1) * on.reduce((a, [Y, q]) => a * lerp(1, Y.prey[k] ?? 1, q), 1), HOME.prey[k] ?? 1);
-  thermals.forEach((t, i) => { t.W = homeW[i] * (t.volcano ? 1 : within('lift', HOME.lift * f('lift')) / HOME.lift); }); G.uYear.value.set(w.dry - .8 * w.wet, w.ash); flakes.uK.value = w.ash; flakes.m.visible = w.ash > .02;
+  thermals.forEach((t, i) => { t.W = homeW[i] * (t.volcano ? 1 : within('lift', HOME.lift * f('lift')) / HOME.lift); }); G.uYear.value.set(w.dry - .8 * w.wet, w.ash); { const r = snowRow(); G.uSnow.value.x = r.line + SNOW.years.dry * w.dry + SNOW.years.wet * w.wet; G.uSnow.value.w = min(1, r.dirt + SNOW.years.ash * w.ash); } flakes.uK.value = w.ash; flakes.m.visible = w.ash > .02;
 }
 const NOYEAR = { i: -1, n: -1, kind: '', dry: 0, wet: 0, ash: 0 };
 function stepYears(dt) {
